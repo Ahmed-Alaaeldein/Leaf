@@ -1385,4 +1385,13 @@
     <string name="rest_timer_setting_increase">Increase rest duration by 15 seconds</string>
     <string name="rest_timer_setting_vibrate">Vibrate when finished</string>
     <string name="rest_timer_setting_vibrate_desc">Vibrate once when rest ends while open</string>
+
+    <!-- Phase 21A: App Icon Switcher -->
+    <string name="app_icon_section_title">App icon</string>
+    <string name="app_icon_flat_flex">Flat flex</string>
+    <string name="app_icon_sculpted_flex">Sculpted flex</string>
+    <string name="app_icon_hint">Changes the launcher icon shown on your home screen and app drawer. Existing home-screen shortcuts may need to be re-added.</string>
+    <string name="app_icon_state_selected">Selected</string>
+    <string name="app_icon_state_not_selected">Not selected</string>
+    <string name="app_icon_error_switch">Could not change app icon on this device.</string>
 </resources>

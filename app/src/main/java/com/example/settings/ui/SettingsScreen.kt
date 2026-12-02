@@ -1,9 +1,14 @@
 package com.example.settings.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,9 +24,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,17 +40,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +71,7 @@ import com.example.settings.domain.Sex
 import com.example.settings.domain.UnitConverters
 import com.example.settings.domain.WeightGoal
 import com.example.settings.domain.WeightUnit
+import com.example.settings.icon.LauncherIconOption
 import com.example.ui.theme.CardBorderWidth
 import com.example.ui.theme.CardElevation
 import com.example.ui.theme.CardShape
@@ -97,6 +110,9 @@ fun SettingsScreen(
     val restTimerDefaultSeconds by viewModel.restTimerDefaultSeconds.collectAsStateWithLifecycle()
     val restTimerVibrate by viewModel.restTimerVibrate.collectAsStateWithLifecycle()
     val lastBackupTimestampMs by viewModel.lastBackupTimestampMs.collectAsStateWithLifecycle()
+    val selectedIconId by viewModel.selectedIconId.collectAsStateWithLifecycle()
+    val iconSwitchErrorRes by viewModel.iconSwitchErrorRes.collectAsStateWithLifecycle()
+    val launcherIconOptions = viewModel.launcherIconOptions
 
     Column(
         modifier = modifier
@@ -186,6 +202,16 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // SECTION 1B: App Icon
+            AppIconCard(
+                options = launcherIconOptions,
+                selectedIconId = selectedIconId,
+                errorRes = iconSwitchErrorRes,
+                onSelectOption = viewModel::selectLauncherIcon
+            )
 
             Spacer(modifier = Modifier.height(Spacing16))
 
@@ -1033,5 +1059,167 @@ private fun MuscleMappingOptionRow(
                 unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AppIconCard(
+    options: List<LauncherIconOption>,
+    selectedIconId: String,
+    errorRes: Int?,
+    onSelectOption: (LauncherIconOption) -> Unit
+) {
+    Card(
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_app_icon_card")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing16)
+        ) {
+            Text(
+                text = stringResource(R.string.app_icon_section_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(Spacing12))
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing12),
+                verticalArrangement = Arrangement.spacedBy(Spacing12),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectableGroup()
+            ) {
+                for (option in options) {
+                    LauncherIconTile(
+                        option = option,
+                        selected = option.id == selectedIconId,
+                        onClick = { onSelectOption(option) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing12))
+
+            Text(
+                text = stringResource(R.string.app_icon_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("settings_app_icon_hint")
+            )
+
+            if (errorRes != null) {
+                Spacer(modifier = Modifier.height(Spacing8))
+                Text(
+                    text = stringResource(errorRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("settings_app_icon_error")
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LauncherIconTile(
+    option: LauncherIconOption,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val label = stringResource(option.labelRes)
+    val stateDesc = if (selected) {
+        stringResource(R.string.app_icon_state_selected)
+    } else {
+        stringResource(R.string.app_icon_state_not_selected)
+    }
+    Surface(
+        shape = CardShape,
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+        },
+        border = BorderStroke(
+            width = if (selected) 2.dp else CardBorderWidth,
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outline
+            }
+        ),
+        modifier = Modifier
+            .widthIn(min = 120.dp, max = 160.dp)
+            .defaultMinSize(minHeight = MinTouchTarget)
+            .semantics(mergeDescendants = true) {
+                stateDescription = stateDesc
+            }
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.RadioButton
+            )
+            .testTag("settings_app_icon_option_${option.id}")
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = Spacing12, vertical = Spacing12)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(72.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(colorResource(option.previewBackgroundColorRes))
+                ) {
+                    Image(
+                        painter = painterResource(option.previewForegroundRes),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                if (selected) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(24.dp)
+                            .testTag("settings_app_icon_badge_${option.id}")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier
+                                .padding(4.dp)
+                                .fillMaxSize()
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing8))
+
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 3
+            )
+        }
     }
 }

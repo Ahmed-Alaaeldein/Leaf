@@ -1,6 +1,20 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 21A — App icon switcher
+Added
+- App icon switcher card in Settings with 2 selectable adaptive icon packs: **Flat flex** (`#000000`, default) and **Sculpted flex** (`#0D1117`)
+- Data-driven `LauncherIconOption`, `LAUNCHER_ICON_OPTIONS`, `LauncherIconManager`, `NoOpLauncherIconManager`, `DefaultLauncherIconManager`, and pure-Kotlin `resolveCurrentLauncherIcon`
+- Circular vector foreground-over-background icon previews, `Role.RadioButton` `selectableGroup` tiles with selection badge, wrapping labels, and error feedback on switch failure
+Changed
+- `AndroidManifest.xml` moved `MAIN`/`LAUNCHER` intent-filter off `.MainActivity` onto `.MainActivityAliasA` (`enabled="true"`, `@mipmap/ic_launcher_a`) and `.MainActivityAliasB` (`enabled="false"`, `@mipmap/ic_launcher_b`)
+- Moved Play Store 512px PNGs into `docs/app_icons/` (`pack_a_playstore_512.png`, `pack_b_playstore_512.png`) and deleted obsolete default `ic_launcher` assets and `app/src/main/res/icon_packs/`
+Technical
+- Added `ic_launcher_colors.xml`, `ic_launcher_a_foreground`/`monochrome`, `ic_launcher_b_foreground`/`monochrome`, `mipmap-anydpi-v26/ic_launcher_{a,b}{,_round}.xml`
+- Icon choice is stored strictly in Android component enabled states (`PackageManager.setComponentEnabledSetting(..., DONT_KILL_APP)` resolving alias names against namespace `com.example`); no preferences or backup schema keys were added
+- User note: After installing, a home-screen shortcut created from the old icon may stop working; remove it and add the app again.
+- Tests needing Android Studio run: `LauncherIconSettingsUiTest`, `LauncherIconManifestTest`
+
 ## Phase 20A — Rest timer
 Added
 - In-app rest timer on Workout with auto-start when logging sets, manual header timer button, bottom bar (`m:ss`, `-15`, `+15`, `Skip`), and `Rest over` / `Dismiss` state

@@ -22,7 +22,8 @@ object AppViewModelProvider {
             val app = workoutFitnessApplication()
             SettingsViewModel(
                 appSettings = app.container.appSettings,
-                lastBackupTimestampMs = app.container.backupRestoreRepository.lastBackupTimestampMs
+                lastBackupTimestampMs = app.container.backupRestoreRepository.lastBackupTimestampMs,
+                launcherIconManager = app.container.launcherIconManager
             )
         }
         initializer {
