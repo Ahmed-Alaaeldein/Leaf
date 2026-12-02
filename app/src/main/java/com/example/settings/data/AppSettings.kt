@@ -120,6 +120,10 @@ interface AppSettings {
         get() = MutableStateFlow(true)
     fun setRestTimerVibrate(enabled: Boolean) {}
 
+    val trackerEnergyEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setTrackerEnergyEnabled(enabled: Boolean) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -285,6 +289,16 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putBoolean(KEY_REST_TIMER_VIBRATE, enabled).apply()
     }
 
+    private val _trackerEnergyEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_TRACKER_ENERGY_ENABLED, false)
+    )
+    override val trackerEnergyEnabled: StateFlow<Boolean> = _trackerEnergyEnabled.asStateFlow()
+
+    override fun setTrackerEnergyEnabled(enabled: Boolean) {
+        _trackerEnergyEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_TRACKER_ENERGY_ENABLED, enabled).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -419,6 +433,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_REST_TIMER_AUTO_START = "rest_timer_auto_start"
         private const val KEY_REST_TIMER_DEFAULT_SECONDS = "rest_timer_default_seconds"
         private const val KEY_REST_TIMER_VIBRATE = "rest_timer_vibrate"
+        private const val KEY_TRACKER_ENERGY_ENABLED = "tracker_energy_enabled"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

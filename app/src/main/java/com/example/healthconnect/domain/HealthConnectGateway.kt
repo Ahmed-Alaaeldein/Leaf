@@ -13,4 +13,5 @@ interface HealthConnectGateway {
     suspend fun getAvailability(): HealthConnectAvailability
     suspend fun getGrantedPermissions(): Set<String>
     suspend fun readTodayTotals(startTime: Instant, endTime: Instant): HealthConnectTodayTotals
+    suspend fun readActiveCaloriesKcal(startTime: Instant, endTime: Instant): Double? = null
 }

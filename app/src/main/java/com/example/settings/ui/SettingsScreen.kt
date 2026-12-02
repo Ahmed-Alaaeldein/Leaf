@@ -43,6 +43,7 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -113,6 +114,7 @@ fun SettingsScreen(
     val selectedIconId by viewModel.selectedIconId.collectAsStateWithLifecycle()
     val iconSwitchErrorRes by viewModel.iconSwitchErrorRes.collectAsStateWithLifecycle()
     val launcherIconOptions = viewModel.launcherIconOptions
+    val trackerEnergyEnabled by viewModel.trackerEnergyEnabled.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -882,6 +884,15 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(Spacing16))
 
+            // SECTION: Tracker activity (directly adjacent to Health Connect in Data / Export)
+            TrackerActivityCard(
+                enabled = trackerEnergyEnabled,
+                onToggle = viewModel::setTrackerEnergyEnabled,
+                onOpenHealthConnect = onNavigateToHealthConnect
+            )
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
             // SECTION 6: About
             Card(
                 shape = CardShape,
@@ -1220,6 +1231,82 @@ private fun LauncherIconTile(
                 textAlign = TextAlign.Center,
                 maxLines = 3
             )
+        }
+    }
+}
+
+@Composable
+private fun TrackerActivityCard(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+    onOpenHealthConnect: () -> Unit
+) {
+    Card(
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_tracker_activity_card")
+    ) {
+        Column(modifier = Modifier.padding(Spacing16)) {
+            Text(
+                text = stringResource(R.string.tracker_energy_section_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(Spacing8))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing12),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MinTouchTarget)
+                    .clickable { onToggle(!enabled) }
+                    .padding(vertical = Spacing4)
+                    .testTag("settings_tracker_activity_row")
+            ) {
+                Text(
+                    text = stringResource(R.string.tracker_energy_setting_enable),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = onToggle,
+                    colors = appSwitchColors(),
+                    thumbContent = appSwitchThumbContent(enabled),
+                    modifier = Modifier.testTag("settings_tracker_activity_switch")
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Spacing4))
+
+            Text(
+                text = stringResource(R.string.tracker_energy_explanation),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("settings_tracker_activity_desc")
+            )
+
+            Spacer(modifier = Modifier.height(Spacing4))
+
+            TextButton(
+                onClick = onOpenHealthConnect,
+                contentPadding = PaddingValues(horizontal = Spacing8, vertical = Spacing4),
+                modifier = Modifier
+                    .heightIn(min = MinTouchTarget)
+                    .testTag("settings_tracker_activity_open_hc_button")
+            ) {
+                Text(
+                    text = stringResource(R.string.tracker_energy_open_health_connect),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
         }
     }
 }

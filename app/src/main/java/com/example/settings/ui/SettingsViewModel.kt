@@ -31,6 +31,7 @@ class SettingsViewModel(
     val restTimerAutoStart: StateFlow<Boolean> = appSettings.restTimerAutoStart
     val restTimerDefaultSeconds: StateFlow<Int> = appSettings.restTimerDefaultSeconds
     val restTimerVibrate: StateFlow<Boolean> = appSettings.restTimerVibrate
+    val trackerEnergyEnabled: StateFlow<Boolean> = appSettings.trackerEnergyEnabled
 
     val launcherIconOptions: List<LauncherIconOption> = launcherIconManager.options
 
@@ -79,6 +80,10 @@ class SettingsViewModel(
 
     fun setRestTimerVibrate(enabled: Boolean) {
         appSettings.setRestTimerVibrate(enabled)
+    }
+
+    fun setTrackerEnergyEnabled(enabled: Boolean) {
+        appSettings.setTrackerEnergyEnabled(enabled)
     }
 
     fun setWeightUnit(unit: WeightUnit) {

@@ -1,6 +1,17 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 20B — Energy balance, part 1
+Added
+- Gateway aggregate method `HealthConnectGateway.readActiveCaloriesKcal(startTime, endTime)` implemented in `RealHealthConnectGateway` over `[startTime, endTime)` for `ACTIVE_CALORIES_TOTAL`
+- Setting `tracker_energy_enabled` (default `false`) in `AppSettings` and `SettingsViewModel`, registered as included `BOOLEAN` in `BackupPreferenceRegistry`
+- `TrackerEnergyRepository` (`DefaultTrackerEnergyRepository`) with `Disabled`/`Unavailable`/`NoPermission`/`NoData`/`Value`/`Error` states, DST-safe day windows from injected `Clock` & `ZoneId`, `Mutex`-protected cache (60 s today, 10 min past days, `forceRefresh` bypass; only `Value`/`NoData` cached)
+- Pure domain functions in `EnergyBalance.kt`: `computeDayEnergy`, `profileForTrackerBaseline`, `needsNoActivityBaseline`
+- Settings "Tracker activity" card placed directly below the Data / Export card (adjacent to Health Connect), with switch, explanation, and "Open Health Connect" button
+Notes
+- No Diary UI yet; part 2 pending
+- Tests needing Android Studio run: `TrackerSettingsUiTest`
+
 ## Phase 21A — App icon switcher
 Added
 - App icon switcher card in Settings with 2 selectable adaptive icon packs: **Flat flex** (`#000000`, default) and **Sculpted flex** (`#0D1117`)

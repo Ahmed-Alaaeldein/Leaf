@@ -1394,4 +1394,10 @@
     <string name="app_icon_state_selected">Selected</string>
     <string name="app_icon_state_not_selected">Not selected</string>
     <string name="app_icon_error_switch">Could not change app icon on this device.</string>
+
+    <!-- Phase 20B: Tracker Activity Energy Balance -->
+    <string name="tracker_energy_section_title">Tracker activity</string>
+    <string name="tracker_energy_setting_enable">Use tracker active calories</string>
+    <string name="tracker_energy_explanation">Adds the active calories from your tracker to your daily energy. Needs Health Connect permission.</string>
+    <string name="tracker_energy_open_health_connect">Open Health Connect</string>
 </resources>
