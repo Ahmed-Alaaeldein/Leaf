@@ -4,14 +4,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,8 +66,6 @@ class RestTimerBarLayoutTest {
     val composeRule = createComposeRule()
 
     private val testDispatcher = UnconfinedTestDispatcher()
-    private val showContent = mutableStateOf(true)
-    private var mounted = false
 
     private class StaticRestTimerController(initialSnapshot: RestTimerUiSnapshot) : RestTimerController {
         private val snapshotFlow = MutableStateFlow(initialSnapshot)
@@ -165,16 +167,10 @@ class RestTimerBarLayoutTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        showContent.value = true
-        mounted = false
     }
 
     @After
     fun tearDown() {
-        if (mounted) {
-            composeRule.runOnIdle { showContent.value = false }
-            composeRule.waitForIdle()
-        }
         Dispatchers.resetMain()
     }
 
@@ -184,22 +180,19 @@ class RestTimerBarLayoutTest {
         heightDp: Dp,
         fontScale: Float
     ) {
-        mounted = true
         composeRule.setContent {
-            if (showContent.value) {
-                val density = LocalDensity.current
-                CompositionLocalProvider(
-                    LocalDensity provides Density(density.density, fontScale = fontScale)
-                ) {
-                    WorkoutFitnessTheme {
-                        Box(modifier = Modifier.width(widthDp).height(heightDp)) {
-                            RestTimerBar(
-                                snapshot = snapshot,
-                                onAdjustSeconds = {},
-                                onSkip = {},
-                                onDismiss = {}
-                            )
-                        }
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, fontScale = fontScale)
+            ) {
+                WorkoutFitnessTheme {
+                    Box(modifier = Modifier.width(widthDp).height(heightDp)) {
+                        RestTimerBar(
+                            snapshot = snapshot,
+                            onAdjustSeconds = {},
+                            onSkip = {},
+                            onDismiss = {}
+                        )
                     }
                 }
             }
@@ -224,32 +217,56 @@ class RestTimerBarLayoutTest {
         }
     }
 
+    private fun assertFinishedBarFits(widthDp: Dp, heightDp: Dp, fontScale: Float) {
+        mountBar(RestTimerUiSnapshot.Finished, widthDp, heightDp, fontScale)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("rest_timer_bar").assertIsDisplayed()
+        composeRule.onNodeWithText("Rest over").assertIsDisplayed()
+        composeRule.onNodeWithTag("rest_timer_dismiss").assertIsDisplayed()
+
+        val bounds = composeRule.onNodeWithTag("rest_timer_dismiss").getUnclippedBoundsInRoot()
+        assertTrue("dismiss clipped at $widthDp/$fontScale: $bounds", bounds.right <= widthDp + 1.dp)
+        assertTrue("dismiss collapsed at $widthDp/$fontScale: $bounds", bounds.bottom > bounds.top)
+    }
+
     @Test
-    fun runningBarFitsPortraitAndLandscape() {
+    fun runningBarFits320x640Scale1() {
         assertRunningBarFits(320.dp, 640.dp, 1.0f)
+    }
+
+    @Test
+    fun runningBarFits320x640Scale2() {
         assertRunningBarFits(320.dp, 640.dp, 2.0f)
+    }
+
+    @Test
+    fun runningBarFits640x320Scale1() {
         assertRunningBarFits(640.dp, 320.dp, 1.0f)
+    }
+
+    @Test
+    fun runningBarFits640x320Scale2() {
         assertRunningBarFits(640.dp, 320.dp, 2.0f)
     }
 
     @Test
-    fun finishedBarFitsPortraitAndLandscape() {
-        for ((w, h, fs) in listOf(
-            Triple(320.dp, 640.dp, 1.0f),
-            Triple(320.dp, 640.dp, 2.0f),
-            Triple(640.dp, 320.dp, 1.0f),
-            Triple(640.dp, 320.dp, 2.0f)
-        )) {
-            mountBar(RestTimerUiSnapshot.Finished, w, h, fs)
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag("rest_timer_bar").assertIsDisplayed()
-            composeRule.onNodeWithText("Rest over").assertIsDisplayed()
-            composeRule.onNodeWithTag("rest_timer_dismiss").assertIsDisplayed()
+    fun finishedBarFits320x640Scale1() {
+        assertFinishedBarFits(320.dp, 640.dp, 1.0f)
+    }
 
-            val bounds = composeRule.onNodeWithTag("rest_timer_dismiss").getUnclippedBoundsInRoot()
-            assertTrue("dismiss clipped at $w/$fs: $bounds", bounds.right <= w + 1.dp)
-            assertTrue("dismiss collapsed at $w/$fs: $bounds", bounds.bottom > bounds.top)
-        }
+    @Test
+    fun finishedBarFits320x640Scale2() {
+        assertFinishedBarFits(320.dp, 640.dp, 2.0f)
+    }
+
+    @Test
+    fun finishedBarFits640x320Scale1() {
+        assertFinishedBarFits(640.dp, 320.dp, 1.0f)
+    }
+
+    @Test
+    fun finishedBarFits640x320Scale2() {
+        assertFinishedBarFits(640.dp, 320.dp, 2.0f)
     }
 
     @Test
@@ -262,27 +279,30 @@ class RestTimerBarLayoutTest {
             routineRepository = null,
             restTimer = StaticRestTimerController(RestTimerUiSnapshot.Running(90, 90))
         )
-        mounted = true
         composeRule.setContent {
-            if (showContent.value) {
-                val density = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2.0f)) {
-                    WorkoutFitnessTheme {
-                        Box(modifier = Modifier.width(320.dp).height(640.dp)) {
-                            WorkoutScreen(
-                                viewModel = vm,
-                                onNavigateToLibrary = {},
-                                onAddExercise = {}
-                            )
-                        }
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2.0f)) {
+                WorkoutFitnessTheme {
+                    Box(modifier = Modifier.width(320.dp).height(640.dp)) {
+                        WorkoutScreen(
+                            viewModel = vm,
+                            onNavigateToLibrary = {},
+                            onAddExercise = {}
+                        )
                     }
                 }
             }
         }
         composeRule.waitForIdle()
-        val listBlock = composeRule.onNodeWithTag("workout_exercise_block_1").getUnclippedBoundsInRoot()
-        val barBounds = composeRule.onNodeWithTag("rest_timer_bar").getUnclippedBoundsInRoot()
-        assertTrue("List bottom ($listBlock) overlaps bar ($barBounds)", listBlock.bottom <= barBounds.top + 1.dp)
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("workout_add_exercise_bottom"))
+        composeRule.waitForIdle()
+        val lastRowBounds = composeRule.onNodeWithTag("workout_add_exercise_bottom")
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+        val barBounds = composeRule.onNodeWithTag("rest_timer_bar")
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+        assertTrue("List bottom ($lastRowBounds) overlaps bar ($barBounds)", lastRowBounds.bottom <= barBounds.top + 1.dp)
     }
 
     @Test
@@ -295,29 +315,57 @@ class RestTimerBarLayoutTest {
             routineRepository = null,
             restTimer = StaticRestTimerController(RestTimerUiSnapshot.Idle)
         )
-        mounted = true
         composeRule.setContent {
-            if (showContent.value) {
-                val density = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2.0f)) {
-                    WorkoutFitnessTheme {
-                        Box(modifier = Modifier.width(320.dp).height(640.dp)) {
-                            WorkoutScreen(
-                                viewModel = vm,
-                                onNavigateToLibrary = {},
-                                onAddExercise = {}
-                            )
-                        }
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2.0f)) {
+                WorkoutFitnessTheme {
+                    Box(modifier = Modifier.width(320.dp).height(640.dp)) {
+                        WorkoutScreen(
+                            viewModel = vm,
+                            onNavigateToLibrary = {},
+                            onAddExercise = {}
+                        )
                     }
                 }
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("workout_start_rest_timer").assertIsDisplayed()
-        for (tag in listOf("workout_prev_day", "workout_start_rest_timer", "workout_next_day")) {
-            val bounds = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
-            assertTrue("$tag right clipped at 320dp: $bounds", bounds.right <= 321.dp)
-            assertTrue("$tag touch target < 48dp: $bounds", (bounds.bottom - bounds.top) >= 47.dp)
+        composeRule.onNodeWithTag("workout_start_rest_timer")
+            .assertIsDisplayed()
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
+
+        val prevBounds = composeRule.onNodeWithTag("workout_prev_day")
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+        val dateBounds = composeRule.onNodeWithText(vm.uiState.value.formattedDate)
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+        val timerBounds = composeRule.onNodeWithTag("workout_start_rest_timer")
+            .getUnclippedBoundsInRoot()
+        val nextBounds = composeRule.onNodeWithTag("workout_next_day")
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+
+        val headerItems = listOf(
+            "workout_prev_day" to prevBounds,
+            "workout_date_column" to dateBounds,
+            "workout_start_rest_timer" to timerBounds,
+            "workout_next_day" to nextBounds
+        )
+        for ((name, b) in headerItems) {
+            assertTrue("$name left < 0 at 320dp: $b", b.left >= 0.dp)
+            assertTrue("$name right > 320dp at 320dp: $b", b.right <= 320.dp)
+            assertTrue("$name collapsed: $b", b.bottom > b.top)
+        }
+        for (i in headerItems.indices) {
+            for (j in i + 1 until headerItems.size) {
+                val (n1, b1) = headerItems[i]
+                val (n2, b2) = headerItems[j]
+                val separated = b1.right <= b2.left || b2.right <= b1.left ||
+                    b1.bottom <= b2.top || b2.bottom <= b1.top
+                assertTrue("Header overlap between $n1 ($b1) and $n2 ($b2)", separated)
+            }
         }
     }
 }
