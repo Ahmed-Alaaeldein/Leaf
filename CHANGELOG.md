@@ -13,6 +13,7 @@ Technical
 - Added `ic_launcher_colors.xml`, `ic_launcher_a_foreground`/`monochrome`, `ic_launcher_b_foreground`/`monochrome`, `mipmap-anydpi-v26/ic_launcher_{a,b}{,_round}.xml`
 - Icon choice is stored strictly in Android component enabled states (`PackageManager.setComponentEnabledSetting(..., DONT_KILL_APP)` resolving alias names against namespace `com.example`); no preferences or backup schema keys were added
 - User note: After installing, a home-screen shortcut created from the old icon may stop working; remove it and add the app again.
+- Fixed: LauncherIconManifestTest compared all aliases instead of launcher aliases
 - Tests needing Android Studio run: `LauncherIconSettingsUiTest`, `LauncherIconManifestTest`
 
 ## Phase 20A — Rest timer

@@ -85,23 +85,37 @@ class LauncherIconManifestTest {
             aliasesByName[normalizedName] = el
         }
 
+        val launcherAliasNames = aliasesByName
+            .filterValues { hasMainAndLauncherFilter(it) }
+            .keys
         assertEquals(
-            "Merged manifest alias set must match LAUNCHER_ICON_OPTIONS",
+            "Merged manifest launcher alias set must match LAUNCHER_ICON_OPTIONS",
             LAUNCHER_ICON_OPTIONS.map { it.aliasClassName }.toSet(),
-            aliasesByName.keys
+            launcherAliasNames
         )
         for (option in LAUNCHER_ICON_OPTIONS) {
-            val alias = aliasesByName.getValue(option.aliasClassName)
+            val alias = aliasesByName[option.aliasClassName]
+            assertTrue("Option alias ${option.aliasClassName} must exist in merged manifest", alias != null)
             assertEquals(
                 "Alias ${option.aliasClassName} must target MainActivity",
                 "$namespace.MainActivity",
-                normalizeComponentName(androidAttr(alias, "targetActivity"))
+                normalizeComponentName(androidAttr(alias!!, "targetActivity"))
             )
             assertTrue(
                 "Alias ${option.aliasClassName} must declare MAIN + LAUNCHER intent-filter",
                 hasMainAndLauncherFilter(alias)
             )
         }
+        val healthConnectAlias = aliasesByName["$namespace.ViewPermissionUsageActivity"]
+            ?: aliasesByName["ViewPermissionUsageActivity"]
+        assertTrue(
+            "ViewPermissionUsageActivity alias must exist in merged manifest",
+            healthConnectAlias != null
+        )
+        assertFalse(
+            "ViewPermissionUsageActivity must not declare MAIN + LAUNCHER intent-filter",
+            hasMainAndLauncherFilter(healthConnectAlias!!)
+        )
     }
 
     @Test
@@ -120,25 +134,25 @@ class LauncherIconManifestTest {
         }
 
         val expectedDefault = LAUNCHER_ICON_OPTIONS.single { it.isDefault }
-        val enabledAliases = mutableListOf<String>()
         for (option in LAUNCHER_ICON_OPTIONS) {
-            val alias = aliasesByName.getValue(option.aliasClassName)
+            val alias = aliasesByName[option.aliasClassName]
+            assertTrue("Option alias ${option.aliasClassName} must exist in merged manifest", alias != null)
             assertEquals(
                 "Alias ${option.aliasClassName} must be exported",
                 "true",
-                androidAttr(alias, "exported")
+                androidAttr(alias!!, "exported")
             )
-            val enabled = androidAttr(alias, "enabled")
-            if (enabled == "true") {
-                enabledAliases.add(option.aliasClassName)
-            } else {
+            if (option.id != expectedDefault.id) {
                 assertEquals(
                     "Non-default alias ${option.aliasClassName} must be disabled",
                     "false",
-                    enabled
+                    androidAttr(alias, "enabled")
                 )
             }
         }
-        assertEquals(listOf(expectedDefault.aliasClassName), enabledAliases)
+        val enabledLauncherAliases = aliasesByName
+            .filterValues { hasMainAndLauncherFilter(it) && androidAttr(it, "enabled") == "true" }
+            .keys
+        assertEquals(setOf(expectedDefault.aliasClassName), enabledLauncherAliases)
     }
 }
