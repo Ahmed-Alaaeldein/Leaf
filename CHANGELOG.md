@@ -9,6 +9,7 @@ Added
 Fixed
 - Vibration now also fires when another tab or screen is open
 - Add-set failures are logged
+- `RestTimerBarLayoutTest` (single `setContent` per test, real tags, touch-target assertion); timer button now explicit 48 dp
 Technical
 - Added `TimeSource`, `RestTimerState`, `RestTimerController`, `RestTimerVibrator`, `RestTimerBar`, `RestTimerAlertHost`, and `ic_timer`
 - Updated `AppSettings`, `BackupPreferenceRegistry`, `SettingsViewModel`, `SettingsScreen`, `WorkoutViewModel`, `WorkoutScreen`, `MainScreen`, `AppContainer`, `AppViewModelProvider`, `strings.xml`, and `AndroidManifest.xml`

@@ -67,6 +67,7 @@ import com.example.R
 import com.example.routines.data.StartRoutineMode
 import com.example.routines.domain.routineNameErrorMessageRes
 import com.example.settings.domain.WeightUnit
+import com.example.ui.theme.MinTouchTarget
 import com.example.ui.theme.Spacing12
 import com.example.ui.theme.Spacing16
 import com.example.ui.theme.Spacing4
@@ -436,7 +437,9 @@ private fun WorkoutDateHeader(
 
         IconButton(
             onClick = onStartRestTimer,
-            modifier = Modifier.testTag("workout_start_rest_timer")
+            modifier = Modifier
+                .size(MinTouchTarget)
+                .testTag("workout_start_rest_timer")
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_timer),
