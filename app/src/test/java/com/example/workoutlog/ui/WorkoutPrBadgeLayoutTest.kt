@@ -9,16 +9,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.settings.data.AppSettings
 import com.example.settings.data.ProfileSettings
 import com.example.settings.data.ThemeMode
@@ -54,6 +55,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -242,15 +244,24 @@ class WorkoutPrBadgeLayoutTest {
     fun prBadgePresentOnRecordBreakingSet() {
         mountWorkout(widthDp = 320.dp, heightDp = 640.dp, fontScale = 1.0f)
 
+        val context = RuntimeEnvironment.getApplication()
+        val prPrefix = context.getString(R.string.workout_pr_accessibility_desc, "")
+            .trimEnd(':', ' ')
+        val expectedHeaviest = context.getString(R.string.workout_pr_type_heaviest)
+        val badgeLabel = context.getString(R.string.workout_pr_badge_label)
+
         val badgeNode = composeRule.onNodeWithTag("set_pr_badge_2", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
-            .assertTextEquals("PR")
+
+        composeRule.onNodeWithText(badgeLabel, useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
 
         val semantics = badgeNode.fetchSemanticsNode().config
         val desc = semantics[SemanticsProperties.ContentDescription].joinToString(" ")
-        assertTrue("Expected Personal record description, got: $desc", desc.contains("Personal record"))
-        assertTrue("Expected heaviest weight in description, got: $desc", desc.contains("heaviest weight"))
+        assertTrue("Expected '$prPrefix' in description, got: $desc", desc.contains(prPrefix))
+        assertTrue("Expected '$expectedHeaviest' in description, got: $desc", desc.contains(expectedHeaviest))
     }
 
     @Test

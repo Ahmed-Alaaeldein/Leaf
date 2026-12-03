@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.diary.data.DiaryEntryEntity
 import com.example.diary.data.DiaryRepository
 import com.example.diary.data.MealType
@@ -65,6 +66,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
@@ -287,10 +289,12 @@ class DayReportEnergyLayoutTest {
         composeRule.onNodeWithTag("diary_energy_line", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
+        val expectedExtraRoom = RuntimeEnvironment.getApplication()
+            .getString(R.string.tracker_energy_diary_extra_room, "300")
         composeRule.onNodeWithTag("diary_energy_primary_text", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
-            .assertTextContains("Tracker: +300 kcal extra room")
+            .assertTextContains(expectedExtraRoom)
     }
 
     @Test
@@ -314,9 +318,11 @@ class DayReportEnergyLayoutTest {
         assertTrue("diary_energy_line left clipped at 320dp: $lineBounds", lineBounds.left >= (-1).dp)
         assertTrue("diary_energy_line collapsed at 320dp: $lineBounds", lineBounds.bottom > lineBounds.top)
 
+        val expectedDynamicBudget = RuntimeEnvironment.getApplication()
+            .getString(R.string.tracker_energy_diary_dynamic_budget, "2600", "2000", "600")
         composeRule.onNodeWithTag("diary_energy_primary_text", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
-            .assertTextContains("Dynamic budget: 2600 kcal")
+            .assertTextContains(expectedDynamicBudget)
     }
 }

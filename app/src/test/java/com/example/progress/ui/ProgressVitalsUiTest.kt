@@ -3,6 +3,8 @@ package com.example.progress.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.settings.data.ThemeMode
 import com.example.settings.data.VitalsTempUnit
 import com.example.ui.theme.WorkoutFitnessTheme
@@ -32,6 +35,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -67,7 +71,12 @@ class ProgressVitalsUiTest {
         var openedSettings = false
         composeRule.setContent {
             WorkoutFitnessTheme(themeMode = ThemeMode.DARK) {
-                Box(modifier = Modifier.width(360.dp).height(640.dp)) {
+                Box(
+                    modifier = Modifier
+                        .width(360.dp)
+                        .height(640.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
                     ProgressVitalsCard(
                         vitalsState = ProgressVitalsUiState.NeedsPermission(
                             selectedEpochDay = 20_650L,
@@ -82,8 +91,12 @@ class ProgressVitalsUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("progress_vitals_no_permission_text").assertIsDisplayed()
-        composeRule.onNodeWithTag("progress_vitals_open_settings_button").performClick()
+        composeRule.onNodeWithTag("progress_vitals_no_permission_text", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_vitals_open_settings_button", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
         assertTrue(openedSettings)
     }
 
@@ -125,7 +138,12 @@ class ProgressVitalsUiTest {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2.0f)) {
                 WorkoutFitnessTheme(themeMode = ThemeMode.DARK) {
-                    Box(modifier = Modifier.width(320.dp).height(900.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .width(320.dp)
+                            .height(900.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
                         ProgressVitalsCard(
                             vitalsState = state,
                             onPreviousDay = {},
@@ -138,12 +156,17 @@ class ProgressVitalsUiTest {
             }
         }
         composeRule.waitForIdle()
-        val prevBounds = composeRule.onNodeWithTag("progress_vitals_prev_day_button")
+        val prevBounds = composeRule.onNodeWithTag("progress_vitals_prev_day_button", useUnmergedTree = true)
+            .performScrollTo()
             .getUnclippedBoundsInRoot()
         assertTrue((prevBounds.bottom - prevBounds.top) >= 48.dp)
         assertTrue((prevBounds.right - prevBounds.left) >= 48.dp)
-        composeRule.onNodeWithTag("progress_vitals_sleep_bar").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("progress_vitals_footnote").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_vitals_sleep_bar", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_vitals_footnote", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -160,7 +183,12 @@ class ProgressVitalsUiTest {
 
         composeRule.setContent {
             WorkoutFitnessTheme(themeMode = ThemeMode.DARK) {
-                Box(modifier = Modifier.width(360.dp).height(700.dp)) {
+                Box(
+                    modifier = Modifier
+                        .width(360.dp)
+                        .height(700.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
                     ProgressVitalsCard(
                         vitalsState = state,
                         onPreviousDay = {},
@@ -172,10 +200,28 @@ class ProgressVitalsUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("progress_vitals_hr_section").assertIsDisplayed()
-        composeRule.onNodeWithTag("progress_vitals_not_shared_text").assertIsDisplayed()
-        composeRule.onNodeWithText("Not shared: Sleep, HRV").assertIsDisplayed()
-        composeRule.onNodeWithTag("progress_vitals_some_failed_text").assertIsDisplayed()
-        composeRule.onNodeWithTag("progress_vitals_retry_button").assertIsDisplayed()
+        val context = RuntimeEnvironment.getApplication()
+        val expectedNotShared = context.getString(
+            R.string.vitals_progress_not_shared,
+            listOf(
+                context.getString(R.string.vitals_metric_sleep),
+                context.getString(R.string.vitals_metric_hrv)
+            ).joinToString(", ")
+        )
+        composeRule.onNodeWithTag("progress_vitals_hr_section", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_vitals_not_shared_text", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(expectedNotShared, useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_vitals_some_failed_text", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_vitals_retry_button", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 }

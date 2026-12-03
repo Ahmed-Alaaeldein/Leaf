@@ -1,6 +1,12 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 23C-TEST — Fix 3 Robolectric layout test assertions
+Fixed (test-only, zero production changes)
+- `DayReportEnergyLayoutTest`: replaced hardcoded energy strings in `switchOnShowsPrimaryText` and `portrait320dpScale2WrapsWithoutClipping` with `RuntimeEnvironment.getApplication().getString(...)` against `R.string.tracker_energy_diary_extra_room` and `R.string.tracker_energy_diary_dynamic_budget`
+- `ProgressVitalsUiTest`: added `useUnmergedTree = true` to every in-card finder, added `verticalScroll(rememberScrollState())` on test containers so `performScrollTo()` works before visibility checks, and resolved `R.string.vitals_progress_not_shared` via resources
+- `WorkoutPrBadgeLayoutTest.prBadgePresentOnRecordBreakingSet`: replaced `.assertTextEquals("PR")` on merged `Surface` node `set_pr_badge_2` with resource-derived `ContentDescription` checks (`R.string.workout_pr_accessibility_desc`, `R.string.workout_pr_type_heaviest`) and unmerged text check (`R.string.workout_pr_badge_label`)
+
 ## Phase 23B — Sleep & vitals card on Progress screen
 Added
 - Pure presentation & accessibility mapper `VitalsPresentation.kt`: `MAX_VITALS_LOOKBACK_DAYS = 30`, `MAX_DISPLAYED_RAW_READINGS = 3`, canonical-to-display conversions (°C/°F, mg/dL/mmol/L), static verified package-name lookup (`Google Fit`, `Samsung Health`, `Fitbit`, `Garmin Connect`, `Oura`, `Withings`, `Mi Fitness`, `Zepp`, `Health Connect`, raw-package fallback), `multipleSources` indicator, `distributeSleepSegmentWidths` zero/NaN/min-width/320dp-safe geometry, and subtraction of `failedMetrics` from `missingMetrics`
