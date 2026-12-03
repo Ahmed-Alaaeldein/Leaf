@@ -268,15 +268,15 @@ class DiaryEnergyLayoutTest {
 
     private fun assertEnergyLineFits(widthDp: Dp, heightDp: Dp = 640.dp) {
         try {
-            composeRule.onNodeWithTag("diary_energy_line").performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithTag("diary_energy_line", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         } catch (e: AssertionError) {
-            val bounds = try { composeRule.onNodeWithTag("diary_energy_line").getUnclippedBoundsInRoot() } catch (_: Exception) { null }
+            val bounds = try { composeRule.onNodeWithTag("diary_energy_line", useUnmergedTree = true).getUnclippedBoundsInRoot() } catch (_: Exception) { null }
             throw AssertionError(
                 "diary_energy_line not displayed at width=$widthDp height=$heightDp. Bounds: $bounds. Original: ${e.message}",
                 e
             )
         }
-        val bounds = composeRule.onNodeWithTag("diary_energy_line").performScrollTo().getUnclippedBoundsInRoot()
+        val bounds = composeRule.onNodeWithTag("diary_energy_line", useUnmergedTree = true).performScrollTo().getUnclippedBoundsInRoot()
         assertTrue("diary_energy_line right clipped at $widthDp: $bounds", bounds.right <= widthDp + 1.dp)
         assertTrue("diary_energy_line left clipped at $widthDp: $bounds", bounds.left >= (-1).dp)
         assertTrue("diary_energy_line collapsed at $widthDp: $bounds", bounds.bottom > bounds.top)
@@ -293,7 +293,7 @@ class DiaryEnergyLayoutTest {
             mode = TrackerEnergyMode.EXTRA_ROOM,
             trackerResult = TrackerEnergyResult.Disabled
         )
-        composeRule.onNodeWithTag("diary_energy_line").assertDoesNotExist()
+        composeRule.onNodeWithTag("diary_energy_line", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
@@ -308,12 +308,12 @@ class DiaryEnergyLayoutTest {
             trackerResult = TrackerEnergyResult.Value(300.0, fixedInstant)
         )
         assertEnergyLineFits(320.dp, 640.dp)
-        composeRule.onNodeWithTag("diary_energy_primary_text")
+        composeRule.onNodeWithTag("diary_energy_primary_text", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("Tracker: +300 kcal extra room")
         assertFalse(
-            composeRule.onNodeWithTag("diary_energy_primary_text").fetchSemanticsNode()
+            composeRule.onNodeWithTag("diary_energy_primary_text", useUnmergedTree = true).fetchSemanticsNode()
                 .config.toString().contains("Left:")
         )
     }
@@ -331,11 +331,11 @@ class DiaryEnergyLayoutTest {
             consumedKcal = 2150.0
         )
         assertEnergyLineFits(320.dp, 640.dp)
-        composeRule.onNodeWithTag("calorie_ring_remaining_text")
+        composeRule.onNodeWithTag("calorie_ring_remaining_text", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("150 kcal left")
-        composeRule.onNodeWithTag("calorie_ring_over_budget_text").assertDoesNotExist()
+        composeRule.onNodeWithTag("calorie_ring_over_budget_text", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
@@ -352,10 +352,10 @@ class DiaryEnergyLayoutTest {
             derivedFromProfile = true
         )
         assertEnergyLineFits(320.dp, 640.dp)
-        composeRule.onNodeWithTag("diary_energy_subline")
+        composeRule.onNodeWithTag("diary_energy_subline", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
-        val subBounds = composeRule.onNodeWithTag("diary_energy_subline").getUnclippedBoundsInRoot()
+        val subBounds = composeRule.onNodeWithTag("diary_energy_subline", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue("subline right clipped: $subBounds", subBounds.right <= 321.dp)
     }
 
@@ -371,7 +371,7 @@ class DiaryEnergyLayoutTest {
             trackerResult = TrackerEnergyResult.Value(400.0, fixedInstant)
         )
         assertEnergyLineFits(320.dp, 640.dp)
-        composeRule.onNodeWithTag("diary_energy_primary_text")
+        composeRule.onNodeWithTag("diary_energy_primary_text", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("Budget: 2400 kcal = base 2000 + tracker 400")
@@ -403,7 +403,7 @@ class DiaryEnergyLayoutTest {
             trackerResult = TrackerEnergyResult.NoPermission
         )
         assertEnergyLineFits(320.dp, 640.dp)
-        composeRule.onNodeWithTag("diary_energy_primary_text")
+        composeRule.onNodeWithTag("diary_energy_primary_text", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("Settings > Health Connect", substring = true)
@@ -421,7 +421,7 @@ class DiaryEnergyLayoutTest {
             trackerResult = TrackerEnergyResult.Error
         )
         assertEnergyLineFits(320.dp, 640.dp)
-        composeRule.onNodeWithTag("diary_energy_primary_text")
+        composeRule.onNodeWithTag("diary_energy_primary_text", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("Could not read tracker data")

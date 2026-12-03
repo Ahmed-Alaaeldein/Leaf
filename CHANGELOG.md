@@ -1,6 +1,10 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 20B-2A-TEST2 — Fix `DiaryEnergyLayoutTest` (unmerged tree)
+Fixed
+- Updated all `onNodeWithTag` finders inside `diary_summary_card` in `DiaryEnergyLayoutTest` to use `useUnmergedTree = true` because `diary_summary_card` is a `.clickable` container that merges semantics tree descendants.
+
 ## Phase 20B-2A-TEST — Fix `DiaryEnergyLayoutTest`
 Fixed
 - Added `performScrollTo()` before `assertIsDisplayed()` in `assertEnergyLineFits` and annotated all 8 `DiaryEnergyLayoutTest` test methods with matching Robolectric `@Config(qualifiers = ...)` (`w320dp-h640dp` / `w640dp-h320dp`)
