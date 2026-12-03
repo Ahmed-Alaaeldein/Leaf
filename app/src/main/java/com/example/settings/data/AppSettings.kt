@@ -34,6 +34,11 @@ enum class MuscleMappingMode {
     DETAILED
 }
 
+enum class TrackerEnergyMode {
+    EXTRA_ROOM,
+    DYNAMIC_BUDGET
+}
+
 
 data class ProfileSettings(
     val sex: Sex = Sex.MALE,
@@ -119,6 +124,14 @@ interface AppSettings {
     val restTimerVibrate: StateFlow<Boolean>
         get() = MutableStateFlow(true)
     fun setRestTimerVibrate(enabled: Boolean) {}
+
+    val trackerEnergyEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setTrackerEnergyEnabled(enabled: Boolean) {}
+
+    val trackerEnergyMode: StateFlow<TrackerEnergyMode>
+        get() = MutableStateFlow(TrackerEnergyMode.EXTRA_ROOM)
+    fun setTrackerEnergyMode(mode: TrackerEnergyMode) {}
 
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
@@ -285,6 +298,33 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putBoolean(KEY_REST_TIMER_VIBRATE, enabled).apply()
     }
 
+    private val _trackerEnergyEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_TRACKER_ENERGY_ENABLED, false)
+    )
+    override val trackerEnergyEnabled: StateFlow<Boolean> = _trackerEnergyEnabled.asStateFlow()
+
+    override fun setTrackerEnergyEnabled(enabled: Boolean) {
+        _trackerEnergyEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_TRACKER_ENERGY_ENABLED, enabled).apply()
+    }
+
+    private val initialTrackerEnergyMode: TrackerEnergyMode = run {
+        val saved = prefs.getString(KEY_TRACKER_ENERGY_MODE, TrackerEnergyMode.EXTRA_ROOM.name)
+        try {
+            TrackerEnergyMode.valueOf(saved ?: TrackerEnergyMode.EXTRA_ROOM.name)
+        } catch (_: Exception) {
+            TrackerEnergyMode.EXTRA_ROOM
+        }
+    }
+    private val _trackerEnergyMode = MutableStateFlow(initialTrackerEnergyMode)
+    override val trackerEnergyMode: StateFlow<TrackerEnergyMode> = _trackerEnergyMode.asStateFlow()
+
+    override fun setTrackerEnergyMode(mode: TrackerEnergyMode) {
+        if (_trackerEnergyMode.value == mode) return
+        _trackerEnergyMode.value = mode
+        prefs.edit().putString(KEY_TRACKER_ENERGY_MODE, mode.name).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -419,6 +459,8 @@ class DefaultAppSettings internal constructor(
         private const val KEY_REST_TIMER_AUTO_START = "rest_timer_auto_start"
         private const val KEY_REST_TIMER_DEFAULT_SECONDS = "rest_timer_default_seconds"
         private const val KEY_REST_TIMER_VIBRATE = "rest_timer_vibrate"
+        private const val KEY_TRACKER_ENERGY_ENABLED = "tracker_energy_enabled"
+        private const val KEY_TRACKER_ENERGY_MODE = "tracker_energy_mode"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

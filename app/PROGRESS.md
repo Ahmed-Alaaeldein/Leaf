@@ -1,0 +1,3 @@
+- [x] Add useUnmergedTree = true to all finders in DiaryEnergyLayoutTest
+- [x] Verify grep output for in-card finders in DiaryEnergyLayoutTest and other UI tests
+- [x] Compile debug unit tests successfully

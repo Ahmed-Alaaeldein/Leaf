@@ -84,4 +84,20 @@ class RealHealthConnectGateway(
             readTimestamp = clock.instant()
         )
     }
+
+    override suspend fun readActiveCaloriesKcal(
+        startTime: Instant,
+        endTime: Instant
+    ): Double? = withContext(ioDispatcher) {
+        if (!endTime.isAfter(startTime)) {
+            return@withContext null
+        }
+        val client = HealthConnectClient.getOrCreate(context)
+        val request = AggregateRequest(
+            metrics = setOf(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL),
+            timeRangeFilter = TimeRangeFilter.between(startTime, endTime)
+        )
+        val result = client.aggregate(request)
+        result[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+    }
 }

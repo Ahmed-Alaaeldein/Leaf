@@ -1385,4 +1385,36 @@
     <string name="rest_timer_setting_increase">Increase rest duration by 15 seconds</string>
     <string name="rest_timer_setting_vibrate">Vibrate when finished</string>
     <string name="rest_timer_setting_vibrate_desc">Vibrate once when rest ends while open</string>
+
+    <!-- Phase 21A: App Icon Switcher -->
+    <string name="app_icon_section_title">App icon</string>
+    <string name="app_icon_flat_flex">Flat flex</string>
+    <string name="app_icon_sculpted_flex">Sculpted flex</string>
+    <string name="app_icon_hint">Changes the launcher icon shown on your home screen and app drawer. Existing home-screen shortcuts may need to be re-added.</string>
+    <string name="app_icon_state_selected">Selected</string>
+    <string name="app_icon_state_not_selected">Not selected</string>
+    <string name="app_icon_error_switch">Could not change app icon on this device.</string>
+
+    <!-- Phase 20B: Tracker Activity Energy Balance -->
+    <string name="tracker_energy_section_title">Tracker activity</string>
+    <string name="tracker_energy_setting_enable">Use tracker active calories</string>
+    <string name="tracker_energy_explanation">Adds the active calories from your tracker to your daily energy. Needs Health Connect permission.</string>
+    <string name="tracker_energy_open_health_connect">Open Health Connect</string>
+
+    <!-- Phase 20B-2A: Tracker Energy Mode & Diary Line -->
+    <string name="tracker_energy_mode_label">Energy mode</string>
+    <string name="tracker_energy_mode_extra_room">Extra room</string>
+    <string name="tracker_energy_mode_extra_room_desc">Keeps your daily target fixed and adds any extra tracker activity as bonus room.</string>
+    <string name="tracker_energy_mode_dynamic_budget">Dynamic budget</string>
+    <string name="tracker_energy_mode_dynamic_budget_desc">Adjusts today\u2019s calorie budget continuously from resting energy plus tracker activity.</string>
+    <string name="tracker_energy_state_disabled_selected">Selected, disabled while tracker activity is off</string>
+    <string name="tracker_energy_state_disabled_not_selected">Not selected, disabled while tracker activity is off</string>
+    <string name="tracker_energy_accuracy_note" formatted="false">Tracker calorie estimates can be far off (one study of 7 wrist-worn trackers found average errors of about 27% to 93%). Use them as a rough guide. If you set a custom calorie target, Extra room mode adds tracker calories only above any activity already baked in.</string>
+    <string name="tracker_energy_diary_extra_room">Tracker: +%1$s kcal extra room</string>
+    <string name="tracker_energy_diary_already_in_target">%1$s active - %2$s already in your target</string>
+    <string name="tracker_energy_diary_dynamic_budget">Budget: %1$s kcal = base %2$s + tracker %3$s</string>
+    <string name="tracker_energy_diary_no_permission">Tracker calories need Health Connect permission (Settings &gt; Health Connect)</string>
+    <string name="tracker_energy_diary_unavailable">Health Connect is not available on this device</string>
+    <string name="tracker_energy_diary_no_data">No tracker data for this day</string>
+    <string name="tracker_energy_diary_error">Could not read tracker data</string>
 </resources>

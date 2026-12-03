@@ -1,6 +1,60 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 20B-2A-TEST2 — Fix `DiaryEnergyLayoutTest` (unmerged tree)
+Fixed
+- Updated all `onNodeWithTag` finders inside `diary_summary_card` in `DiaryEnergyLayoutTest` to use `useUnmergedTree = true` because `diary_summary_card` is a `.clickable` container that merges semantics tree descendants.
+
+## Phase 20B-2A-TEST — Fix `DiaryEnergyLayoutTest`
+Fixed
+- Added `performScrollTo()` before `assertIsDisplayed()` in `assertEnergyLineFits` and annotated all 8 `DiaryEnergyLayoutTest` test methods with matching Robolectric `@Config(qualifiers = ...)` (`w320dp-h640dp` / `w640dp-h320dp`)
+- Added detailed diagnostic try/catch wrapper on `diary_energy_line` visibility assertion capturing unclipped bounds in root for debugging
+
+## Phase 20B-2A-FIX — Derived target rule for Diary energy
+Fixed
+- `buildDiaryEnergy` now treats a target as derived only when `profileSaved && abs(configuredTargetKcal - calculateDailyTarget(profile).dailyTargetKcal) < 1.0`; derived targets subtract `activityKcal` and base Dynamic Budget on `calculateDailyTarget(profileForTrackerBaseline(profile)).dailyTargetKcal` (falling back to `(configured - alreadyInTarget).coerceAtLeast(0)` if null/non-finite), whereas custom targets and unsaved profiles set `alreadyInTargetKcal = 0.0` and `baseDynamicBudgetKcal = configuredTargetKcal`
+Added
+- Pure-JVM tests covering custom vs derived targets, exact `1.0` kcal boundary, `ActivityLevel.CUSTOM`, `profileSaved = false` matching computed target, baseline recomputation parity, NaN tracker fallback, and ViewModel custom-target/mode-switch behavior (`DiaryEnergyBuilderTest`, `DiaryViewModelEnergyTest`)
+
+## Phase 20B-2A — Energy balance, part 2a
+Added
+- `TrackerEnergyMode` (`EXTRA_ROOM` default, `DYNAMIC_BUDGET`) in `AppSettings`, `SettingsViewModel`, and `BackupPreferenceRegistry` (`tracker_energy_mode`, `STRING`)
+- Settings "Tracker activity" mode radio group (`Extra room` / `Dynamic budget`, visible & disabled with explicit state descriptions when switch OFF) plus accuracy and custom-target disclaimer note
+- Pure `DiaryEnergy.kt` (`DiaryEnergyStatus`, `DiaryEnergyUi`, `buildDiaryEnergy(...)`) and `CalorieRingCanvas` pure `ringBudgetState(...)` + additive `extraRoomKcal` parameter
+- `DiaryViewModel` tracker collector, `onScreenResumed()`, additive `DiaryUiState` energy & ring fields (`AppViewModelProvider` wired), and `DiaryEnergyLine` in stacked and side-by-side Diary layouts
+Fixed
+- `DefaultTrackerEnergyRepository` now records day-window completeness (`complete = (windowEnd == nextDayStart)`) so incomplete-day entries re-fetch after 60 s across midnight instead of inheriting 10-minute past-day TTL
+- `CalorieRingCanvas` uses `targetCalories + extraRoomKcal` for over-budget status/color and left/over center text while keeping arc proportion against `targetCalories`
+Notes
+- Day Report energy lines: part 2b pending
+- Tests needing Android Studio run: `DiaryEnergyLayoutTest`, `TrackerSettingsUiTest`
+
+## Phase 20B — Energy balance, part 1
+Added
+- Gateway aggregate method `HealthConnectGateway.readActiveCaloriesKcal(startTime, endTime)` implemented in `RealHealthConnectGateway` over `[startTime, endTime)` for `ACTIVE_CALORIES_TOTAL`
+- Setting `tracker_energy_enabled` (default `false`) in `AppSettings` and `SettingsViewModel`, registered as included `BOOLEAN` in `BackupPreferenceRegistry`
+- `TrackerEnergyRepository` (`DefaultTrackerEnergyRepository`) with `Disabled`/`Unavailable`/`NoPermission`/`NoData`/`Value`/`Error` states, DST-safe day windows from injected `Clock` & `ZoneId`, `Mutex`-protected cache (60 s today, 10 min past days, `forceRefresh` bypass; only `Value`/`NoData` cached)
+- Pure domain functions in `EnergyBalance.kt`: `computeDayEnergy`, `profileForTrackerBaseline`, `needsNoActivityBaseline`
+- Settings "Tracker activity" card placed directly below the Data / Export card (adjacent to Health Connect), with switch, explanation, and "Open Health Connect" button
+Notes
+- No Diary UI yet; part 2 pending
+- Tests needing Android Studio run: `TrackerSettingsUiTest`
+
+## Phase 21A — App icon switcher
+Added
+- App icon switcher card in Settings with 2 selectable adaptive icon packs: **Flat flex** (`#000000`, default) and **Sculpted flex** (`#0D1117`)
+- Data-driven `LauncherIconOption`, `LAUNCHER_ICON_OPTIONS`, `LauncherIconManager`, `NoOpLauncherIconManager`, `DefaultLauncherIconManager`, and pure-Kotlin `resolveCurrentLauncherIcon`
+- Circular vector foreground-over-background icon previews, `Role.RadioButton` `selectableGroup` tiles with selection badge, wrapping labels, and error feedback on switch failure
+Changed
+- `AndroidManifest.xml` moved `MAIN`/`LAUNCHER` intent-filter off `.MainActivity` onto `.MainActivityAliasA` (`enabled="true"`, `@mipmap/ic_launcher_a`) and `.MainActivityAliasB` (`enabled="false"`, `@mipmap/ic_launcher_b`)
+- Moved Play Store 512px PNGs into `docs/app_icons/` (`pack_a_playstore_512.png`, `pack_b_playstore_512.png`) and deleted obsolete default `ic_launcher` assets and `app/src/main/res/icon_packs/`
+Technical
+- Added `ic_launcher_colors.xml`, `ic_launcher_a_foreground`/`monochrome`, `ic_launcher_b_foreground`/`monochrome`, `mipmap-anydpi-v26/ic_launcher_{a,b}{,_round}.xml`
+- Icon choice is stored strictly in Android component enabled states (`PackageManager.setComponentEnabledSetting(..., DONT_KILL_APP)` resolving alias names against namespace `com.example`); no preferences or backup schema keys were added
+- User note: After installing, a home-screen shortcut created from the old icon may stop working; remove it and add the app again.
+- Fixed: LauncherIconManifestTest compared all aliases instead of launcher aliases
+- Tests needing Android Studio run: `LauncherIconSettingsUiTest`, `LauncherIconManifestTest`
+
 ## Phase 20A — Rest timer
 Added
 - In-app rest timer on Workout with auto-start when logging sets, manual header timer button, bottom bar (`m:ss`, `-15`, `+15`, `Skip`), and `Rest over` / `Dismiss` state

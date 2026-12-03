@@ -22,7 +22,8 @@ object AppViewModelProvider {
             val app = workoutFitnessApplication()
             SettingsViewModel(
                 appSettings = app.container.appSettings,
-                lastBackupTimestampMs = app.container.backupRestoreRepository.lastBackupTimestampMs
+                lastBackupTimestampMs = app.container.backupRestoreRepository.lastBackupTimestampMs,
+                launcherIconManager = app.container.launcherIconManager
             )
         }
         initializer {
@@ -79,7 +80,8 @@ object AppViewModelProvider {
                     foodsRepository = app.container.foodsRepository,
                     appSettings = app.container.appSettings,
                     referenceValuesRepository = app.container.referenceValuesRepository,
-                    nutrientTargetsRepository = app.container.nutrientTargetsRepository
+                    nutrientTargetsRepository = app.container.nutrientTargetsRepository,
+                    trackerEnergyRepository = app.container.trackerEnergyRepository
                 )
             } finally {
                 Trace.endSection()

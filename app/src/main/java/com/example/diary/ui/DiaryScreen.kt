@@ -53,8 +53,11 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import kotlin.math.roundToInt
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +71,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.diary.data.MealType
@@ -75,8 +81,11 @@ import com.example.diary.domain.CopyDayRequest
 import com.example.diary.domain.CopyMealRequest
 import com.example.diary.ui.components.CalorieRingCanvas
 import com.example.diary.ui.components.EditEntryDialog
+import com.example.energy.domain.DiaryEnergyStatus
+import com.example.energy.domain.DiaryEnergyUi
 import com.example.foods.data.ImportState
 import com.example.foods.domain.ServingCalculator
+import com.example.settings.data.TrackerEnergyMode
 import com.example.ui.theme.CardBorderWidth
 import com.example.ui.theme.CardElevation
 import com.example.ui.theme.CardShape
@@ -200,6 +209,19 @@ fun DiaryScreen(
                     }
                 }
             }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.onScreenResumed()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -660,11 +682,20 @@ fun DiaryScreen(
                             ) {
                                 CalorieRingCanvas(
                                     consumedCalories = uiState.totalCalories,
-                                    targetCalories = uiState.calorieTarget,
+                                    targetCalories = uiState.ringCalorieTarget,
                                     proteinG = uiState.totalProtein,
                                     carbsG = uiState.totalCarbs,
-                                    fatG = uiState.totalFat
+                                    fatG = uiState.totalFat,
+                                    extraRoomKcal = uiState.ringExtraRoomKcal
                                 )
+
+                                if (uiState.energy != null && uiState.energy?.status != DiaryEnergyStatus.OFF) {
+                                    Spacer(modifier = Modifier.height(Spacing8))
+                                    DiaryEnergyLine(
+                                        energy = uiState.energy,
+                                        centered = true
+                                    )
+                                }
 
                                 Spacer(modifier = Modifier.height(Spacing16))
 
@@ -697,44 +728,55 @@ fun DiaryScreen(
                             }
                         } else {
                             // Side-by-side layout: ring on left, macro blocks on right
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                CalorieRingCanvas(
-                                    consumedCalories = uiState.totalCalories,
-                                    targetCalories = uiState.calorieTarget,
-                                    proteinG = uiState.totalProtein,
-                                    carbsG = uiState.totalCarbs,
-                                    fatG = uiState.totalFat
-                                )
-
-                                Spacer(modifier = Modifier.width(Spacing16))
-
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(Spacing12),
-                                    modifier = Modifier.weight(1f)
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    MacroBlockItem(
-                                        label = stringResource(R.string.label_protein),
-                                        currentG = uiState.totalProtein,
-                                        targetG = uiState.proteinTarget,
-                                        color = LocalMacroColors.current.protein,
-                                        testTag = "protein_progress"
+                                    CalorieRingCanvas(
+                                        consumedCalories = uiState.totalCalories,
+                                        targetCalories = uiState.ringCalorieTarget,
+                                        proteinG = uiState.totalProtein,
+                                        carbsG = uiState.totalCarbs,
+                                        fatG = uiState.totalFat,
+                                        extraRoomKcal = uiState.ringExtraRoomKcal
                                     )
-                                    MacroBlockItem(
-                                        label = stringResource(R.string.label_carbs),
-                                        currentG = uiState.totalCarbs,
-                                        targetG = uiState.carbsTarget,
-                                        color = LocalMacroColors.current.carbs,
-                                        testTag = "carbs_progress"
-                                    )
-                                    MacroBlockItem(
-                                        label = stringResource(R.string.label_fat),
-                                        currentG = uiState.totalFat,
-                                        targetG = uiState.fatTarget,
-                                        color = LocalMacroColors.current.fat,
-                                        testTag = "fat_progress"
+
+                                    Spacer(modifier = Modifier.width(Spacing16))
+
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(Spacing12),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        MacroBlockItem(
+                                            label = stringResource(R.string.label_protein),
+                                            currentG = uiState.totalProtein,
+                                            targetG = uiState.proteinTarget,
+                                            color = LocalMacroColors.current.protein,
+                                            testTag = "protein_progress"
+                                        )
+                                        MacroBlockItem(
+                                            label = stringResource(R.string.label_carbs),
+                                            currentG = uiState.totalCarbs,
+                                            targetG = uiState.carbsTarget,
+                                            color = LocalMacroColors.current.carbs,
+                                            testTag = "carbs_progress"
+                                        )
+                                        MacroBlockItem(
+                                            label = stringResource(R.string.label_fat),
+                                            currentG = uiState.totalFat,
+                                            targetG = uiState.fatTarget,
+                                            color = LocalMacroColors.current.fat,
+                                            testTag = "fat_progress"
+                                        )
+                                    }
+                                }
+
+                                if (uiState.energy != null && uiState.energy?.status != DiaryEnergyStatus.OFF) {
+                                    Spacer(modifier = Modifier.height(Spacing8))
+                                    DiaryEnergyLine(
+                                        energy = uiState.energy,
+                                        centered = false
                                     )
                                 }
                             }
@@ -1031,6 +1073,80 @@ private fun MacroBlockItem(
                         )
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun DiaryEnergyLine(
+    energy: DiaryEnergyUi?,
+    modifier: Modifier = Modifier,
+    centered: Boolean = false
+) {
+    if (energy == null || energy.status == DiaryEnergyStatus.OFF) return
+
+    val align = if (centered) TextAlign.Center else TextAlign.Start
+    val horizontalAlign = if (centered) Alignment.CenterHorizontally else Alignment.Start
+
+    val primaryText = when (energy.status) {
+        DiaryEnergyStatus.OFF -> return
+        DiaryEnergyStatus.ACTIVE -> when (energy.mode) {
+            TrackerEnergyMode.EXTRA_ROOM -> stringResource(
+                R.string.tracker_energy_diary_extra_room,
+                String.format(Locale.US, "%.0f", energy.extraRoomKcal)
+            )
+            TrackerEnergyMode.DYNAMIC_BUDGET -> stringResource(
+                R.string.tracker_energy_diary_dynamic_budget,
+                String.format(Locale.US, "%.0f", energy.dynamicBudgetKcal),
+                String.format(Locale.US, "%.0f", energy.baseDynamicBudgetKcal),
+                String.format(Locale.US, "%.0f", energy.trackerActiveKcal)
+            )
+        }
+        DiaryEnergyStatus.NO_PERMISSION -> stringResource(R.string.tracker_energy_diary_no_permission)
+        DiaryEnergyStatus.UNAVAILABLE -> stringResource(R.string.tracker_energy_diary_unavailable)
+        DiaryEnergyStatus.NO_DATA -> stringResource(R.string.tracker_energy_diary_no_data)
+        DiaryEnergyStatus.ERROR -> stringResource(R.string.tracker_energy_diary_error)
+    }
+
+    val showAlreadyInTargetSubline =
+        energy.status == DiaryEnergyStatus.ACTIVE &&
+            energy.mode == TrackerEnergyMode.EXTRA_ROOM &&
+            energy.alreadyInTargetKcal.roundToInt() > 0
+
+    Column(
+        horizontalAlignment = horizontalAlign,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("diary_energy_line")
+    ) {
+        Text(
+            text = primaryText,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = align,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("diary_energy_primary_text")
+        )
+        if (showAlreadyInTargetSubline) {
+            Spacer(modifier = Modifier.height(Spacing4))
+            Text(
+                text = stringResource(
+                    R.string.tracker_energy_diary_already_in_target,
+                    String.format(Locale.US, "%.0f", energy.trackerActiveKcal),
+                    String.format(Locale.US, "%.0f", energy.alreadyInTargetKcal)
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = align,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("diary_energy_subline")
+            )
         }
     }
 }

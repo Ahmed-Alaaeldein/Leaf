@@ -1,5 +1,6 @@
-# Phase 20A-TEST Progress
-
-- [x] Split RestTimerBarLayoutTest setContent loops into 8 single-mount tests
-- [x] Fix F2 real testTag/scroll overlap check and F3 header timer MinTouchTarget(48.dp)
-- [x] Update CHANGELOG.md and compileDebugUnitTestKotlin
+# Phase 20B-2A-FIX Progress
+- [x] Update buildDiaryEnergy derived-target rule & KDoc in DiaryEnergy.kt
+- [x] Add new tests & update 2 derived-fixture tests in DiaryEnergyBuilderTest.kt
+- [x] Add 2 new tests & update 2 derived-fixture tests in DiaryViewModelEnergyTest.kt
+- [x] Update DiaryEnergyLayoutTest.kt derived fixture & prepend CHANGELOG.md 20B-2A-FIX
+- [x] Compile main/tests & run pure-JVM test suite once

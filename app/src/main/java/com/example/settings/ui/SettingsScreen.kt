@@ -1,9 +1,14 @@
 package com.example.settings.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,9 +24,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,17 +40,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +65,7 @@ import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ThemeMode
+import com.example.settings.data.TrackerEnergyMode
 import com.example.settings.domain.ActivityLevel
 import com.example.settings.domain.BmrFormula
 import com.example.settings.domain.HeightUnit
@@ -59,6 +73,7 @@ import com.example.settings.domain.Sex
 import com.example.settings.domain.UnitConverters
 import com.example.settings.domain.WeightGoal
 import com.example.settings.domain.WeightUnit
+import com.example.settings.icon.LauncherIconOption
 import com.example.ui.theme.CardBorderWidth
 import com.example.ui.theme.CardElevation
 import com.example.ui.theme.CardShape
@@ -97,6 +112,11 @@ fun SettingsScreen(
     val restTimerDefaultSeconds by viewModel.restTimerDefaultSeconds.collectAsStateWithLifecycle()
     val restTimerVibrate by viewModel.restTimerVibrate.collectAsStateWithLifecycle()
     val lastBackupTimestampMs by viewModel.lastBackupTimestampMs.collectAsStateWithLifecycle()
+    val selectedIconId by viewModel.selectedIconId.collectAsStateWithLifecycle()
+    val iconSwitchErrorRes by viewModel.iconSwitchErrorRes.collectAsStateWithLifecycle()
+    val launcherIconOptions = viewModel.launcherIconOptions
+    val trackerEnergyEnabled by viewModel.trackerEnergyEnabled.collectAsStateWithLifecycle()
+    val trackerEnergyMode by viewModel.trackerEnergyMode.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -186,6 +206,16 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // SECTION 1B: App Icon
+            AppIconCard(
+                options = launcherIconOptions,
+                selectedIconId = selectedIconId,
+                errorRes = iconSwitchErrorRes,
+                onSelectOption = viewModel::selectLauncherIcon
+            )
 
             Spacer(modifier = Modifier.height(Spacing16))
 
@@ -856,6 +886,17 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(Spacing16))
 
+            // SECTION: Tracker activity (directly adjacent to Health Connect in Data / Export)
+            TrackerActivityCard(
+                enabled = trackerEnergyEnabled,
+                mode = trackerEnergyMode,
+                onToggle = viewModel::setTrackerEnergyEnabled,
+                onModeSelected = viewModel::setTrackerEnergyMode,
+                onOpenHealthConnect = onNavigateToHealthConnect
+            )
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
             // SECTION 6: About
             Card(
                 shape = CardShape,
@@ -1033,5 +1074,354 @@ private fun MuscleMappingOptionRow(
                 unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AppIconCard(
+    options: List<LauncherIconOption>,
+    selectedIconId: String,
+    errorRes: Int?,
+    onSelectOption: (LauncherIconOption) -> Unit
+) {
+    Card(
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_app_icon_card")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing16)
+        ) {
+            Text(
+                text = stringResource(R.string.app_icon_section_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(Spacing12))
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing12),
+                verticalArrangement = Arrangement.spacedBy(Spacing12),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectableGroup()
+            ) {
+                for (option in options) {
+                    LauncherIconTile(
+                        option = option,
+                        selected = option.id == selectedIconId,
+                        onClick = { onSelectOption(option) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing12))
+
+            Text(
+                text = stringResource(R.string.app_icon_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("settings_app_icon_hint")
+            )
+
+            if (errorRes != null) {
+                Spacer(modifier = Modifier.height(Spacing8))
+                Text(
+                    text = stringResource(errorRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("settings_app_icon_error")
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LauncherIconTile(
+    option: LauncherIconOption,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val label = stringResource(option.labelRes)
+    val stateDesc = if (selected) {
+        stringResource(R.string.app_icon_state_selected)
+    } else {
+        stringResource(R.string.app_icon_state_not_selected)
+    }
+    Surface(
+        shape = CardShape,
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+        },
+        border = BorderStroke(
+            width = if (selected) 2.dp else CardBorderWidth,
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outline
+            }
+        ),
+        modifier = Modifier
+            .widthIn(min = 120.dp, max = 160.dp)
+            .defaultMinSize(minHeight = MinTouchTarget)
+            .semantics(mergeDescendants = true) {
+                stateDescription = stateDesc
+            }
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.RadioButton
+            )
+            .testTag("settings_app_icon_option_${option.id}")
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = Spacing12, vertical = Spacing12)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(72.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(colorResource(option.previewBackgroundColorRes))
+                ) {
+                    Image(
+                        painter = painterResource(option.previewForegroundRes),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                if (selected) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(24.dp)
+                            .testTag("settings_app_icon_badge_${option.id}")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier
+                                .padding(4.dp)
+                                .fillMaxSize()
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing8))
+
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 3
+            )
+        }
+    }
+}
+
+@Composable
+private fun TrackerActivityCard(
+    enabled: Boolean,
+    mode: TrackerEnergyMode,
+    onToggle: (Boolean) -> Unit,
+    onModeSelected: (TrackerEnergyMode) -> Unit,
+    onOpenHealthConnect: () -> Unit
+) {
+    Card(
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_tracker_activity_card")
+    ) {
+        Column(modifier = Modifier.padding(Spacing16)) {
+            Text(
+                text = stringResource(R.string.tracker_energy_section_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(Spacing8))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing12),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MinTouchTarget)
+                    .clickable { onToggle(!enabled) }
+                    .padding(vertical = Spacing4)
+                    .testTag("settings_tracker_activity_row")
+            ) {
+                Text(
+                    text = stringResource(R.string.tracker_energy_setting_enable),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = onToggle,
+                    colors = appSwitchColors(),
+                    thumbContent = appSwitchThumbContent(enabled),
+                    modifier = Modifier.testTag("settings_tracker_activity_switch")
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Spacing4))
+
+            Text(
+                text = stringResource(R.string.tracker_energy_explanation),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("settings_tracker_activity_desc")
+            )
+
+            Spacer(modifier = Modifier.height(Spacing12))
+
+            Text(
+                text = stringResource(R.string.tracker_energy_mode_label),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(Spacing4))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectableGroup()
+                    .testTag("settings_tracker_energy_mode_group")
+            ) {
+                TrackerEnergyModeRow(
+                    title = stringResource(R.string.tracker_energy_mode_extra_room),
+                    description = stringResource(R.string.tracker_energy_mode_extra_room_desc),
+                    selected = mode == TrackerEnergyMode.EXTRA_ROOM,
+                    enabled = enabled,
+                    onClick = { onModeSelected(TrackerEnergyMode.EXTRA_ROOM) },
+                    testTag = "settings_tracker_mode_extra_room"
+                )
+                Spacer(modifier = Modifier.height(Spacing4))
+                TrackerEnergyModeRow(
+                    title = stringResource(R.string.tracker_energy_mode_dynamic_budget),
+                    description = stringResource(R.string.tracker_energy_mode_dynamic_budget_desc),
+                    selected = mode == TrackerEnergyMode.DYNAMIC_BUDGET,
+                    enabled = enabled,
+                    onClick = { onModeSelected(TrackerEnergyMode.DYNAMIC_BUDGET) },
+                    testTag = "settings_tracker_mode_dynamic_budget"
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Spacing8))
+
+            Text(
+                text = stringResource(R.string.tracker_energy_accuracy_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_tracker_accuracy_note")
+            )
+
+            Spacer(modifier = Modifier.height(Spacing4))
+
+            TextButton(
+                onClick = onOpenHealthConnect,
+                contentPadding = PaddingValues(horizontal = Spacing8, vertical = Spacing4),
+                modifier = Modifier
+                    .heightIn(min = MinTouchTarget)
+                    .testTag("settings_tracker_activity_open_hc_button")
+            ) {
+                Text(
+                    text = stringResource(R.string.tracker_energy_open_health_connect),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackerEnergyModeRow(
+    title: String,
+    description: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    testTag: String
+) {
+    val stateLabel = when {
+        !enabled && selected -> stringResource(R.string.tracker_energy_state_disabled_selected)
+        !enabled -> stringResource(R.string.tracker_energy_state_disabled_not_selected)
+        selected -> stringResource(R.string.app_icon_state_selected)
+        else -> stringResource(R.string.app_icon_state_not_selected)
+    }
+    val textAlpha = if (enabled) 1f else 0.38f
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MinTouchTarget)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick
+            )
+            .semantics { stateDescription = stateLabel }
+            .padding(vertical = Spacing4)
+            .testTag(testTag)
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            enabled = enabled,
+            colors = RadioButtonDefaults.colors(
+                selectedColor = MaterialTheme.colorScheme.primary,
+                unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                disabledSelectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                disabledUnselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            )
+        )
+        Spacer(modifier = Modifier.width(Spacing8))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = textAlpha)
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = textAlpha)
+            )
+        }
     }
 }

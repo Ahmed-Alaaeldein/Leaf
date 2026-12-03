@@ -51,6 +51,10 @@ interface AppContainer {
     val bundledRecipeImporter: com.example.recipes.bundled.data.BundledImporter
     val restTimerController: com.example.workoutlog.timer.RestTimerController
         get() = com.example.workoutlog.timer.DefaultRestTimerController(appSettings = appSettings)
+    val launcherIconManager: com.example.settings.icon.LauncherIconManager
+        get() = com.example.settings.icon.NoOpLauncherIconManager
+    val trackerEnergyRepository: com.example.energy.data.TrackerEnergyRepository
+        get() = com.example.energy.data.NoOpTrackerEnergyRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -225,6 +229,17 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             appSettings = appSettings,
             timeSource = com.example.workoutlog.timer.SystemTimeSource,
             vibrator = com.example.workoutlog.timer.AndroidRestTimerVibrator(context)
+        )
+    }
+
+    override val launcherIconManager: com.example.settings.icon.LauncherIconManager by lazy {
+        com.example.settings.icon.DefaultLauncherIconManager(context = context)
+    }
+
+    override val trackerEnergyRepository: com.example.energy.data.TrackerEnergyRepository by lazy {
+        com.example.energy.data.DefaultTrackerEnergyRepository(
+            appSettings = appSettings,
+            healthConnectGateway = healthConnectGateway
         )
     }
 }

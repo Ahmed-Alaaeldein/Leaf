@@ -76,6 +76,41 @@ fun calculateOuterCalorieArc(
     )
 }
 
+data class RingBudgetState(
+    val isOverBudget: Boolean,
+    val signedRemainingKcal: Double
+)
+
+/**
+ * Pure function deciding over-budget status and signed remaining calories against
+ * `targetCalories + safeExtra` (treating non-finite or non-positive extra room as 0.0).
+ *
+ * When `extraRoomKcal == 0.0`, matches [calculateOuterCalorieArc]'s over-budget rule identically.
+ */
+fun ringBudgetState(
+    consumedCalories: Double,
+    targetCalories: Double,
+    extraRoomKcal: Double = 0.0
+): RingBudgetState {
+    val safeExtra = if (extraRoomKcal.isFinite() && extraRoomKcal > 0.0) extraRoomKcal else 0.0
+    if (targetCalories <= 0.0 || consumedCalories <= 0.0) {
+        val remaining = if (targetCalories > 0.0) {
+            maxOf(0.0, targetCalories + safeExtra - consumedCalories)
+        } else {
+            0.0
+        }
+        return RingBudgetState(
+            isOverBudget = false,
+            signedRemainingKcal = remaining
+        )
+    }
+    val effectiveBudget = targetCalories + safeExtra
+    return RingBudgetState(
+        isOverBudget = consumedCalories > effectiveBudget,
+        signedRemainingKcal = effectiveBudget - consumedCalories
+    )
+}
+
 /**
  * Pure function computing the inner macro composition ring covering the full circle (360 degrees).
  *
@@ -278,7 +313,8 @@ fun CalorieRingCanvas(
     fatG: Double = 0.0,
     modifier: Modifier = Modifier,
     size: Dp = 152.dp,
-    trackColor: Color = LocalMacroColors.current.calorieTrack
+    trackColor: Color = LocalMacroColors.current.calorieTrack,
+    extraRoomKcal: Double = 0.0
 ) {
     val macroColors = LocalMacroColors.current
     val primaryColor = MaterialTheme.colorScheme.primary
@@ -288,13 +324,17 @@ fun CalorieRingCanvas(
         calculateOuterCalorieArc(consumedCalories, targetCalories)
     }
 
+    val budgetState = remember(consumedCalories, targetCalories, extraRoomKcal) {
+        ringBudgetState(consumedCalories, targetCalories, extraRoomKcal)
+    }
+
     val innerSegments = remember(proteinG, carbsG, fatG) {
         calculateMacroCompositionSegments(proteinG, carbsG, fatG)
     }
 
-    val isOverBudget = outerArc.isOverBudget
-    val overBudgetCpu = if (isOverBudget) consumedCalories - targetCalories else 0.0
-    val remainingKcal = if (!isOverBudget) maxOf(0.0, targetCalories - consumedCalories) else 0.0
+    val isOverBudget = budgetState.isOverBudget
+    val overBudgetCpu = if (isOverBudget) maxOf(0.0, -budgetState.signedRemainingKcal) else 0.0
+    val remainingKcal = if (!isOverBudget) maxOf(0.0, budgetState.signedRemainingKcal) else 0.0
 
     // Accessibility description
     val pKcal = maxOf(0.0, proteinG * 4.0)
@@ -343,7 +383,7 @@ fun CalorieRingCanvas(
 
             // 2. Draw outer calorie progress arc
             if (outerArc.sweepAngle > 0f) {
-                val outerColor = if (outerArc.isOverBudget) errorColor else primaryColor
+                val outerColor = if (isOverBudget) errorColor else primaryColor
                 drawArc(
                     color = outerColor,
                     startAngle = -90f,
