@@ -55,6 +55,8 @@ interface AppContainer {
         get() = com.example.settings.icon.NoOpLauncherIconManager
     val trackerEnergyRepository: com.example.energy.data.TrackerEnergyRepository
         get() = com.example.energy.data.NoOpTrackerEnergyRepository
+    val vitalsRepository: com.example.vitals.data.VitalsRepository
+        get() = com.example.vitals.data.NoOpVitalsRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -238,6 +240,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val trackerEnergyRepository: com.example.energy.data.TrackerEnergyRepository by lazy {
         com.example.energy.data.DefaultTrackerEnergyRepository(
+            appSettings = appSettings,
+            healthConnectGateway = healthConnectGateway
+        )
+    }
+
+    override val vitalsRepository: com.example.vitals.data.VitalsRepository by lazy {
+        com.example.vitals.data.DefaultVitalsRepository(
             appSettings = appSettings,
             healthConnectGateway = healthConnectGateway
         )

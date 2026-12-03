@@ -57,6 +57,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -77,6 +79,7 @@ import com.example.workoutlog.domain.LastTimeData
 import com.example.workoutlog.domain.formatWeightDisplay
 import com.example.workoutlog.timer.RestTimerUiSnapshot
 import com.example.workoutlog.timer.rememberRestTimerResumedState
+import com.example.workouts.domain.PersonalRecordType
 import com.example.workouts.domain.toDisplayExerciseName
 import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
@@ -860,6 +863,7 @@ private fun ExerciseBlockCard(
                     displayIndex = index + 1,
                     weightUnit = weightUnit,
                     showDuration = block.showDuration,
+                    prTypes = block.prBadges[set.id].orEmpty(),
                     onUpdate = onUpdateSet,
                     onDelete = { onDeleteSet(set.id) }
                 )
@@ -963,6 +967,7 @@ private fun SetRowView(
     displayIndex: Int,
     weightUnit: WeightUnit,
     showDuration: Boolean,
+    prTypes: Set<PersonalRecordType> = emptySet(),
     onUpdate: (Long, String?, String?, String?, Double?, Boolean) -> Boolean,
     onDelete: () -> Unit
 ) {
@@ -978,78 +983,127 @@ private fun SetRowView(
 
     var isWeightTouched by remember(set.id) { mutableStateOf(false) }
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = Spacing4)
-    ) {
-        Text(
-            text = stringResource(R.string.label_set_row_number, displayIndex),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.width(36.dp)
-        )
-
-        // Weight Input
-        OutlinedTextField(
-            value = weightStr,
-            onValueChange = {
-                weightStr = it
-                isWeightTouched = true
-                onUpdate(set.id, it, repsStr, durationStr, set.weightKg, true)
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .weight(1f)
-                .testTag("set_weight_${set.id}")
-        )
+                .fillMaxWidth()
+                .padding(vertical = Spacing4)
+        ) {
+            Text(
+                text = stringResource(R.string.label_set_row_number, displayIndex),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.width(36.dp)
+            )
 
-        Spacer(modifier = Modifier.width(Spacing8))
-
-        // Reps Input
-        OutlinedTextField(
-            value = repsStr,
-            onValueChange = {
-                repsStr = it
-                onUpdate(set.id, weightStr, it, durationStr, set.weightKg, isWeightTouched)
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier
-                .weight(1f)
-                .testTag("set_reps_${set.id}")
-        )
-
-        if (showDuration) {
-            Spacer(modifier = Modifier.width(Spacing8))
+            // Weight Input
             OutlinedTextField(
-                value = durationStr,
+                value = weightStr,
                 onValueChange = {
-                    durationStr = it
-                    onUpdate(set.id, weightStr, repsStr, it, set.weightKg, isWeightTouched)
+                    weightStr = it
+                    isWeightTouched = true
+                    onUpdate(set.id, it, repsStr, durationStr, set.weightKg, true)
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("set_weight_${set.id}")
+            )
+
+            Spacer(modifier = Modifier.width(Spacing8))
+
+            // Reps Input
+            OutlinedTextField(
+                value = repsStr,
+                onValueChange = {
+                    repsStr = it
+                    onUpdate(set.id, weightStr, it, durationStr, set.weightKg, isWeightTouched)
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier
                     .weight(1f)
-                    .testTag("set_duration_${set.id}")
+                    .testTag("set_reps_${set.id}")
             )
+
+            if (showDuration) {
+                Spacer(modifier = Modifier.width(Spacing8))
+                OutlinedTextField(
+                    value = durationStr,
+                    onValueChange = {
+                        durationStr = it
+                        onUpdate(set.id, weightStr, repsStr, it, set.weightKg, isWeightTouched)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("set_duration_${set.id}")
+                )
+            }
+
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier
+                    .size(36.dp)
+                    .testTag("delete_set_${set.id}")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.content_desc_delete_set),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+            }
         }
 
-        IconButton(
-            onClick = onDelete,
-            modifier = Modifier
-                .size(36.dp)
-                .testTag("delete_set_${set.id}")
-        ) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(R.string.content_desc_delete_set),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
+        if (prTypes.isNotEmpty()) {
+            Row(
+                horizontalArrangement = Arrangement.Start,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = Spacing4)
+            ) {
+                PersonalRecordBadge(
+                    prTypes = prTypes,
+                    modifier = Modifier.testTag("set_pr_badge_${set.id}")
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun PersonalRecordBadge(
+    prTypes: Set<PersonalRecordType>,
+    modifier: Modifier = Modifier
+) {
+    val typeLabels = listOfNotNull(
+        if (PersonalRecordType.HEAVIEST_WEIGHT in prTypes) stringResource(R.string.workout_pr_type_heaviest) else null,
+        if (PersonalRecordType.ESTIMATED_1RM in prTypes) stringResource(R.string.workout_pr_type_e1rm) else null,
+        if (PersonalRecordType.BEST_VOLUME in prTypes) stringResource(R.string.workout_pr_type_volume) else null,
+        if (PersonalRecordType.MOST_REPS_BODYWEIGHT in prTypes) stringResource(R.string.workout_pr_type_bodyweight_reps) else null
+    )
+    val accessibilityDesc = stringResource(
+        R.string.workout_pr_accessibility_desc,
+        typeLabels.joinToString(", ")
+    )
+
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        modifier = modifier.semantics(mergeDescendants = true) {
+            contentDescription = accessibilityDesc
+        }
+    ) {
+        Text(
+            text = stringResource(R.string.workout_pr_badge_label),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = Spacing8, vertical = 2.dp)
+        )
     }
 }

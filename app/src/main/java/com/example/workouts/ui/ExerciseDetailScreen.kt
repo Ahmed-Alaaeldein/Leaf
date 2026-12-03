@@ -368,6 +368,17 @@ private fun DetailContent(
                         )
                     }
 
+                    val chartData = state.progressChart
+                    val chartScale = state.progressChartScale
+                    if (chartData != null && chartScale != null && chartData.points.size >= 2) {
+                        Spacer(modifier = Modifier.height(Spacing16))
+                        ExerciseProgressChartCard(
+                            chartData = chartData,
+                            chartScale = chartScale,
+                            weightUnit = state.weightUnit
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(Spacing24))
 
                     ExerciseInstructionsSection(state = state)
@@ -434,6 +445,17 @@ private fun DetailContent(
                     Spacer(modifier = Modifier.height(Spacing16))
                     ExerciseRecordsCard(
                         records = state.personalRecords,
+                        weightUnit = state.weightUnit
+                    )
+                }
+
+                val chartData = state.progressChart
+                val chartScale = state.progressChartScale
+                if (chartData != null && chartScale != null && chartData.points.size >= 2) {
+                    Spacer(modifier = Modifier.height(Spacing16))
+                    ExerciseProgressChartCard(
+                        chartData = chartData,
+                        chartScale = chartScale,
                         weightUnit = state.weightUnit
                     )
                 }

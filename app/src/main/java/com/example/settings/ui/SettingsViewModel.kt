@@ -1,7 +1,12 @@
 package com.example.settings.ui
 
+import android.content.Intent
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.R
+import com.example.healthconnect.domain.HealthConnectAvailability
+import com.example.healthconnect.domain.HealthConnectGateway
 import com.example.settings.data.AppSettings
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ProfileSettings
@@ -13,14 +18,25 @@ import com.example.settings.icon.LauncherIconManager
 import com.example.settings.icon.LauncherIconOption
 import com.example.settings.icon.NoOpLauncherIconManager
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+enum class VitalsPermissionBannerState {
+    NONE,
+    NEEDS_GRANT,
+    DENIED_OPEN_SETTINGS,
+    UNAVAILABLE,
+    UPDATE_REQUIRED
+}
 
 class SettingsViewModel(
     private val appSettings: AppSettings,
     val lastBackupTimestampMs: StateFlow<Long> = MutableStateFlow(0L),
-    private val launcherIconManager: LauncherIconManager = NoOpLauncherIconManager
+    private val launcherIconManager: LauncherIconManager = NoOpLauncherIconManager,
+    private val healthConnectGateway: HealthConnectGateway? = null
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> = appSettings.themeMode
@@ -34,6 +50,7 @@ class SettingsViewModel(
     val restTimerVibrate: StateFlow<Boolean> = appSettings.restTimerVibrate
     val trackerEnergyEnabled: StateFlow<Boolean> = appSettings.trackerEnergyEnabled
     val trackerEnergyMode: StateFlow<TrackerEnergyMode> = appSettings.trackerEnergyMode
+    val vitalsDataEnabled: StateFlow<Boolean> = appSettings.vitalsDataEnabled
 
     val launcherIconOptions: List<LauncherIconOption> = launcherIconManager.options
 
@@ -42,6 +59,22 @@ class SettingsViewModel(
 
     private val _iconSwitchErrorRes = MutableStateFlow<Int?>(null)
     val iconSwitchErrorRes: StateFlow<Int?> = _iconSwitchErrorRes.asStateFlow()
+
+    private val _vitalsPermissionBannerState = MutableStateFlow(VitalsPermissionBannerState.NONE)
+    val vitalsPermissionBannerState: StateFlow<VitalsPermissionBannerState> =
+        _vitalsPermissionBannerState.asStateFlow()
+
+    private var preRequestGrantedVitals: Set<String> = emptySet()
+    private var deniedWithoutNewGrant = false
+    private var vitalsCheckJob: Job? = null
+
+    fun vitalsPermissions(): Set<String> = healthConnectGateway?.vitalsPermissions() ?: emptySet()
+
+    fun createHealthConnectPermissionContract(): ActivityResultContract<Set<String>, Set<String>>? =
+        healthConnectGateway?.createPermissionRequestContract()
+
+    fun createHealthConnectSettingsIntent(): Intent? =
+        healthConnectGateway?.createHealthConnectSettingsIntent()
 
     fun selectLauncherIcon(option: LauncherIconOption) {
         _iconSwitchErrorRes.value = null
@@ -91,6 +124,169 @@ class SettingsViewModel(
     fun setTrackerEnergyMode(mode: TrackerEnergyMode) {
         appSettings.setTrackerEnergyMode(mode)
     }
+
+    fun setVitalsDataEnabled(enabled: Boolean) {
+        appSettings.setVitalsDataEnabled(enabled)
+        if (!enabled) {
+            vitalsCheckJob?.cancel()
+            deniedWithoutNewGrant = false
+            _vitalsPermissionBannerState.value = VitalsPermissionBannerState.NONE
+        } else {
+            onSettingsResumed()
+        }
+    }
+
+    fun onVitalsSwitchToggled(
+        enabled: Boolean,
+        onLaunchPermissions: (Set<String>) -> Unit
+    ) {
+        appSettings.setVitalsDataEnabled(enabled)
+        if (!enabled) {
+            vitalsCheckJob?.cancel()
+            deniedWithoutNewGrant = false
+            _vitalsPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            return
+        }
+        val gateway = healthConnectGateway ?: return
+        vitalsCheckJob?.cancel()
+        vitalsCheckJob = viewModelScope.launch {
+            val availability = readAvailabilitySafe(gateway) ?: return@launch
+            when (availability) {
+                HealthConnectAvailability.UNAVAILABLE -> {
+                    _vitalsPermissionBannerState.value = VitalsPermissionBannerState.UNAVAILABLE
+                    return@launch
+                }
+                HealthConnectAvailability.UPDATE_REQUIRED -> {
+                    _vitalsPermissionBannerState.value = VitalsPermissionBannerState.UPDATE_REQUIRED
+                    return@launch
+                }
+                HealthConnectAvailability.AVAILABLE -> Unit
+            }
+            val granted = readGrantedPermissionsSafe(gateway) ?: emptySet()
+            val vitalsPerms = gateway.vitalsPermissions()
+            val grantedVitals = granted.intersect(vitalsPerms)
+            preRequestGrantedVitals = grantedVitals
+            if (vitalsPerms.isNotEmpty() && grantedVitals.containsAll(vitalsPerms)) {
+                deniedWithoutNewGrant = false
+                _vitalsPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            } else if (grantedVitals.isEmpty() && !deniedWithoutNewGrant) {
+                onLaunchPermissions(vitalsPerms)
+            } else if (deniedWithoutNewGrant) {
+                _vitalsPermissionBannerState.value = VitalsPermissionBannerState.DENIED_OPEN_SETTINGS
+            } else {
+                _vitalsPermissionBannerState.value = VitalsPermissionBannerState.NEEDS_GRANT
+            }
+        }
+    }
+
+    fun onGrantVitalsPermissionsClick(onLaunchPermissions: (Set<String>) -> Unit) {
+        val gateway = healthConnectGateway ?: return
+        vitalsCheckJob?.cancel()
+        vitalsCheckJob = viewModelScope.launch {
+            val availability = readAvailabilitySafe(gateway) ?: return@launch
+            when (availability) {
+                HealthConnectAvailability.UNAVAILABLE -> {
+                    _vitalsPermissionBannerState.value = VitalsPermissionBannerState.UNAVAILABLE
+                    return@launch
+                }
+                HealthConnectAvailability.UPDATE_REQUIRED -> {
+                    _vitalsPermissionBannerState.value = VitalsPermissionBannerState.UPDATE_REQUIRED
+                    return@launch
+                }
+                HealthConnectAvailability.AVAILABLE -> Unit
+            }
+            val granted = readGrantedPermissionsSafe(gateway) ?: emptySet()
+            val vitalsPerms = gateway.vitalsPermissions()
+            val grantedVitals = granted.intersect(vitalsPerms)
+            preRequestGrantedVitals = grantedVitals
+            if (vitalsPerms.isNotEmpty() && grantedVitals.containsAll(vitalsPerms)) {
+                deniedWithoutNewGrant = false
+                _vitalsPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            } else {
+                onLaunchPermissions(vitalsPerms)
+            }
+        }
+    }
+
+    fun onVitalsPermissionsResult(returnedGranted: Set<String>) {
+        val vitalsPerms = vitalsPermissions()
+        val newGranted = returnedGranted.intersect(vitalsPerms)
+        val addedNewGrant = (newGranted - preRequestGrantedVitals).isNotEmpty()
+        preRequestGrantedVitals = newGranted
+        _vitalsPermissionBannerState.value = when {
+            vitalsPerms.isNotEmpty() && newGranted.containsAll(vitalsPerms) -> {
+                deniedWithoutNewGrant = false
+                VitalsPermissionBannerState.NONE
+            }
+            !addedNewGrant -> {
+                deniedWithoutNewGrant = true
+                VitalsPermissionBannerState.DENIED_OPEN_SETTINGS
+            }
+            else -> {
+                deniedWithoutNewGrant = false
+                VitalsPermissionBannerState.NEEDS_GRANT
+            }
+        }
+    }
+
+    fun onSettingsResumed() {
+        if (!appSettings.vitalsDataEnabled.value) return
+        val gateway = healthConnectGateway ?: return
+        vitalsCheckJob?.cancel()
+        vitalsCheckJob = viewModelScope.launch {
+            refreshVitalsPermissionStatusInternal(gateway)
+        }
+    }
+
+    private suspend fun refreshVitalsPermissionStatusInternal(gateway: HealthConnectGateway) {
+        val availability = readAvailabilitySafe(gateway) ?: return
+        when (availability) {
+            HealthConnectAvailability.UNAVAILABLE -> {
+                _vitalsPermissionBannerState.value = VitalsPermissionBannerState.UNAVAILABLE
+                return
+            }
+            HealthConnectAvailability.UPDATE_REQUIRED -> {
+                _vitalsPermissionBannerState.value = VitalsPermissionBannerState.UPDATE_REQUIRED
+                return
+            }
+            HealthConnectAvailability.AVAILABLE -> Unit
+        }
+        val granted = readGrantedPermissionsSafe(gateway) ?: return
+        val vitalsPerms = gateway.vitalsPermissions()
+        val grantedVitals = granted.intersect(vitalsPerms)
+        val gainedSinceLast = (grantedVitals - preRequestGrantedVitals).isNotEmpty()
+        preRequestGrantedVitals = grantedVitals
+        _vitalsPermissionBannerState.value = when {
+            vitalsPerms.isNotEmpty() && grantedVitals.containsAll(vitalsPerms) -> {
+                deniedWithoutNewGrant = false
+                VitalsPermissionBannerState.NONE
+            }
+            deniedWithoutNewGrant && !gainedSinceLast ->
+                VitalsPermissionBannerState.DENIED_OPEN_SETTINGS
+            else -> {
+                deniedWithoutNewGrant = false
+                VitalsPermissionBannerState.NEEDS_GRANT
+            }
+        }
+    }
+
+    private suspend fun readAvailabilitySafe(gateway: HealthConnectGateway): HealthConnectAvailability? =
+        try {
+            gateway.getAvailability()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
+    private suspend fun readGrantedPermissionsSafe(gateway: HealthConnectGateway): Set<String>? =
+        try {
+            gateway.getGrantedPermissions()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 
     fun setWeightUnit(unit: WeightUnit) {
         val current = profileSettings.value

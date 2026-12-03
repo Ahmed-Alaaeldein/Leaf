@@ -23,7 +23,8 @@ object AppViewModelProvider {
             SettingsViewModel(
                 appSettings = app.container.appSettings,
                 lastBackupTimestampMs = app.container.backupRestoreRepository.lastBackupTimestampMs,
-                launcherIconManager = app.container.launcherIconManager
+                launcherIconManager = app.container.launcherIconManager,
+                healthConnectGateway = app.container.healthConnectGateway
             )
         }
         initializer {

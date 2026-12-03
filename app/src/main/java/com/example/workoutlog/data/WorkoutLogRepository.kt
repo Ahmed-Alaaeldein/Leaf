@@ -4,6 +4,7 @@ import com.example.workouts.domain.LoggedSet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 
 data class PreviousSessionSummary(
     val session: WorkoutSessionEntity,
@@ -50,7 +51,7 @@ interface WorkoutLogRepository {
     ): List<WorkoutSessionWithExercises> = emptyList()
     suspend fun getEarliestSessionEpochDay(): Long? = null
     suspend fun getLatestSessionEpochDay(): Long? = null
-    fun observeSetHistoryForExercise(exerciseKey: String): Flow<List<LoggedExerciseSetHistory>> = emptyFlow()
+    fun observeSetHistoryForExercise(exerciseKey: String): Flow<List<LoggedExerciseSetHistory>> = flowOf(emptyList())
 }
 
 fun LoggedExerciseSetHistory.toLoggedSet(): LoggedSet = LoggedSet(

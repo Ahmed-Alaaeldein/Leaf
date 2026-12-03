@@ -36,9 +36,13 @@ import com.example.muscle3d.domain.MuscleInfoProvider
 import com.example.muscle3d.domain.MuscleInfoResult
 import com.example.workouts.data.ExerciseRepository
 import com.example.workouts.domain.ExercisePersonalRecords
+import com.example.workouts.domain.ExerciseProgressChartData
 import com.example.workouts.domain.FigureGender
 import com.example.workouts.domain.MuscleRegion
+import com.example.workouts.domain.ProgressChartScale
 import com.example.workouts.domain.computeExercisePersonalRecords
+import com.example.workouts.domain.computeExerciseProgressChart
+import com.example.workouts.domain.computeProgressChartScale
 import com.example.workouts.domain.regionsOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -98,6 +102,8 @@ sealed interface ExerciseDetailUiState {
         val submuscleMap: SubmuscleMap? = null,
         val tappedMuscleInfo: MuscleInfoEntry? = null,
         val personalRecords: ExercisePersonalRecords = ExercisePersonalRecords(),
+        val progressChart: ExerciseProgressChartData? = null,
+        val progressChartScale: ProgressChartScale? = null,
         val weightUnit: WeightUnit = WeightUnit.KG
     ) : ExerciseDetailUiState {
         val effectivePeeledRegions: Set<MuscleRegion>
@@ -290,31 +296,45 @@ class ExerciseDetailViewModel(
         )
     }
 
+    private data class ExerciseHistoryAnalytics(
+        val records: ExercisePersonalRecords = ExercisePersonalRecords(),
+        val chart: ExerciseProgressChartData? = null,
+        val chartScale: ProgressChartScale? = null
+    )
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val recordsFlow: Flow<ExercisePersonalRecords> =
+    private val historyAnalyticsFlow: Flow<ExerciseHistoryAnalytics> =
         flowOf(decodedKey)
             .flatMapLatest { key ->
                 if (key.isNullOrBlank() || workoutLogRepository == null) {
-                    flowOf(ExercisePersonalRecords())
+                    flowOf(ExerciseHistoryAnalytics())
                 } else {
                     workoutLogRepository.observeSetHistoryForExercise(key)
                         .map { rows ->
-                            computeExercisePersonalRecords(rows.map { it.toLoggedSet() })
+                            val sets = rows.map { it.toLoggedSet() }
+                            val records = computeExercisePersonalRecords(sets)
+                            val chart = computeExerciseProgressChart(sets)
+                            val scale = chart?.let { computeProgressChartScale(it.points) }
+                            ExerciseHistoryAnalytics(
+                                records = records,
+                                chart = chart,
+                                chartScale = scale
+                            )
                         }
                 }
             }
             .flowOn(ioDispatcher)
 
-    private val recordsWithUnitFlow: Flow<Pair<ExercisePersonalRecords, WeightUnit>> =
-        combine(recordsFlow, weightUnitFlow) { records, unit -> records to unit }
+    private val analyticsWithUnitFlow: Flow<Pair<ExerciseHistoryAnalytics, WeightUnit>> =
+        combine(historyAnalyticsFlow, weightUnitFlow) { analytics, unit -> analytics to unit }
 
     val uiState: StateFlow<ExerciseDetailUiState> = combine(
         baseExerciseFlow,
         displayModeFlow,
         _muscle3dBundleState,
         detail3dControlsFlow,
-        recordsWithUnitFlow
-    ) { base, mode, bundleState, controls, recordsWithUnit ->
+        analyticsWithUnitFlow
+    ) { base, mode, bundleState, controls, analyticsWithUnit ->
         when (base) {
             is ExerciseDetailUiState.Success -> {
                 val activeMeshMap = controls.meshMap
@@ -370,8 +390,10 @@ class ExerciseDetailViewModel(
                     },
                     submuscleMap = activeSubMap,
                     tappedMuscleInfo = controls.tappedMuscleInfo,
-                    personalRecords = recordsWithUnit.first,
-                    weightUnit = recordsWithUnit.second
+                    personalRecords = analyticsWithUnit.first.records,
+                    progressChart = analyticsWithUnit.first.chart,
+                    progressChartScale = analyticsWithUnit.first.chartScale,
+                    weightUnit = analyticsWithUnit.second
                 )
             }
             else -> base

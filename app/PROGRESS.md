@@ -1,5 +1,5 @@
-Phase 22A — Personal records (PRs) and estimated 1RM
-- [x] Domain: PersonalRecords.kt (calculateEstimated1Rm, computeExercisePersonalRecords, prDetection)
-- [x] Data: WorkoutLogDao.observeSetHistoryForExercise + WorkoutLogRepository wiring
-- [x] UI/VM: ExerciseDetailViewModel + ExerciseRecordsCard + AppViewModelProvider
-- [x] Tests: PersonalRecordsTest (pure-JVM) & ExerciseRecordsLayoutTest (compile-only)
+Phase 22B — Exercise progress chart + PR badge on logged sets
+- [x] C1 fix: WorkoutLogRepository default flowOf(emptyList()) + WorkoutVm onStart(emptyMap())
+- [x] Domain: prBadgesForExercise (per-type baseline), computeExerciseProgressChart, computeProgressChartScale
+- [x] UI/VM: ExerciseProgressChartCard, ExerciseDetailViewModel, WorkoutViewModel, WorkoutScreen badge row
+- [x] Tests: PersonalRecordsChartTest, PersonalRecordsBadgeTest, PrVmDefaultFlowTest + layout tests (compile-only)

@@ -17,6 +17,7 @@ import com.example.workoutlog.data.WorkoutExerciseWithSets
 import com.example.workoutlog.data.WorkoutLogRepository
 import com.example.workoutlog.data.WorkoutSessionWithExercises
 import com.example.workoutlog.data.WorkoutSetEntity
+import com.example.workoutlog.data.toLoggedSet
 import com.example.workoutlog.domain.ExerciseSummary
 import com.example.workoutlog.domain.LastTimeData
 import com.example.workoutlog.domain.SuggestedSetValues
@@ -29,15 +30,25 @@ import com.example.workoutlog.domain.kgToDisplay
 import com.example.workoutlog.domain.suggestNextSet
 import com.example.workoutlog.domain.validateSetInput
 import com.example.workoutlog.timer.RestTimerController
+import com.example.workouts.domain.PersonalRecordType
+import com.example.workouts.domain.prBadgesForExercise
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -78,7 +89,8 @@ data class ExerciseBlockUiModel(
     val planSets: Int? = null,
     val planReps: Int? = null,
     val planWeightKg: Double? = null,
-    val planDurationSeconds: Int? = null
+    val planDurationSeconds: Int? = null,
+    val prBadges: Map<Long, Set<PersonalRecordType>> = emptyMap()
 )
 
 data class WorkoutUiState(
@@ -127,7 +139,9 @@ private data class WorkoutAuxState(
     val routines: List<RoutineSummary>
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
+private const val PR_BADGE_DEBOUNCE_MS = 150L
+
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class WorkoutViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val workoutLogRepository: WorkoutLogRepository,
@@ -139,7 +153,8 @@ class WorkoutViewModel(
             android.util.Log.e("WorkoutViewModel", msg, t)
         } catch (_: RuntimeException) {
         }
-    }
+    },
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     private val initialEpochDay: Long = run {
@@ -223,11 +238,35 @@ class WorkoutViewModel(
             WorkoutAuxState(durationToggled, prevSessions, dialogs, routines)
         }
 
+        val sessionExerciseKeysFlow = sessionFlow
+            .map { s -> s?.exercises?.map { it.exercise.exerciseKey }?.distinct().orEmpty() }
+            .distinctUntilChanged()
+
+        val prBadgesFlow = sessionExerciseKeysFlow.flatMapLatest { keys ->
+            if (keys.isEmpty()) {
+                flowOf(emptyMap())
+            } else {
+                combine(keys.map { key ->
+                    workoutLogRepository.observeSetHistoryForExercise(key)
+                        .map { rows -> key to rows }
+                }) { pairs -> pairs.toMap() }
+                    .debounce(PR_BADGE_DEBOUNCE_MS)
+                    .map { rawByKey ->
+                        rawByKey.mapValues { (_, rows) ->
+                            prBadgesForExercise(rows.map { it.toLoggedSet() })
+                        }
+                    }
+                    .flowOn(ioDispatcher)
+                    .onStart { emit(emptyMap()) }
+            }
+        }.distinctUntilChanged()
+
         combine(
             sessionFlow,
             profileFlow,
-            auxFlow
-        ) { session, profile, aux ->
+            auxFlow,
+            prBadgesFlow
+        ) { session, profile, aux, prBadgesByExercise ->
             val durationToggled = aux.durationToggled
             val prevSessions = aux.prevSessions
             val dialogs = aux.dialogs
@@ -250,6 +289,7 @@ class WorkoutViewModel(
                 val suggested = suggestNextSet(sets, prev, planValues)
                 val hasDurationSets = sets.any { it.durationSeconds != null }
                 val showDuration = durationToggled.contains(ex.id) || hasDurationSets || ex.planDurationSeconds != null
+                val exBadges = prBadgesByExercise[ex.exerciseKey].orEmpty()
 
                 ExerciseBlockUiModel(
                     exerciseId = ex.id,
@@ -265,7 +305,8 @@ class WorkoutViewModel(
                     planSets = ex.planSets,
                     planReps = ex.planReps,
                     planWeightKg = ex.planWeightKg,
-                    planDurationSeconds = ex.planDurationSeconds
+                    planDurationSeconds = ex.planDurationSeconds,
+                    prBadges = exBadges
                 )
             }
 

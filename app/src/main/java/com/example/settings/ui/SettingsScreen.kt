@@ -42,13 +42,17 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -59,6 +63,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.components.appSwitchColors
@@ -117,6 +124,30 @@ fun SettingsScreen(
     val launcherIconOptions = viewModel.launcherIconOptions
     val trackerEnergyEnabled by viewModel.trackerEnergyEnabled.collectAsStateWithLifecycle()
     val trackerEnergyMode by viewModel.trackerEnergyMode.collectAsStateWithLifecycle()
+    val vitalsDataEnabled by viewModel.vitalsDataEnabled.collectAsStateWithLifecycle()
+    val vitalsPermissionBannerState by viewModel.vitalsPermissionBannerState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val permissionContract = remember(viewModel) { viewModel.createHealthConnectPermissionContract() }
+    val permissionLauncher = if (permissionContract != null) {
+        rememberLauncherForActivityResult(contract = permissionContract) { granted ->
+            viewModel.onVitalsPermissionsResult(granted)
+        }
+    } else {
+        null
+    }
+
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.onSettingsResumed()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -893,6 +924,38 @@ fun SettingsScreen(
                 onToggle = viewModel::setTrackerEnergyEnabled,
                 onModeSelected = viewModel::setTrackerEnergyMode,
                 onOpenHealthConnect = onNavigateToHealthConnect
+            )
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // SECTION: Sleep & vitals
+            VitalsSettingsCard(
+                enabled = vitalsDataEnabled,
+                bannerState = vitalsPermissionBannerState,
+                onToggle = { newEnabled ->
+                    viewModel.onVitalsSwitchToggled(newEnabled) { perms ->
+                        permissionLauncher?.launch(perms)
+                    }
+                },
+                onGrantPermissions = {
+                    viewModel.onGrantVitalsPermissionsClick { perms ->
+                        permissionLauncher?.launch(perms)
+                    }
+                },
+                onOpenHealthConnect = {
+                    val settingsIntent = viewModel.createHealthConnectSettingsIntent()
+                    if (vitalsPermissionBannerState == VitalsPermissionBannerState.DENIED_OPEN_SETTINGS &&
+                        settingsIntent != null
+                    ) {
+                        try {
+                            context.startActivity(settingsIntent)
+                        } catch (_: Exception) {
+                            onNavigateToHealthConnect()
+                        }
+                    } else {
+                        onNavigateToHealthConnect()
+                    }
+                }
             )
 
             Spacer(modifier = Modifier.height(Spacing16))

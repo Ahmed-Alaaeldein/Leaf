@@ -966,7 +966,7 @@
     <string name="health_connect_settings_unavailable">Could not open Health Connect settings on this device.</string>
 
     <string name="health_connect_rationale_title">How this app uses Health Connect</string>
-    <string name="health_connect_rationale_body">This screen reads only two values for the current local day (from 00:00 to now): total steps and active calories burned. Nothing is uploaded, stored, or used to change your nutrition targets.</string>
+    <string name="health_connect_rationale_body">This app only requests read access to the Health Connect types you choose to enable: steps, active calories burned, sleep, heart rate, resting heart rate, heart rate variability (HRV), oxygen saturation, respiratory rate, body temperature, blood pressure, and blood glucose. Nothing is uploaded, stored in the app database or backups, or used for medical advice or to change your nutrition targets.</string>
 
     <string name="health_connect_permission_denied_title">Permission not granted</string>
     <string name="health_connect_permission_denied_missing_label">Missing permissions: %1$s</string>
@@ -989,7 +989,7 @@
     <string name="health_connect_error_body">Health Connect did not return today\'s totals. Please try again in a moment.</string>
 
     <string name="health_connect_privacy_title">On-device read-only access</string>
-    <string name="health_connect_privacy_body">This data is read directly on your phone only when you view or refresh this screen. Nothing is saved or sent to any server, and your calorie or nutrient targets are unchanged. You can revoke access anytime in Health Connect settings.</string>
+    <string name="health_connect_privacy_body">Data is read directly on your phone only when needed for display, with a short in-memory cache. Measurements are never written to Health Connect, saved in the app database or backup, or sent to any server, and your calorie or nutrient targets are unchanged. You can revoke access anytime in Health Connect settings.</string>
 
     <!-- Phase 14E: Tab-Switch Diagnostics -->
     <string name="title_diagnostics">Diagnostics</string>
@@ -1429,4 +1429,30 @@
     <string name="exercise_records_reps_value">%1$d reps</string>
     <string name="exercise_records_rep_singular">%1$d rep</string>
     <string name="exercise_records_empty_value">&#8212;</string>
+
+    <!-- Phase 22B: Exercise Progress Chart & PR Badges -->
+    <string name="exercise_chart_header">%1$s (%2$s)</string>
+    <string name="exercise_chart_unit_reps">reps</string>
+    <string name="exercise_chart_range_summary">Min %1$s &#8226; Max %2$s %3$s</string>
+    <plurals name="exercise_chart_sessions_count">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="exercise_chart_accessibility_summary">%1$s, %2$s, from %3$s to %4$s %5$s, latest %4$s %5$s</string>
+    <string name="workout_pr_badge_label">PR</string>
+    <string name="workout_pr_accessibility_desc">Personal record: %1$s</string>
+    <string name="workout_pr_type_heaviest">heaviest weight</string>
+    <string name="workout_pr_type_e1rm">estimated 1RM</string>
+    <string name="workout_pr_type_volume">best set volume</string>
+    <string name="workout_pr_type_bodyweight_reps">most reps</string>
+
+    <!-- Phase 23A: Sleep & Vitals from Health Connect -->
+    <string name="vitals_section_title">Sleep &amp; vitals</string>
+    <string name="vitals_setting_enable">Show sleep &amp; vitals from Health Connect</string>
+    <string name="vitals_setting_explanation">Reads sleep, heart rate, resting HR, HRV, oxygen saturation, respiratory rate, body temperature, blood pressure, and blood glucose on-device from any connected app or wearable. Measurements are never stored in the database or backup, and never affect your targets.</string>
+    <string name="vitals_action_grant_permissions">Grant permissions</string>
+    <string name="vitals_action_open_health_connect">Open Health Connect</string>
+    <string name="vitals_permission_denied_instruction">Permissions were not granted. If Health Connect stops showing the prompt, open Health Connect settings to enable sleep and vitals access.</string>
+    <string name="vitals_status_unavailable">Health Connect is not available on this device.</string>
+    <string name="vitals_status_update_required">Install or update Health Connect to read sleep and vitals on this phone.</string>
 </resources>

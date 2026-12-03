@@ -1,6 +1,24 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 23A — Vitals and sleep from Health Connect (data layer, permissions & Settings switch)
+Added
+- Manifest read permissions for all 9 Health Connect sleep and vitals types (`READ_SLEEP`, `READ_HEART_RATE`, `READ_RESTING_HEART_RATE`, `READ_HEART_RATE_VARIABILITY`, `READ_OXYGEN_SATURATION`, `READ_RESPIRATORY_RATE`, `READ_BODY_TEMPERATURE`, `READ_BLOOD_PRESSURE`, `READ_BLOOD_GLUCOSE`) and updated `PermissionsRationaleActivity` / `HealthConnectScreen` copy
+- Pure domain module `VitalsDomain.kt`: single-origin-per-metric selection (`sourcePackage` + `multipleSources`, largest asleep total for Sleep with consistent stage/bed/wake times, most recent origin for scalar vitals and HR latest), `MAX_VITALS_SAMPLES_PER_DAY = 5000`, `MAX_RAW_VITALS_READINGS_PER_DAY = 20`, canonical-only units with `celsiusToFahrenheit`/`mgPerDlToMmolPerL` helpers, DST-safe sleep attribution (`LIGHT + DEEP + REM + SLEEPING`; `UNKNOWN` excluded), and defensive plausibility bounds
+- `HealthDayCacheSupport` shared DST-aware local-day window and `60 s / 10 min` TTL freshness helper reused by both `DefaultTrackerEnergyRepository` and new `DefaultVitalsRepository` (zero DB/backup storage for measurements)
+- `RealHealthConnectGateway.readSleepAndVitals` paginated newest-first (`ascendingOrder = false`) with per-type error isolation and `HeartRateRecord` aggregate support
+- Settings **"Sleep & vitals"** card (`VitalsSettingsCard`, `SettingsViewModel`, `vitals_data_enabled` backed up as `Included` in `BackupPreferenceRegistry`) with repeated-denial Open Health Connect flow
+- Pure-JVM tests (`HealthDayWindowTest`, `VitalsDomainTest`, `VitalsRepositoryTest`, `SettingsVitalsVmTest`, updated `MergedManifestPermissionTest`) and compile-only `VitalsSettingsUiTest`
+
+## Phase 22B — Exercise progress chart & PR badge on logged sets
+Added
+- Pure chart & badge functions in `PersonalRecords.kt`: `prBadgesForExercise` ($O(N)$ single-pass with per-type baseline enforcement — first-ever set and first set of a new category receive no PR badge), `computeExerciseProgressChart` (e1RM -> heaviest weight -> bodyweight reps, 30-session cap, skips sessions missing the metric, hidden under 2 points), and `computeProgressChartScale` (safe equal-value & NaN handling)
+- `ExerciseProgressChartCard` (`ExerciseProgressChart.kt`) using `drawWithCache` + `onDrawBehind`, MaterialTheme dynamic colors, formatted user-unit min/max & first/last dates, and TalkBack summary semantics, shown under `ExerciseRecordsCard` on `ExerciseDetailScreen`
+- Active workout PR badges on `WorkoutScreen` rendered in a separate full-width wrapping row below each `SetRowView` input row (leaving input field widths untouched), fed by `WorkoutViewModel` (`ioDispatcher`, `.debounce(150L)`, `.flowOn(ioDispatcher)`, `.onStart { emit(emptyMap()) }`, `.distinctUntilChanged()`)
+- Pure-JVM tests (`PersonalRecordsChartTest`, `PersonalRecordsBadgeTest`, `PrVmDefaultFlowTest`) and Robolectric/Compose layout tests (`ExerciseChartLayoutTest`, `WorkoutPrBadgeLayoutTest`, compile-only)
+Fixed
+- Fixed Phase 22A `WorkoutLogRepository.observeSetHistoryForExercise` default return from `emptyFlow()` to `flowOf(emptyList())` so callers combining on a fake/unimplemented repository still emit
+
 ## Phase 22A — Personal records (PRs) and estimated 1RM
 Added
 - Pure domain module `PersonalRecords.kt` (`LoggedSet`, `PersonalRecordType`, `PersonalRecordEntry`, `ExercisePersonalRecords`, `calculateEstimated1Rm`, `computeExercisePersonalRecords`, and `prDetection` for Phase 22B) with Epley formula (`weight * (1 + reps / 30)` for `weight > 0` and `1 <= reps <= 12`), chronological earliest tie-breaking, weighted vs bodyweight separation, and NaN/negative/zero-rep guards

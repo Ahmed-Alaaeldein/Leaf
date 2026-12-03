@@ -2,14 +2,13 @@ package com.example.energy.data
 
 import com.example.healthconnect.domain.HealthConnectAvailability
 import com.example.healthconnect.domain.HealthConnectGateway
+import com.example.healthconnect.domain.HealthDayCacheSupport
 import com.example.settings.data.AppSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 sealed class TrackerEnergyResult {
@@ -76,28 +75,33 @@ class DefaultTrackerEnergyRepository(
 
         val zone = zoneIdProvider()
         val now = clock.instant()
-        val targetDate = LocalDate.ofEpochDay(epochDay)
-        val dayStart = targetDate.atStartOfDay(zone).toInstant()
-        val nextDayStart = targetDate.plusDays(1).atStartOfDay(zone).toInstant()
-        val windowEnd = if (now.isBefore(nextDayStart)) now else nextDayStart
+        val dayWindow = HealthDayCacheSupport.computeDayWindow(
+            epochDay = epochDay,
+            now = now,
+            zone = zone
+        )
+        val dayStart = dayWindow.dayStart
+        val windowEnd = dayWindow.windowEnd
         if (!windowEnd.isAfter(dayStart)) {
             return TrackerEnergyResult.NoData(readAt = now)
         }
 
-        val isCompleteDay = windowEnd == nextDayStart
-        val todayEpochDay = LocalDate.ofInstant(now, zone).toEpochDay()
+        val isCompleteDay = dayWindow.isCompleteDay
+        val todayEpochDay = dayWindow.todayEpochDay
         if (!forceRefresh) {
             cacheMutex.withLock {
                 val entry = cache[epochDay]
-                if (entry != null) {
-                    val effectiveTtlMillis = if (entry.complete && epochDay < todayEpochDay) {
-                        PAST_DAY_TTL_MILLIS
-                    } else {
-                        TODAY_TTL_MILLIS
-                    }
-                    if (Duration.between(entry.cachedAt, now).toMillis() < effectiveTtlMillis) {
-                        return entry.result
-                    }
+                if (entry != null && HealthDayCacheSupport.isCacheEntryFresh(
+                        cachedAt = entry.cachedAt,
+                        complete = entry.complete,
+                        epochDay = epochDay,
+                        now = now,
+                        todayEpochDay = todayEpochDay,
+                        todayTtlMillis = TODAY_TTL_MILLIS,
+                        pastDayTtlMillis = PAST_DAY_TTL_MILLIS
+                    )
+                ) {
+                    return entry.result
                 }
             }
         }
@@ -128,8 +132,8 @@ class DefaultTrackerEnergyRepository(
     }
 
     companion object {
-        internal const val TODAY_TTL_MILLIS = 60_000L
-        internal const val PAST_DAY_TTL_MILLIS = 10 * 60_000L
+        internal const val TODAY_TTL_MILLIS = HealthDayCacheSupport.TODAY_TTL_MILLIS
+        internal const val PAST_DAY_TTL_MILLIS = HealthDayCacheSupport.PAST_DAY_TTL_MILLIS
         internal const val MAX_PLAUSIBLE_KCAL = 20_000.0
     }
 }

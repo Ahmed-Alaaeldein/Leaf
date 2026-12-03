@@ -7,9 +7,31 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BloodGlucoseRecord
+import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RespiratoryRateRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import com.example.vitals.domain.MAX_VITALS_SAMPLES_PER_DAY
+import com.example.vitals.domain.RawBloodPressureSample
+import com.example.vitals.domain.RawHeartRateAggregate
+import com.example.vitals.domain.RawHeartRateSample
+import com.example.vitals.domain.RawScalarSample
+import com.example.vitals.domain.RawSleepSession
+import com.example.vitals.domain.RawSleepStage
+import com.example.vitals.domain.RawVitalsSnapshot
+import com.example.vitals.domain.SleepStageType
+import com.example.vitals.domain.VitalsMetricType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,6 +49,18 @@ class RealHealthConnectGateway(
 
     override fun activeCaloriesPermission(): String =
         HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class)
+
+    override fun vitalsPermissionsMap(): Map<VitalsMetricType, String> = mapOf(
+        VitalsMetricType.SLEEP to HealthPermission.getReadPermission(SleepSessionRecord::class),
+        VitalsMetricType.HEART_RATE to HealthPermission.getReadPermission(HeartRateRecord::class),
+        VitalsMetricType.RESTING_HEART_RATE to HealthPermission.getReadPermission(RestingHeartRateRecord::class),
+        VitalsMetricType.HRV to HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
+        VitalsMetricType.OXYGEN_SATURATION to HealthPermission.getReadPermission(OxygenSaturationRecord::class),
+        VitalsMetricType.RESPIRATORY_RATE to HealthPermission.getReadPermission(RespiratoryRateRecord::class),
+        VitalsMetricType.BODY_TEMPERATURE to HealthPermission.getReadPermission(BodyTemperatureRecord::class),
+        VitalsMetricType.BLOOD_PRESSURE to HealthPermission.getReadPermission(BloodPressureRecord::class),
+        VitalsMetricType.BLOOD_GLUCOSE to HealthPermission.getReadPermission(BloodGlucoseRecord::class)
+    )
 
     override fun createPermissionRequestContract(): ActivityResultContract<Set<String>, Set<String>> =
         PermissionController.createRequestPermissionResultContract()
@@ -99,5 +133,281 @@ class RealHealthConnectGateway(
         )
         val result = client.aggregate(request)
         result[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+    }
+
+    override suspend fun readSleepAndVitals(
+        dayStart: Instant,
+        windowEnd: Instant,
+        sleepSearchStart: Instant,
+        grantedPermissions: Set<String>
+    ): RawVitalsSnapshot? = withContext(ioDispatcher) {
+        if (!windowEnd.isAfter(dayStart)) {
+            return@withContext RawVitalsSnapshot(grantedMetrics = emptySet())
+        }
+        val permMap = vitalsPermissionsMap()
+        val requestedMetrics = permMap
+            .filterValues { it in grantedPermissions }
+            .keys
+        if (requestedMetrics.isEmpty()) {
+            return@withContext RawVitalsSnapshot(grantedMetrics = emptySet())
+        }
+
+        val client = HealthConnectClient.getOrCreate(context)
+        val dayFilter = TimeRangeFilter.between(dayStart, windowEnd)
+        val sleepFilter = TimeRangeFilter.between(sleepSearchStart, windowEnd)
+        val failedMetrics = mutableSetOf<VitalsMetricType>()
+
+        val sleepSessions = if (VitalsMetricType.SLEEP in requestedMetrics) {
+            runMetricRead(VitalsMetricType.SLEEP, failedMetrics) {
+                readPaginatedNewestFirst<SleepSessionRecord>(client, sleepFilter).records.map { record ->
+                    RawSleepSession(
+                        startTime = record.startTime,
+                        endTime = record.endTime,
+                        sourcePackage = record.metadata.dataOrigin.packageName,
+                        stages = record.stages.map { stage ->
+                            RawSleepStage(
+                                startTime = stage.startTime,
+                                endTime = stage.endTime,
+                                stage = mapSleepStage(stage.stage)
+                            )
+                        }
+                    )
+                }
+            } ?: emptyList()
+        } else emptyList()
+
+        var heartRateAggregate: RawHeartRateAggregate? = null
+        var heartRateTruncated = false
+        val heartRateSamples = if (VitalsMetricType.HEART_RATE in requestedMetrics) {
+            runMetricRead(VitalsMetricType.HEART_RATE, failedMetrics) {
+                heartRateAggregate = try {
+                    val agg = client.aggregate(
+                        AggregateRequest(
+                            metrics = setOf(
+                                HeartRateRecord.BPM_MIN,
+                                HeartRateRecord.BPM_MAX,
+                                HeartRateRecord.BPM_AVG,
+                                HeartRateRecord.MEASUREMENTS_COUNT
+                            ),
+                            timeRangeFilter = dayFilter
+                        )
+                    )
+                    RawHeartRateAggregate(
+                        minBpm = agg[HeartRateRecord.BPM_MIN],
+                        maxBpm = agg[HeartRateRecord.BPM_MAX],
+                        avgBpm = agg[HeartRateRecord.BPM_AVG],
+                        count = agg[HeartRateRecord.MEASUREMENTS_COUNT]
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+                val collected = mutableListOf<RawHeartRateSample>()
+                var token: String? = null
+                do {
+                    val response = client.readRecords(
+                        ReadRecordsRequest(
+                            recordType = HeartRateRecord::class,
+                            timeRangeFilter = dayFilter,
+                            ascendingOrder = false,
+                            pageSize = PAGE_SIZE,
+                            pageToken = token
+                        )
+                    )
+                    for (record in response.records) {
+                        val origin = record.metadata.dataOrigin.packageName
+                        val sortedRecordSamples = record.samples.sortedByDescending { it.time }
+                        for (sample in sortedRecordSamples) {
+                            collected.add(
+                                RawHeartRateSample(
+                                    time = sample.time,
+                                    beatsPerMinute = sample.beatsPerMinute,
+                                    sourcePackage = origin
+                                )
+                            )
+                        }
+                    }
+                    token = response.pageToken
+                    if (collected.size >= MAX_VITALS_SAMPLES_PER_DAY) {
+                        if (token != null || collected.size > MAX_VITALS_SAMPLES_PER_DAY) {
+                            heartRateTruncated = true
+                        }
+                        break
+                    }
+                } while (token != null)
+                collected
+                    .sortedByDescending { it.time }
+                    .take(MAX_VITALS_SAMPLES_PER_DAY)
+            } ?: emptyList()
+        } else emptyList()
+
+        val restingHr = if (VitalsMetricType.RESTING_HEART_RATE in requestedMetrics) {
+            runMetricRead(VitalsMetricType.RESTING_HEART_RATE, failedMetrics) {
+                readPaginatedNewestFirst<RestingHeartRateRecord>(client, dayFilter).records.map {
+                    RawScalarSample(
+                        time = it.time,
+                        value = it.beatsPerMinute.toDouble(),
+                        sourcePackage = it.metadata.dataOrigin.packageName
+                    )
+                }
+            } ?: emptyList()
+        } else emptyList()
+
+        val hrv = if (VitalsMetricType.HRV in requestedMetrics) {
+            runMetricRead(VitalsMetricType.HRV, failedMetrics) {
+                readPaginatedNewestFirst<HeartRateVariabilityRmssdRecord>(client, dayFilter).records.map {
+                    RawScalarSample(
+                        time = it.time,
+                        value = it.heartRateVariabilityMillis,
+                        sourcePackage = it.metadata.dataOrigin.packageName
+                    )
+                }
+            } ?: emptyList()
+        } else emptyList()
+
+        val spo2 = if (VitalsMetricType.OXYGEN_SATURATION in requestedMetrics) {
+            runMetricRead(VitalsMetricType.OXYGEN_SATURATION, failedMetrics) {
+                readPaginatedNewestFirst<OxygenSaturationRecord>(client, dayFilter).records.map {
+                    RawScalarSample(
+                        time = it.time,
+                        value = it.percentage.value,
+                        sourcePackage = it.metadata.dataOrigin.packageName
+                    )
+                }
+            } ?: emptyList()
+        } else emptyList()
+
+        val respRate = if (VitalsMetricType.RESPIRATORY_RATE in requestedMetrics) {
+            runMetricRead(VitalsMetricType.RESPIRATORY_RATE, failedMetrics) {
+                readPaginatedNewestFirst<RespiratoryRateRecord>(client, dayFilter).records.map {
+                    RawScalarSample(
+                        time = it.time,
+                        value = it.rate,
+                        sourcePackage = it.metadata.dataOrigin.packageName
+                    )
+                }
+            } ?: emptyList()
+        } else emptyList()
+
+        val temp = if (VitalsMetricType.BODY_TEMPERATURE in requestedMetrics) {
+            runMetricRead(VitalsMetricType.BODY_TEMPERATURE, failedMetrics) {
+                readPaginatedNewestFirst<BodyTemperatureRecord>(client, dayFilter).records.map {
+                    RawScalarSample(
+                        time = it.time,
+                        value = it.temperature.inCelsius,
+                        sourcePackage = it.metadata.dataOrigin.packageName
+                    )
+                }
+            } ?: emptyList()
+        } else emptyList()
+
+        val bp = if (VitalsMetricType.BLOOD_PRESSURE in requestedMetrics) {
+            runMetricRead(VitalsMetricType.BLOOD_PRESSURE, failedMetrics) {
+                readPaginatedNewestFirst<BloodPressureRecord>(client, dayFilter).records.map {
+                    RawBloodPressureSample(
+                        time = it.time,
+                        systolicMmHg = it.systolic.inMillimetersOfMercury,
+                        diastolicMmHg = it.diastolic.inMillimetersOfMercury,
+                        sourcePackage = it.metadata.dataOrigin.packageName
+                    )
+                }
+            } ?: emptyList()
+        } else emptyList()
+
+        val glucose = if (VitalsMetricType.BLOOD_GLUCOSE in requestedMetrics) {
+            runMetricRead(VitalsMetricType.BLOOD_GLUCOSE, failedMetrics) {
+                readPaginatedNewestFirst<BloodGlucoseRecord>(client, dayFilter).records.map {
+                    RawScalarSample(
+                        time = it.time,
+                        value = it.level.inMilligramsPerDeciliter,
+                        sourcePackage = it.metadata.dataOrigin.packageName
+                    )
+                }
+            } ?: emptyList()
+        } else emptyList()
+
+        RawVitalsSnapshot(
+            grantedMetrics = requestedMetrics - failedMetrics,
+            sleepSessions = sleepSessions,
+            heartRateSamples = heartRateSamples,
+            heartRateAggregate = heartRateAggregate,
+            heartRateSamplesTruncated = heartRateTruncated,
+            restingHeartRateSamples = restingHr,
+            hrvSamples = hrv,
+            oxygenSaturationSamples = spo2,
+            respiratoryRateSamples = respRate,
+            bodyTemperatureCelsiusSamples = temp,
+            bloodPressureSamples = bp,
+            bloodGlucoseMgDlSamples = glucose,
+            failedMetrics = failedMetrics.toSet()
+        )
+    }
+
+    private data class PaginatedResult<T : Record>(
+        val records: List<T>,
+        val truncated: Boolean
+    )
+
+    private suspend inline fun <reified T : Record> readPaginatedNewestFirst(
+        client: HealthConnectClient,
+        filter: TimeRangeFilter
+    ): PaginatedResult<T> {
+        val collected = mutableListOf<T>()
+        var token: String? = null
+        var truncated = false
+        do {
+            val response = client.readRecords(
+                ReadRecordsRequest(
+                    recordType = T::class,
+                    timeRangeFilter = filter,
+                    ascendingOrder = false,
+                    pageSize = PAGE_SIZE,
+                    pageToken = token
+                )
+            )
+            collected.addAll(response.records)
+            token = response.pageToken
+            if (collected.size >= MAX_VITALS_SAMPLES_PER_DAY) {
+                if (token != null || collected.size > MAX_VITALS_SAMPLES_PER_DAY) {
+                    truncated = true
+                }
+                break
+            }
+        } while (token != null)
+        return PaginatedResult(
+            records = collected.take(MAX_VITALS_SAMPLES_PER_DAY),
+            truncated = truncated
+        )
+    }
+
+    private suspend inline fun <T> runMetricRead(
+        metric: VitalsMetricType,
+        failedMetrics: MutableSet<VitalsMetricType>,
+        crossinline block: suspend () -> T
+    ): T? {
+        return try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            failedMetrics.add(metric)
+            null
+        }
+    }
+
+    private fun mapSleepStage(stage: Int): SleepStageType = when (stage) {
+        SleepSessionRecord.STAGE_TYPE_LIGHT -> SleepStageType.LIGHT
+        SleepSessionRecord.STAGE_TYPE_DEEP -> SleepStageType.DEEP
+        SleepSessionRecord.STAGE_TYPE_REM -> SleepStageType.REM
+        SleepSessionRecord.STAGE_TYPE_SLEEPING -> SleepStageType.SLEEPING
+        SleepSessionRecord.STAGE_TYPE_AWAKE -> SleepStageType.AWAKE
+        SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> SleepStageType.AWAKE_IN_BED
+        SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> SleepStageType.OUT_OF_BED
+        else -> SleepStageType.UNKNOWN
+    }
+
+    companion object {
+        private const val PAGE_SIZE = 1000
     }
 }

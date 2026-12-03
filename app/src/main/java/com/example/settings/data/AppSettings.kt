@@ -133,6 +133,10 @@ interface AppSettings {
         get() = MutableStateFlow(TrackerEnergyMode.EXTRA_ROOM)
     fun setTrackerEnergyMode(mode: TrackerEnergyMode) {}
 
+    val vitalsDataEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setVitalsDataEnabled(enabled: Boolean) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -325,6 +329,16 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putString(KEY_TRACKER_ENERGY_MODE, mode.name).apply()
     }
 
+    private val _vitalsDataEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_VITALS_DATA_ENABLED, false)
+    )
+    override val vitalsDataEnabled: StateFlow<Boolean> = _vitalsDataEnabled.asStateFlow()
+
+    override fun setVitalsDataEnabled(enabled: Boolean) {
+        _vitalsDataEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_VITALS_DATA_ENABLED, enabled).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -461,6 +475,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_REST_TIMER_VIBRATE = "rest_timer_vibrate"
         private const val KEY_TRACKER_ENERGY_ENABLED = "tracker_energy_enabled"
         private const val KEY_TRACKER_ENERGY_MODE = "tracker_energy_mode"
+        private const val KEY_VITALS_DATA_ENABLED = "vitals_data_enabled"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"
