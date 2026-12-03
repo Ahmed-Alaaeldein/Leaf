@@ -1,3 +1,2 @@
-- [x] Add RealBundledPacksTest verifying real recipe assets on disk
-- [x] Run BundledImporterTest, BundledPackParserTest, RealBundledPacksTest once
-- [x] Update CHANGELOG.md with 18C-DATA section
+- [ ] Step 0 plan for Phase 22A (Personal records)
+- [ ] Await user "go"

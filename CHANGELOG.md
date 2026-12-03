@@ -1,6 +1,13 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 20B-2B — Tracker energy on the Day Report
+Added
+- `DayReportUiState.energy` (`DiaryEnergyUi? = null`) and `DayReportViewModel` tracker integration (`trackerEnergyRepository` as last constructor param with `NoOpTrackerEnergyRepository` default, `AppViewModelProvider` wired, `onScreenResumed()` refresh)
+- Separate lightweight second `combine` in `DayReportViewModel` computing `buildDiaryEnergy(...)` from `baseReportState` and tracker settings/state so tracker updates never recompute food/nutrient/radar aggregation
+- Reused `DiaryEnergyLine` in `DayReportScreen` inside `day_report_summary_card` (visible only when non-empty and tracker switch is ON) plus `LocalLifecycleOwner` `ON_RESUME` observer
+- Pure-JVM `DayReportEnergyVmTest` (11 tests) and Robolectric/Compose `DayReportEnergyLayoutTest` (3 tests, compile-only)
+
 ## Phase 18C-DATA — Bundled recipes pack data verification
 Added
 - Real bundled recipe packs on disk (`egypt` `dataVersion: 2` with 30 dishes, `algeria` `dataVersion: 1` with 27 dishes)

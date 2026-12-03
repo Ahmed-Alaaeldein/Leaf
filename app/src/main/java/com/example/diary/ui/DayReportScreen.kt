@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,10 +49,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.diary.domain.SupplementUlStatus
 import com.example.diary.domain.formatBreakdownPortion
+import com.example.energy.domain.DiaryEnergyStatus
 import com.example.foods.domain.SaltEquivalent
 import com.example.targets.domain.NutrientStatus
 import com.example.ui.theme.CardBorderWidth
@@ -81,6 +86,19 @@ fun DayReportScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.onScreenResumed()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     var expandedCategories by rememberSaveable {
         mutableStateOf(setOf("General"))
@@ -265,6 +283,16 @@ fun DayReportScreen(
                                 color = macroColors.fat,
                                 testTag = "day_report_fat_summary",
                                 modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        if (uiState.energy != null && uiState.energy?.status != DiaryEnergyStatus.OFF) {
+                            Spacer(modifier = Modifier.height(Spacing12))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Spacer(modifier = Modifier.height(Spacing12))
+                            DiaryEnergyLine(
+                                energy = uiState.energy,
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
 

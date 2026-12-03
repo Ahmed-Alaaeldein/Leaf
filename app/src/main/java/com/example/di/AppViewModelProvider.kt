@@ -40,7 +40,8 @@ object AppViewModelProvider {
                 foodsRepository = app.container.foodsRepository,
                 appSettings = app.container.appSettings,
                 referenceValuesRepository = app.container.referenceValuesRepository,
-                nutrientTargetsRepository = app.container.nutrientTargetsRepository
+                nutrientTargetsRepository = app.container.nutrientTargetsRepository,
+                trackerEnergyRepository = app.container.trackerEnergyRepository
             )
         }
         initializer {

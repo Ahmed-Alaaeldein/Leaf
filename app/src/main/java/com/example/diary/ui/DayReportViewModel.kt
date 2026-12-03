@@ -12,10 +12,17 @@ import com.example.diary.domain.aggregateDayMacros
 import com.example.diary.domain.aggregateDayNutrients
 import com.example.diary.domain.calculateSupplementSubtotal
 import com.example.diary.domain.evaluateSupplementUl
+import com.example.energy.data.NoOpTrackerEnergyRepository
+import com.example.energy.data.TrackerEnergyRepository
+import com.example.energy.data.TrackerEnergyResult
+import com.example.energy.domain.DiaryEnergyStatus
+import com.example.energy.domain.DiaryEnergyUi
+import com.example.energy.domain.buildDiaryEnergy
 import com.example.foods.data.FoodsRepository
 import com.example.foods.domain.SaltEquivalent
 import com.example.settings.data.AppSettings
 import com.example.settings.data.ProfileSettings
+import com.example.settings.data.TrackerEnergyMode
 import com.example.settings.domain.resolveEffectiveProfile
 import com.example.targets.data.NutrientTargetsRepository
 import com.example.targets.data.ReferenceValuesRepository
@@ -29,10 +36,16 @@ import com.example.targets.domain.calculateMacroTargets
 import com.example.targets.domain.classifyRadarAxisState
 import com.example.targets.domain.evaluateNutrient
 import com.example.targets.domain.resolveEffectiveNutrientTarget
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -80,7 +93,8 @@ data class DayReportUiState(
     val orphanEntriesCount: Int = 0,
     val radarChartData: RadarChartData = RadarChartData.NotEnoughAxes,
     val isLoading: Boolean = true,
-    val isEmpty: Boolean = true
+    val isEmpty: Boolean = true,
+    val energy: DiaryEnergyUi? = null
 )
 
 class DayReportViewModel(
@@ -89,14 +103,45 @@ class DayReportViewModel(
     private val foodsRepository: FoodsRepository,
     private val appSettings: AppSettings,
     private val referenceValuesRepository: ReferenceValuesRepository,
-    private val nutrientTargetsRepository: NutrientTargetsRepository
+    private val nutrientTargetsRepository: NutrientTargetsRepository,
+    private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository
 ) : ViewModel() {
 
     private val epochDay: Long = savedStateHandle.get<String>("epochDay")?.toLongOrNull()
         ?: LocalDate.now().toEpochDay()
     private val selectedDate: LocalDate = LocalDate.ofEpochDay(epochDay)
 
-    val uiState: StateFlow<DayReportUiState> = combine(
+    private val _trackerResult = MutableStateFlow<TrackerEnergyResult>(TrackerEnergyResult.Disabled)
+    private val _refreshSignal = MutableStateFlow(0L)
+
+    init {
+        viewModelScope.launch {
+            combine(
+                appSettings.trackerEnergyEnabled,
+                flowOf(epochDay),
+                _refreshSignal
+            ) { enabled, day, _ -> enabled to day }
+                .collectLatest { (enabled, day) ->
+                    if (!enabled) {
+                        _trackerResult.value = TrackerEnergyResult.Disabled
+                    } else {
+                        _trackerResult.value = try {
+                            trackerEnergyRepository.activeKcalForDay(day)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            TrackerEnergyResult.Error
+                        }
+                    }
+                }
+        }
+    }
+
+    fun onScreenResumed() {
+        _refreshSignal.value += 1
+    }
+
+    private val baseReportState: Flow<DayReportUiState> = combine(
         diaryRepository.getEntriesForDate(selectedDate.toEpochDay()),
         appSettings.calorieTargetKcal,
         appSettings.profileSaved,
@@ -355,6 +400,40 @@ class DayReportViewModel(
             isLoading = false,
             isEmpty = false
         )
+    }
+
+    val uiState: StateFlow<DayReportUiState> = combine(
+        baseReportState,
+        _trackerResult,
+        appSettings.trackerEnergyMode,
+        appSettings.trackerEnergyEnabled,
+        appSettings.calorieTargetKcal,
+        appSettings.profileSaved,
+        appSettings.profileSettings
+    ) { args: Array<Any?> ->
+        val report = args[0] as DayReportUiState
+        val trackerResult = args[1] as TrackerEnergyResult
+        val trackerMode = args[2] as TrackerEnergyMode
+        val trackerEnabled = args[3] as Boolean
+        val customCalorieTarget = args[4] as Double?
+        val profileSaved = args[5] as Boolean
+        val profileSettings = args[6] as ProfileSettings
+
+        if (report.isLoading || report.isEmpty || !trackerEnabled) {
+            report.copy(energy = null)
+        } else {
+            val energyUi = buildDiaryEnergy(
+                enabled = trackerEnabled,
+                mode = trackerMode,
+                trackerResult = trackerResult,
+                consumedKcal = report.totalCalories,
+                configuredTargetKcal = customCalorieTarget ?: NutritionTargets.DEFAULT_CALORIE_TARGET,
+                profile = profileSettings.toProfileData(),
+                profileSaved = profileSaved
+            )
+            val exposed = if (energyUi.status == DiaryEnergyStatus.OFF) null else energyUi
+            report.copy(energy = exposed)
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
