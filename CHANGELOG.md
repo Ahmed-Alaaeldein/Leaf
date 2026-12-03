@@ -1,6 +1,11 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 18C-DATA — Bundled recipes pack data verification
+Added
+- Real bundled recipe packs on disk (`egypt` `dataVersion: 2` with 30 dishes, `algeria` `dataVersion: 1` with 27 dishes)
+- Pure-JVM `RealBundledPacksTest` verifying dynamic pack discovery, manifest versions, clean JSONL parsing, unique cross-pack keys and prefixes (`eg_`/`dz_`), USDA `foodId` pattern, no duplicate ingredients per recipe, and servings in `1..100`
+
 ## Phase 20B-2A-TEST2 — Fix `DiaryEnergyLayoutTest` (unmerged tree)
 Fixed
 - Updated all `onNodeWithTag` finders inside `diary_summary_card` in `DiaryEnergyLayoutTest` to use `useUnmergedTree = true` because `diary_summary_card` is a `.clickable` container that merges semantics tree descendants.
