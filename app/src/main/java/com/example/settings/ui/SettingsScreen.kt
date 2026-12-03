@@ -125,6 +125,8 @@ fun SettingsScreen(
     val trackerEnergyEnabled by viewModel.trackerEnergyEnabled.collectAsStateWithLifecycle()
     val trackerEnergyMode by viewModel.trackerEnergyMode.collectAsStateWithLifecycle()
     val vitalsDataEnabled by viewModel.vitalsDataEnabled.collectAsStateWithLifecycle()
+    val vitalsTempUnit by viewModel.vitalsTempUnit.collectAsStateWithLifecycle()
+    val vitalsGlucoseUnit by viewModel.vitalsGlucoseUnit.collectAsStateWithLifecycle()
     val vitalsPermissionBannerState by viewModel.vitalsPermissionBannerState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -955,7 +957,11 @@ fun SettingsScreen(
                     } else {
                         onNavigateToHealthConnect()
                     }
-                }
+                },
+                temperatureUnit = vitalsTempUnit,
+                bloodGlucoseUnit = vitalsGlucoseUnit,
+                onTemperatureUnitSelected = viewModel::setVitalsTempUnit,
+                onBloodGlucoseUnitSelected = viewModel::setVitalsGlucoseUnit
             )
 
             Spacer(modifier = Modifier.height(Spacing16))

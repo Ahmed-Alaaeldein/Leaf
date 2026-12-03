@@ -126,4 +126,31 @@ class VitalsSettingsUiTest {
         composeRule.waitForIdle()
         assertTrue(appSettings.vitalsDataEnabled.value)
     }
+
+    @Test
+    fun vitalsUnitSelectors48dpAndUpdateSettings() {
+        val vm = SettingsViewModel(appSettings)
+        composeRule.setContent {
+            WorkoutFitnessTheme {
+                Box(modifier = Modifier.width(320.dp).height(700.dp)) {
+                    SettingsScreen(
+                        viewModel = vm,
+                        onNavigateBack = {},
+                        onNavigateToProfile = {},
+                        onNavigateToTargets = {}
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val tempBounds = composeRule.onNodeWithTag("settings_vitals_temp_f")
+            .performScrollTo()
+            .getUnclippedBoundsInRoot()
+        assertTrue((tempBounds.bottom - tempBounds.top) >= 48.dp)
+        composeRule.onNodeWithTag("settings_vitals_temp_f").performClick()
+        composeRule.onNodeWithTag("settings_vitals_glucose_mmol_l").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertTrue(appSettings.vitalsTempUnit.value == com.example.settings.data.VitalsTempUnit.FAHRENHEIT)
+        assertTrue(appSettings.vitalsGlucoseUnit.value == com.example.settings.data.VitalsGlucoseUnit.MMOL_L)
+    }
 }

@@ -1047,6 +1047,9 @@ fun MainScreen(
                         },
                         onOpenNutritionTrends = {
                             navController.navigate(Screen.NutritionTrends.route)
+                        },
+                        onNavigateToSettings = {
+                            navController.navigate(Screen.Settings.route)
                         }
                     )
                 }

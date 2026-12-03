@@ -141,7 +141,8 @@ object AppViewModelProvider {
                     exerciseRepository = app.container.exerciseRepository,
                     appSettings = app.container.appSettings,
                     glbAssetSource = app.container.glbAssetSource,
-                    meshMapProvider = app.container.muscle3dMeshMapProvider
+                    meshMapProvider = app.container.muscle3dMeshMapProvider,
+                    vitalsRepository = app.container.vitalsRepository
                 )
             } finally {
                 Trace.endSection()

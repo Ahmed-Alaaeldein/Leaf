@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 23B — Sleep & vitals card on Progress screen
+Added
+- Pure presentation & accessibility mapper `VitalsPresentation.kt`: `MAX_VITALS_LOOKBACK_DAYS = 30`, `MAX_DISPLAYED_RAW_READINGS = 3`, canonical-to-display conversions (°C/°F, mg/dL/mmol/L), static verified package-name lookup (`Google Fit`, `Samsung Health`, `Fitbit`, `Garmin Connect`, `Oura`, `Withings`, `Mi Fitness`, `Zepp`, `Health Connect`, raw-package fallback), `multipleSources` indicator, `distributeSleepSegmentWidths` zero/NaN/min-width/320dp-safe geometry, and subtraction of `failedMetrics` from `missingMetrics`
+- `VitalsTempUnit` (`CELSIUS` default, `FAHRENHEIT`) and `VitalsGlucoseUnit` (`MG_DL` default, `MMOL_L`) in `AppSettings`, registered as `Included` (`STRING`) in `BackupPreferenceRegistry`, exposed on `SettingsViewModel`, and rendered as `>= 48.dp` `Role.RadioButton` selectors in `VitalsSettingsCard`
+- Completely isolated `val vitalsState: StateFlow<ProgressVitalsUiState>` on `ProgressViewModel` (keeping `ProgressUiState` & `uiState` unchanged), appending `vitalsRepository` as last param (`NoOpVitalsRepository` default, wired in `AppViewModelProvider`), bounded 30-day nav with midnight rollover (follows Today or keeps pinned past day), job cancellation on day switch, and `CancellationException` rethrow
+- `ProgressVitalsCard` placed directly under `ProgressHeader` on `ProgressScreen` (landscape & portrait; not composed when switch OFF; `NeedsPermission`/`UPDATE_REQUIRED` Settings button wired in `MainScreen`; separated outlined Sleep `Canvas` bar + stage text; neutral M3 tokens; missing/failed lines alongside loaded metrics; merged TalkBack descriptions; fixed non-medical footnote)
+- Pure-JVM tests (`VitalsPresTest`, `ProgressVitalsVmTest`, `VitalsUnitSettingsTest`, `BackupZipCodecAndValidationTest`) and compile-only Robolectric/Compose UI tests (`ProgressVitalsUiTest`, updated `VitalsSettingsUiTest`)
+
 ## Phase 23A — Vitals and sleep from Health Connect (data layer, permissions & Settings switch)
 Added
 - Manifest read permissions for all 9 Health Connect sleep and vitals types (`READ_SLEEP`, `READ_HEART_RATE`, `READ_RESTING_HEART_RATE`, `READ_HEART_RATE_VARIABILITY`, `READ_OXYGEN_SATURATION`, `READ_RESPIRATORY_RATE`, `READ_BODY_TEMPERATURE`, `READ_BLOOD_PRESSURE`, `READ_BLOOD_GLUCOSE`) and updated `PermissionsRationaleActivity` / `HealthConnectScreen` copy

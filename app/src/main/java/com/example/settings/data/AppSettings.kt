@@ -39,6 +39,16 @@ enum class TrackerEnergyMode {
     DYNAMIC_BUDGET
 }
 
+enum class VitalsTempUnit {
+    CELSIUS,
+    FAHRENHEIT
+}
+
+enum class VitalsGlucoseUnit {
+    MG_DL,
+    MMOL_L
+}
+
 
 data class ProfileSettings(
     val sex: Sex = Sex.MALE,
@@ -136,6 +146,14 @@ interface AppSettings {
     val vitalsDataEnabled: StateFlow<Boolean>
         get() = MutableStateFlow(false)
     fun setVitalsDataEnabled(enabled: Boolean) {}
+
+    val vitalsTempUnit: StateFlow<VitalsTempUnit>
+        get() = MutableStateFlow(VitalsTempUnit.CELSIUS)
+    fun setVitalsTempUnit(unit: VitalsTempUnit) {}
+
+    val vitalsGlucoseUnit: StateFlow<VitalsGlucoseUnit>
+        get() = MutableStateFlow(VitalsGlucoseUnit.MG_DL)
+    fun setVitalsGlucoseUnit(unit: VitalsGlucoseUnit) {}
 
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
@@ -339,6 +357,40 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putBoolean(KEY_VITALS_DATA_ENABLED, enabled).apply()
     }
 
+    private val initialVitalsTempUnit: VitalsTempUnit = run {
+        val saved = prefs.getString(KEY_VITALS_TEMP_UNIT, VitalsTempUnit.CELSIUS.name)
+        try {
+            VitalsTempUnit.valueOf(saved ?: VitalsTempUnit.CELSIUS.name)
+        } catch (_: Exception) {
+            VitalsTempUnit.CELSIUS
+        }
+    }
+    private val _vitalsTempUnit = MutableStateFlow(initialVitalsTempUnit)
+    override val vitalsTempUnit: StateFlow<VitalsTempUnit> = _vitalsTempUnit.asStateFlow()
+
+    override fun setVitalsTempUnit(unit: VitalsTempUnit) {
+        if (_vitalsTempUnit.value == unit) return
+        _vitalsTempUnit.value = unit
+        prefs.edit().putString(KEY_VITALS_TEMP_UNIT, unit.name).apply()
+    }
+
+    private val initialVitalsGlucoseUnit: VitalsGlucoseUnit = run {
+        val saved = prefs.getString(KEY_VITALS_GLUCOSE_UNIT, VitalsGlucoseUnit.MG_DL.name)
+        try {
+            VitalsGlucoseUnit.valueOf(saved ?: VitalsGlucoseUnit.MG_DL.name)
+        } catch (_: Exception) {
+            VitalsGlucoseUnit.MG_DL
+        }
+    }
+    private val _vitalsGlucoseUnit = MutableStateFlow(initialVitalsGlucoseUnit)
+    override val vitalsGlucoseUnit: StateFlow<VitalsGlucoseUnit> = _vitalsGlucoseUnit.asStateFlow()
+
+    override fun setVitalsGlucoseUnit(unit: VitalsGlucoseUnit) {
+        if (_vitalsGlucoseUnit.value == unit) return
+        _vitalsGlucoseUnit.value = unit
+        prefs.edit().putString(KEY_VITALS_GLUCOSE_UNIT, unit.name).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -476,6 +528,8 @@ class DefaultAppSettings internal constructor(
         private const val KEY_TRACKER_ENERGY_ENABLED = "tracker_energy_enabled"
         private const val KEY_TRACKER_ENERGY_MODE = "tracker_energy_mode"
         private const val KEY_VITALS_DATA_ENABLED = "vitals_data_enabled"
+        private const val KEY_VITALS_TEMP_UNIT = "vitals_temperature_unit"
+        private const val KEY_VITALS_GLUCOSE_UNIT = "vitals_glucose_unit"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

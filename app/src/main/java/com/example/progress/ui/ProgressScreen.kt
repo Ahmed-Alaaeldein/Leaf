@@ -52,10 +52,12 @@ fun ProgressScreen(
     viewModel: ProgressViewModel,
     onOpenWeightLog: () -> Unit = {},
     onOpenNutritionTrends: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewportFactory: Muscle3dViewportFactory = FilamentMuscleViewportFactory
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val vitalsState by viewModel.vitalsState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner, viewModel) {
@@ -122,6 +124,13 @@ fun ProgressScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing12)
                 ) {
                     ProgressHeader()
+                    ProgressVitalsCard(
+                        vitalsState = vitalsState,
+                        onPreviousDay = viewModel::onVitalsPreviousDay,
+                        onNextDay = viewModel::onVitalsNextDay,
+                        onRetry = viewModel::onVitalsRetry,
+                        onOpenSettings = onNavigateToSettings
+                    )
                     ProgressBodyWeightCard(onOpenWeightLog = onOpenWeightLog)
                     ProgressNutritionTrendsRow(onOpenNutritionTrends = onOpenNutritionTrends)
                     ProgressStatusBanners(uiState = uiState)
@@ -155,6 +164,14 @@ fun ProgressScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing12)
                 ) {
                     ProgressHeader()
+
+                    ProgressVitalsCard(
+                        vitalsState = vitalsState,
+                        onPreviousDay = viewModel::onVitalsPreviousDay,
+                        onNextDay = viewModel::onVitalsNextDay,
+                        onRetry = viewModel::onVitalsRetry,
+                        onOpenSettings = onNavigateToSettings
+                    )
 
                     ProgressBodyWeightCard(onOpenWeightLog = onOpenWeightLog)
 

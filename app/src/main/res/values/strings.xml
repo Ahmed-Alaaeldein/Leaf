@@ -1455,4 +1455,61 @@
     <string name="vitals_permission_denied_instruction">Permissions were not granted. If Health Connect stops showing the prompt, open Health Connect settings to enable sleep and vitals access.</string>
     <string name="vitals_status_unavailable">Health Connect is not available on this device.</string>
     <string name="vitals_status_update_required">Install or update Health Connect to read sleep and vitals on this phone.</string>
+
+    <!-- Phase 23B: Sleep & Vitals Settings Units & Progress Card -->
+    <string name="vitals_temp_unit_label">Body temperature unit</string>
+    <string name="vitals_temp_unit_celsius">Celsius (\u00B0C)</string>
+    <string name="vitals_temp_unit_fahrenheit">Fahrenheit (\u00B0F)</string>
+    <string name="vitals_glucose_unit_label">Blood glucose unit</string>
+    <string name="vitals_glucose_unit_mg_dl">mg/dL</string>
+    <string name="vitals_glucose_unit_mmol_l">mmol/L</string>
+
+    <string name="vitals_progress_prev_day_desc">Previous day</string>
+    <string name="vitals_progress_next_day_desc">Next day</string>
+    <string name="vitals_progress_loading">Reading Health Connect data\u2026</string>
+    <string name="vitals_progress_no_data">No data for this day</string>
+    <string name="vitals_progress_error">Could not read sleep and vitals from Health Connect.</string>
+    <string name="vitals_progress_no_permission">Grant Health Connect access in Settings to display sleep and vitals here.</string>
+    <string name="vitals_progress_unavailable">Health Connect is not available on this device.</string>
+    <string name="vitals_progress_update_required">Install or update Health Connect to read sleep and vitals.</string>
+    <string name="vitals_progress_not_shared">Not shared: %1$s</string>
+    <string name="vitals_progress_some_failed">Some data could not be read</string>
+    <string name="vitals_progress_several_apps">%1$s (from several apps)</string>
+    <string name="vitals_progress_source_label">Source: %1$s</string>
+    <string name="vitals_progress_more_readings">+%1$d earlier readings not shown</string>
+    <string name="vitals_progress_footnote">From your connected apps and wearables via Health Connect. Consumer devices give estimates; not medical advice.</string>
+
+    <string name="vitals_metric_sleep">Sleep</string>
+    <string name="vitals_metric_heart_rate">Heart rate</string>
+    <string name="vitals_metric_resting_hr">Resting heart rate</string>
+    <string name="vitals_metric_hrv">HRV</string>
+    <string name="vitals_metric_spo2">Oxygen saturation</string>
+    <string name="vitals_metric_resp_rate">Respiratory rate</string>
+    <string name="vitals_metric_body_temp">Body temperature</string>
+    <string name="vitals_metric_blood_pressure">Blood pressure</string>
+    <string name="vitals_metric_blood_glucose">Blood glucose</string>
+
+    <string name="vitals_sleep_bed_wake">%1$s \u2013 %2$s</string>
+    <string name="vitals_sleep_stage_light">Light %1$s</string>
+    <string name="vitals_sleep_stage_deep">Deep %1$s</string>
+    <string name="vitals_sleep_stage_rem">REM %1$s</string>
+    <string name="vitals_sleep_stage_awake">Awake %1$s</string>
+    <string name="vitals_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="vitals_duration_minutes">%1$dm</string>
+
+    <string name="vitals_hr_summary">%1$d bpm at %2$s \u00B7 Min\u2013Max %3$d\u2013%4$d \u00B7 Avg %5$d bpm</string>
+    <string name="vitals_hr_a11y">Heart rate, latest %1$d beats per minute at %2$s, minimum %3$d, maximum %4$d, average %5$d beats per minute, %6$s</string>
+    <string name="vitals_rhr_value">%1$d bpm</string>
+    <string name="vitals_rhr_a11y">Resting heart rate, %1$d beats per minute, %2$s</string>
+    <string name="vitals_hrv_value">%1$s ms</string>
+    <string name="vitals_hrv_a11y">Heart rate variability, %1$s milliseconds, %2$s</string>
+    <string name="vitals_spo2_summary">Latest %1$s%% \u00B7 Min %2$s%% \u00B7 Avg %3$s%%</string>
+    <string name="vitals_spo2_a11y">Oxygen saturation, latest %1$s percent, minimum %2$s percent, average %3$s percent, %4$s</string>
+    <string name="vitals_resp_value">%1$s breaths/min</string>
+    <string name="vitals_resp_a11y">Respiratory rate, %1$s breaths per minute, %2$s</string>
+    <string name="vitals_temp_reading_c">%1$s \u00B0C at %2$s</string>
+    <string name="vitals_temp_reading_f">%1$s \u00B0F at %2$s</string>
+    <string name="vitals_bp_reading">%1$d/%2$d mmHg at %3$s</string>
+    <string name="vitals_glucose_reading_mg">%1$s mg/dL at %2$s</string>
+    <string name="vitals_glucose_reading_mmol">%1$s mmol/L at %2$s</string>
 </resources>

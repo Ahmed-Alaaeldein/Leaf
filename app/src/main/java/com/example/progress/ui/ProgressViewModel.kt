@@ -13,12 +13,23 @@ import com.example.progress.domain.WeeklyMuscleVolumeCalculator
 import com.example.progress.domain.WeeklyMuscleVolumeSummary
 import com.example.progress.domain.WeeklyVolumeWindow
 import com.example.settings.data.AppSettings
+import com.example.settings.data.VitalsGlucoseUnit
+import com.example.settings.data.VitalsTempUnit
 import com.example.settings.domain.Sex
+import com.example.vitals.data.NoOpVitalsRepository
+import com.example.vitals.data.VitalsDayResult
+import com.example.vitals.data.VitalsRepository
+import com.example.vitals.domain.MAX_VITALS_LOOKBACK_DAYS
+import com.example.vitals.domain.ProgressVitalsUiState
+import com.example.vitals.domain.buildProgressVitalsUiState
+import com.example.vitals.domain.buildVitalsLoadingState
+import com.example.vitals.domain.clampVitalsEpochDay
 import com.example.workoutlog.data.WorkoutLogRepository
 import com.example.workouts.data.ExerciseRepository
 import com.example.workouts.domain.FigureGender
 import com.example.workouts.domain.FigureSide
 import com.example.workouts.domain.MuscleRegion
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,6 +37,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
@@ -52,7 +64,8 @@ class ProgressViewModel(
     private val glbAssetSource: GlbAssetSource? = null,
     private val meshMapProvider: Muscle3dMeshMapProvider? = null,
     private val todayEpochDayProvider: () -> Long = { LocalDate.now().toEpochDay() },
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val vitalsRepository: VitalsRepository = NoOpVitalsRepository
 ) : ViewModel() {
 
     private data class VolumeComputationResult(
@@ -60,6 +73,11 @@ class ProgressViewModel(
         val isLoading: Boolean,
         val isExerciseDataLoading: Boolean
     )
+
+    private sealed interface VitalsFetchState {
+        data object Loading : VitalsFetchState
+        data class Ready(val epochDay: Long, val result: VitalsDayResult) : VitalsFetchState
+    }
 
     private val initialWindow: WeeklyVolumeWindow =
         WeeklyVolumeWindow.last7Days(todayEpochDayProvider())
@@ -69,6 +87,18 @@ class ProgressViewModel(
     private val _selectedRegion = MutableStateFlow<MuscleRegion?>(null)
     private val _fallback2dSide = MutableStateFlow(FigureSide.FRONT)
     private val _muscle3dBundleState = MutableStateFlow<Muscle3dBundleState>(Muscle3dBundleState.Idle)
+
+    private data class VitalsRefreshTick(
+        val seq: Long = 0L,
+        val force: Boolean = false
+    )
+
+    private val _vitalsTodayEpochDay = MutableStateFlow(initialWindow.endEpochDay)
+    private val _selectedVitalsEpochDay = MutableStateFlow(initialWindow.endEpochDay)
+    private val _vitalsRefreshSignal = MutableStateFlow(VitalsRefreshTick())
+    private val _vitalsFetchState = MutableStateFlow<VitalsFetchState>(
+        VitalsFetchState.Ready(initialWindow.endEpochDay, VitalsDayResult.Disabled)
+    )
 
     @Volatile
     private var cachedMusclesByKey: Map<String, List<ExerciseMuscleLink>>? = null
@@ -166,22 +196,135 @@ class ProgressViewModel(
         )
     )
 
+    val vitalsState: StateFlow<ProgressVitalsUiState> = combine(
+        appSettings.vitalsDataEnabled,
+        _selectedVitalsEpochDay,
+        _vitalsTodayEpochDay,
+        appSettings.vitalsTempUnit,
+        appSettings.vitalsGlucoseUnit,
+        _vitalsFetchState
+    ) { args: Array<Any?> ->
+        val enabled = args[0] as Boolean
+        val selectedDay = args[1] as Long
+        val todayDay = args[2] as Long
+        val tempUnit = args[3] as VitalsTempUnit
+        val glucoseUnit = args[4] as VitalsGlucoseUnit
+        val fetchState = args[5] as VitalsFetchState
+
+        if (!enabled) {
+            ProgressVitalsUiState.Hidden
+        } else {
+            when (fetchState) {
+                is VitalsFetchState.Loading -> buildVitalsLoadingState(selectedDay, todayDay)
+                is VitalsFetchState.Ready -> {
+                    if (fetchState.epochDay != selectedDay) {
+                        buildVitalsLoadingState(selectedDay, todayDay)
+                    } else {
+                        buildProgressVitalsUiState(
+                            result = fetchState.result,
+                            selectedEpochDay = selectedDay,
+                            todayEpochDay = todayDay,
+                            tempUnit = tempUnit,
+                            glucoseUnit = glucoseUnit
+                        )
+                    }
+                }
+            }
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000L),
+        initialValue = ProgressVitalsUiState.Hidden
+    )
+
     init {
         ensure3dBundleLoaded()
+        observeVitalsReads()
+    }
+
+    private fun observeVitalsReads() {
+        var lastConsumedForceSeq = 0L
+        viewModelScope.launch {
+            combine(
+                appSettings.vitalsDataEnabled,
+                _selectedVitalsEpochDay,
+                _vitalsRefreshSignal
+            ) { enabled, day, tick -> Triple(enabled, day, tick) }
+                .collectLatest { (enabled, day, tick) ->
+                    if (!enabled) {
+                        _vitalsFetchState.value = VitalsFetchState.Ready(day, VitalsDayResult.Disabled)
+                    } else {
+                        val force = tick.force && tick.seq != lastConsumedForceSeq
+                        if (tick.force) {
+                            lastConsumedForceSeq = tick.seq
+                        }
+                        _vitalsFetchState.value = VitalsFetchState.Loading
+                        val result = try {
+                            withContext(ioDispatcher) {
+                                vitalsRepository.vitalsForDay(epochDay = day, forceRefresh = force)
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            VitalsDayResult.Error
+                        }
+                        _vitalsFetchState.value = VitalsFetchState.Ready(day, result)
+                    }
+                }
+        }
     }
 
     /**
      * Called on [androidx.lifecycle.Lifecycle.Event.ON_RESUME] so the 7-day rolling window rolls
-     * forward across midnight and any pending exercise-muscle lookup retries once import finishes.
+     * forward across midnight, any pending exercise-muscle lookup retries once import finishes,
+     * and vitals follow today across midnight (or stay pinned if the user selected a past day).
      */
     fun onScreenResumed() {
+        val previousToday = _todayEpochDay.value
         val latestToday = todayEpochDayProvider()
-        if (_todayEpochDay.value != latestToday) {
+        if (previousToday != latestToday) {
             _todayEpochDay.value = latestToday
+            _vitalsTodayEpochDay.value = latestToday
+            if (_selectedVitalsEpochDay.value == previousToday) {
+                _selectedVitalsEpochDay.value = latestToday
+            } else {
+                _selectedVitalsEpochDay.value = clampVitalsEpochDay(
+                    epochDay = _selectedVitalsEpochDay.value,
+                    todayEpochDay = latestToday
+                )
+            }
         }
         if (cachedMusclesByKey == null) {
             _muscleReloadTrigger.value += 1
         }
+        if (appSettings.vitalsDataEnabled.value) {
+            _vitalsRefreshSignal.value = VitalsRefreshTick(
+                seq = _vitalsRefreshSignal.value.seq + 1L,
+                force = false
+            )
+        }
+    }
+
+    fun onVitalsPreviousDay() {
+        val minEpochDay = _vitalsTodayEpochDay.value - MAX_VITALS_LOOKBACK_DAYS
+        if (_selectedVitalsEpochDay.value > minEpochDay) {
+            _selectedVitalsEpochDay.value -= 1L
+        }
+    }
+
+    fun onVitalsNextDay() {
+        val today = _vitalsTodayEpochDay.value
+        if (_selectedVitalsEpochDay.value < today) {
+            _selectedVitalsEpochDay.value += 1L
+        }
+    }
+
+    fun onVitalsRetry() {
+        if (!appSettings.vitalsDataEnabled.value) return
+        _vitalsRefreshSignal.value = VitalsRefreshTick(
+            seq = _vitalsRefreshSignal.value.seq + 1L,
+            force = true
+        )
     }
 
     fun on3dMeshPicked(nodeIndex: Int) {

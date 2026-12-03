@@ -12,6 +12,8 @@ import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ProfileSettings
 import com.example.settings.data.ThemeMode
 import com.example.settings.data.TrackerEnergyMode
+import com.example.settings.data.VitalsGlucoseUnit
+import com.example.settings.data.VitalsTempUnit
 import com.example.settings.domain.HeightUnit
 import com.example.settings.domain.WeightUnit
 import com.example.settings.icon.LauncherIconManager
@@ -51,6 +53,8 @@ class SettingsViewModel(
     val trackerEnergyEnabled: StateFlow<Boolean> = appSettings.trackerEnergyEnabled
     val trackerEnergyMode: StateFlow<TrackerEnergyMode> = appSettings.trackerEnergyMode
     val vitalsDataEnabled: StateFlow<Boolean> = appSettings.vitalsDataEnabled
+    val vitalsTempUnit: StateFlow<VitalsTempUnit> = appSettings.vitalsTempUnit
+    val vitalsGlucoseUnit: StateFlow<VitalsGlucoseUnit> = appSettings.vitalsGlucoseUnit
 
     val launcherIconOptions: List<LauncherIconOption> = launcherIconManager.options
 
@@ -134,6 +138,14 @@ class SettingsViewModel(
         } else {
             onSettingsResumed()
         }
+    }
+
+    fun setVitalsTempUnit(unit: VitalsTempUnit) {
+        appSettings.setVitalsTempUnit(unit)
+    }
+
+    fun setVitalsGlucoseUnit(unit: VitalsGlucoseUnit) {
+        appSettings.setVitalsGlucoseUnit(unit)
     }
 
     fun onVitalsSwitchToggled(
