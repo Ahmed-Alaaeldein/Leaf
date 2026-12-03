@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -18,6 +20,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.settings.data.DefaultAppSettings
+import com.example.settings.data.TrackerEnergyMode
 import com.example.ui.theme.WorkoutFitnessTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -104,6 +107,10 @@ class TrackerSettingsUiTest {
             "settings_tracker_activity_row",
             "settings_tracker_activity_switch",
             "settings_tracker_activity_desc",
+            "settings_tracker_energy_mode_group",
+            "settings_tracker_mode_extra_room",
+            "settings_tracker_mode_dynamic_budget",
+            "settings_tracker_accuracy_note",
             "settings_tracker_activity_open_hc_button"
         )
         for (tag in tags) {
@@ -112,22 +119,19 @@ class TrackerSettingsUiTest {
             assertTrue("$tag left clipped at $widthDp: $bounds", bounds.left >= (-1).dp)
             assertTrue("$tag collapsed at $widthDp: $bounds", bounds.bottom > bounds.top)
         }
-        val rowBounds = composeRule
-            .onNodeWithTag("settings_tracker_activity_row")
-            .performScrollTo()
-            .getUnclippedBoundsInRoot()
-        assertTrue(
-            "Switch row height < 48dp: ${rowBounds.bottom - rowBounds.top}",
-            (rowBounds.bottom - rowBounds.top) >= 48.dp
+        val min48Tags = listOf(
+            "settings_tracker_activity_row",
+            "settings_tracker_mode_extra_room",
+            "settings_tracker_mode_dynamic_budget",
+            "settings_tracker_activity_open_hc_button"
         )
-        val buttonBounds = composeRule
-            .onNodeWithTag("settings_tracker_activity_open_hc_button")
-            .performScrollTo()
-            .getUnclippedBoundsInRoot()
-        assertTrue(
-            "Open Health Connect button height < 48dp: ${buttonBounds.bottom - buttonBounds.top}",
-            (buttonBounds.bottom - buttonBounds.top) >= 48.dp
-        )
+        for (tag in min48Tags) {
+            val bounds = composeRule.onNodeWithTag(tag).performScrollTo().getUnclippedBoundsInRoot()
+            assertTrue(
+                "$tag height < 48dp: ${bounds.bottom - bounds.top}",
+                (bounds.bottom - bounds.top) >= 48.dp
+            )
+        }
     }
 
     @Test
@@ -168,5 +172,32 @@ class TrackerSettingsUiTest {
             .performClick()
         composeRule.waitForIdle()
         assertTrue(navigated)
+    }
+
+    @Test
+    fun modeRadiosVisibleButDisabledWhenOff() {
+        mountSettings(widthDp = 360.dp, heightDp = 700.dp, fontScale = 1.0f)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_tracker_mode_extra_room")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+            .assertIsSelected()
+        composeRule.onNodeWithTag("settings_tracker_mode_dynamic_budget")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+    }
+
+    @Test
+    fun selectingDynamicBudgetCallsViewModel() {
+        appSettings.setTrackerEnergyEnabled(true)
+        mountSettings(widthDp = 360.dp, heightDp = 700.dp, fontScale = 1.0f)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_tracker_mode_dynamic_budget")
+            .performScrollTo()
+            .performClick()
+        composeRule.waitForIdle()
+        assertTrue(appSettings.trackerEnergyMode.value == TrackerEnergyMode.DYNAMIC_BUDGET)
     }
 }

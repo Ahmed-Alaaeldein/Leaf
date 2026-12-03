@@ -11,11 +11,18 @@ import com.example.diary.data.NutritionTargets
 import com.example.diary.domain.CopyDayRequest
 import com.example.diary.domain.CopyMealRequest
 import com.example.diary.domain.CopyUndoSession
+import com.example.energy.data.NoOpTrackerEnergyRepository
+import com.example.energy.data.TrackerEnergyRepository
+import com.example.energy.data.TrackerEnergyResult
+import com.example.energy.domain.DiaryEnergyStatus
+import com.example.energy.domain.DiaryEnergyUi
+import com.example.energy.domain.buildDiaryEnergy
 import com.example.foods.data.FoodsRepository
 import com.example.foods.domain.ServingCalculator
 import com.example.savedmeals.data.SavedMealItemEntity
 import com.example.settings.data.AppSettings
 import com.example.settings.data.ProfileSettings
+import com.example.settings.data.TrackerEnergyMode
 import com.example.settings.domain.calculateDailyTarget
 import com.example.settings.domain.shouldShowEnergyMigrationPrompt
 import com.example.settings.domain.resolveEffectiveProfile
@@ -30,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -74,7 +82,10 @@ data class DiaryUiState(
     val totalFat: Double = 0.0,
     val fatTarget: Double = 0.0,
     val meals: List<MealSectionUi> = emptyList(),
-    val migrationPromptTarget: Double? = null
+    val migrationPromptTarget: Double? = null,
+    val energy: DiaryEnergyUi? = null,
+    val ringCalorieTarget: Double = calorieTarget,
+    val ringExtraRoomKcal: Double = 0.0
 )
 
 enum class CopySource {
@@ -99,7 +110,8 @@ class DiaryViewModel(
     private val appSettings: AppSettings,
     private val referenceValuesRepository: ReferenceValuesRepository,
     private val nutrientTargetsRepository: NutrientTargetsRepository,
-    private val clock: Clock = Clock.systemDefaultZone()
+    private val clock: Clock = Clock.systemDefaultZone(),
+    private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository
 ) : ViewModel() {
 
     constructor(
@@ -114,7 +126,8 @@ class DiaryViewModel(
         appSettings = appSettings,
         referenceValuesRepository = referenceValuesRepository,
         nutrientTargetsRepository = nutrientTargetsRepository,
-        clock = Clock.systemDefaultZone()
+        clock = Clock.systemDefaultZone(),
+        trackerEnergyRepository = NoOpTrackerEnergyRepository
     )
 
     val importState = foodsRepository.importState
@@ -123,6 +136,26 @@ class DiaryViewModel(
     val selectedEpochDay: StateFlow<Long> = _selectedEpochDay.asStateFlow()
 
     private val _isPromptDismissedThisSession = MutableStateFlow(false)
+
+    private val _trackerResult = MutableStateFlow<TrackerEnergyResult>(TrackerEnergyResult.Disabled)
+    private val _refreshSignal = MutableStateFlow(0L)
+
+    init {
+        viewModelScope.launch {
+            combine(
+                _selectedEpochDay,
+                appSettings.trackerEnergyEnabled,
+                _refreshSignal
+            ) { day, _, _ -> day }
+                .collectLatest { day ->
+                    _trackerResult.value = trackerEnergyRepository.activeKcalForDay(day)
+                }
+        }
+    }
+
+    fun onScreenResumed() {
+        _refreshSignal.value += 1
+    }
 
     private val _activeUndoSession = MutableStateFlow<CopyUndoSession?>(null)
     val activeUndoSession: StateFlow<CopyUndoSession?> = _activeUndoSession.asStateFlow()
@@ -140,7 +173,10 @@ class DiaryViewModel(
         appSettings.profileSettings,
         appSettings.energyMigrationPromptDone,
         _isPromptDismissedThisSession,
-        nutrientTargetsRepository.targetStorageData
+        nutrientTargetsRepository.targetStorageData,
+        _trackerResult,
+        appSettings.trackerEnergyMode,
+        appSettings.trackerEnergyEnabled
     ) { args: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         val entries = args[0] as List<DiaryEntryEntity>
@@ -151,6 +187,9 @@ class DiaryViewModel(
         val migrationPromptDone = args[5] as Boolean
         val dismissedThisSession = args[6] as Boolean
         val targetData = args[7] as TargetStorageData
+        val trackerResult = args[8] as TrackerEnergyResult
+        val trackerMode = args[9] as TrackerEnergyMode
+        val trackerEnabled = args[10] as Boolean
         val date = LocalDate.ofEpochDay(epochDay)
         val isToday = date == LocalDate.now(clock)
         val formattedDate = date.format(dateFormatter)
@@ -249,6 +288,33 @@ class DiaryViewModel(
             referenceData = refData
         )
 
+        val energyUi = buildDiaryEnergy(
+            enabled = trackerEnabled,
+            mode = trackerMode,
+            trackerResult = trackerResult,
+            consumedKcal = dayKcal,
+            configuredTargetKcal = effectiveCalorieTarget,
+            profile = profileSettings.toProfileData(),
+            profileSaved = profileSaved
+        )
+        val exposedEnergy = if (energyUi.status == DiaryEnergyStatus.OFF) null else energyUi
+        val ringCalorieTarget = if (
+            energyUi.status == DiaryEnergyStatus.ACTIVE &&
+            energyUi.mode == TrackerEnergyMode.DYNAMIC_BUDGET
+        ) {
+            energyUi.displayTargetKcal
+        } else {
+            effectiveCalorieTarget
+        }
+        val ringExtraRoomKcal = if (
+            energyUi.status == DiaryEnergyStatus.ACTIVE &&
+            energyUi.mode == TrackerEnergyMode.EXTRA_ROOM
+        ) {
+            energyUi.extraRoomKcal
+        } else {
+            0.0
+        }
+
         DiaryUiState(
             epochDay = epochDay,
             isToday = isToday,
@@ -264,7 +330,10 @@ class DiaryViewModel(
             totalFat = dayFat,
             fatTarget = macroResult.fatGrams,
             meals = mealSections,
-            migrationPromptTarget = migrationPromptTarget
+            migrationPromptTarget = migrationPromptTarget,
+            energy = exposedEnergy,
+            ringCalorieTarget = ringCalorieTarget,
+            ringExtraRoomKcal = ringExtraRoomKcal
         )
     }.stateIn(
         scope = viewModelScope,

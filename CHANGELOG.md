@@ -1,6 +1,19 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 20B-2A — Energy balance, part 2a
+Added
+- `TrackerEnergyMode` (`EXTRA_ROOM` default, `DYNAMIC_BUDGET`) in `AppSettings`, `SettingsViewModel`, and `BackupPreferenceRegistry` (`tracker_energy_mode`, `STRING`)
+- Settings "Tracker activity" mode radio group (`Extra room` / `Dynamic budget`, visible & disabled with explicit state descriptions when switch OFF) plus accuracy and custom-target disclaimer note
+- Pure `DiaryEnergy.kt` (`DiaryEnergyStatus`, `DiaryEnergyUi`, `buildDiaryEnergy(...)`) and `CalorieRingCanvas` pure `ringBudgetState(...)` + additive `extraRoomKcal` parameter
+- `DiaryViewModel` tracker collector, `onScreenResumed()`, additive `DiaryUiState` energy & ring fields (`AppViewModelProvider` wired), and `DiaryEnergyLine` in stacked and side-by-side Diary layouts
+Fixed
+- `DefaultTrackerEnergyRepository` now records day-window completeness (`complete = (windowEnd == nextDayStart)`) so incomplete-day entries re-fetch after 60 s across midnight instead of inheriting 10-minute past-day TTL
+- `CalorieRingCanvas` uses `targetCalories + extraRoomKcal` for over-budget status/color and left/over center text while keeping arc proportion against `targetCalories`
+Notes
+- Day Report energy lines: part 2b pending
+- Tests needing Android Studio run: `DiaryEnergyLayoutTest`, `TrackerSettingsUiTest`
+
 ## Phase 20B — Energy balance, part 1
 Added
 - Gateway aggregate method `HealthConnectGateway.readActiveCaloriesKcal(startTime, endTime)` implemented in `RealHealthConnectGateway` over `[startTime, endTime)` for `ACTIVE_CALORIES_TOTAL`

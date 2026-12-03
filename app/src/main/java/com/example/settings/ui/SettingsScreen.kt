@@ -65,6 +65,7 @@ import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ThemeMode
+import com.example.settings.data.TrackerEnergyMode
 import com.example.settings.domain.ActivityLevel
 import com.example.settings.domain.BmrFormula
 import com.example.settings.domain.HeightUnit
@@ -115,6 +116,7 @@ fun SettingsScreen(
     val iconSwitchErrorRes by viewModel.iconSwitchErrorRes.collectAsStateWithLifecycle()
     val launcherIconOptions = viewModel.launcherIconOptions
     val trackerEnergyEnabled by viewModel.trackerEnergyEnabled.collectAsStateWithLifecycle()
+    val trackerEnergyMode by viewModel.trackerEnergyMode.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -887,7 +889,9 @@ fun SettingsScreen(
             // SECTION: Tracker activity (directly adjacent to Health Connect in Data / Export)
             TrackerActivityCard(
                 enabled = trackerEnergyEnabled,
+                mode = trackerEnergyMode,
                 onToggle = viewModel::setTrackerEnergyEnabled,
+                onModeSelected = viewModel::setTrackerEnergyMode,
                 onOpenHealthConnect = onNavigateToHealthConnect
             )
 
@@ -1238,7 +1242,9 @@ private fun LauncherIconTile(
 @Composable
 private fun TrackerActivityCard(
     enabled: Boolean,
+    mode: TrackerEnergyMode,
     onToggle: (Boolean) -> Unit,
+    onModeSelected: (TrackerEnergyMode) -> Unit,
     onOpenHealthConnect: () -> Unit
 ) {
     Card(
@@ -1293,6 +1299,56 @@ private fun TrackerActivityCard(
                 modifier = Modifier.testTag("settings_tracker_activity_desc")
             )
 
+            Spacer(modifier = Modifier.height(Spacing12))
+
+            Text(
+                text = stringResource(R.string.tracker_energy_mode_label),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(Spacing4))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectableGroup()
+                    .testTag("settings_tracker_energy_mode_group")
+            ) {
+                TrackerEnergyModeRow(
+                    title = stringResource(R.string.tracker_energy_mode_extra_room),
+                    description = stringResource(R.string.tracker_energy_mode_extra_room_desc),
+                    selected = mode == TrackerEnergyMode.EXTRA_ROOM,
+                    enabled = enabled,
+                    onClick = { onModeSelected(TrackerEnergyMode.EXTRA_ROOM) },
+                    testTag = "settings_tracker_mode_extra_room"
+                )
+                Spacer(modifier = Modifier.height(Spacing4))
+                TrackerEnergyModeRow(
+                    title = stringResource(R.string.tracker_energy_mode_dynamic_budget),
+                    description = stringResource(R.string.tracker_energy_mode_dynamic_budget_desc),
+                    selected = mode == TrackerEnergyMode.DYNAMIC_BUDGET,
+                    enabled = enabled,
+                    onClick = { onModeSelected(TrackerEnergyMode.DYNAMIC_BUDGET) },
+                    testTag = "settings_tracker_mode_dynamic_budget"
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Spacing8))
+
+            Text(
+                text = stringResource(R.string.tracker_energy_accuracy_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_tracker_accuracy_note")
+            )
+
             Spacer(modifier = Modifier.height(Spacing4))
 
             TextButton(
@@ -1307,6 +1363,65 @@ private fun TrackerActivityCard(
                     style = MaterialTheme.typography.labelLarge
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun TrackerEnergyModeRow(
+    title: String,
+    description: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    testTag: String
+) {
+    val stateLabel = when {
+        !enabled && selected -> stringResource(R.string.tracker_energy_state_disabled_selected)
+        !enabled -> stringResource(R.string.tracker_energy_state_disabled_not_selected)
+        selected -> stringResource(R.string.app_icon_state_selected)
+        else -> stringResource(R.string.app_icon_state_not_selected)
+    }
+    val textAlpha = if (enabled) 1f else 0.38f
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MinTouchTarget)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick
+            )
+            .semantics { stateDescription = stateLabel }
+            .padding(vertical = Spacing4)
+            .testTag(testTag)
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            enabled = enabled,
+            colors = RadioButtonDefaults.colors(
+                selectedColor = MaterialTheme.colorScheme.primary,
+                unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                disabledSelectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                disabledUnselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            )
+        )
+        Spacer(modifier = Modifier.width(Spacing8))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = textAlpha)
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = textAlpha)
+            )
         }
     }
 }

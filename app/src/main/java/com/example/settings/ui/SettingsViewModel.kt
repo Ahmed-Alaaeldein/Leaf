@@ -6,6 +6,7 @@ import com.example.settings.data.AppSettings
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ProfileSettings
 import com.example.settings.data.ThemeMode
+import com.example.settings.data.TrackerEnergyMode
 import com.example.settings.domain.HeightUnit
 import com.example.settings.domain.WeightUnit
 import com.example.settings.icon.LauncherIconManager
@@ -32,6 +33,7 @@ class SettingsViewModel(
     val restTimerDefaultSeconds: StateFlow<Int> = appSettings.restTimerDefaultSeconds
     val restTimerVibrate: StateFlow<Boolean> = appSettings.restTimerVibrate
     val trackerEnergyEnabled: StateFlow<Boolean> = appSettings.trackerEnergyEnabled
+    val trackerEnergyMode: StateFlow<TrackerEnergyMode> = appSettings.trackerEnergyMode
 
     val launcherIconOptions: List<LauncherIconOption> = launcherIconManager.options
 
@@ -84,6 +86,10 @@ class SettingsViewModel(
 
     fun setTrackerEnergyEnabled(enabled: Boolean) {
         appSettings.setTrackerEnergyEnabled(enabled)
+    }
+
+    fun setTrackerEnergyMode(mode: TrackerEnergyMode) {
+        appSettings.setTrackerEnergyMode(mode)
     }
 
     fun setWeightUnit(unit: WeightUnit) {

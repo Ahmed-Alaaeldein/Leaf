@@ -39,7 +39,8 @@ class DefaultTrackerEnergyRepository(
 
     private data class CacheEntry(
         val result: TrackerEnergyResult,
-        val cachedAt: Instant
+        val cachedAt: Instant,
+        val complete: Boolean
     )
 
     private val cacheMutex = Mutex()
@@ -83,15 +84,20 @@ class DefaultTrackerEnergyRepository(
             return TrackerEnergyResult.NoData(readAt = now)
         }
 
+        val isCompleteDay = windowEnd == nextDayStart
         val todayEpochDay = LocalDate.ofInstant(now, zone).toEpochDay()
-        val ttlMillis = if (epochDay >= todayEpochDay) TODAY_TTL_MILLIS else PAST_DAY_TTL_MILLIS
         if (!forceRefresh) {
             cacheMutex.withLock {
                 val entry = cache[epochDay]
-                if (entry != null &&
-                    Duration.between(entry.cachedAt, now).toMillis() < ttlMillis
-                ) {
-                    return entry.result
+                if (entry != null) {
+                    val effectiveTtlMillis = if (entry.complete && epochDay < todayEpochDay) {
+                        PAST_DAY_TTL_MILLIS
+                    } else {
+                        TODAY_TTL_MILLIS
+                    }
+                    if (Duration.between(entry.cachedAt, now).toMillis() < effectiveTtlMillis) {
+                        return entry.result
+                    }
                 }
             }
         }
@@ -112,7 +118,11 @@ class DefaultTrackerEnergyRepository(
         }
 
         cacheMutex.withLock {
-            cache[epochDay] = CacheEntry(result = computedResult, cachedAt = readAt)
+            cache[epochDay] = CacheEntry(
+                result = computedResult,
+                cachedAt = readAt,
+                complete = isCompleteDay
+            )
         }
         return computedResult
     }
