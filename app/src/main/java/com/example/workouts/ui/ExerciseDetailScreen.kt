@@ -80,6 +80,7 @@ import com.example.muscle3d.domain.MuscleRegionAnatomyGroup
 import com.example.muscle3d.ui.FilamentMuscleViewportFactory
 import com.example.muscle3d.ui.Muscle3dViewportFactory
 import com.example.settings.data.MuscleMapDisplayMode
+import com.example.settings.domain.WeightUnit
 import com.example.ui.COMPACT_HEIGHT_BREAKPOINT
 import com.example.ui.PHOTO_PLACEHOLDER_ASPECT_RATIO
 import com.example.ui.TWO_PANE_MIN_WIDTH
@@ -90,8 +91,11 @@ import com.example.ui.theme.Spacing16
 import com.example.ui.theme.Spacing24
 import com.example.ui.theme.Spacing4
 import com.example.ui.theme.Spacing8
+import com.example.workoutlog.domain.formatWeightDisplay
 import com.example.workouts.data.ExerciseMediaEntity
+import com.example.workouts.domain.ExercisePersonalRecords
 import com.example.workouts.domain.MuscleRegion
+import com.example.workouts.domain.PersonalRecordEntry
 import com.example.workouts.domain.buildMediaAssetPath
 import com.example.workouts.domain.resolveGifDisplayMode
 import com.example.workouts.domain.toDisplayExerciseName
@@ -102,6 +106,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Controller implementation wrapping native AnimatedImageDrawable.
@@ -351,6 +360,14 @@ private fun DetailContent(
 
                     ExerciseMetadataCard(state = state)
 
+                    if (!state.personalRecords.isEmpty) {
+                        Spacer(modifier = Modifier.height(Spacing16))
+                        ExerciseRecordsCard(
+                            records = state.personalRecords,
+                            weightUnit = state.weightUnit
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(Spacing24))
 
                     ExerciseInstructionsSection(state = state)
@@ -410,6 +427,14 @@ private fun DetailContent(
                         on3dShowAll = on3dShowAll,
                         isMuscleInfoExpanded = isMuscleInfoExpanded,
                         onToggleMuscleInfoExpanded = { isMuscleInfoExpanded = !isMuscleInfoExpanded }
+                    )
+                }
+
+                if (!state.personalRecords.isEmpty) {
+                    Spacer(modifier = Modifier.height(Spacing16))
+                    ExerciseRecordsCard(
+                        records = state.personalRecords,
+                        weightUnit = state.weightUnit
                     )
                 }
 
@@ -563,6 +588,128 @@ private fun ExerciseMetadataCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseRecordsCard(
+    records: ExercisePersonalRecords,
+    weightUnit: WeightUnit
+) {
+    val unitLabel = stringResource(if (weightUnit == WeightUnit.KG) R.string.unit_kg else R.string.unit_lb)
+    val dash = stringResource(R.string.exercise_records_empty_value)
+    val locale = Locale.getDefault()
+    val dateFormatter = remember(locale) {
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
+    }
+    val formatRecordDate: (PersonalRecordEntry?) -> String? = { entry ->
+        entry?.let { dateFormatter.format(LocalDate.ofEpochDay(it.date)) }
+    }
+
+    val heaviestText = records.heaviestWeight?.let { entry ->
+        val wStr = formatWeightDisplay(entry.value, weightUnit)
+        val reps = entry.set.reps ?: 0
+        stringResource(R.string.exercise_records_weight_reps_value, wStr, unitLabel, reps)
+    } ?: dash
+
+    val e1rmText = records.estimated1Rm?.let { entry ->
+        val wStr = formatWeightDisplay(entry.value, weightUnit)
+        stringResource(R.string.exercise_records_weight_value, wStr, unitLabel)
+    } ?: dash
+
+    val volumeText = records.bestVolume?.let { entry ->
+        val vStr = formatWeightDisplay(entry.value, weightUnit)
+        stringResource(R.string.exercise_records_weight_value, vStr, unitLabel)
+    } ?: dash
+
+    val bwRepsText = records.mostRepsBodyweight?.let { entry ->
+        val count = entry.value.roundToInt()
+        if (count == 1) {
+            stringResource(R.string.exercise_records_rep_singular, count)
+        } else {
+            stringResource(R.string.exercise_records_reps_value, count)
+        }
+    } ?: dash
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("exercise_records_card")
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing12),
+            modifier = Modifier.padding(Spacing16)
+        ) {
+            Text(
+                text = stringResource(R.string.exercise_records_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("exercise_records_title")
+            )
+
+            RecordMetricRow(
+                label = stringResource(R.string.exercise_records_heaviest),
+                valueText = heaviestText,
+                dateText = formatRecordDate(records.heaviestWeight),
+                testTag = "exercise_record_heaviest"
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            RecordMetricRow(
+                label = stringResource(R.string.exercise_records_estimated_1rm),
+                valueText = e1rmText,
+                dateText = formatRecordDate(records.estimated1Rm),
+                testTag = "exercise_record_e1rm"
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            RecordMetricRow(
+                label = stringResource(R.string.exercise_records_best_volume),
+                valueText = volumeText,
+                dateText = formatRecordDate(records.bestVolume),
+                testTag = "exercise_record_volume"
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            RecordMetricRow(
+                label = stringResource(R.string.exercise_records_most_reps_bw),
+                valueText = bwRepsText,
+                dateText = formatRecordDate(records.mostRepsBodyweight),
+                testTag = "exercise_record_bodyweight_reps"
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecordMetricRow(
+    label: String,
+    valueText: String,
+    dateText: String?,
+    testTag: String
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(Spacing4),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(testTag)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = valueText,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        if (dateText != null) {
+            Text(
+                text = dateText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

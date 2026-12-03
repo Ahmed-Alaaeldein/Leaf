@@ -1417,4 +1417,16 @@
     <string name="tracker_energy_diary_unavailable">Health Connect is not available on this device</string>
     <string name="tracker_energy_diary_no_data">No tracker data for this day</string>
     <string name="tracker_energy_diary_error">Could not read tracker data</string>
+
+    <!-- Phase 22A: Exercise Personal Records -->
+    <string name="exercise_records_title">Records</string>
+    <string name="exercise_records_heaviest">Heaviest weight</string>
+    <string name="exercise_records_estimated_1rm">Estimated 1RM</string>
+    <string name="exercise_records_best_volume">Best set volume</string>
+    <string name="exercise_records_most_reps_bw">Most reps (bodyweight)</string>
+    <string name="exercise_records_weight_reps_value">%1$s %2$s &#215; %3$d</string>
+    <string name="exercise_records_weight_value">%1$s %2$s</string>
+    <string name="exercise_records_reps_value">%1$d reps</string>
+    <string name="exercise_records_rep_singular">%1$d rep</string>
+    <string name="exercise_records_empty_value">&#8212;</string>
 </resources>

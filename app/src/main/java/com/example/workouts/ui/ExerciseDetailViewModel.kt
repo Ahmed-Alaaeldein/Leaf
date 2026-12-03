@@ -24,6 +24,9 @@ import com.example.settings.data.AppSettings
 import com.example.settings.data.MuscleMapDisplayMode
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.domain.Sex
+import com.example.settings.domain.WeightUnit
+import com.example.workoutlog.data.WorkoutLogRepository
+import com.example.workoutlog.data.toLoggedSet
 import com.example.workouts.data.ExerciseMediaEntity
 import com.example.workouts.data.ExercisePackMetaEntity
 import com.example.workouts.data.ExerciseRecordEntity
@@ -31,19 +34,26 @@ import com.example.muscle3d.domain.MuscleInfoEntry
 import com.example.muscle3d.domain.MuscleInfoMap
 import com.example.muscle3d.domain.MuscleInfoProvider
 import com.example.muscle3d.domain.MuscleInfoResult
-import com.example.workouts.data.ExerciseListItem
 import com.example.workouts.data.ExerciseRepository
+import com.example.workouts.domain.ExercisePersonalRecords
 import com.example.workouts.domain.FigureGender
 import com.example.workouts.domain.MuscleRegion
+import com.example.workouts.domain.computeExercisePersonalRecords
 import com.example.workouts.domain.regionsOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -86,7 +96,9 @@ sealed interface ExerciseDetailUiState {
         val detailedSecondaryMeshes: Set<String> = emptySet(),
         val tappedSubmuscleMeshes: Set<String> = emptySet(),
         val submuscleMap: SubmuscleMap? = null,
-        val tappedMuscleInfo: MuscleInfoEntry? = null
+        val tappedMuscleInfo: MuscleInfoEntry? = null,
+        val personalRecords: ExercisePersonalRecords = ExercisePersonalRecords(),
+        val weightUnit: WeightUnit = WeightUnit.KG
     ) : ExerciseDetailUiState {
         val effectivePeeledRegions: Set<MuscleRegion>
             get() = if (isLayerPeelActive) autoPeeledRegions else emptySet()
@@ -104,7 +116,8 @@ class ExerciseDetailViewModel(
     private val meshMapProvider: Muscle3dMeshMapProvider? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val submuscleMapProvider: SubmuscleMapProvider? = null,
-    private val muscleInfoProvider: MuscleInfoProvider? = null
+    private val muscleInfoProvider: MuscleInfoProvider? = null,
+    private val workoutLogRepository: WorkoutLogRepository? = null
 ) : ViewModel() {
 
     private val rawKey: String? = savedStateHandle.get<String>("key")
@@ -122,6 +135,9 @@ class ExerciseDetailViewModel(
     private val fallbackMappingMode = MutableStateFlow(MuscleMappingMode.GROUPS)
     private val mappingModeFlow: StateFlow<MuscleMappingMode> =
         appSettings?.muscleMappingMode ?: fallbackMappingMode
+    private val fallbackWeightUnit = MutableStateFlow(WeightUnit.KG)
+    private val weightUnitFlow: Flow<WeightUnit> =
+        appSettings?.profileSettings?.map { it.weightUnit } ?: fallbackWeightUnit
 
     private val _muscle3dBundleState = MutableStateFlow<Muscle3dBundleState>(Muscle3dBundleState.Idle)
     private val _tappedMeshCaption = MutableStateFlow<Muscle3dTappedCaption?>(null)
@@ -274,12 +290,31 @@ class ExerciseDetailViewModel(
         )
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val recordsFlow: Flow<ExercisePersonalRecords> =
+        flowOf(decodedKey)
+            .flatMapLatest { key ->
+                if (key.isNullOrBlank() || workoutLogRepository == null) {
+                    flowOf(ExercisePersonalRecords())
+                } else {
+                    workoutLogRepository.observeSetHistoryForExercise(key)
+                        .map { rows ->
+                            computeExercisePersonalRecords(rows.map { it.toLoggedSet() })
+                        }
+                }
+            }
+            .flowOn(ioDispatcher)
+
+    private val recordsWithUnitFlow: Flow<Pair<ExercisePersonalRecords, WeightUnit>> =
+        combine(recordsFlow, weightUnitFlow) { records, unit -> records to unit }
+
     val uiState: StateFlow<ExerciseDetailUiState> = combine(
         baseExerciseFlow,
         displayModeFlow,
         _muscle3dBundleState,
-        detail3dControlsFlow
-    ) { base, mode, bundleState, controls ->
+        detail3dControlsFlow,
+        recordsWithUnitFlow
+    ) { base, mode, bundleState, controls, recordsWithUnit ->
         when (base) {
             is ExerciseDetailUiState.Success -> {
                 val activeMeshMap = controls.meshMap
@@ -334,7 +369,9 @@ class ExerciseDetailViewModel(
                         emptySet()
                     },
                     submuscleMap = activeSubMap,
-                    tappedMuscleInfo = controls.tappedMuscleInfo
+                    tappedMuscleInfo = controls.tappedMuscleInfo,
+                    personalRecords = recordsWithUnit.first,
+                    weightUnit = recordsWithUnit.second
                 )
             }
             else -> base

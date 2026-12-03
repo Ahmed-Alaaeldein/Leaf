@@ -69,7 +69,8 @@ object AppViewModelProvider {
                 glbAssetSource = app.container.glbAssetSource,
                 meshMapProvider = app.container.muscle3dMeshMapProvider,
                 submuscleMapProvider = app.container.submuscleMapProvider,
-                muscleInfoProvider = app.container.muscleInfoProvider
+                muscleInfoProvider = app.container.muscleInfoProvider,
+                workoutLogRepository = app.container.workoutLogRepository
             )
         }
         initializer {

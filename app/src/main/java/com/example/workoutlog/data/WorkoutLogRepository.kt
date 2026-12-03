@@ -1,5 +1,6 @@
 package com.example.workoutlog.data
 
+import com.example.workouts.domain.LoggedSet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
@@ -49,7 +50,17 @@ interface WorkoutLogRepository {
     ): List<WorkoutSessionWithExercises> = emptyList()
     suspend fun getEarliestSessionEpochDay(): Long? = null
     suspend fun getLatestSessionEpochDay(): Long? = null
+    fun observeSetHistoryForExercise(exerciseKey: String): Flow<List<LoggedExerciseSetHistory>> = emptyFlow()
 }
+
+fun LoggedExerciseSetHistory.toLoggedSet(): LoggedSet = LoggedSet(
+    setId = setId,
+    date = date,
+    weightKg = weightKg,
+    reps = reps,
+    createdAt = setCreatedAt,
+    position = setPosition
+)
 
 class DefaultWorkoutLogRepository(
     private val dao: WorkoutLogDao
@@ -226,5 +237,9 @@ class DefaultWorkoutLogRepository(
 
     override suspend fun getLatestSessionEpochDay(): Long? {
         return dao.getLatestSessionEpochDay()
+    }
+
+    override fun observeSetHistoryForExercise(exerciseKey: String): Flow<List<LoggedExerciseSetHistory>> {
+        return dao.observeSetHistoryForExercise(exerciseKey)
     }
 }

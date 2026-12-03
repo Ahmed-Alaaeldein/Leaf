@@ -143,11 +143,40 @@ interface WorkoutLogDao {
 
     @Query("SELECT MAX(date) FROM workout_sessions")
     suspend fun getLatestSessionEpochDay(): Long?
+
+    @Query(
+        """
+        SELECT
+            ws.id AS setId,
+            we.exercise_key AS exerciseKey,
+            s.date AS date,
+            ws.weight_kg AS weightKg,
+            ws.reps AS reps,
+            ws.position AS setPosition,
+            ws.created_at AS setCreatedAt
+        FROM workout_sets ws
+        INNER JOIN workout_exercises we ON ws.workout_exercise_id = we.id
+        INNER JOIN workout_sessions s ON we.session_id = s.id
+        WHERE we.exercise_key = :exerciseKey
+        ORDER BY s.date ASC, ws.created_at ASC, ws.position ASC, ws.id ASC
+        """
+    )
+    fun observeSetHistoryForExercise(exerciseKey: String): Flow<List<LoggedExerciseSetHistory>>
 }
 
 data class LoggedExerciseSetCount(
     val exerciseKey: String,
     val exerciseName: String,
     val setCount: Int
+)
+
+data class LoggedExerciseSetHistory(
+    val setId: Long,
+    val exerciseKey: String,
+    val date: Long,
+    val weightKg: Double?,
+    val reps: Int?,
+    val setPosition: Int,
+    val setCreatedAt: Long
 )
 

@@ -1,6 +1,13 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 22A — Personal records (PRs) and estimated 1RM
+Added
+- Pure domain module `PersonalRecords.kt` (`LoggedSet`, `PersonalRecordType`, `PersonalRecordEntry`, `ExercisePersonalRecords`, `calculateEstimated1Rm`, `computeExercisePersonalRecords`, and `prDetection` for Phase 22B) with Epley formula (`weight * (1 + reps / 30)` for `weight > 0` and `1 <= reps <= 12`), chronological earliest tie-breaking, weighted vs bodyweight separation, and NaN/negative/zero-rep guards
+- Read-only indexed query `WorkoutLogDao.observeSetHistoryForExercise(exerciseKey)` returning `Flow<List<LoggedExerciseSetHistory>>` mapped to domain `LoggedSet` via `LoggedExerciseSetHistory.toLoggedSet()` in `WorkoutLogRepository` (no schema change)
+- `ExerciseDetailViewModel` reactive personal records & `WeightUnit` state wired via `AppViewModelProvider`, plus `ExerciseRecordsCard` on `ExerciseDetailScreen` (hidden when no valid logged sets exist)
+- Pure-JVM `PersonalRecordsTest` (19 tests) and Robolectric/Compose `ExerciseRecordsLayoutTest` (3 tests, compile-only)
+
 ## Phase 20B-2B — Tracker energy on the Day Report
 Added
 - `DayReportUiState.energy` (`DiaryEnergyUi? = null`) and `DayReportViewModel` tracker integration (`trackerEnergyRepository` as last constructor param with `NoOpTrackerEnergyRepository` default, `AppViewModelProvider` wired, `onScreenResumed()` refresh)
