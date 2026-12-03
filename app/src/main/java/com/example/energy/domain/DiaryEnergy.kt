@@ -3,7 +3,9 @@ package com.example.energy.domain
 import com.example.energy.data.TrackerEnergyResult
 import com.example.settings.data.TrackerEnergyMode
 import com.example.settings.domain.ProfileData
+import com.example.settings.domain.calculateDailyTarget
 import com.example.settings.domain.calculateEnergy
+import kotlin.math.abs
 
 enum class DiaryEnergyStatus {
     OFF,
@@ -29,19 +31,7 @@ data class DiaryEnergyUi(
     val isOverBudget: Boolean
 )
 
-/**
- * Pure builder computing the Diary calorie card tracker energy summary ([DiaryEnergyUi]).
- *
- * Why: Static activity multipliers already include exercise energy, whereas Health Connect active
- * calories exclude resting metabolism (BMR). Adding tracker calories directly on top of an active
- * multiplier would count exercise twice, so `alreadyInTargetKcal` is subtracted first.
- *
- * In `DYNAMIC_BUDGET`, when `configuredTargetKcal` is derived from `calculateDailyTarget(profile)`
- * (`bmr + activityKcal + goalAdjustmentKcal`):
- * - `baseDynamicBudgetKcal = configuredTargetKcal - alreadyInTargetKcal = bmr + goalAdjustmentKcal`
- * - `dynamicBudgetKcal = baseDynamicBudgetKcal + trackerActiveKcal = (bmr + trackerActiveKcal) + goalAdjustmentKcal`
- * which equals `computeDayEnergy(DayEnergyInput(...)).budgetKcal`.
- */
+/** Derives diary energy using [profile] activity only when [profileSaved] and |[configuredTargetKcal] - derived| < 1 kcal, so custom targets never lose phantom activity. */
 fun buildDiaryEnergy(
     enabled: Boolean,
     mode: TrackerEnergyMode,
@@ -66,12 +56,28 @@ fun buildDiaryEnergy(
         )
     }
 
-    val alreadyInTargetKcal = if (profileSaved) {
+    val computedDailyTarget = if (profileSaved) {
+        calculateDailyTarget(profile)?.dailyTargetKcal?.takeIf { it.isFinite() }
+    } else {
+        null
+    }
+    val derived = profileSaved &&
+        computedDailyTarget != null &&
+        abs(safeConfiguredTarget - computedDailyTarget) < 1.0
+
+    val alreadyInTargetKcal = if (derived) {
         calculateEnergy(profile)?.activityKcal?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
     } else {
         0.0
     }
-    val baseDynamicBudgetKcal = (safeConfiguredTarget - alreadyInTargetKcal).coerceAtLeast(0.0)
+    val baseDynamicBudgetKcal = if (derived) {
+        calculateDailyTarget(profileForTrackerBaseline(profile))
+            ?.dailyTargetKcal
+            ?.takeIf { it.isFinite() }
+            ?: (safeConfiguredTarget - alreadyInTargetKcal).coerceAtLeast(0.0)
+    } else {
+        safeConfiguredTarget
+    }
 
     val mappedErrorStatus = when (trackerResult) {
         is TrackerEnergyResult.NoPermission -> DiaryEnergyStatus.NO_PERMISSION

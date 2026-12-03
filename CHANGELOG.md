@@ -1,6 +1,12 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 20B-2A-FIX — Derived target rule for Diary energy
+Fixed
+- `buildDiaryEnergy` now treats a target as derived only when `profileSaved && abs(configuredTargetKcal - calculateDailyTarget(profile).dailyTargetKcal) < 1.0`; derived targets subtract `activityKcal` and base Dynamic Budget on `calculateDailyTarget(profileForTrackerBaseline(profile)).dailyTargetKcal` (falling back to `(configured - alreadyInTarget).coerceAtLeast(0)` if null/non-finite), whereas custom targets and unsaved profiles set `alreadyInTargetKcal = 0.0` and `baseDynamicBudgetKcal = configuredTargetKcal`
+Added
+- Pure-JVM tests covering custom vs derived targets, exact `1.0` kcal boundary, `ActivityLevel.CUSTOM`, `profileSaved = false` matching computed target, baseline recomputation parity, NaN tracker fallback, and ViewModel custom-target/mode-switch behavior (`DiaryEnergyBuilderTest`, `DiaryViewModelEnergyTest`)
+
 ## Phase 20B-2A — Energy balance, part 2a
 Added
 - `TrackerEnergyMode` (`EXTRA_ROOM` default, `DYNAMIC_BUDGET`) in `AppSettings`, `SettingsViewModel`, and `BackupPreferenceRegistry` (`tracker_energy_mode`, `STRING`)

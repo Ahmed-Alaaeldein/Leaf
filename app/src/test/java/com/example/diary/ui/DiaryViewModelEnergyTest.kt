@@ -24,8 +24,10 @@ import com.example.settings.data.ProfileSettings
 import com.example.settings.data.ThemeMode
 import com.example.settings.data.TrackerEnergyMode
 import com.example.settings.data.WorkoutsTabMode
+import com.example.energy.domain.profileForTrackerBaseline
 import com.example.settings.domain.ActivityLevel
 import com.example.settings.domain.Sex
+import com.example.settings.domain.calculateDailyTarget
 import com.example.settings.domain.calculateEnergy
 import com.example.targets.data.NutrientTargetsRepository
 import com.example.targets.data.ReferenceValuesRepository
@@ -233,15 +235,19 @@ class DiaryViewModelEnergyTest {
 
     @Test
     fun extraRoomKeepsTargetAndSetsRingExtraRoom() = testScope.runTest {
+        val derivedTarget = calculateDailyTarget(sedentaryProfile.toProfileData())!!.dailyTargetKcal
         val settings = FakeAppSettings(
             enabled = true,
             mode = TrackerEnergyMode.EXTRA_ROOM,
             profile = sedentaryProfile,
-            targetKcal = 2000.0
+            targetKcal = derivedTarget
         )
         val trackerRepo = RecordingTrackerRepo(settings, kcal = 550.0)
         val vm = createVm(settings, trackerRepo)
-        val baseline = createVm(FakeAppSettings(enabled = false, profile = sedentaryProfile, targetKcal = 2000.0), trackerRepo)
+        val baseline = createVm(
+            FakeAppSettings(enabled = false, profile = sedentaryProfile, targetKcal = derivedTarget),
+            trackerRepo
+        )
 
         val j1 = launch { vm.uiState.collect {} }
         val j2 = launch { baseline.uiState.collect {} }
@@ -251,8 +257,8 @@ class DiaryViewModelEnergyTest {
         val state = vm.uiState.value
         val offState = baseline.uiState.value
         assertEquals(DiaryEnergyStatus.ACTIVE, state.energy?.status)
-        assertEquals(2000.0, state.calorieTarget, 0.001)
-        assertEquals(2000.0, state.ringCalorieTarget, 0.001)
+        assertEquals(derivedTarget, state.calorieTarget, 0.001)
+        assertEquals(derivedTarget, state.ringCalorieTarget, 0.001)
         assertEquals(550.0 - expectedActivity, state.ringExtraRoomKcal, 0.001)
         assertEquals(offState.proteinTarget, state.proteinTarget, 0.001)
         assertEquals(offState.carbsTarget, state.carbsTarget, 0.001)
@@ -263,11 +269,12 @@ class DiaryViewModelEnergyTest {
 
     @Test
     fun dynamicBudgetUpdatesRingTargetOnly() = testScope.runTest {
+        val derivedTarget = calculateDailyTarget(sedentaryProfile.toProfileData())!!.dailyTargetKcal
         val settings = FakeAppSettings(
             enabled = true,
             mode = TrackerEnergyMode.DYNAMIC_BUDGET,
             profile = sedentaryProfile,
-            targetKcal = 2000.0
+            targetKcal = derivedTarget
         )
         val trackerRepo = RecordingTrackerRepo(settings, kcal = 550.0)
         val vm = createVm(settings, trackerRepo)
@@ -276,9 +283,13 @@ class DiaryViewModelEnergyTest {
         advanceUntilIdle()
 
         val expectedActivity = calculateEnergy(sedentaryProfile.toProfileData())!!.activityKcal
-        val expectedRingTarget = 2000.0 - expectedActivity + 550.0
+        val expectedBaseline = calculateDailyTarget(
+            profileForTrackerBaseline(sedentaryProfile.toProfileData())
+        )!!.dailyTargetKcal
+        val expectedRingTarget = expectedBaseline + 550.0
         val state = vm.uiState.value
-        assertEquals(2000.0, state.calorieTarget, 0.001)
+        assertEquals(derivedTarget, state.calorieTarget, 0.001)
+        assertEquals(derivedTarget - expectedActivity + 550.0, expectedRingTarget, 0.001)
         assertEquals(expectedRingTarget, state.ringCalorieTarget, 0.001)
         assertEquals(0.0, state.ringExtraRoomKcal, 0.001)
         job.cancel()
@@ -342,6 +353,51 @@ class DiaryViewModelEnergyTest {
 
         assertEquals(TrackerEnergyMode.DYNAMIC_BUDGET, vm.uiState.value.energy?.mode)
         assertEquals(1, trackerRepo.calls)
+        job.cancel()
+    }
+
+    @Test
+    fun customTargetNoSubtraction() = testScope.runTest {
+        val settings = FakeAppSettings(
+            enabled = true,
+            mode = TrackerEnergyMode.EXTRA_ROOM,
+            profile = sedentaryProfile,
+            targetKcal = 2200.0
+        )
+        val trackerRepo = RecordingTrackerRepo(settings, kcal = 300.0)
+        val vm = createVm(settings, trackerRepo)
+
+        val job = launch { vm.uiState.collect {} }
+        advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertEquals(DiaryEnergyStatus.ACTIVE, state.energy?.status)
+        assertEquals(0.0, state.energy?.alreadyInTargetKcal ?: -1.0, 0.001)
+        assertEquals(2200.0, state.ringCalorieTarget, 0.001)
+        assertEquals(300.0, state.ringExtraRoomKcal, 0.001)
+        job.cancel()
+    }
+
+    @Test
+    fun modeSwitchUpdatesBudget() = testScope.runTest {
+        val settings = FakeAppSettings(
+            enabled = true,
+            mode = TrackerEnergyMode.EXTRA_ROOM,
+            profile = sedentaryProfile,
+            targetKcal = 2200.0
+        )
+        val trackerRepo = RecordingTrackerRepo(settings, kcal = 300.0)
+        val vm = createVm(settings, trackerRepo)
+
+        val job = launch { vm.uiState.collect {} }
+        advanceUntilIdle()
+        assertEquals(2200.0, vm.uiState.value.ringCalorieTarget, 0.001)
+        assertEquals(300.0, vm.uiState.value.ringExtraRoomKcal, 0.001)
+
+        settings.setTrackerEnergyMode(TrackerEnergyMode.DYNAMIC_BUDGET)
+        advanceUntilIdle()
+        assertEquals(2500.0, vm.uiState.value.ringCalorieTarget, 0.001)
+        assertEquals(0.0, vm.uiState.value.ringExtraRoomKcal, 0.001)
         job.cancel()
     }
 }

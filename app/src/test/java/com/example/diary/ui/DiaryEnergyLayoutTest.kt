@@ -37,6 +37,7 @@ import com.example.settings.data.TrackerEnergyMode
 import com.example.settings.data.WorkoutsTabMode
 import com.example.settings.domain.ActivityLevel
 import com.example.settings.domain.Sex
+import com.example.settings.domain.calculateDailyTarget
 import com.example.targets.data.NutrientTargetsRepository
 import com.example.targets.data.ReferenceValuesRepository
 import com.example.targets.domain.MacroTargetSettings
@@ -110,7 +111,8 @@ class DiaryEnergyLayoutTest {
     private class FakeSettings(
         enabled: Boolean,
         mode: TrackerEnergyMode,
-        activityLevel: ActivityLevel = ActivityLevel.NO_ACTIVITY
+        activityLevel: ActivityLevel = ActivityLevel.NO_ACTIVITY,
+        derivedFromProfile: Boolean = false
     ) : AppSettings {
         override val trackerEnergyEnabled: StateFlow<Boolean> = MutableStateFlow(enabled)
         override fun setTrackerEnergyEnabled(enabled: Boolean) {}
@@ -118,22 +120,27 @@ class DiaryEnergyLayoutTest {
         override fun setTrackerEnergyMode(mode: TrackerEnergyMode) {}
         override val themeMode: StateFlow<ThemeMode> = MutableStateFlow(ThemeMode.LIGHT)
         override fun setThemeMode(mode: ThemeMode) {}
-        override val profileSettings: StateFlow<ProfileSettings> = MutableStateFlow(
-            ProfileSettings(
-                sex = Sex.MALE,
-                ageYears = 30,
-                heightCm = 175.0,
-                weightKg = 75.0,
-                activityLevel = activityLevel
-            )
+        private val initialProfile = ProfileSettings(
+            sex = Sex.MALE,
+            ageYears = 30,
+            heightCm = 175.0,
+            weightKg = 75.0,
+            activityLevel = activityLevel
         )
+        override val profileSettings: StateFlow<ProfileSettings> = MutableStateFlow(initialProfile)
         override fun updateProfileSettings(settings: ProfileSettings) {}
         override val profileSaved: StateFlow<Boolean> = MutableStateFlow(true)
         override fun setProfileSaved(saved: Boolean) {}
         override val firstRunDone: StateFlow<Boolean> = MutableStateFlow(true)
         override fun setFirstRunDone(done: Boolean) {}
         override fun isFirstRunDoneSync(): Boolean = true
-        override val calorieTargetKcal: StateFlow<Double?> = MutableStateFlow(2000.0)
+        override val calorieTargetKcal: StateFlow<Double?> = MutableStateFlow(
+            if (derivedFromProfile) {
+                calculateDailyTarget(initialProfile.toProfileData())!!.dailyTargetKcal
+            } else {
+                2000.0
+            }
+        )
         override fun setCalorieTargetKcal(target: Double?) {}
         override val energyMigrationPromptDone: StateFlow<Boolean> = MutableStateFlow(true)
         override fun setEnergyMigrationPromptDone(done: Boolean) {}
@@ -212,7 +219,8 @@ class DiaryEnergyLayoutTest {
         mode: TrackerEnergyMode,
         trackerResult: TrackerEnergyResult,
         activityLevel: ActivityLevel = ActivityLevel.NO_ACTIVITY,
-        consumedKcal: Double = 1000.0
+        consumedKcal: Double = 1000.0,
+        derivedFromProfile: Boolean = false
     ) {
         val entries = if (consumedKcal > 0.0) {
             listOf(
@@ -234,7 +242,7 @@ class DiaryEnergyLayoutTest {
         val vm = DiaryViewModel(
             diaryRepository = FakeDiaryRepo(entries),
             foodsRepository = FakeFoodsRepo(kcalPer100g = consumedKcal / 10.0),
-            appSettings = FakeSettings(enabled, mode, activityLevel),
+            appSettings = FakeSettings(enabled, mode, activityLevel, derivedFromProfile),
             referenceValuesRepository = FakeRefRepo(),
             nutrientTargetsRepository = FakeTargetsRepo(),
             clock = fixedClock,
@@ -324,7 +332,8 @@ class DiaryEnergyLayoutTest {
             enabled = true,
             mode = TrackerEnergyMode.EXTRA_ROOM,
             trackerResult = TrackerEnergyResult.Value(600.0, fixedInstant),
-            activityLevel = ActivityLevel.SEDENTARY
+            activityLevel = ActivityLevel.SEDENTARY,
+            derivedFromProfile = true
         )
         assertEnergyLineFits(320.dp)
         composeRule.onNodeWithTag("diary_energy_subline").assertIsDisplayed()
