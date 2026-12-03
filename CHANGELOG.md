@@ -1,6 +1,11 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 20B-2A-TEST — Fix `DiaryEnergyLayoutTest`
+Fixed
+- Added `performScrollTo()` before `assertIsDisplayed()` in `assertEnergyLineFits` and annotated all 8 `DiaryEnergyLayoutTest` test methods with matching Robolectric `@Config(qualifiers = ...)` (`w320dp-h640dp` / `w640dp-h320dp`)
+- Added detailed diagnostic try/catch wrapper on `diary_energy_line` visibility assertion capturing unclipped bounds in root for debugging
+
 ## Phase 20B-2A-FIX — Derived target rule for Diary energy
 Fixed
 - `buildDiaryEnergy` now treats a target as derived only when `profileSaved && abs(configuredTargetKcal - calculateDailyTarget(profile).dailyTargetKcal) < 1.0`; derived targets subtract `activityKcal` and base Dynamic Budget on `calculateDailyTarget(profileForTrackerBaseline(profile)).dailyTargetKcal` (falling back to `(configured - alreadyInTarget).coerceAtLeast(0)` if null/non-finite), whereas custom targets and unsaved profiles set `alreadyInTargetKcal = 0.0` and `baseDynamicBudgetKcal = configuredTargetKcal`

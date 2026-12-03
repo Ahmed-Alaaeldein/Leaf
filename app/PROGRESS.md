@@ -1,0 +1,3 @@
+- [x] Add performScrollTo and @Config qualifiers to DiaryEnergyLayoutTest
+- [x] Add diagnostic try-catch wrapper for assertIsDisplayed on DiaryEnergyLine
+- [x] Compile debug unit tests successfully

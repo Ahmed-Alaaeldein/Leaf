@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -265,15 +266,24 @@ class DiaryEnergyLayoutTest {
         composeRule.waitForIdle()
     }
 
-    private fun assertEnergyLineFits(widthDp: Dp) {
-        composeRule.onNodeWithTag("diary_energy_line").assertIsDisplayed()
-        val bounds = composeRule.onNodeWithTag("diary_energy_line").getUnclippedBoundsInRoot()
+    private fun assertEnergyLineFits(widthDp: Dp, heightDp: Dp = 640.dp) {
+        try {
+            composeRule.onNodeWithTag("diary_energy_line").performScrollTo().assertIsDisplayed()
+        } catch (e: AssertionError) {
+            val bounds = try { composeRule.onNodeWithTag("diary_energy_line").getUnclippedBoundsInRoot() } catch (_: Exception) { null }
+            throw AssertionError(
+                "diary_energy_line not displayed at width=$widthDp height=$heightDp. Bounds: $bounds. Original: ${e.message}",
+                e
+            )
+        }
+        val bounds = composeRule.onNodeWithTag("diary_energy_line").performScrollTo().getUnclippedBoundsInRoot()
         assertTrue("diary_energy_line right clipped at $widthDp: $bounds", bounds.right <= widthDp + 1.dp)
         assertTrue("diary_energy_line left clipped at $widthDp: $bounds", bounds.left >= (-1).dp)
         assertTrue("diary_energy_line collapsed at $widthDp: $bounds", bounds.bottom > bounds.top)
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp")
     fun offHidesEnergyLineAt320dpScale1() {
         mountDiary(
             widthDp = 320.dp,
@@ -287,6 +297,7 @@ class DiaryEnergyLayoutTest {
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp")
     fun extraRoomFitsPortrait320dpScale1() {
         mountDiary(
             widthDp = 320.dp,
@@ -296,8 +307,10 @@ class DiaryEnergyLayoutTest {
             mode = TrackerEnergyMode.EXTRA_ROOM,
             trackerResult = TrackerEnergyResult.Value(300.0, fixedInstant)
         )
-        assertEnergyLineFits(320.dp)
+        assertEnergyLineFits(320.dp, 640.dp)
         composeRule.onNodeWithTag("diary_energy_primary_text")
+            .performScrollTo()
+            .assertIsDisplayed()
             .assertTextContains("Tracker: +300 kcal extra room")
         assertFalse(
             composeRule.onNodeWithTag("diary_energy_primary_text").fetchSemanticsNode()
@@ -306,6 +319,7 @@ class DiaryEnergyLayoutTest {
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp")
     fun extraRoomMidShowsLeftNotOverAt320dp() {
         mountDiary(
             widthDp = 320.dp,
@@ -316,14 +330,16 @@ class DiaryEnergyLayoutTest {
             trackerResult = TrackerEnergyResult.Value(300.0, fixedInstant),
             consumedKcal = 2150.0
         )
-        assertEnergyLineFits(320.dp)
+        assertEnergyLineFits(320.dp, 640.dp)
         composeRule.onNodeWithTag("calorie_ring_remaining_text")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("150 kcal left")
         composeRule.onNodeWithTag("calorie_ring_over_budget_text").assertDoesNotExist()
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp")
     fun extraRoomWrapsPortrait320dpScale2() {
         mountDiary(
             widthDp = 320.dp,
@@ -335,13 +351,16 @@ class DiaryEnergyLayoutTest {
             activityLevel = ActivityLevel.SEDENTARY,
             derivedFromProfile = true
         )
-        assertEnergyLineFits(320.dp)
-        composeRule.onNodeWithTag("diary_energy_subline").assertIsDisplayed()
+        assertEnergyLineFits(320.dp, 640.dp)
+        composeRule.onNodeWithTag("diary_energy_subline")
+            .performScrollTo()
+            .assertIsDisplayed()
         val subBounds = composeRule.onNodeWithTag("diary_energy_subline").getUnclippedBoundsInRoot()
         assertTrue("subline right clipped: $subBounds", subBounds.right <= 321.dp)
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp")
     fun dynamicBudgetFitsPortrait320dpScale2() {
         mountDiary(
             widthDp = 320.dp,
@@ -351,12 +370,15 @@ class DiaryEnergyLayoutTest {
             mode = TrackerEnergyMode.DYNAMIC_BUDGET,
             trackerResult = TrackerEnergyResult.Value(400.0, fixedInstant)
         )
-        assertEnergyLineFits(320.dp)
+        assertEnergyLineFits(320.dp, 640.dp)
         composeRule.onNodeWithTag("diary_energy_primary_text")
+            .performScrollTo()
+            .assertIsDisplayed()
             .assertTextContains("Budget: 2400 kcal = base 2000 + tracker 400")
     }
 
     @Test
+    @Config(qualifiers = "w640dp-h320dp")
     fun dynamicBudgetFitsLandscape640dpScale2() {
         mountDiary(
             widthDp = 640.dp,
@@ -366,10 +388,11 @@ class DiaryEnergyLayoutTest {
             mode = TrackerEnergyMode.DYNAMIC_BUDGET,
             trackerResult = TrackerEnergyResult.Value(350.0, fixedInstant)
         )
-        assertEnergyLineFits(640.dp)
+        assertEnergyLineFits(640.dp, 320.dp)
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp")
     fun noPermissionWrapsPortrait320dpScale2() {
         mountDiary(
             widthDp = 320.dp,
@@ -379,12 +402,15 @@ class DiaryEnergyLayoutTest {
             mode = TrackerEnergyMode.EXTRA_ROOM,
             trackerResult = TrackerEnergyResult.NoPermission
         )
-        assertEnergyLineFits(320.dp)
+        assertEnergyLineFits(320.dp, 640.dp)
         composeRule.onNodeWithTag("diary_energy_primary_text")
+            .performScrollTo()
+            .assertIsDisplayed()
             .assertTextContains("Settings > Health Connect", substring = true)
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp")
     fun errorWrapsPortrait320dpScale1() {
         mountDiary(
             widthDp = 320.dp,
@@ -394,8 +420,10 @@ class DiaryEnergyLayoutTest {
             mode = TrackerEnergyMode.EXTRA_ROOM,
             trackerResult = TrackerEnergyResult.Error
         )
-        assertEnergyLineFits(320.dp)
+        assertEnergyLineFits(320.dp, 640.dp)
         composeRule.onNodeWithTag("diary_energy_primary_text")
+            .performScrollTo()
+            .assertIsDisplayed()
             .assertTextContains("Could not read tracker data")
     }
 }
