@@ -12,11 +12,14 @@ import com.example.muscle3d.domain.SubmuscleConfidence
 import com.example.muscle3d.domain.blendArgb
 import com.example.muscle3d.domain.estimateBlendFraction
 import com.example.ui.theme.LightMuscle3dStabiliserColor
+import com.example.ui.theme.Muscle3dSecondaryColor
 import com.example.ui.theme.Muscle3dStretchedColor
 import com.example.ui.theme.muscle3dStabiliserColor
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+
+private const val STRETCH_2D_LIGHT_TERTIARY_BLEND: Float = 0.30f
 
 /**
  * Color palette for drawing body-map muscle figures.
@@ -32,7 +35,8 @@ data class BodyMapPalette(
     val outlineStroke: Color,
     val nonMuscleOutline: Color,
     val stretchedFill: Color = Muscle3dStretchedColor,
-    val stabiliserFill: Color = LightMuscle3dStabiliserColor
+    val stabiliserFill: Color = LightMuscle3dStabiliserColor,
+    val stretchSecondaryFill: Color = secondaryFill
 )
 
 /**
@@ -45,6 +49,7 @@ data class BodyMapPalette(
  * - [secondaryFill] blends secondaryContainer toward secondary by 0.45f, ensuring both >= 1.5:1
  *   luminance contrast vs [selectedFill] AND >= 45deg hue separation (green vs blue) in Light & Dark.
  * - [stretchedFill] shares [Muscle3dStretchedColor] with 3D.
+ * - [stretchSecondaryFill] gives 2D stretch exercises a warm amber/yellow secondary distinct from blue [stretchedFill].
  * - When [confidence] is below HIGH, targeted role fills blend toward [neutralFill] via [blendArgb].
  */
 fun computeBodyMapPalette(
@@ -57,6 +62,11 @@ fun computeBodyMapPalette(
     val baseSecondaryFill = lerp(colorScheme.secondaryContainer, colorScheme.secondary, 0.45f)
     val baseStretchedFill = Muscle3dStretchedColor
     val baseStabiliserFill = muscle3dStabiliserColor(isDark)
+    val baseStretchSecondaryFill = if (isDark) {
+        Muscle3dSecondaryColor
+    } else {
+        lerp(colorScheme.tertiary, colorScheme.onTertiaryContainer, STRETCH_2D_LIGHT_TERTIARY_BLEND)
+    }
     val fraction = estimateBlendFraction(confidence)
     val neutralArgb = neutralFill.toArgb()
 
@@ -80,6 +90,11 @@ fun computeBodyMapPalette(
     } else {
         Color(blendArgb(baseStabiliserFill.toArgb(), neutralArgb, fraction))
     }
+    val stretchSecondaryFill = if (fraction <= 0f) {
+        baseStretchSecondaryFill
+    } else {
+        Color(blendArgb(baseStretchSecondaryFill.toArgb(), neutralArgb, fraction))
+    }
 
     return BodyMapPalette(
         selectedFill = selectedFill,
@@ -90,8 +105,47 @@ fun computeBodyMapPalette(
         outlineStroke = lerp(colorScheme.surface, colorScheme.onSurfaceVariant, 0.85f),
         nonMuscleOutline = lerp(colorScheme.surface, colorScheme.onSurfaceVariant, 0.55f),
         stretchedFill = stretchedFill,
-        stabiliserFill = stabiliserFill
+        stabiliserFill = stabiliserFill,
+        stretchSecondaryFill = stretchSecondaryFill
     )
+}
+
+/**
+ * Resolves the 2D fill color for secondary muscles: stretch exercises use [BodyMapPalette.stretchSecondaryFill]
+ * to stay distinct from [BodyMapPalette.stretchedFill], while non-stretch exercises keep [BodyMapPalette.secondaryFill].
+ */
+fun resolve2dSecondaryFill(
+    palette: BodyMapPalette,
+    isStretchExercise: Boolean
+): Color = if (isStretchExercise) palette.stretchSecondaryFill else palette.secondaryFill
+
+/**
+ * Pure legend swatch resolver for the Primary/Stretched entry across 2D and 3D views.
+ */
+fun resolveExercisePrimaryLegendColor(
+    palette2d: BodyMapPalette,
+    primary3dArgb: Int,
+    stretched3dArgb: Int,
+    show2dFigures: Boolean,
+    primaryIsStretched: Boolean
+): Color = if (primaryIsStretched) {
+    if (show2dFigures) palette2d.stretchedFill else Color(stretched3dArgb)
+} else {
+    if (show2dFigures) palette2d.selectedFill else Color(primary3dArgb)
+}
+
+/**
+ * Pure legend swatch resolver for the Secondary entry across 2D and 3D views.
+ */
+fun resolveExerciseSecondaryLegendColor(
+    palette2d: BodyMapPalette,
+    secondary3dArgb: Int,
+    show2dFigures: Boolean,
+    isStretchExercise: Boolean
+): Color = if (show2dFigures) {
+    resolve2dSecondaryFill(palette2d, isStretchExercise)
+} else {
+    Color(secondary3dArgb)
 }
 
 fun contrastRatio(foreground: Color, background: Color): Double {

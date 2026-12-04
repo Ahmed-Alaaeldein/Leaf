@@ -503,11 +503,13 @@ fun ExerciseMusclesFigure(
                     stabiliserRegions.isNotEmpty()
                 }
             )
-            val legendPrimaryColor = if (legendState.primaryIsStretched) {
-                if (show2dFigures) palette.stretchedFill else Color(stylePalette3d.stretchedArgb)
-            } else {
-                if (show2dFigures) palette.selectedFill else Color(stylePalette3d.primaryArgb)
-            }
+            val legendPrimaryColor = resolveExercisePrimaryLegendColor(
+                palette2d = palette,
+                primary3dArgb = stylePalette3d.primaryArgb,
+                stretched3dArgb = stylePalette3d.stretchedArgb,
+                show2dFigures = show2dFigures,
+                primaryIsStretched = legendState.primaryIsStretched
+            )
             val legendPrimaryLabel = stringResource(
                 if (legendState.primaryIsStretched) {
                     R.string.legend_stretched_muscles
@@ -515,7 +517,12 @@ fun ExerciseMusclesFigure(
                     R.string.legend_primary_muscles
                 }
             )
-            val legendSecondaryColor = if (show2dFigures) palette.secondaryFill else Color(stylePalette3d.secondaryArgb)
+            val legendSecondaryColor = resolveExerciseSecondaryLegendColor(
+                palette2d = palette,
+                secondary3dArgb = stylePalette3d.secondaryArgb,
+                show2dFigures = show2dFigures,
+                isStretchExercise = isStretchExercise
+            )
             val legendStabiliserColor = if (show2dFigures) palette.stabiliserFill else Color(stylePalette3d.stabiliserArgb)
             FlowRow(
                 modifier = Modifier
@@ -630,7 +637,7 @@ private fun StaticMiniFigure(
                             isPrimary -> {
                                 if (isStretchExercise) palette.stretchedFill else palette.selectedFill
                             }
-                            isSecondary -> palette.secondaryFill
+                            isSecondary -> resolve2dSecondaryFill(palette, isStretchExercise)
                             isStabiliser -> palette.stabiliserFill
                             region.isTappable -> palette.neutralFill
                             else -> palette.nonMuscleFill

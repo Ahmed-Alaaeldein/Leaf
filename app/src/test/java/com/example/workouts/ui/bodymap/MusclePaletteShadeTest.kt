@@ -210,4 +210,135 @@ class MusclePaletteShadeTest {
             }
         }
     }
+
+    @Test
+    fun stretch2dDiffersFromSecondaryAllThemes() {
+        val themes = listOf("LIGHT" to LightColorScheme, "DARK" to DarkColorScheme)
+        for ((label, scheme) in themes) {
+            for (conf in SubmuscleConfidence.entries) {
+                val p = computeBodyMapPalette(scheme, conf)
+                val sec = resolve2dSecondaryFill(p, isStretchExercise = true)
+                val hue = hueDistanceDegrees(sec, p.stretchedFill)
+                val lum = contrastRatio(sec, p.stretchedFill)
+                val secVsSurf = contrastRatio(sec, scheme.surface)
+                val strVsSurf = contrastRatio(p.stretchedFill, scheme.surface)
+                val secVsNeut = contrastRatio(sec, p.neutralFill)
+                val strVsNeut = contrastRatio(p.stretchedFill, p.neutralFill)
+                println(
+                    String.format(
+                        Locale.US,
+                        "27C_%s_%s: str=#%06X stretchSec=#%06X | hue=%.1fdeg lum=%.2f:1 | " +
+                            "vsSurf(str=%.2f,sec=%.2f) vsNeut(str=%.2f,sec=%.2f)",
+                        label, conf.name,
+                        p.stretchedFill.toArgb() and 0xFFFFFF,
+                        sec.toArgb() and 0xFFFFFF,
+                        hue, lum,
+                        strVsSurf, secVsSurf,
+                        strVsNeut, secVsNeut
+                    )
+                )
+                assertTrue(
+                    "$label $conf 2D stretched vs stretchSecondary failed Rule 3 (hue=$hue, lum=$lum)",
+                    hue >= 45f || lum >= 2.0
+                )
+            }
+        }
+    }
+
+    @Test
+    fun stretch2dBlendsAtMedAndLowWithHueKept() {
+        val lightHigh = computeBodyMapPalette(LightColorScheme, SubmuscleConfidence.HIGH)
+        val expectedLightBase = androidx.compose.ui.graphics.lerp(
+            LightColorScheme.tertiary,
+            LightColorScheme.onTertiaryContainer,
+            0.30f
+        ).toArgb()
+        assertEquals(expectedLightBase, lightHigh.stretchSecondaryFill.toArgb())
+
+        val darkHigh = computeBodyMapPalette(DarkColorScheme, SubmuscleConfidence.HIGH)
+        assertEquals(Muscle3dSecondaryColor.toArgb(), darkHigh.stretchSecondaryFill.toArgb())
+
+        for (scheme in listOf(LightColorScheme, DarkColorScheme)) {
+            val high = computeBodyMapPalette(scheme, SubmuscleConfidence.HIGH)
+            val neutralArgb = high.neutralFill.toArgb()
+            val medium = computeBodyMapPalette(scheme, SubmuscleConfidence.MEDIUM)
+            val low = computeBodyMapPalette(scheme, SubmuscleConfidence.LOW)
+
+            assertEquals(
+                blendArgb(high.stretchSecondaryFill.toArgb(), neutralArgb, ESTIMATE_BLEND_MEDIUM),
+                medium.stretchSecondaryFill.toArgb()
+            )
+            assertEquals(
+                blendArgb(high.stretchSecondaryFill.toArgb(), neutralArgb, ESTIMATE_BLEND_LOW),
+                low.stretchSecondaryFill.toArgb()
+            )
+            assertTrue(hueDistanceDegrees(medium.stretchSecondaryFill, medium.stretchedFill) >= 45f)
+            assertTrue(hueDistanceDegrees(low.stretchSecondaryFill, low.stretchedFill) >= 45f)
+        }
+    }
+
+    @Test
+    fun nonStretch2dSecondaryUnchanged() {
+        for (scheme in listOf(LightColorScheme, DarkColorScheme)) {
+            for (conf in SubmuscleConfidence.entries) {
+                val p = computeBodyMapPalette(scheme, conf)
+                assertEquals(p.secondaryFill, resolve2dSecondaryFill(p, isStretchExercise = false))
+                assertEquals(p.stretchSecondaryFill, resolve2dSecondaryFill(p, isStretchExercise = true))
+            }
+            val high = computeBodyMapPalette(scheme, SubmuscleConfidence.HIGH)
+            assertEquals(Muscle3dStretchedColor.toArgb(), high.stretchedFill.toArgb())
+        }
+    }
+
+    @Test
+    fun legend2dAnd3dColorsMatchRenderedMode() {
+        for (scheme in listOf(LightColorScheme, DarkColorScheme)) {
+            for (conf in SubmuscleConfidence.entries) {
+                val p2d = computeBodyMapPalette(scheme, conf)
+                val p3d = computeMuscle3dStylePalette(scheme, conf)
+
+                assertEquals(
+                    p2d.stretchSecondaryFill,
+                    resolveExerciseSecondaryLegendColor(p2d, p3d.secondaryArgb, show2dFigures = true, isStretchExercise = true)
+                )
+                assertEquals(
+                    p2d.secondaryFill,
+                    resolveExerciseSecondaryLegendColor(p2d, p3d.secondaryArgb, show2dFigures = true, isStretchExercise = false)
+                )
+                assertEquals(
+                    Color(p3d.secondaryArgb),
+                    resolveExerciseSecondaryLegendColor(p2d, p3d.secondaryArgb, show2dFigures = false, isStretchExercise = true)
+                )
+                assertEquals(
+                    Color(p3d.secondaryArgb),
+                    resolveExerciseSecondaryLegendColor(p2d, p3d.secondaryArgb, show2dFigures = false, isStretchExercise = false)
+                )
+
+                assertEquals(
+                    p2d.stretchedFill,
+                    resolveExercisePrimaryLegendColor(
+                        p2d, p3d.primaryArgb, p3d.stretchedArgb, show2dFigures = true, primaryIsStretched = true
+                    )
+                )
+                assertEquals(
+                    Color(p3d.stretchedArgb),
+                    resolveExercisePrimaryLegendColor(
+                        p2d, p3d.primaryArgb, p3d.stretchedArgb, show2dFigures = false, primaryIsStretched = true
+                    )
+                )
+                assertEquals(
+                    p2d.selectedFill,
+                    resolveExercisePrimaryLegendColor(
+                        p2d, p3d.primaryArgb, p3d.stretchedArgb, show2dFigures = true, primaryIsStretched = false
+                    )
+                )
+                assertEquals(
+                    Color(p3d.primaryArgb),
+                    resolveExercisePrimaryLegendColor(
+                        p2d, p3d.primaryArgb, p3d.stretchedArgb, show2dFigures = false, primaryIsStretched = false
+                    )
+                )
+            }
+        }
+    }
 }

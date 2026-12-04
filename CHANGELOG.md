@@ -1,6 +1,12 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 27C — 2D stretched vs secondary contrast
+Fixed
+- Added `stretchSecondaryFill` to `BodyMapPalette` (`BodyMapColors.kt`): `lerp(colorScheme.tertiary, colorScheme.onTertiaryContainer, 0.30f)` in Light (`#BC6309`) and `Muscle3dSecondaryColor` (`#FFD400`) in Dark, blended toward `neutralFill` with `blendArgb` at `MEDIUM` (`0.20f`) and `LOW` (`0.40f`) confidence while keeping `stretchedFill` (`Muscle3dStretchedColor`), `secondaryFill`, `selectedFill`, and `stabiliserFill` unchanged
+- Added pure helpers `resolve2dSecondaryFill`, `resolveExercisePrimaryLegendColor`, and `resolveExerciseSecondaryLegendColor` in `BodyMapColors.kt` and wired them into `StaticMiniFigure` and the `ExerciseMusclesFigure.kt` legend so 2D stretch exercises draw `stretchSecondaryFill` and matching legend swatches while 3D, non-stretch 2D, `BodyMapFigure`, weekly-volume, group-filter, PDF, export, and backup stay unchanged
+- Added pure-JVM tests in `MusclePaletteShadeTest` (`stretch2dDiffersFromSecondaryAllThemes`, `stretch2dBlendsAtMedAndLowWithHueKept`, `nonStretch2dSecondaryUnchanged`, `legend2dAnd3dColorsMatchRenderedMode`) and compile-only `StretchLegend2dComposeTest`
+
 ## Phase 27B — Muscle highlight roles: stabiliser tier
 Added
 - Optional `"t"` array parsing in `SubmuscleMap.kt` (`SubmuscleExerciseMapping.stabiliserGroupIds`), defaulting empty when missing/null and ignoring unknown group IDs inside `"t"` while failing `InvalidSchema` on non-array values
