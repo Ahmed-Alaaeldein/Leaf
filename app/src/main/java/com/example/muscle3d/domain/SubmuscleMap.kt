@@ -27,6 +27,18 @@ enum class SubmuscleConfidence(val wireValue: String) {
     }
 }
 
+enum class SubmuscleExerciseKind(val wireValue: String) {
+    NORMAL("normal"),
+    STRETCH("stretch");
+
+    companion object {
+        fun fromOptionalWire(raw: String): SubmuscleExerciseKind? = when (raw) {
+            "stretch" -> STRETCH
+            else -> null
+        }
+    }
+}
+
 data class SubmuscleGroup(
     val id: String,
     val label: String,
@@ -37,8 +49,12 @@ data class SubmuscleExerciseMapping(
     val key: String,
     val primaryGroupIds: List<String>,
     val secondaryGroupIds: List<String>,
-    val confidence: SubmuscleConfidence
-)
+    val confidence: SubmuscleConfidence,
+    val kind: SubmuscleExerciseKind = SubmuscleExerciseKind.NORMAL
+) {
+    val isStretch: Boolean
+        get() = kind == SubmuscleExerciseKind.STRETCH
+}
 
 data class GroupExerciseMatches(
     val primaryKeys: List<String>,
@@ -240,6 +256,7 @@ sealed interface SubmuscleMapError {
     data object InvalidSchema : SubmuscleMapError
     data class UnknownGroupId(val exerciseKey: String, val groupId: String) : SubmuscleMapError
     data class InvalidConfidence(val exerciseKey: String, val confidence: String) : SubmuscleMapError
+    data class InvalidKind(val exerciseKey: String, val kind: String) : SubmuscleMapError
     data class InvalidExerciseKey(val exerciseKey: String) : SubmuscleMapError
     data object ReadFailed : SubmuscleMapError
 }
@@ -339,6 +356,14 @@ object SubmuscleMapParser {
                 ?: return SubmuscleMapResult.Failure(SubmuscleMapError.InvalidSchema)
             val confidence = SubmuscleConfidence.fromWire(cRaw)
                 ?: return SubmuscleMapResult.Failure(SubmuscleMapError.InvalidConfidence(exKey, cRaw))
+            val kind = if (!exObj.has("k")) {
+                SubmuscleExerciseKind.NORMAL
+            } else {
+                val kRaw = exObj.opt("k") as? String
+                    ?: return SubmuscleMapResult.Failure(SubmuscleMapError.InvalidSchema)
+                SubmuscleExerciseKind.fromOptionalWire(kRaw)
+                    ?: return SubmuscleMapResult.Failure(SubmuscleMapError.InvalidKind(exKey, kRaw))
+            }
 
             val primaryIds = parseGroupIdList(pArr, exKey, groups)
                 ?: return SubmuscleMapResult.Failure(
@@ -353,7 +378,8 @@ object SubmuscleMapParser {
                 key = exKey,
                 primaryGroupIds = primaryIds,
                 secondaryGroupIds = secondaryIds,
-                confidence = confidence
+                confidence = confidence,
+                kind = kind
             )
         }
 

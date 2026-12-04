@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -52,7 +53,9 @@ import com.example.muscle3d.domain.Muscle3dFacingRule
 import com.example.muscle3d.domain.Muscle3dRegionVisibilityState
 import com.example.muscle3d.domain.Muscle3dStyleResolver
 import com.example.muscle3d.domain.MuscleInfoEntry
+import com.example.muscle3d.domain.SubmuscleConfidence
 import com.example.muscle3d.domain.SubmuscleMap
+import com.example.muscle3d.domain.resolveExerciseMuscleLegend
 import com.example.workouts.ui.components.MuscleInfoCard
 import com.example.muscle3d.ui.FilamentMuscleViewportFactory
 import com.example.muscle3d.ui.Muscle3dRenderMode
@@ -103,7 +106,9 @@ fun ExerciseMusclesFigure(
     submuscleMap: SubmuscleMap? = null,
     tappedMuscleInfo: MuscleInfoEntry? = null,
     isMuscleInfoExpanded: Boolean? = null,
-    onToggleMuscleInfoExpanded: (() -> Unit)? = null
+    onToggleMuscleInfoExpanded: (() -> Unit)? = null,
+    isStretchExercise: Boolean = false,
+    muscleMapConfidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
 ) {
     if (primaryRegions.isEmpty() && secondaryRegions.isEmpty()) {
         return
@@ -144,8 +149,10 @@ fun ExerciseMusclesFigure(
     }
 
     val colorScheme = MaterialTheme.colorScheme
-    val palette = computeBodyMapPalette(colorScheme)
-    val stylePalette3d = remember(colorScheme) { computeMuscle3dStylePalette(colorScheme) }
+    val palette = computeBodyMapPalette(colorScheme, confidence = muscleMapConfidence)
+    val stylePalette3d = remember(colorScheme, muscleMapConfidence) {
+        computeMuscle3dStylePalette(colorScheme, confidence = muscleMapConfidence)
+    }
 
     Card(
         modifier = modifier
@@ -197,6 +204,7 @@ fun ExerciseMusclesFigure(
                                 primaryRegions = primaryRegions,
                                 secondaryRegions = secondaryRegions,
                                 palette = palette,
+                                isStretchExercise = isStretchExercise,
                                 modifier = Modifier
                                     .weight(1f, fill = false)
                                     .aspectRatio(
@@ -224,6 +232,7 @@ fun ExerciseMusclesFigure(
                                 primaryRegions = primaryRegions,
                                 secondaryRegions = secondaryRegions,
                                 palette = palette,
+                                isStretchExercise = isStretchExercise,
                                 modifier = Modifier
                                     .weight(1f, fill = false)
                                     .aspectRatio(
@@ -269,7 +278,8 @@ fun ExerciseMusclesFigure(
                             detailedPrimaryMeshes,
                             detailedSecondaryMeshes,
                             tappedSubmuscleMeshes,
-                            submuscleMap
+                            submuscleMap,
+                            isStretchExercise
                         ) {
                             if (muscleMappingMode == MuscleMappingMode.DETAILED) {
                                 val resolvedSelectedMeshes = when {
@@ -292,7 +302,8 @@ fun ExerciseMusclesFigure(
                                     primaryMeshes = resolvedPrimaryMeshes,
                                     secondaryMeshes = resolvedSecondaryMeshes,
                                     selectedMeshes = resolvedSelectedMeshes,
-                                    submuscleMap = submuscleMap
+                                    submuscleMap = submuscleMap,
+                                    isStretch = isStretchExercise
                                 )
                             } else {
                                 Muscle3dStyleResolver.resolveNodeStyles(
@@ -300,7 +311,8 @@ fun ExerciseMusclesFigure(
                                     meshMap = bundle3dState.meshMap,
                                     primaryRegions = primaryRegions,
                                     secondaryRegions = secondaryRegions,
-                                    selectedRegions = setOfNotNull(tappedRegion)
+                                    selectedRegions = setOfNotNull(tappedRegion),
+                                    isStretch = isStretchExercise
                                 )
                             }
                         }
@@ -322,7 +334,11 @@ fun ExerciseMusclesFigure(
                             selectedNodeIndex = null,
                             visibleNodeIndices = visibleIndices,
                             backgroundColorArgb = stylePalette3d.backgroundArgb,
-                            highlightColorArgb = stylePalette3d.primaryArgb,
+                            highlightColorArgb = if (isStretchExercise) {
+                                stylePalette3d.stretchedArgb
+                            } else {
+                                stylePalette3d.primaryArgb
+                            },
                             resetCameraTrigger = 0,
                             glbAssetPath = bundle3dState.glbAssetPath,
                             renderMode = Muscle3dRenderMode.RegionStyled(
@@ -446,7 +462,24 @@ fun ExerciseMusclesFigure(
             Spacer(modifier = Modifier.height(Spacing12))
 
             // Legend (FlowRow wraps cleanly at 320 dp and fontScale 2.0)
-            val legendPrimaryColor = if (show2dFigures) palette.selectedFill else Color(stylePalette3d.primaryArgb)
+            val legendState = resolveExerciseMuscleLegend(
+                hasPrimary = primaryRegions.isNotEmpty(),
+                hasSecondary = secondaryRegions.isNotEmpty(),
+                isStretch = isStretchExercise,
+                confidence = muscleMapConfidence
+            )
+            val legendPrimaryColor = if (legendState.primaryIsStretched) {
+                if (show2dFigures) palette.stretchedFill else Color(stylePalette3d.stretchedArgb)
+            } else {
+                if (show2dFigures) palette.selectedFill else Color(stylePalette3d.primaryArgb)
+            }
+            val legendPrimaryLabel = stringResource(
+                if (legendState.primaryIsStretched) {
+                    R.string.legend_stretched_muscles
+                } else {
+                    R.string.legend_primary_muscles
+                }
+            )
             val legendSecondaryColor = if (show2dFigures) palette.secondaryFill else Color(stylePalette3d.secondaryArgb)
             FlowRow(
                 modifier = Modifier
@@ -455,19 +488,34 @@ fun ExerciseMusclesFigure(
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(Spacing4)
             ) {
-                if (primaryRegions.isNotEmpty()) {
+                if (legendState.showPrimary) {
                     LegendItem(
                         color = legendPrimaryColor,
-                        label = stringResource(R.string.legend_primary_muscles)
+                        label = legendPrimaryLabel,
+                        modifier = Modifier.testTag("exercise_muscles_legend_primary")
                     )
                 }
 
-                if (secondaryRegions.isNotEmpty()) {
+                if (legendState.showSecondary) {
                     LegendItem(
                         color = legendSecondaryColor,
-                        label = stringResource(R.string.legend_secondary_muscles)
+                        label = stringResource(R.string.legend_secondary_muscles),
+                        modifier = Modifier.testTag("exercise_muscles_legend_secondary")
                     )
                 }
+            }
+
+            if (legendState.showEstimateNote) {
+                Spacer(modifier = Modifier.height(Spacing4))
+                Text(
+                    text = stringResource(R.string.legend_estimate_shading_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("exercise_muscles_estimate_note")
+                )
             }
 
             if (onDisplayModeSelected != null) {
@@ -484,9 +532,13 @@ fun ExerciseMusclesFigure(
 @Composable
 private fun LegendItem(
     color: Color,
-    label: String
+    label: String,
+    modifier: Modifier = Modifier
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
         Box(
             modifier = Modifier
                 .size(10.dp)
@@ -508,6 +560,7 @@ private fun StaticMiniFigure(
     primaryRegions: Set<MuscleRegion>,
     secondaryRegions: Set<MuscleRegion>,
     palette: BodyMapPalette,
+    isStretchExercise: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val viewBox = preparedFigure.figure.viewBox
@@ -527,7 +580,9 @@ private fun StaticMiniFigure(
                         val isSecondary = muscle != null && secondaryRegions.contains(muscle)
 
                         val fillColor = when {
-                            isPrimary -> palette.selectedFill
+                            isPrimary -> {
+                                if (isStretchExercise) palette.stretchedFill else palette.selectedFill
+                            }
                             isSecondary -> palette.secondaryFill
                             region.isTappable -> palette.neutralFill
                             else -> palette.nonMuscleFill

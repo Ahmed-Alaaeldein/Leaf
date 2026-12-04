@@ -602,6 +602,8 @@
     <string name="content_desc_collapse_muscle_map">Collapse muscle map</string>
     <string name="legend_primary_muscles">Primary</string>
     <string name="legend_secondary_muscles">Secondary</string>
+    <string name="legend_stretched_muscles">Stretched</string>
+    <string name="legend_estimate_shading_note">Lighter shade = estimated</string>
     <string name="title_trained_muscles">Trained muscles</string>
     <string name="error_figure_load_fallback">Body map unavailable</string>
 

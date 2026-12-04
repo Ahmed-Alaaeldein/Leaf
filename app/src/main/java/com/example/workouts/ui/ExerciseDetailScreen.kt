@@ -786,7 +786,9 @@ private fun ExerciseDetailTrainedMusclesFigure(
         submuscleMap = state.submuscleMap,
         tappedMuscleInfo = state.tappedMuscleInfo,
         isMuscleInfoExpanded = isMuscleInfoExpanded,
-        onToggleMuscleInfoExpanded = onToggleMuscleInfoExpanded
+        onToggleMuscleInfoExpanded = onToggleMuscleInfoExpanded,
+        isStretchExercise = state.isStretchExercise,
+        muscleMapConfidence = state.muscleMapConfidence
     )
 }
 

@@ -1,7 +1,7 @@
-Phase 19B — Media Audit After GIF->MP4 Switch (done)
-- [x] Generic media failure strings + Logcat tag "ExerciseMedia" (key/file/reason, once/visit)
-- [x] VideoPlaybackAdapter + VideoMediaDisplay + ExerciseDetailScreen failure isolation
-- [x] ThumbnailCache VideoFrameSource + ordered fallback (0 sync -> -1) + failure log
-- [x] WorkoutsScreen ExerciseThumbnailView keyed on pack/mediaFolder + exerciseKey
-- [x] ExerciseImporter + replaceSourcePack untouched; history FK isolation verified
-- [x] Tests: 34 pure-JVM passed; ExMediaPipelineTest & ExerciseMediaLayoutTest compiled
+Phase 27A — Muscle Highlight Roles: Stretched & Estimate Shading (done)
+- [x] SubmuscleMap optional "k":"stretch" parsing + InvalidKind error
+- [x] Shared Muscle3dStretchedColor (DarkSecondaryAccent) + 3D STRETCHED material
+- [x] Estimate blend constants (0.20f medium, 0.40f low) + pure blendArgb in 2D/3D
+- [x] ExerciseDetailViewModel (Detailed & Groups) -> ExerciseMusclesFigure legend
+- [x] Contrast verified (>= 3:1 vs Light/Dark 3D backgrounds); assets untouched
+- [x] Pure-JVM tests passed (MuscleHighlightRolesTest, MusclePaletteShadeTest, DetailRoleVmJvmTest)

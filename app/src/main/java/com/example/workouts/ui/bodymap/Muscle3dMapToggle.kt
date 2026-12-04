@@ -37,6 +37,9 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.muscle3d.domain.Muscle3dBundleError
 import com.example.muscle3d.domain.Muscle3dRegionVisibilityState
+import com.example.muscle3d.domain.SubmuscleConfidence
+import com.example.muscle3d.domain.blendArgb
+import com.example.muscle3d.domain.estimateBlendFraction
 import com.example.muscle3d.ui.Muscle3dStylePalette
 import com.example.settings.data.MuscleMapDisplayMode
 import com.example.ui.components.appSwitchColors
@@ -46,6 +49,7 @@ import com.example.ui.theme.LightMuscle3dBackground
 import com.example.ui.theme.MUSCLE_3D_PRIMARY_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_SECONDARY_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_SELECTED_EMISSIVE_SCALE
+import com.example.ui.theme.MUSCLE_3D_STRETCHED_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_1_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_2_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_3_EMISSIVE_SCALE
@@ -55,9 +59,11 @@ import com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_2_SELECTED_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_3_SELECTED_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_4_SELECTED_EMISSIVE_SCALE
 import com.example.ui.theme.MinTouchTarget
+import com.example.ui.theme.ModelBodyBaseColor
 import com.example.ui.theme.Muscle3dPrimaryColor
 import com.example.ui.theme.Muscle3dSecondaryColor
 import com.example.ui.theme.Muscle3dSelectedColor
+import com.example.ui.theme.Muscle3dStretchedColor
 import com.example.ui.theme.Muscle3dVolumeBand1Color
 import com.example.ui.theme.Muscle3dVolumeBand2Color
 import com.example.ui.theme.Muscle3dVolumeBand3Color
@@ -95,16 +101,23 @@ fun computeMuscle3dViewportHeight(availableHeight: Dp): Dp {
  * Non-targeted (NEUTRAL) meshes keep their native GLB materials untouched; only PRIMARY,
  * SECONDARY, and SELECTED receive tinted MaterialInstances with emissive glow.
  */
-fun computeMuscle3dStylePalette(isDark: Boolean): Muscle3dStylePalette {
+fun computeMuscle3dStylePalette(
+    isDark: Boolean,
+    confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
+): Muscle3dStylePalette {
     val background = if (isDark) DarkMuscle3dBackground else LightMuscle3dBackground
+    val fraction = estimateBlendFraction(confidence)
+    val neutralArgb = ModelBodyBaseColor.toArgb()
     return Muscle3dStylePalette(
         backgroundArgb = background.toArgb(),
-        secondaryArgb = Muscle3dSecondaryColor.toArgb(),
-        primaryArgb = Muscle3dPrimaryColor.toArgb(),
+        secondaryArgb = blendArgb(Muscle3dSecondaryColor.toArgb(), neutralArgb, fraction),
+        primaryArgb = blendArgb(Muscle3dPrimaryColor.toArgb(), neutralArgb, fraction),
         selectedArgb = Muscle3dSelectedColor.toArgb(),
         secondaryEmissiveScale = MUSCLE_3D_SECONDARY_EMISSIVE_SCALE,
         primaryEmissiveScale = MUSCLE_3D_PRIMARY_EMISSIVE_SCALE,
         selectedEmissiveScale = MUSCLE_3D_SELECTED_EMISSIVE_SCALE,
+        stretchedArgb = blendArgb(Muscle3dStretchedColor.toArgb(), neutralArgb, fraction),
+        stretchedEmissiveScale = MUSCLE_3D_STRETCHED_EMISSIVE_SCALE,
         volumeBand1Argb = Muscle3dVolumeBand1Color.toArgb(),
         volumeBand2Argb = Muscle3dVolumeBand2Color.toArgb(),
         volumeBand3Argb = Muscle3dVolumeBand3Color.toArgb(),
@@ -120,8 +133,14 @@ fun computeMuscle3dStylePalette(isDark: Boolean): Muscle3dStylePalette {
     )
 }
 
-fun computeMuscle3dStylePalette(colorScheme: ColorScheme): Muscle3dStylePalette {
-    return computeMuscle3dStylePalette(isDark = colorScheme.background.luminance() < 0.5f)
+fun computeMuscle3dStylePalette(
+    colorScheme: ColorScheme,
+    confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
+): Muscle3dStylePalette {
+    return computeMuscle3dStylePalette(
+        isDark = colorScheme.background.luminance() < 0.5f,
+        confidence = confidence
+    )
 }
 
 /**

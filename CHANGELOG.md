@@ -1,6 +1,15 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 27A — Muscle highlight roles: stretched colour & estimate shading
+Added
+- Pure domain module `Muscle3dHighlightRoles.kt`: single-source estimate blend constants (`ESTIMATE_BLEND_MEDIUM = 0.20f`, `ESTIMATE_BLEND_LOW = 0.40f`), `estimateBlendFraction`, alpha-preserving `blendArgb`, and pure legend state helper `resolveExerciseMuscleLegend`
+- Optional `"k":"stretch"` parsing in `SubmuscleMap.kt` (`SubmuscleExerciseKind.NORMAL`/`STRETCH`, `SubmuscleExerciseMapping.isStretch`, `SubmuscleMapError.InvalidKind`) with missing `"k"` defaulting to normal
+- `Muscle3dMeshStyle.STRETCHED` and shared tinted MaterialInstance slot in `Muscle3dStyleResolver.kt`, `Muscle3dViewport.kt`, and `FilamentMuscleRenderer.kt`, plus shared `Muscle3dStretchedColor` (`DarkSecondaryAccent`) and `MUSCLE_3D_STRETCHED_EMISSIVE_SCALE` in `Color.kt`
+- Confidence-based estimate shading in `computeMuscle3dStylePalette` (blending `primaryArgb`/`secondaryArgb`/`stretchedArgb` toward `ModelBodyBaseColor`) and `computeBodyMapPalette` (blending `selectedFill`/`secondaryFill`/`stretchedFill` toward `neutralFill`), leaving `SELECTED` and `VOLUME_BAND_*` untouched
+- Loaded `SubmuscleMap` in `ExerciseDetailViewModel` across both Detailed and Groups modes to expose `isStretchExercise` and `muscleMapConfidence`, wired to 2D `StaticMiniFigure`, 3D style resolver, and `ExerciseMusclesFigure` legend (`R.string.legend_stretched_muscles` `"Stretched"`, `R.string.legend_estimate_shading_note` `"Lighter shade = estimated"`)
+- Pure-JVM tests (`MuscleHighlightRolesTest`, `MusclePaletteShadeTest`, `DetailRoleVmJvmTest`) and compile-only parser tests in `SubmuscleMapTest`
+
 ## Phase 19B — Media audit after GIF-to-MP4 switch & failure visibility
 Fixed
 - Isolated `NoMediaPlaceholder()` (`"No animation available"`, tag `exercise_no_media_placeholder`) strictly to `mediaType == "NONE"` or empty `mediaList` in `ExerciseDetailScreen.kt`; replaced silent playback/decode error fallbacks across `VideoMediaDisplay`, `GIF`, `GIF` pre-API-28 fallback, and `PHOTOS` with `MediaLoadErrorPlaceholder()` (tag `exercise_media_error_placeholder`) showing generic `strings.xml` title and hint lines (`exercise_media_error_title`, `exercise_media_error_hint`) without filenames or internal codes

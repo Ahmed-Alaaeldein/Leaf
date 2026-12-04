@@ -1000,6 +1000,11 @@ internal class FilamentMuscleSession(
                     argb = palette.primaryArgb,
                     emissiveScale = palette.primaryEmissiveScale
                 )
+                Muscle3dMeshStyle.STRETCHED -> tintMaterialInstance(
+                    instance = sharedStyleInstances[style],
+                    argb = palette.stretchedArgb,
+                    emissiveScale = palette.stretchedEmissiveScale
+                )
                 Muscle3dMeshStyle.SELECTED -> tintMaterialInstance(
                     instance = sharedStyleInstances[style],
                     argb = palette.selectedArgb,
@@ -1172,6 +1177,7 @@ internal class FilamentMuscleSession(
         private val TINTED_REGION_STYLES = listOf(
             Muscle3dMeshStyle.SECONDARY,
             Muscle3dMeshStyle.PRIMARY,
+            Muscle3dMeshStyle.STRETCHED,
             Muscle3dMeshStyle.SELECTED,
             Muscle3dMeshStyle.VOLUME_BAND_1,
             Muscle3dMeshStyle.VOLUME_BAND_2,

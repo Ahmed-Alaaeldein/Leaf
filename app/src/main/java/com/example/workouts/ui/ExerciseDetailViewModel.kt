@@ -16,6 +16,7 @@ import com.example.muscle3d.domain.Muscle3dMeshMapProvider
 import com.example.muscle3d.domain.Muscle3dMeshMapResult
 import com.example.muscle3d.domain.Muscle3dRegionVisibilityState
 import com.example.muscle3d.domain.MuscleRegionAnatomyGroup
+import com.example.muscle3d.domain.SubmuscleConfidence
 import com.example.muscle3d.domain.SubmuscleGroup
 import com.example.muscle3d.domain.SubmuscleMap
 import com.example.muscle3d.domain.SubmuscleMapProvider
@@ -104,7 +105,9 @@ sealed interface ExerciseDetailUiState {
         val personalRecords: ExercisePersonalRecords = ExercisePersonalRecords(),
         val progressChart: ExerciseProgressChartData? = null,
         val progressChartScale: ProgressChartScale? = null,
-        val weightUnit: WeightUnit = WeightUnit.KG
+        val weightUnit: WeightUnit = WeightUnit.KG,
+        val isStretchExercise: Boolean = false,
+        val muscleMapConfidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
     ) : ExerciseDetailUiState {
         val effectivePeeledRegions: Set<MuscleRegion>
             get() = if (isLayerPeelActive) autoPeeledRegions else emptySet()
@@ -348,6 +351,7 @@ class ExerciseDetailViewModel(
                 } else {
                     emptyList()
                 }
+                val metadataEntry = controls.submuscleMap?.exerciseEntry(base.exercise.key)
                 val activeSubMap = if (controls.mappingMode == MuscleMappingMode.DETAILED) {
                     controls.submuscleMap
                 } else {
@@ -393,7 +397,9 @@ class ExerciseDetailViewModel(
                     personalRecords = analyticsWithUnit.first.records,
                     progressChart = analyticsWithUnit.first.chart,
                     progressChartScale = analyticsWithUnit.first.chartScale,
-                    weightUnit = analyticsWithUnit.second
+                    weightUnit = analyticsWithUnit.second,
+                    isStretchExercise = metadataEntry?.isStretch ?: false,
+                    muscleMapConfidence = metadataEntry?.confidence ?: SubmuscleConfidence.HIGH
                 )
             }
             else -> base
@@ -413,19 +419,18 @@ class ExerciseDetailViewModel(
                 }
             }
         }
+        if (submuscleMapProvider != null) {
+            viewModelScope.launch {
+                val res = submuscleMapProvider.getSubmuscleMap()
+                if (res is SubmuscleMapResult.Success) {
+                    _submuscleMap.value = res.map
+                }
+            }
+        }
         viewModelScope.launch {
             mappingModeFlow.collect { mode ->
                 clearTappedMuscleInfo()
-                if (submuscleMapProvider != null) {
-                    if (mode == MuscleMappingMode.DETAILED && _submuscleMap.value == null) {
-                        val res = submuscleMapProvider.getSubmuscleMap()
-                        if (res is SubmuscleMapResult.Success) {
-                            _submuscleMap.value = res.map
-                        }
-                    } else if (mode == MuscleMappingMode.GROUPS) {
-                        _tappedSubmuscleMeshes.value = emptySet()
-                    }
-                } else if (mode == MuscleMappingMode.GROUPS) {
+                if (mode == MuscleMappingMode.GROUPS) {
                     _tappedSubmuscleMeshes.value = emptySet()
                 }
             }

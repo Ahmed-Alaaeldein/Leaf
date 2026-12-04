@@ -579,4 +579,68 @@ class SubmuscleMapTest {
         assertFalse(unmappedFirst.flatRows.first().inDetailedMap)
         assertEquals(report.meshRows.toSet(), unmappedFirst.flatRows.toSet())
     }
+
+    @Test
+    fun parsesOptionalStretchKindAndDefaultsToNormal() {
+        val json = """
+            {
+              "version": 1,
+              "scope": "test",
+              "note": "test",
+              "groups": {
+                "PEC": { "label": "Chest", "meshes": ["Pec.l"] }
+              },
+              "exercises": {
+                "GIFSET:stretch_ex": { "p": ["PEC"], "s": [], "c": "medium", "k": "stretch" },
+                "GIFSET:normal_ex": { "p": ["PEC"], "s": [], "c": "high" }
+              }
+            }
+        """.trimIndent()
+        val res = SubmuscleMapParser.parse(json) as SubmuscleMapResult.Success
+        val stretch = res.map.exerciseEntry("GIFSET:stretch_ex")!!
+        val normal = res.map.exerciseEntry("GIFSET:normal_ex")!!
+        assertEquals(SubmuscleExerciseKind.STRETCH, stretch.kind)
+        assertTrue(stretch.isStretch)
+        assertEquals(SubmuscleConfidence.MEDIUM, stretch.confidence)
+        assertEquals(SubmuscleExerciseKind.NORMAL, normal.kind)
+        assertFalse(normal.isStretch)
+    }
+
+    @Test
+    fun failsWithInvalidKindOnUnknownOrBadKind() {
+        val unknownKindJson = """
+            {
+              "version": 1,
+              "scope": "test",
+              "note": "test",
+              "groups": {
+                "PEC": { "label": "Chest", "meshes": ["Pec.l"] }
+              },
+              "exercises": {
+                "GIFSET:bad_kind": { "p": ["PEC"], "s": [], "c": "high", "k": "cardio" }
+              }
+            }
+        """.trimIndent()
+        val badKindRes = SubmuscleMapParser.parse(unknownKindJson)
+        assertEquals(
+            SubmuscleMapResult.Failure(SubmuscleMapError.InvalidKind("GIFSET:bad_kind", "cardio")),
+            badKindRes
+        )
+
+        val nonStringKindJson = """
+            {
+              "version": 1,
+              "scope": "test",
+              "note": "test",
+              "groups": {
+                "PEC": { "label": "Chest", "meshes": ["Pec.l"] }
+              },
+              "exercises": {
+                "GIFSET:null_kind": { "p": ["PEC"], "s": [], "c": "high", "k": null }
+              }
+            }
+        """.trimIndent()
+        val nonStringRes = SubmuscleMapParser.parse(nonStringKindJson)
+        assertEquals(SubmuscleMapResult.Failure(SubmuscleMapError.InvalidSchema), nonStringRes)
+    }
 }
