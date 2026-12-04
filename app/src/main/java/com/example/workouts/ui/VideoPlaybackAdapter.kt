@@ -5,6 +5,10 @@ import android.media.MediaPlayer
 import android.view.Surface
 import androidx.compose.ui.geometry.Size
 import androidx.lifecycle.Lifecycle
+import com.example.workouts.domain.EXERCISE_MEDIA_LOG_TAG
+import com.example.workouts.domain.classifyMediaThrowableReason
+import com.example.workouts.domain.formatMediaFailureLog
+import com.example.workouts.domain.formatMediaPlayerErrorReason
 import java.io.FileNotFoundException
 
 /**
@@ -98,7 +102,10 @@ class RealVideoPlayerHandle(
 class VideoPlaybackAdapter(
     private val player: VideoPlayerHandle,
     private val onVideoSizeChanged: (width: Int, height: Int) -> Unit = { _, _ -> },
-    private val onError: () -> Unit = {}
+    private val onError: (reason: String) -> Unit = {},
+    private val logger: (tag: String, message: String) -> Unit = { _, _ -> },
+    private val exerciseKey: String = "",
+    private val fileName: String = ""
 ) : GifPlaybackController {
 
     var prepared: Boolean = false
@@ -119,6 +126,9 @@ class VideoPlaybackAdapter(
     var hasError: Boolean = false
         private set
 
+    var errorReason: String? = null
+        private set
+
     init {
         try {
             player.setOnPreparedListener { onPrepared() }
@@ -127,30 +137,34 @@ class VideoPlaybackAdapter(
                     onVideoSizeChanged(width, height)
                 }
             }
-            player.setOnErrorListener { _, _ ->
-                failAndRelease()
+            player.setOnErrorListener { what, extra ->
+                failAndRelease(formatMediaPlayerErrorReason(what, extra))
                 true
             }
-        } catch (_: IllegalStateException) {
-            failAndRelease()
-        } catch (_: Exception) {
-            failAndRelease()
+        } catch (e: IllegalStateException) {
+            failAndRelease(classifyMediaThrowableReason(e))
+        } catch (e: Exception) {
+            failAndRelease(classifyMediaThrowableReason(e))
         }
     }
 
     fun prepare(context: Context, assetPath: String) {
+        prepareWithDataSource { player.setAssetDataSource(context, assetPath) }
+    }
+
+    internal fun prepareWithDataSource(setDataSource: () -> Unit) {
         if (released || hasError) return
         try {
             player.setVolume(0f, 0f)
             player.setLooping(true)
-            player.setAssetDataSource(context, assetPath)
+            setDataSource()
             player.prepareAsync()
-        } catch (_: FileNotFoundException) {
-            failAndRelease()
-        } catch (_: IllegalStateException) {
-            failAndRelease()
-        } catch (_: Exception) {
-            failAndRelease()
+        } catch (e: FileNotFoundException) {
+            failAndRelease(classifyMediaThrowableReason(e))
+        } catch (e: IllegalStateException) {
+            failAndRelease(classifyMediaThrowableReason(e))
+        } catch (e: Exception) {
+            failAndRelease(classifyMediaThrowableReason(e))
         }
     }
 
@@ -160,10 +174,10 @@ class VideoPlaybackAdapter(
             player.setVolume(0f, 0f)
             player.setLooping(true)
             player.prepareAsync()
-        } catch (_: IllegalStateException) {
-            failAndRelease()
-        } catch (_: Exception) {
-            failAndRelease()
+        } catch (e: IllegalStateException) {
+            failAndRelease(classifyMediaThrowableReason(e))
+        } catch (e: Exception) {
+            failAndRelease(classifyMediaThrowableReason(e))
         }
     }
 
@@ -179,10 +193,10 @@ class VideoPlaybackAdapter(
             player.setSurface(surface)
             surfaceReady = true
             startIfReady()
-        } catch (_: IllegalStateException) {
-            failAndRelease()
-        } catch (_: Exception) {
-            failAndRelease()
+        } catch (e: IllegalStateException) {
+            failAndRelease(classifyMediaThrowableReason(e))
+        } catch (e: Exception) {
+            failAndRelease(classifyMediaThrowableReason(e))
         }
     }
 
@@ -195,10 +209,10 @@ class VideoPlaybackAdapter(
                 playing = false
             }
             player.setSurface(null)
-        } catch (_: IllegalStateException) {
-            failAndRelease()
-        } catch (_: Exception) {
-            failAndRelease()
+        } catch (e: IllegalStateException) {
+            failAndRelease(classifyMediaThrowableReason(e))
+        } catch (e: Exception) {
+            failAndRelease(classifyMediaThrowableReason(e))
         }
     }
 
@@ -236,10 +250,10 @@ class VideoPlaybackAdapter(
         try {
             player.start()
             playing = true
-        } catch (_: IllegalStateException) {
-            failAndRelease()
-        } catch (_: Exception) {
-            failAndRelease()
+        } catch (e: IllegalStateException) {
+            failAndRelease(classifyMediaThrowableReason(e))
+        } catch (e: Exception) {
+            failAndRelease(classifyMediaThrowableReason(e))
         }
     }
 
@@ -248,17 +262,28 @@ class VideoPlaybackAdapter(
         try {
             player.pause()
             playing = false
-        } catch (_: IllegalStateException) {
-            failAndRelease()
-        } catch (_: Exception) {
-            failAndRelease()
+        } catch (e: IllegalStateException) {
+            failAndRelease(classifyMediaThrowableReason(e))
+        } catch (e: Exception) {
+            failAndRelease(classifyMediaThrowableReason(e))
         }
     }
 
-    private fun failAndRelease() {
+    private fun failAndRelease(reason: String) {
         if (!hasError) {
             hasError = true
-            onError()
+            errorReason = reason
+            if (exerciseKey.isNotBlank() || fileName.isNotBlank()) {
+                logger(
+                    EXERCISE_MEDIA_LOG_TAG,
+                    formatMediaFailureLog(
+                        exerciseKey = exerciseKey,
+                        fileName = fileName,
+                        reason = reason
+                    )
+                )
+            }
+            onError(reason)
         }
         releaseOnce()
     }

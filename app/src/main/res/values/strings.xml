@@ -429,6 +429,8 @@
     <string name="exercise_import_error">Failed to prepare exercise library</string>
     <string name="exercise_not_found">Exercise not found</string>
     <string name="exercise_no_animation">No animation available</string>
+    <string name="exercise_media_error_title">Unable to load exercise media</string>
+    <string name="exercise_media_error_hint">This media file could not be opened or played.</string>
     <string name="exercise_detail_primary_muscles">Primary: %1$s</string>
     <string name="exercise_detail_secondary_muscles">Secondary: %1$s</string>
     <string name="exercise_detail_equipment">Equipment: %1$s</string>

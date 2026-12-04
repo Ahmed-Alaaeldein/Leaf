@@ -253,4 +253,80 @@ class VideoPlaybackAdapterTest {
         assertEquals(360f, zeroHeight.width, 0.01f)
         assertEquals(240f, zeroHeight.height, 0.01f)
     }
+
+    @Test
+    fun fileNotFoundLogsOnceAndPassesReason() {
+        val player = FakeVideoPlayerHandle()
+        val logs = mutableListOf<Pair<String, String>>()
+        val reasons = mutableListOf<String>()
+        val adapter = VideoPlaybackAdapter(
+            player = player,
+            onError = { reasons.add(it) },
+            logger = { tag, msg -> logs.add(tag to msg) },
+            exerciseKey = "GIFSET:0001",
+            fileName = "0001.mp4"
+        )
+
+        adapter.prepareWithDataSource {
+            throw java.io.FileNotFoundException("exercises/gifset/media/0001.mp4")
+        }
+        adapter.onSurfaceAvailable(null)
+
+        assertTrue(adapter.hasError)
+        assertEquals("FileNotFound", adapter.errorReason)
+        assertEquals(listOf("FileNotFound"), reasons)
+        assertEquals(1, logs.size)
+        assertEquals("ExerciseMedia", logs[0].first)
+        assertEquals("key=GIFSET:0001 file=0001.mp4 reason=FileNotFound", logs[0].second)
+    }
+
+    @Test
+    fun mediaPlayerErrorLogsWhatAndExtraOnce() {
+        val player = FakeVideoPlayerHandle()
+        val logs = mutableListOf<Pair<String, String>>()
+        val reasons = mutableListOf<String>()
+        val adapter = VideoPlaybackAdapter(
+            player = player,
+            onError = { reasons.add(it) },
+            logger = { tag, msg -> logs.add(tag to msg) },
+            exerciseKey = "GIFSET:0002",
+            fileName = "0002.mp4"
+        )
+        adapter.prepareAsyncOnly()
+
+        player.errorListener?.invoke(1, -1004)
+        player.errorListener?.invoke(1, -19)
+
+        assertEquals(listOf("MediaPlayerError what=1 extra=-1004"), reasons)
+        assertEquals(1, logs.size)
+        assertEquals("ExerciseMedia", logs[0].first)
+        assertEquals(
+            "key=GIFSET:0002 file=0002.mp4 reason=MediaPlayerError what=1 extra=-1004",
+            logs[0].second
+        )
+    }
+
+    @Test
+    fun illegalStateDuringStartPassesReason() {
+        val player = FakeVideoPlayerHandle().apply { throwOnStart = true }
+        val logs = mutableListOf<Pair<String, String>>()
+        val reasons = mutableListOf<String>()
+        val adapter = VideoPlaybackAdapter(
+            player = player,
+            onError = { reasons.add(it) },
+            logger = { tag, msg -> logs.add(tag to msg) },
+            exerciseKey = "GIFSET:0003",
+            fileName = "0003.mp4"
+        )
+        adapter.prepareAsyncOnly()
+        adapter.onSurfaceAvailable(null)
+        player.preparedListener?.invoke()
+
+        adapter.onLifecycleEvent(Lifecycle.Event.ON_RESUME)
+
+        assertTrue(adapter.hasError)
+        assertEquals(listOf("IllegalState"), reasons)
+        assertEquals(1, logs.size)
+        assertEquals("key=GIFSET:0003 file=0003.mp4 reason=IllegalState", logs[0].second)
+    }
 }

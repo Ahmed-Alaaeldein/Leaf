@@ -6,8 +6,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.os.Looper
+import android.util.Log
 import android.util.LruCache
+import com.example.workouts.domain.EXERCISE_MEDIA_LOG_TAG
 import com.example.workouts.domain.calculateInSampleSize
+import com.example.workouts.domain.classifyMediaThrowableReason
+import com.example.workouts.domain.formatMediaFailureLog
 import com.example.workouts.domain.isVideoAssetPath
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,14 +22,120 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+data class VideoFrameAttempt(
+    val timeUs: Long,
+    val option: Int?
+)
+
+fun orderedVideoFrameAttempts(): List<VideoFrameAttempt> = listOf(
+    VideoFrameAttempt(timeUs = 0L, option = MediaMetadataRetriever.OPTION_CLOSEST_SYNC),
+    VideoFrameAttempt(timeUs = -1L, option = null)
+)
+
+fun <T : Any> tryVideoFrameAttempts(
+    attempts: List<VideoFrameAttempt> = orderedVideoFrameAttempts(),
+    extractor: (VideoFrameAttempt) -> T?
+): T? {
+    for (attempt in attempts) {
+        val frame = extractor(attempt)
+        if (frame != null) {
+            return frame
+        }
+    }
+    return null
+}
+
+internal fun <T : Any> extractVideoFrameWithFallback(
+    attempts: List<VideoFrameAttempt> = orderedVideoFrameAttempts(),
+    openSource: () -> Unit,
+    frameAt: (VideoFrameAttempt) -> T?,
+    releaseSource: () -> Unit,
+    onFailure: (reason: String) -> Unit
+): T? {
+    return try {
+        openSource()
+        val frame = tryVideoFrameAttempts(attempts, frameAt)
+        if (frame == null) {
+            onFailure("NullDecodeResult")
+        }
+        frame
+    } catch (e: Exception) {
+        onFailure(classifyMediaThrowableReason(e))
+        null
+    } finally {
+        try {
+            releaseSource()
+        } catch (_: Exception) {
+        }
+    }
+}
+
+interface VideoFrameSource {
+    fun setAssetDataSource(context: Context, assetPath: String)
+    fun frameAtTime(timeUs: Long, option: Int?): Bitmap?
+    fun release()
+}
+
+class RealVideoFrameSource : VideoFrameSource {
+    private var afd: AssetFileDescriptor? = null
+    private val retriever = MediaMetadataRetriever()
+
+    override fun setAssetDataSource(context: Context, assetPath: String) {
+        val opened = context.assets.openFd(assetPath)
+        afd = opened
+        retriever.setDataSource(opened.fileDescriptor, opened.startOffset, opened.length)
+    }
+
+    override fun frameAtTime(timeUs: Long, option: Int?): Bitmap? {
+        return if (option != null) {
+            retriever.getFrameAtTime(timeUs, option)
+        } else {
+            retriever.getFrameAtTime(timeUs)
+        }
+    }
+
+    override fun release() {
+        try {
+            retriever.release()
+        } catch (_: Exception) {
+        }
+        try {
+            afd?.close()
+        } catch (_: Exception) {
+        }
+        afd = null
+    }
+}
+
 class ThumbnailCache(
     val maxBytes: Int = 8 * 1024 * 1024,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val frameSourceFactory: () -> VideoFrameSource = { RealVideoFrameSource() },
+    private val logger: (tag: String, message: String) -> Unit = { tag, msg -> Log.w(tag, msg) }
 ) {
 
     private val cache = object : LruCache<String, Bitmap>(maxBytes) {
         override fun sizeOf(key: String, value: Bitmap): Int {
             return value.allocationByteCount
+        }
+    }
+
+    private val loggedFailures = mutableSetOf<String>()
+
+    internal fun logFailureOnce(exerciseKey: String, fileName: String, reason: String) {
+        val dedupeKey = "$exerciseKey|$fileName"
+        val shouldLog = synchronized(loggedFailures) {
+            loggedFailures.add(dedupeKey)
+        }
+        if (shouldLog) {
+            logger(
+                EXERCISE_MEDIA_LOG_TAG,
+                formatMediaFailureLog(
+                    exerciseKey = exerciseKey,
+                    fileName = fileName,
+                    reason = reason
+                )
+            )
         }
     }
 
@@ -53,6 +163,7 @@ class ThumbnailCache(
         context: Context,
         assetPath: String,
         coroutineScope: CoroutineScope,
+        exerciseKey: String = "",
         onLoaded: (Bitmap?) -> Unit
     ): Job {
         val cached = get(assetPath)
@@ -62,16 +173,18 @@ class ThumbnailCache(
         }
 
         return coroutineScope.launch {
+            val fileName = assetPath.substringAfterLast('/')
             val bitmap = try {
                 withContext(dispatcher) {
                     if (Looper.myLooper() != null && Looper.myLooper() == Looper.getMainLooper()) {
                         throw IllegalStateException("Thumbnail decoding must run off the main thread")
                     }
-                    decodeAssetBitmap(context, assetPath)
+                    decodeAssetBitmapInternal(context, assetPath, exerciseKey, targetPx = 160)
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                logFailureOnce(exerciseKey, fileName, classifyMediaThrowableReason(e))
                 null
             }
 
@@ -85,9 +198,19 @@ class ThumbnailCache(
     }
 
     fun decodeAssetBitmap(context: Context, assetPath: String, targetPx: Int = 160): Bitmap? {
+        return decodeAssetBitmapInternal(context, assetPath, exerciseKey = "", targetPx = targetPx)
+    }
+
+    internal fun decodeAssetBitmapInternal(
+        context: Context,
+        assetPath: String,
+        exerciseKey: String,
+        targetPx: Int = 160
+    ): Bitmap? {
         if (isVideoAssetPath(assetPath)) {
-            return decodeVideoFrameBitmap(context, assetPath, targetPx)
+            return decodeVideoFrameBitmap(context, assetPath, exerciseKey, targetPx)
         }
+        val fileName = assetPath.substringAfterLast('/')
         return try {
             val options = BitmapFactory.Options().apply {
                 inJustDecodeBounds = true
@@ -100,45 +223,50 @@ class ThumbnailCache(
             val decodeOptions = BitmapFactory.Options().apply {
                 inSampleSize = sampleSize
             }
-            context.assets.open(assetPath).use { stream ->
+            val bmp = context.assets.open(assetPath).use { stream ->
                 BitmapFactory.decodeStream(stream, null, decodeOptions)
             }
-        } catch (_: Exception) {
+            if (bmp == null) {
+                logFailureOnce(exerciseKey, fileName, "NullDecodeResult")
+            }
+            bmp
+        } catch (e: Exception) {
+            logFailureOnce(exerciseKey, fileName, classifyMediaThrowableReason(e))
             null
         }
     }
 
-    private fun decodeVideoFrameBitmap(context: Context, assetPath: String, targetPx: Int): Bitmap? {
-        var afd: AssetFileDescriptor? = null
-        val retriever = MediaMetadataRetriever()
-        return try {
-            afd = context.assets.openFd(assetPath)
-            retriever.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-            val rawFrame = retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                ?: return null
-            val sampleSize = calculateInSampleSize(rawFrame.width, rawFrame.height, targetPx)
-            if (sampleSize > 1) {
-                val scaledWidth = (rawFrame.width / sampleSize).coerceAtLeast(1)
-                val scaledHeight = (rawFrame.height / sampleSize).coerceAtLeast(1)
-                val scaled = Bitmap.createScaledBitmap(rawFrame, scaledWidth, scaledHeight, true)
-                if (scaled !== rawFrame) {
-                    rawFrame.recycle()
-                }
-                scaled
-            } else {
-                rawFrame
+    internal fun decodeVideoFrameBitmap(
+        context: Context,
+        assetPath: String,
+        exerciseKey: String = "",
+        targetPx: Int = 160
+    ): Bitmap? {
+        val fileName = assetPath.substringAfterLast('/')
+        val source = try {
+            frameSourceFactory()
+        } catch (e: Exception) {
+            logFailureOnce(exerciseKey, fileName, classifyMediaThrowableReason(e))
+            return null
+        }
+        val rawFrame = extractVideoFrameWithFallback(
+            openSource = { source.setAssetDataSource(context, assetPath) },
+            frameAt = { attempt -> source.frameAtTime(attempt.timeUs, attempt.option) },
+            releaseSource = { source.release() },
+            onFailure = { reason -> logFailureOnce(exerciseKey, fileName, reason) }
+        ) ?: return null
+
+        val sampleSize = calculateInSampleSize(rawFrame.width, rawFrame.height, targetPx)
+        return if (sampleSize > 1) {
+            val scaledWidth = (rawFrame.width / sampleSize).coerceAtLeast(1)
+            val scaledHeight = (rawFrame.height / sampleSize).coerceAtLeast(1)
+            val scaled = Bitmap.createScaledBitmap(rawFrame, scaledWidth, scaledHeight, true)
+            if (scaled !== rawFrame) {
+                rawFrame.recycle()
             }
-        } catch (_: Exception) {
-            null
-        } finally {
-            try {
-                retriever.release()
-            } catch (_: Exception) {
-            }
-            try {
-                afd?.close()
-            } catch (_: Exception) {
-            }
+            scaled
+        } else {
+            rawFrame
         }
     }
 }

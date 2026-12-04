@@ -976,9 +976,19 @@ private fun ExerciseThumbnailView(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    var bitmap by remember(exercise.key) { mutableStateOf<Bitmap?>(null) }
+    var bitmap by remember(
+        exercise.key,
+        exercise.packFolder,
+        exercise.mediaFolder,
+        exercise.firstMediaFile
+    ) { mutableStateOf<Bitmap?>(null) }
 
-    LaunchedEffect(exercise.key, exercise.firstMediaFile) {
+    LaunchedEffect(
+        exercise.key,
+        exercise.packFolder,
+        exercise.mediaFolder,
+        exercise.firstMediaFile
+    ) {
         val file = exercise.firstMediaFile
         val folder = exercise.mediaFolder
         if (file != null && folder != null) {
@@ -987,6 +997,7 @@ private fun ExerciseThumbnailView(
                 context = context,
                 assetPath = assetPath,
                 coroutineScope = coroutineScope,
+                exerciseKey = exercise.key,
                 onLoaded = { loaded ->
                     bitmap = loaded
                 }

@@ -1,6 +1,16 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 19B — Media audit after GIF-to-MP4 switch & failure visibility
+Fixed
+- Isolated `NoMediaPlaceholder()` (`"No animation available"`, tag `exercise_no_media_placeholder`) strictly to `mediaType == "NONE"` or empty `mediaList` in `ExerciseDetailScreen.kt`; replaced silent playback/decode error fallbacks across `VideoMediaDisplay`, `GIF`, `GIF` pre-API-28 fallback, and `PHOTOS` with `MediaLoadErrorPlaceholder()` (tag `exercise_media_error_placeholder`) showing generic `strings.xml` title and hint lines (`exercise_media_error_title`, `exercise_media_error_hint`) without filenames or internal codes
+- Moved legacy `GIF` pre-API-28 decode out of composition (`remember`) into `LaunchedEffect(assetPath, ioDispatcher)` and gated `"ExerciseMedia"` Logcat logging in `LaunchedEffect`/callbacks with per-visit `(key, file)` deduplication matching `key=<exerciseKey> file=<name> reason=<...>`
+- Updated `ExerciseThumbnailView` (`WorkoutsScreen.kt`) keys to include `packFolder` and `mediaFolder` and pass `exercise.key`
+Added
+- Pure failure-classification & log-formatting helpers in `ExerciseMediaKind.kt` (`EXERCISE_MEDIA_LOG_TAG`, `classifyMediaThrowableReason`, `formatMediaPlayerErrorReason`, `formatMediaFailureLog`) and structured reason + injected logger callbacks in `VideoPlaybackAdapter.kt` without direct `android.util.Log` calls
+- Injectable `VideoFrameSource` (`RealVideoFrameSource`), ordered frame-time attempts (`0L, OPTION_CLOSEST_SYNC` then `-1L`), pure `extractVideoFrameWithFallback`, and deduplicated injected logger in `ThumbnailCache.kt`
+- Pure-JVM tests (`ExMediaFailureJvmTest` [2], `ThumbnailFallbackJvmTest` [6], `VideoPlaybackAdapterTest` [+3], `MediaKindTest` [11], all passed), compile-only Robolectric `ExMediaPipelineTest` [5] using `FakeAssetPackReader` + `FakeExerciseDao` (Robolectric needed for `org.json` in untouched `ExerciseImporter`), and updated compile-only `ExerciseMediaLayoutTest`
+
 ## Phase 30A — Offline local reminders (Meal logging, Weigh-in, Workout)
 Added
 - Offline, local reminder scheduling via inexact `AlarmManager.setAndAllowWhileIdle` across 3 OS notification channels (`Meals`, `Weigh-in`, `Workouts`), generic notification copy (zero numbers/macros/weight/health data), unique request codes (`3001..3006`), and `FLAG_IMMUTABLE`

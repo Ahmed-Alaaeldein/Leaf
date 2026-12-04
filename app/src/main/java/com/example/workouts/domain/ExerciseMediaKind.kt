@@ -1,5 +1,9 @@
 package com.example.workouts.domain
 
+import java.io.FileNotFoundException
+
+const val EXERCISE_MEDIA_LOG_TAG = "ExerciseMedia"
+
 enum class ExerciseMediaKind(val dbValue: String) {
     GIF("GIF"),
     VIDEO("VIDEO"),
@@ -33,4 +37,26 @@ fun resolveMediaKind(defaultMediaType: String?, fileName: String?): ExerciseMedi
 
 fun isVideoAssetPath(assetPath: String?): Boolean {
     return resolveAnimatedMediaKind(assetPath) == ExerciseMediaKind.VIDEO
+}
+
+fun classifyMediaThrowableReason(throwable: Throwable): String {
+    return when (throwable) {
+        is FileNotFoundException -> "FileNotFound"
+        is IllegalStateException -> "IllegalState"
+        else -> throwable::class.java.simpleName.ifBlank { "Exception" }
+    }
+}
+
+fun formatMediaPlayerErrorReason(what: Int, extra: Int): String {
+    return "MediaPlayerError what=$what extra=$extra"
+}
+
+fun formatMediaFailureLog(
+    exerciseKey: String,
+    fileName: String,
+    reason: String
+): String {
+    val safeKey = exerciseKey.ifBlank { "unknown" }
+    val safeFile = fileName.ifBlank { "unknown" }
+    return "key=$safeKey file=$safeFile reason=$reason"
 }

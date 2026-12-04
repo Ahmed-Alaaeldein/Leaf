@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.os.Build
+import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import androidx.compose.animation.Crossfade
@@ -67,6 +68,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -93,10 +95,13 @@ import com.example.ui.theme.Spacing4
 import com.example.ui.theme.Spacing8
 import com.example.workoutlog.domain.formatWeightDisplay
 import com.example.workouts.data.ExerciseMediaEntity
+import com.example.workouts.domain.EXERCISE_MEDIA_LOG_TAG
 import com.example.workouts.domain.ExercisePersonalRecords
 import com.example.workouts.domain.MuscleRegion
 import com.example.workouts.domain.PersonalRecordEntry
 import com.example.workouts.domain.buildMediaAssetPath
+import com.example.workouts.domain.classifyMediaThrowableReason
+import com.example.workouts.domain.formatMediaFailureLog
 import com.example.workouts.domain.resolveGifDisplayMode
 import com.example.workouts.domain.toDisplayExerciseName
 import com.example.workouts.domain.toDisplayLabel
@@ -486,6 +491,7 @@ private fun ExerciseMediaBox(
             .testTag("exercise_detail_media")
     ) {
         ExerciseMediaDisplay(
+            exerciseKey = state.exercise.key,
             packFolder = state.packMeta?.packFolder ?: state.exercise.source,
             mediaType = state.exercise.mediaType,
             mediaFolder = state.packMeta?.mediaFolder ?: "media",
@@ -1019,16 +1025,25 @@ internal fun readAssetImageAspectRatioOrNull(context: Context, assetPath: String
     }
 }
 
-internal fun decodeAssetImageBitmapOrNull(context: Context, assetPath: String): Bitmap? {
+internal fun decodeAssetImageBitmapWithReason(
+    context: Context,
+    assetPath: String
+): Pair<Bitmap?, String?> {
     return try {
-        context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
-    } catch (_: Exception) {
-        null
+        val bmp = context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+        if (bmp != null) {
+            bmp to null
+        } else {
+            null to "NullDecodeResult"
+        }
+    } catch (e: Exception) {
+        null to classifyMediaThrowableReason(e)
     }
 }
 
 @Composable
 private fun ExerciseMediaDisplay(
+    exerciseKey: String,
     packFolder: String,
     mediaType: String,
     mediaFolder: String,
@@ -1037,6 +1052,21 @@ private fun ExerciseMediaDisplay(
     videoPlayerFactory: () -> VideoPlayerHandle = { RealVideoPlayerHandle() }
 ) {
     val context = LocalContext.current
+    val loggedFailureFiles = remember(exerciseKey) { mutableSetOf<String>() }
+    val logFailureOnce: (String, String) -> Unit = remember(exerciseKey) {
+        { fileName, reason ->
+            if (loggedFailureFiles.add(fileName)) {
+                Log.e(
+                    EXERCISE_MEDIA_LOG_TAG,
+                    formatMediaFailureLog(
+                        exerciseKey = exerciseKey,
+                        fileName = fileName,
+                        reason = reason
+                    )
+                )
+            }
+        }
+    }
 
     if (mediaList.isEmpty() || mediaType == "NONE") {
         Box(
@@ -1062,6 +1092,9 @@ private fun ExerciseMediaDisplay(
             VideoMediaDisplay(
                 assetPath = assetPath,
                 modifier = Modifier.fillMaxSize(),
+                exerciseKey = exerciseKey,
+                fileName = fileName,
+                onFailureLogged = logFailureOnce,
                 playerFactory = videoPlayerFactory
             )
         }
@@ -1079,118 +1112,157 @@ private fun ExerciseMediaDisplay(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
         ) {
+            if (displayMode == com.example.workouts.domain.GifDisplayMode.ANIMATED && Build.VERSION.SDK_INT >= 28) {
+                var animatedDrawable by remember(assetPath) { mutableStateOf<AnimatedImageDrawable?>(null) }
+                var fallbackBitmap by remember(assetPath) { mutableStateOf<Bitmap?>(null) }
+                var decodeAttempted by remember(assetPath) { mutableStateOf(false) }
+                val lifecycleOwner = LocalLifecycleOwner.current
+                val playbackHolder = remember { GifPlaybackStateHolder() }
 
-        if (displayMode == com.example.workouts.domain.GifDisplayMode.ANIMATED && Build.VERSION.SDK_INT >= 28) {
-            var animatedDrawable by remember { mutableStateOf<AnimatedImageDrawable?>(null) }
-            val lifecycleOwner = LocalLifecycleOwner.current
-            val playbackHolder = remember { GifPlaybackStateHolder() }
-
-            // Lifecycle management wired to GifPlaybackStateHolder
-            DisposableEffect(lifecycleOwner) {
-                val observer = LifecycleEventObserver { _, event ->
-                    playbackHolder.onLifecycleEvent(event)
-                }
-                lifecycleOwner.lifecycle.addObserver(observer)
-                if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                    playbackHolder.onLifecycleEvent(Lifecycle.Event.ON_RESUME)
-                }
-                onDispose {
-                    lifecycleOwner.lifecycle.removeObserver(observer)
-                    playbackHolder.dispose()
-                }
-            }
-
-            LaunchedEffect(assetPath) {
-                val drawable = try {
-                    // Read asset bytes on IO dispatcher
-                    val bytes = withContext(Dispatchers.IO) {
-                        context.assets.open(assetPath).use { it.readBytes() }
+                DisposableEffect(lifecycleOwner) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        playbackHolder.onLifecycleEvent(event)
                     }
-
-                    // Decode and configure source on main thread
-                    val byteBuffer = ByteBuffer.wrap(bytes)
-                    val source = ImageDecoder.createSource(byteBuffer)
-                    val decoded = ImageDecoder.decodeDrawable(source)
-
-                    if (decoded is AnimatedImageDrawable) {
-                        decoded.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        playbackHolder.onLifecycleEvent(Lifecycle.Event.ON_RESUME)
                     }
-                    decoded
-                } catch (_: Exception) {
-                    null
+                    onDispose {
+                        lifecycleOwner.lifecycle.removeObserver(observer)
+                        playbackHolder.dispose()
+                    }
                 }
 
-                val anim = drawable as? AnimatedImageDrawable
-                animatedDrawable = anim
+                LaunchedEffect(assetPath, ioDispatcher) {
+                    animatedDrawable = null
+                    fallbackBitmap = null
+                    decodeAttempted = false
+                    var failureReason: String? = null
 
-                val controller = anim?.let { AnimatedDrawablePlaybackController(it) }
-                playbackHolder.attachController(controller)
-            }
-
-            val currentDrawable = animatedDrawable
-            if (currentDrawable != null) {
-                AndroidView(
-                    factory = { ctx ->
-                        ImageView(ctx).apply {
-                            scaleType = ImageView.ScaleType.FIT_CENTER
-                            setImageDrawable(currentDrawable)
-                            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                                override fun onViewAttachedToWindow(v: View) {
-                                    if (playbackHolder.isPlaying) {
-                                        currentDrawable.start()
-                                    }
-                                }
-                                override fun onViewDetachedFromWindow(v: View) {}
-                            })
+                    val bytes = try {
+                        withContext(ioDispatcher) {
+                            context.assets.open(assetPath).use { it.readBytes() }
                         }
-                    },
-                    update = { view ->
-                        if (view.drawable != currentDrawable) {
-                            view.setImageDrawable(currentDrawable)
-                        }
-                        if (playbackHolder.isPlaying && !currentDrawable.isRunning) {
-                            currentDrawable.start()
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                val stillBitmap = remember(assetPath) {
-                    try {
-                        context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        failureReason = classifyMediaThrowableReason(e)
                         null
                     }
+
+                    var decodedAnim: AnimatedImageDrawable? = null
+                    var decodedFallback: Bitmap? = null
+
+                    if (bytes != null) {
+                        val decodedDrawable = try {
+                            val byteBuffer = ByteBuffer.wrap(bytes)
+                            val source = ImageDecoder.createSource(byteBuffer)
+                            val decoded = ImageDecoder.decodeDrawable(source)
+                            if (decoded is AnimatedImageDrawable) {
+                                decoded.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
+                            }
+                            decoded
+                        } catch (e: Exception) {
+                            failureReason = classifyMediaThrowableReason(e)
+                            null
+                        }
+
+                        decodedAnim = decodedDrawable as? AnimatedImageDrawable
+                        if (decodedAnim == null) {
+                            decodedFallback = try {
+                                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                            } catch (e: Exception) {
+                                if (failureReason == null) {
+                                    failureReason = classifyMediaThrowableReason(e)
+                                }
+                                null
+                            }
+                            if (decodedFallback == null && failureReason == null) {
+                                failureReason = "NullDecodeResult"
+                            }
+                        }
+                    }
+
+                    animatedDrawable = decodedAnim
+                    fallbackBitmap = decodedFallback
+                    playbackHolder.attachController(decodedAnim?.let { AnimatedDrawablePlaybackController(it) })
+                    if (decodedAnim == null && decodedFallback == null) {
+                        logFailureOnce(fileName, failureReason ?: "NullDecodeResult")
+                    }
+                    decodeAttempted = true
                 }
-                if (stillBitmap != null) {
-                    Image(
-                        bitmap = stillBitmap.asImageBitmap(),
-                        contentDescription = stringResource(R.string.content_desc_exercise_media),
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    NoMediaPlaceholder()
+
+                val currentDrawable = animatedDrawable
+                val currentFallback = fallbackBitmap
+                when {
+                    currentDrawable != null -> {
+                        AndroidView(
+                            factory = { ctx ->
+                                ImageView(ctx).apply {
+                                    scaleType = ImageView.ScaleType.FIT_CENTER
+                                    setImageDrawable(currentDrawable)
+                                    addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                                        override fun onViewAttachedToWindow(v: View) {
+                                            if (playbackHolder.isPlaying) {
+                                                currentDrawable.start()
+                                            }
+                                        }
+                                        override fun onViewDetachedFromWindow(v: View) {}
+                                    })
+                                }
+                            },
+                            update = { view ->
+                                if (view.drawable != currentDrawable) {
+                                    view.setImageDrawable(currentDrawable)
+                                }
+                                if (playbackHolder.isPlaying && !currentDrawable.isRunning) {
+                                    currentDrawable.start()
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    currentFallback != null -> {
+                        Image(
+                            bitmap = currentFallback.asImageBitmap(),
+                            contentDescription = stringResource(R.string.content_desc_exercise_media),
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    decodeAttempted -> {
+                        MediaLoadErrorPlaceholder()
+                    }
                 }
-            }
-        } else {
-            // Android 26-27 still frame fallback
-            val bitmap = remember(assetPath) {
-                try {
-                    context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
-                } catch (_: Exception) {
-                    null
-                }
-            }
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = stringResource(R.string.content_desc_exercise_media),
-                    modifier = Modifier.fillMaxSize()
-                )
             } else {
-                NoMediaPlaceholder()
+                var bitmap by remember(assetPath) { mutableStateOf<Bitmap?>(null) }
+                var decodeAttempted by remember(assetPath) { mutableStateOf(false) }
+
+                LaunchedEffect(assetPath, ioDispatcher) {
+                    bitmap = null
+                    decodeAttempted = false
+                    val (decoded, reason) = withContext(ioDispatcher) {
+                        decodeAssetImageBitmapWithReason(context, assetPath)
+                    }
+                    if (decoded != null) {
+                        bitmap = decoded
+                    } else {
+                        logFailureOnce(fileName, reason ?: "NullDecodeResult")
+                    }
+                    decodeAttempted = true
+                }
+
+                val currentBitmap = bitmap
+                when {
+                    currentBitmap != null -> {
+                        Image(
+                            bitmap = currentBitmap.asImageBitmap(),
+                            contentDescription = stringResource(R.string.content_desc_exercise_media),
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    decodeAttempted -> {
+                        MediaLoadErrorPlaceholder()
+                    }
+                }
             }
-        }
         }
     } else {
         // PHOTOS: cross-fade loop between images every 1.5s without blocking the main thread
@@ -1214,13 +1286,16 @@ private fun ExerciseMediaDisplay(
         LaunchedEffect(packFolder, mediaFolder, currentFile, ioDispatcher) {
             if (currentFile != null) {
                 val assetPath = buildMediaAssetPath(packFolder, mediaFolder, currentFile)
-                val decoded = withContext(ioDispatcher) {
-                    decodeAssetImageBitmapOrNull(context, assetPath)
+                val (decoded, reason) = withContext(ioDispatcher) {
+                    decodeAssetImageBitmapWithReason(context, assetPath)
                 }
                 if (decoded != null) {
                     displayedBitmap = decoded
-                } else if (!hasFinishedInitialLoad) {
-                    displayedBitmap = null
+                } else {
+                    if (!hasFinishedInitialLoad) {
+                        displayedBitmap = null
+                    }
+                    logFailureOnce(currentFile, reason ?: "NullDecodeResult")
                 }
                 hasFinishedInitialLoad = true
             } else {
@@ -1253,7 +1328,7 @@ private fun ExerciseMediaDisplay(
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 ) {
-                    NoMediaPlaceholder()
+                    MediaLoadErrorPlaceholder()
                 }
             }
             else -> {
@@ -1271,7 +1346,8 @@ private fun ExerciseMediaDisplay(
 internal fun NoMediaPlaceholder() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing8)
+        verticalArrangement = Arrangement.spacedBy(Spacing8),
+        modifier = Modifier.testTag("exercise_no_media_placeholder")
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_tab_workouts),
@@ -1283,6 +1359,36 @@ internal fun NoMediaPlaceholder() {
             text = stringResource(R.string.exercise_no_animation),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+        )
+    }
+}
+
+@Composable
+internal fun MediaLoadErrorPlaceholder() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing4),
+        modifier = Modifier
+            .padding(horizontal = Spacing16)
+            .testTag("exercise_media_error_placeholder")
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_tab_workouts),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f),
+            modifier = Modifier.size(56.dp)
+        )
+        Text(
+            text = stringResource(R.string.exercise_media_error_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = stringResource(R.string.exercise_media_error_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+            textAlign = TextAlign.Center
         )
     }
 }

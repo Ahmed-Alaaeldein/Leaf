@@ -1,6 +1,7 @@
 package com.example.workouts.ui
 
 import android.graphics.SurfaceTexture
+import android.util.Log
 import android.view.Surface
 import android.view.TextureView
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -28,11 +30,22 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.R
+import com.example.workouts.domain.EXERCISE_MEDIA_LOG_TAG
+import com.example.workouts.domain.classifyMediaThrowableReason
+import com.example.workouts.domain.formatMediaFailureLog
 
 @Composable
 fun VideoMediaDisplay(
     assetPath: String,
     modifier: Modifier = Modifier,
+    exerciseKey: String = "",
+    fileName: String = assetPath.substringAfterLast('/'),
+    onFailureLogged: (fileName: String, reason: String) -> Unit = { f, reason ->
+        Log.e(
+            EXERCISE_MEDIA_LOG_TAG,
+            formatMediaFailureLog(exerciseKey = exerciseKey, fileName = f, reason = reason)
+        )
+    },
     playerFactory: () -> VideoPlayerHandle = { RealVideoPlayerHandle() }
 ) {
     val context = LocalContext.current
@@ -42,13 +55,13 @@ fun VideoMediaDisplay(
 
     var videoWidth by remember(assetPath) { mutableIntStateOf(0) }
     var videoHeight by remember(assetPath) { mutableIntStateOf(0) }
-    var hasError by remember(assetPath) { mutableStateOf(false) }
+    var failureReason by remember(assetPath) { mutableStateOf<String?>(null) }
 
     val adapter = remember(assetPath) {
         val handle = try {
             playerFactory()
-        } catch (_: Exception) {
-            hasError = true
+        } catch (e: Exception) {
+            failureReason = classifyMediaThrowableReason(e)
             null
         }
         handle?.let {
@@ -58,10 +71,17 @@ fun VideoMediaDisplay(
                     videoWidth = width
                     videoHeight = height
                 },
-                onError = {
-                    hasError = true
+                onError = { reason ->
+                    failureReason = reason
                 }
             )
+        }
+    }
+
+    LaunchedEffect(exerciseKey, assetPath, failureReason) {
+        val reason = failureReason
+        if (reason != null) {
+            onFailureLogged(fileName, reason)
         }
     }
 
@@ -84,12 +104,12 @@ fun VideoMediaDisplay(
         }
     }
 
-    if (hasError || adapter == null) {
+    if (failureReason != null || adapter == null) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = modifier
         ) {
-            NoMediaPlaceholder()
+            MediaLoadErrorPlaceholder()
         }
         return
     }

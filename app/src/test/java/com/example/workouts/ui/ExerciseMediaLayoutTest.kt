@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
@@ -363,16 +364,53 @@ class ExerciseMediaLayoutTest {
 
     @Test
     fun videoErrorRendersFallbackPlaceholder() {
-        val noMediaLabel = RuntimeEnvironment.getApplication().getString(R.string.exercise_no_animation)
+        val ctx = RuntimeEnvironment.getApplication()
+        val errorTitle = ctx.getString(R.string.exercise_media_error_title)
+        val errorHint = ctx.getString(R.string.exercise_media_error_hint)
+        val noMediaLabel = ctx.getString(R.string.exercise_no_animation)
         renderAt320dpFont2x(
             key = "gifset:vid1",
             playerFactory = { FakeLayoutPlayer(throwFileNotFound = true) }
         ) {
             composeRule.onNodeWithTag("exercise_detail_media").assertIsDisplayed()
-            composeRule.onNodeWithText(noMediaLabel).assertIsDisplayed()
+            composeRule.onNodeWithTag("exercise_media_error_placeholder", useUnmergedTree = true)
+                .assertIsDisplayed()
+            composeRule.onNodeWithText(errorTitle).assertIsDisplayed()
+            composeRule.onNodeWithText(errorHint).assertIsDisplayed()
+            assertEquals(
+                0,
+                composeRule.onAllNodesWithTag("exercise_no_media_placeholder", useUnmergedTree = true)
+                    .fetchSemanticsNodes().size
+            )
             assertEquals(
                 0,
                 composeRule.onAllNodesWithTag("exercise_detail_video_view").fetchSemanticsNodes().size
+            )
+            assertEquals(
+                0,
+                composeRule.onAllNodesWithText(noMediaLabel).fetchSemanticsNodes().size
+            )
+        }
+    }
+
+    @Test
+    fun noMediaCaseStillShowsNoAnimationMessage() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val noMediaLabel = ctx.getString(R.string.exercise_no_animation)
+        val errorTitle = ctx.getString(R.string.exercise_media_error_title)
+        renderAt320dpFont2x(key = "gifset:none1") {
+            composeRule.onNodeWithTag("exercise_detail_media").assertIsDisplayed()
+            composeRule.onNodeWithTag("exercise_no_media_placeholder", useUnmergedTree = true)
+                .assertIsDisplayed()
+            composeRule.onNodeWithText(noMediaLabel).assertIsDisplayed()
+            assertEquals(
+                0,
+                composeRule.onAllNodesWithTag("exercise_media_error_placeholder", useUnmergedTree = true)
+                    .fetchSemanticsNodes().size
+            )
+            assertEquals(
+                0,
+                composeRule.onAllNodesWithText(errorTitle).fetchSemanticsNodes().size
             )
         }
     }
