@@ -1,5 +1,7 @@
-Phase 23C-TEST — Robolectric layout test fixes (done; zero production changes)
-- [x] DayReportEnergyLayoutTest: resolve dynamic budget & extra room strings from R.string resources
-- [x] ProgressVitalsUiTest: useUnmergedTree = true on all in-card finders + verticalScroll for performScrollTo
-- [x] WorkoutPrBadgeLayoutTest: verify set_pr_badge_2 ContentDescription + unmerged PR text via resources
-- [x] Compile: :app:compileDebugUnitTestKotlin passed (Robolectric/Compose UI tests not run)
+Phase 30A — Offline Local Reminders (done)
+- [x] Manifest: POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, singleTop, receivers
+- [x] Pure domain RemindersDomain + safe RemindersCodec + DST nextTrigger + target holder
+- [x] Data layer: channels, scheduler, AlarmManager, AppSettings, backup registry
+- [x] UI: RemindersSettingsCard (master, 6 rows, chips, TimePicker, battery note)
+- [x] Nav: consumed once, replay guard, workout opens without changing tab mode
+- [x] Tests: 45 pure-JVM passed, Robolectric UI test compiled (not run)

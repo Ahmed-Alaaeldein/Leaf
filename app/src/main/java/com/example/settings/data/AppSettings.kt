@@ -9,6 +9,8 @@ import com.example.settings.domain.ProfileData
 import com.example.settings.domain.Sex
 import com.example.settings.domain.WeightGoal
 import com.example.settings.domain.WeightUnit
+import com.example.reminders.domain.RemindersCodec
+import com.example.reminders.domain.RemindersConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -154,6 +156,10 @@ interface AppSettings {
     val vitalsGlucoseUnit: StateFlow<VitalsGlucoseUnit>
         get() = MutableStateFlow(VitalsGlucoseUnit.MG_DL)
     fun setVitalsGlucoseUnit(unit: VitalsGlucoseUnit) {}
+
+    val remindersConfig: StateFlow<RemindersConfig>
+        get() = MutableStateFlow(RemindersConfig())
+    fun setRemindersConfig(config: RemindersConfig) {}
 
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
@@ -391,6 +397,18 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putString(KEY_VITALS_GLUCOSE_UNIT, unit.name).apply()
     }
 
+    private val initialRemindersConfig: RemindersConfig = run {
+        val saved = prefs.getString(KEY_REMINDERS_CONFIG, null)
+        RemindersCodec.decode(saved)
+    }
+    private val _remindersConfig = MutableStateFlow(initialRemindersConfig)
+    override val remindersConfig: StateFlow<RemindersConfig> = _remindersConfig.asStateFlow()
+
+    override fun setRemindersConfig(config: RemindersConfig) {
+        _remindersConfig.value = config
+        prefs.edit().putString(KEY_REMINDERS_CONFIG, RemindersCodec.encode(config)).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -530,6 +548,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_VITALS_DATA_ENABLED = "vitals_data_enabled"
         private const val KEY_VITALS_TEMP_UNIT = "vitals_temperature_unit"
         private const val KEY_VITALS_GLUCOSE_UNIT = "vitals_glucose_unit"
+        private const val KEY_REMINDERS_CONFIG = "reminders_config"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

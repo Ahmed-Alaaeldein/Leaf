@@ -42,7 +42,17 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -128,8 +138,11 @@ fun SettingsScreen(
     val vitalsTempUnit by viewModel.vitalsTempUnit.collectAsStateWithLifecycle()
     val vitalsGlucoseUnit by viewModel.vitalsGlucoseUnit.collectAsStateWithLifecycle()
     val vitalsPermissionBannerState by viewModel.vitalsPermissionBannerState.collectAsStateWithLifecycle()
+    val remindersConfig by viewModel.remindersConfig.collectAsStateWithLifecycle()
+    val reminderPermissionBannerState by viewModel.reminderPermissionBannerState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+
     val permissionContract = remember(viewModel) { viewModel.createHealthConnectPermissionContract() }
     val permissionLauncher = if (permissionContract != null) {
         rememberLauncherForActivityResult(contract = permissionContract) { granted ->
@@ -139,10 +152,55 @@ fun SettingsScreen(
         null
     }
 
+    val notificationPermissionLauncher = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) { granted ->
+            val activity = context as? Activity
+            val shouldShowRationale = activity?.let {
+                ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.POST_NOTIFICATIONS)
+            } ?: false
+            viewModel.onNotificationPermissionResult(granted, shouldShowRationale)
+        }
+    } else {
+        null
+    }
+
+    fun hasNotificationPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    val openNotificationSettings = {
+        try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName)
+                }
+            } else {
+                Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
+            }
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                val fallbackIntent = Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
+                context.startActivity(fallbackIntent)
+            } catch (_: Exception) {}
+        }
+    }
+
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.onSettingsResumed()
+                viewModel.onSettingsResumed(hasNotificationPermission = hasNotificationPermission())
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -962,6 +1020,45 @@ fun SettingsScreen(
                 bloodGlucoseUnit = vitalsGlucoseUnit,
                 onTemperatureUnitSelected = viewModel::setVitalsTempUnit,
                 onBloodGlucoseUnitSelected = viewModel::setVitalsGlucoseUnit
+            )
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // SECTION: Reminders
+            RemindersSettingsCard(
+                config = remindersConfig,
+                permissionBannerState = reminderPermissionBannerState,
+                onToggleMaster = { enabled ->
+                    viewModel.setMasterRemindersEnabled(
+                        enabled = enabled,
+                        hasPermission = hasNotificationPermission(),
+                        onRequestPermission = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notificationPermissionLauncher?.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        }
+                    )
+                },
+                onToggleReminder = { id, enabled ->
+                    viewModel.toggleReminder(
+                        id = id,
+                        enabled = enabled,
+                        hasPermission = hasNotificationPermission(),
+                        onRequestPermission = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notificationPermissionLauncher?.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        }
+                    )
+                },
+                onUpdateTime = viewModel::updateReminderTime,
+                onUpdateDays = viewModel::updateReminderDays,
+                onGrantPermission = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermissionLauncher?.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+                onOpenNotificationSettings = openNotificationSettings
             )
 
             Spacer(modifier = Modifier.height(Spacing16))

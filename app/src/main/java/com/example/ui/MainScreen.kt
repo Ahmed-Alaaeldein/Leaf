@@ -44,6 +44,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.example.R
 import com.example.WorkoutFitnessApplication
 import com.example.di.AppViewModelProvider
@@ -162,6 +163,46 @@ fun MainScreen(
                     R.string.backup_restore_result_rollback_failed
             }
             snackbarHostState.showSnackbar(context.getString(messageRes))
+        }
+    }
+
+    val pendingReminderTarget by app.container.reminderNavTargetHolder.target.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingReminderTarget) {
+        val target = app.container.reminderNavTargetHolder.consume() ?: return@LaunchedEffect
+        val todayEpochDay = LocalDate.now().toEpochDay()
+        when (target.type) {
+            com.example.reminders.domain.ReminderNavTargetType.MEAL -> {
+                val meal = target.mealName?.let { com.example.diary.data.MealType.fromName(it) }
+                    ?: com.example.diary.data.MealType.BREAKFAST
+                navController.navigate(Screen.Diary.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+                navController.navigate(Screen.Foods.createRoute(meal = meal, epochDay = todayEpochDay))
+            }
+            com.example.reminders.domain.ReminderNavTargetType.WEIGH_IN -> {
+                navController.navigate(Screen.Progress.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+                navController.navigate(Screen.WeightLog.route)
+            }
+            com.example.reminders.domain.ReminderNavTargetType.WORKOUT -> {
+                // Condition C3: Do NOT permanently change appSettings.workoutsTabMode
+                // Navigating directly to Screen.Workout opens the day's workout without side effects
+                navController.navigate(Screen.Workout.createRoute(todayEpochDay)) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                }
+            }
         }
     }
 

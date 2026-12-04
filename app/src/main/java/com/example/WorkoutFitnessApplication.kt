@@ -21,6 +21,11 @@ class WorkoutFitnessApplication : Application() {
         super.onCreate()
         com.example.backup.data.StartupRestoreApplier.applyPendingOrRecoverBeforeDbInit(this)
         container = DefaultAppContainer(this)
+        try {
+            container.reminderScheduler.rescheduleAll()
+        } catch (e: Exception) {
+            Log.e("WorkoutFitnessApp", "Failed to reschedule reminders on startup", e)
+        }
 
         // Initialize food reference database (USDA import if needed, or fallback seeding)
         applicationScope.launch {

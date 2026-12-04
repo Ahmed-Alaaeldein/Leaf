@@ -1,6 +1,17 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 30A — Offline local reminders (Meal logging, Weigh-in, Workout)
+Added
+- Offline, local reminder scheduling via inexact `AlarmManager.setAndAllowWhileIdle` across 3 OS notification channels (`Meals`, `Weigh-in`, `Workouts`), generic notification copy (zero numbers/macros/weight/health data), unique request codes (`3001..3006`), and `FLAG_IMMUTABLE`
+- Pure domain module `RemindersDomain.kt`: `ReminderId`, `RemindersConfig` with defaults (Breakfast 08:30, Lunch 13:30, Dinner 19:30, Snack 16:30, Weigh-in Monday 08:00, Workout Mon/Wed/Fri 18:00, all default OFF), safe `RemindersCodec` with per-field fallback on garbage input, DST-safe `nextTrigger` calculator handling spring-forward gaps and fall-back overlaps, and `ReminderNavTargetHolder`
+- `RemindersSettingsCard`: master switch, Doze and aggressive OEM battery restriction explanation text, Android 13+ `POST_NOTIFICATIONS` permission banner with grant/settings CTA, 6 reminder rows with `>= 48.dp` touch targets, Material 3 `TimePicker` dialog respecting `DateFormat.is24HourFormat`, weekday chip selectors, and TalkBack descriptions
+- `ReminderReceiver` with `goAsync()` 4s IO timeout, smart skip on already logged today (meals via `DiaryRepository.getEntriesForDateAndMealSync` and workout via `WorkoutLogRepository.countSessionsInRange`), and guaranteed `finally` rescheduling
+- `ReminderRescheduleReceiver` handling `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, and `TIMEZONE_CHANGED`, plus startup reschedule in `WorkoutFitnessApplication.onCreate()`
+- Navigation wiring in `MainActivity` (`singleTop` with `savedInstanceState != null` replay guard) and `MainScreen` (`consume()` exactly once; workout tap navigates directly to today's `Screen.Workout` with zero modification to `appSettings.workoutsTabMode`)
+- Backup/restore registration in `BackupPreferenceRegistry` as `Included(PrefStore.APP_SETTINGS, "reminders_config", PrefValueType.STRING)`
+- Pure-JVM tests (`RemindersDomainTest`, `RemindersCodecTest`, `RemindersSchedulerTest`, `SettingsRemindersVmTest`, updated `MergedManifestPermissionTest`, `BackupZipCodecAndValidationTest`) and compile-only `RemindersSettingsUiTest`
+
 ## Phase 23C-TEST — Fix 3 Robolectric layout test assertions
 Fixed (test-only, zero production changes)
 - `DayReportEnergyLayoutTest`: replaced hardcoded energy strings in `switchOnShowsPrimaryText` and `portrait320dpScale2WrapsWithoutClipping` with `RuntimeEnvironment.getApplication().getString(...)` against `R.string.tracker_energy_diary_extra_room` and `R.string.tracker_energy_diary_dynamic_budget`

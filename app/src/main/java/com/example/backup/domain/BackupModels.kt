@@ -97,6 +97,7 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "vitals_data_enabled", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "vitals_temperature_unit", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "vitals_glucose_unit", PrefValueType.STRING),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "reminders_config", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_sex", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_age", PrefValueType.INT),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_height_cm", PrefValueType.FLOAT),

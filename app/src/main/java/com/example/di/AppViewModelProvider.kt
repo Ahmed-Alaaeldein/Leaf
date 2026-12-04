@@ -24,7 +24,8 @@ object AppViewModelProvider {
                 appSettings = app.container.appSettings,
                 lastBackupTimestampMs = app.container.backupRestoreRepository.lastBackupTimestampMs,
                 launcherIconManager = app.container.launcherIconManager,
-                healthConnectGateway = app.container.healthConnectGateway
+                healthConnectGateway = app.container.healthConnectGateway,
+                reminderScheduler = app.container.reminderScheduler
             )
         }
         initializer {

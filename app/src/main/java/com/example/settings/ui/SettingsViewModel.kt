@@ -22,6 +22,12 @@ import com.example.settings.icon.NoOpLauncherIconManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.reminders.data.NoOpReminderScheduler
+import com.example.reminders.data.ReminderScheduler
+import com.example.reminders.domain.ReminderId
+import com.example.reminders.domain.RemindersConfig
+import java.time.DayOfWeek
+import java.time.LocalTime
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -34,11 +40,18 @@ enum class VitalsPermissionBannerState {
     UPDATE_REQUIRED
 }
 
+enum class ReminderPermissionBannerState {
+    NONE,
+    NEEDS_GRANT,
+    DENIED_OPEN_SETTINGS
+}
+
 class SettingsViewModel(
     private val appSettings: AppSettings,
     val lastBackupTimestampMs: StateFlow<Long> = MutableStateFlow(0L),
     private val launcherIconManager: LauncherIconManager = NoOpLauncherIconManager,
-    private val healthConnectGateway: HealthConnectGateway? = null
+    private val healthConnectGateway: HealthConnectGateway? = null,
+    private val reminderScheduler: ReminderScheduler = NoOpReminderScheduler
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> = appSettings.themeMode
@@ -55,6 +68,11 @@ class SettingsViewModel(
     val vitalsDataEnabled: StateFlow<Boolean> = appSettings.vitalsDataEnabled
     val vitalsTempUnit: StateFlow<VitalsTempUnit> = appSettings.vitalsTempUnit
     val vitalsGlucoseUnit: StateFlow<VitalsGlucoseUnit> = appSettings.vitalsGlucoseUnit
+    val remindersConfig: StateFlow<RemindersConfig> = appSettings.remindersConfig
+
+    private val _reminderPermissionBannerState = MutableStateFlow(ReminderPermissionBannerState.NONE)
+    val reminderPermissionBannerState: StateFlow<ReminderPermissionBannerState> =
+        _reminderPermissionBannerState.asStateFlow()
 
     val launcherIconOptions: List<LauncherIconOption> = launcherIconManager.options
 
@@ -241,7 +259,14 @@ class SettingsViewModel(
         }
     }
 
-    fun onSettingsResumed() {
+    fun onSettingsResumed(hasNotificationPermission: Boolean? = null) {
+        if (hasNotificationPermission != null) {
+            refreshReminderPermissionStatus(hasNotificationPermission)
+        }
+        try {
+            reminderScheduler.rescheduleAll()
+        } catch (_: Exception) {}
+
         if (!appSettings.vitalsDataEnabled.value) return
         val gateway = healthConnectGateway ?: return
         vitalsCheckJob?.cancel()
@@ -308,6 +333,79 @@ class SettingsViewModel(
     fun setHeightUnit(unit: HeightUnit) {
         val current = profileSettings.value
         appSettings.updateProfileSettings(current.copy(heightUnit = unit))
+    }
+
+    fun refreshReminderPermissionStatus(hasPermission: Boolean) {
+        val config = remindersConfig.value
+        val hasAnyReminderOn = config.masterEnabled && config.allReminders().any { it.enabled }
+        if (!hasAnyReminderOn) {
+            _reminderPermissionBannerState.value = ReminderPermissionBannerState.NONE
+        } else if (hasPermission) {
+            _reminderPermissionBannerState.value = ReminderPermissionBannerState.NONE
+        } else if (_reminderPermissionBannerState.value == ReminderPermissionBannerState.NONE) {
+            _reminderPermissionBannerState.value = ReminderPermissionBannerState.NEEDS_GRANT
+        }
+    }
+
+    fun setRemindersConfig(config: RemindersConfig) {
+        appSettings.setRemindersConfig(config)
+        reminderScheduler.rescheduleAll(config)
+    }
+
+    fun setMasterRemindersEnabled(
+        enabled: Boolean,
+        hasPermission: Boolean = true,
+        onRequestPermission: () -> Unit = {}
+    ) {
+        val updated = remindersConfig.value.copy(masterEnabled = enabled)
+        setRemindersConfig(updated)
+        if (enabled) {
+            if (!hasPermission) {
+                _reminderPermissionBannerState.value = ReminderPermissionBannerState.NEEDS_GRANT
+                onRequestPermission()
+            } else {
+                _reminderPermissionBannerState.value = ReminderPermissionBannerState.NONE
+            }
+        } else {
+            _reminderPermissionBannerState.value = ReminderPermissionBannerState.NONE
+        }
+    }
+
+    fun toggleReminder(
+        id: ReminderId,
+        enabled: Boolean,
+        hasPermission: Boolean = true,
+        onRequestPermission: () -> Unit = {}
+    ) {
+        val current = remindersConfig.value
+        val updated = current.update(id) { it.copy(enabled = enabled) }
+        setRemindersConfig(updated)
+        if (enabled && current.masterEnabled) {
+            if (!hasPermission) {
+                _reminderPermissionBannerState.value = ReminderPermissionBannerState.NEEDS_GRANT
+                onRequestPermission()
+            }
+        }
+    }
+
+    fun updateReminderTime(id: ReminderId, time: LocalTime) {
+        val updated = remindersConfig.value.update(id) { it.copy(time = time) }
+        setRemindersConfig(updated)
+    }
+
+    fun updateReminderDays(id: ReminderId, days: Set<DayOfWeek>) {
+        val updated = remindersConfig.value.update(id) { it.copy(days = days) }
+        setRemindersConfig(updated)
+    }
+
+    fun onNotificationPermissionResult(granted: Boolean, shouldShowRationale: Boolean) {
+        if (granted) {
+            _reminderPermissionBannerState.value = ReminderPermissionBannerState.NONE
+        } else if (!shouldShowRationale) {
+            _reminderPermissionBannerState.value = ReminderPermissionBannerState.DENIED_OPEN_SETTINGS
+        } else {
+            _reminderPermissionBannerState.value = ReminderPermissionBannerState.NEEDS_GRANT
+        }
     }
 
     fun resetCalorieTarget() {

@@ -1512,4 +1512,62 @@
     <string name="vitals_bp_reading">%1$d/%2$d mmHg at %3$s</string>
     <string name="vitals_glucose_reading_mg">%1$s mg/dL at %2$s</string>
     <string name="vitals_glucose_reading_mmol">%1$s mmol/L at %2$s</string>
+
+    <!-- Phase 30A: Reminders channels -->
+    <string name="reminder_channel_meals_name">Meal Reminders</string>
+    <string name="reminder_channel_meals_desc">Reminders to log breakfast, lunch, dinner, and snacks</string>
+    <string name="reminder_channel_weigh_in_name">Weigh-in Reminders</string>
+    <string name="reminder_channel_weigh_in_desc">Reminders for your scheduled weigh-in</string>
+    <string name="reminder_channel_workouts_name">Workout Reminders</string>
+    <string name="reminder_channel_workouts_desc">Reminders for your scheduled workouts</string>
+
+    <!-- Phase 30A: Reminders notification copy (display-only, generic, zero numbers/health data) -->
+    <string name="reminder_title_breakfast">Breakfast reminder</string>
+    <string name="reminder_text_breakfast">Time to log your breakfast</string>
+    <string name="reminder_title_lunch">Lunch reminder</string>
+    <string name="reminder_text_lunch">Time to log your lunch</string>
+    <string name="reminder_title_dinner">Dinner reminder</string>
+    <string name="reminder_text_dinner">Time to log your dinner</string>
+    <string name="reminder_title_snack">Snack reminder</string>
+    <string name="reminder_text_snack">Time to log your snack</string>
+    <string name="reminder_title_weigh_in">Weigh-in reminder</string>
+    <string name="reminder_text_weigh_in">Time for your scheduled weigh-in</string>
+    <string name="reminder_title_workout">Workout reminder</string>
+    <string name="reminder_text_workout">Time for today\'s workout</string>
+
+    <!-- Phase 30A: Reminders Settings Card -->
+    <string name="settings_section_reminders">Reminders</string>
+    <string name="settings_reminders_master_title">Enable reminders</string>
+    <string name="settings_reminders_master_desc">Offline local notifications. Delivery may arrive a few minutes late when the phone is idle. Phones with aggressive battery restrictions (e.g. Xiaomi, Huawei, Samsung) may require setting app battery usage to Unrestricted.</string>
+    <string name="settings_reminders_perm_banner_title">Notification permission required</string>
+    <string name="settings_reminders_perm_banner_desc">Grant notification permission so the app can deliver your reminders.</string>
+    <string name="settings_reminders_perm_grant_button">Grant permission</string>
+    <string name="settings_reminders_perm_denied_desc">Notifications are blocked. Open Settings to enable notifications for this app.</string>
+    <string name="settings_reminders_perm_open_settings_button">Open notification settings</string>
+    <string name="settings_reminders_meal_breakfast">Breakfast</string>
+    <string name="settings_reminders_meal_lunch">Lunch</string>
+    <string name="settings_reminders_meal_dinner">Dinner</string>
+    <string name="settings_reminders_meal_snack">Snack</string>
+    <string name="settings_reminders_weigh_in">Weigh-in</string>
+    <string name="settings_reminders_workout">Workout</string>
+    <string name="settings_reminders_time_dialog_title">Select reminder time</string>
+    <string name="settings_reminders_no_days_warning">Select at least one day</string>
+    <string name="settings_reminders_a11y_row">%1$s reminder, %2$s, %3$s</string>
+    <string name="settings_reminders_a11y_on">on</string>
+    <string name="settings_reminders_a11y_off">off</string>
+    <string name="settings_reminders_a11y_edit_time">Edit time for %1$s reminder</string>
+    <string name="settings_reminders_day_mon">M</string>
+    <string name="settings_reminders_day_tue">T</string>
+    <string name="settings_reminders_day_wed">W</string>
+    <string name="settings_reminders_day_thu">T</string>
+    <string name="settings_reminders_day_fri">F</string>
+    <string name="settings_reminders_day_sat">S</string>
+    <string name="settings_reminders_day_sun">S</string>
+    <string name="settings_reminders_day_mon_full">Monday</string>
+    <string name="settings_reminders_day_tue_full">Tuesday</string>
+    <string name="settings_reminders_day_wed_full">Wednesday</string>
+    <string name="settings_reminders_day_thu_full">Thursday</string>
+    <string name="settings_reminders_day_fri_full">Friday</string>
+    <string name="settings_reminders_day_sat_full">Saturday</string>
+    <string name="settings_reminders_day_sun_full">Sunday</string>
 </resources>
