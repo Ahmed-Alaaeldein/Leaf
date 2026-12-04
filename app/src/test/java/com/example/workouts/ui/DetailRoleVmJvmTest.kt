@@ -2,6 +2,9 @@ package com.example.workouts.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.example.muscle3d.domain.Muscle3dMeshMap
+import com.example.muscle3d.domain.Muscle3dMeshMapProvider
+import com.example.muscle3d.domain.Muscle3dMeshMapResult
 import com.example.muscle3d.domain.SubmuscleConfidence
 import com.example.muscle3d.domain.SubmuscleExerciseKind
 import com.example.muscle3d.domain.SubmuscleExerciseMapping
@@ -9,6 +12,7 @@ import com.example.muscle3d.domain.SubmuscleGroup
 import com.example.muscle3d.domain.SubmuscleMap
 import com.example.muscle3d.domain.SubmuscleMapProvider
 import com.example.muscle3d.domain.SubmuscleMapResult
+import com.example.workouts.domain.MuscleRegion
 import com.example.settings.data.AppSettings
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ProfileSettings
@@ -145,7 +149,9 @@ class DetailRoleVmJvmTest {
         scope = "test",
         note = "test",
         groups = mapOf(
-            "PEC_CLAV" to SubmuscleGroup("PEC_CLAV", "Upper Chest", listOf("Pec.l"))
+            "PEC_CLAV" to SubmuscleGroup("PEC_CLAV", "Upper Chest", listOf("Pec.l")),
+            "RECTUS_ABDOMINIS" to SubmuscleGroup("RECTUS_ABDOMINIS", "Abs", listOf("Abs.l")),
+            "OBLIQUES_ABD" to SubmuscleGroup("OBLIQUES_ABD", "Obliques", listOf("Oblique.l"))
         ),
         exercises = mapOf(
             "GIFSET:stretch_med" to SubmuscleExerciseMapping(
@@ -153,20 +159,43 @@ class DetailRoleVmJvmTest {
                 primaryGroupIds = listOf("PEC_CLAV"),
                 secondaryGroupIds = emptyList(),
                 confidence = SubmuscleConfidence.MEDIUM,
-                kind = SubmuscleExerciseKind.STRETCH
+                kind = SubmuscleExerciseKind.STRETCH,
+                stabiliserGroupIds = listOf("RECTUS_ABDOMINIS")
             ),
             "GIFSET:normal_low" to SubmuscleExerciseMapping(
                 key = "GIFSET:normal_low",
                 primaryGroupIds = listOf("PEC_CLAV"),
-                secondaryGroupIds = emptyList(),
+                secondaryGroupIds = listOf("OBLIQUES_ABD"),
                 confidence = SubmuscleConfidence.LOW,
-                kind = SubmuscleExerciseKind.NORMAL
+                kind = SubmuscleExerciseKind.NORMAL,
+                stabiliserGroupIds = listOf("PEC_CLAV", "OBLIQUES_ABD", "RECTUS_ABDOMINIS")
             )
         )
     )
 
     private fun mapProvider(map: SubmuscleMap = sampleMap()) = object : SubmuscleMapProvider {
         override suspend fun getSubmuscleMap(): SubmuscleMapResult = SubmuscleMapResult.Success(map)
+    }
+
+    private fun sampleMeshMap(): Muscle3dMeshMap = Muscle3dMeshMap(
+        version = 1,
+        model = "test.glb",
+        source = "test",
+        note = "",
+        regionToMeshes = mapOf(
+            MuscleRegion.CHEST to listOf("Pec.l"),
+            MuscleRegion.ABS to listOf("Abs.l", "Oblique.l")
+        ),
+        meshToRegion = mapOf(
+            "Pec.l" to MuscleRegion.CHEST,
+            "Abs.l" to MuscleRegion.ABS,
+            "Oblique.l" to MuscleRegion.ABS
+        ),
+        unmappedNames = emptyList()
+    )
+
+    private fun meshMapProvider(meshMap: Muscle3dMeshMap = sampleMeshMap()) = object : Muscle3dMeshMapProvider {
+        override suspend fun getMeshMap(): Muscle3dMeshMapResult = Muscle3dMeshMapResult.Success(meshMap)
     }
 
     @Test
@@ -230,6 +259,70 @@ class DetailRoleVmJvmTest {
         val success = vm.uiState.first { it is ExerciseDetailUiState.Success } as ExerciseDetailUiState.Success
         assertFalse(success.isStretchExercise)
         assertEquals(SubmuscleConfidence.HIGH, success.muscleMapConfidence)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun vmStabiliserEmptyWhenMeshMapNull() = runTest(testDispatcher) {
+        val vm = ExerciseDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("key" to "GIFSET:normal_low")),
+            exerciseRepository = FakeExerciseRepo("GIFSET:normal_low"),
+            appSettings = FakeSettings(MuscleMappingMode.GROUPS),
+            meshMapProvider = null,
+            ioDispatcher = testDispatcher,
+            submuscleMapProvider = mapProvider()
+        )
+        val success = vm.uiState.first { it is ExerciseDetailUiState.Success } as ExerciseDetailUiState.Success
+        assertTrue(success.stabiliserRegions.isEmpty())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun vmStabiliserPopulatedWhenMeshMapPresent() = runTest(testDispatcher) {
+        val vm = ExerciseDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("key" to "GIFSET:normal_low")),
+            exerciseRepository = FakeExerciseRepo("GIFSET:normal_low"),
+            appSettings = FakeSettings(MuscleMappingMode.GROUPS),
+            meshMapProvider = meshMapProvider(),
+            ioDispatcher = testDispatcher,
+            submuscleMapProvider = mapProvider()
+        )
+        val success = vm.uiState.first { it is ExerciseDetailUiState.Success } as ExerciseDetailUiState.Success
+        assertEquals(setOf(MuscleRegion.ABS), success.stabiliserRegions)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun vmStretchIgnoresStabilisersInVm() = runTest(testDispatcher) {
+        val vm = ExerciseDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("key" to "GIFSET:stretch_med")),
+            exerciseRepository = FakeExerciseRepo("GIFSET:stretch_med"),
+            appSettings = FakeSettings(MuscleMappingMode.DETAILED),
+            meshMapProvider = meshMapProvider(),
+            ioDispatcher = testDispatcher,
+            submuscleMapProvider = mapProvider()
+        )
+        val success = vm.uiState.first { it is ExerciseDetailUiState.Success } as ExerciseDetailUiState.Success
+        assertTrue(success.isStretchExercise)
+        assertTrue(success.stabiliserRegions.isEmpty())
+        assertTrue(success.detailedStabiliserGroups.isEmpty())
+        assertTrue(success.detailedStabiliserMeshes.isEmpty())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun vmDetailedStabilisersExcludeOverlap() = runTest(testDispatcher) {
+        val vm = ExerciseDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("key" to "GIFSET:normal_low")),
+            exerciseRepository = FakeExerciseRepo("GIFSET:normal_low"),
+            appSettings = FakeSettings(MuscleMappingMode.DETAILED),
+            meshMapProvider = meshMapProvider(),
+            ioDispatcher = testDispatcher,
+            submuscleMapProvider = mapProvider()
+        )
+        val success = vm.uiState.first { it is ExerciseDetailUiState.Success } as ExerciseDetailUiState.Success
+        assertEquals(listOf("RECTUS_ABDOMINIS"), success.detailedStabiliserGroups.map { it.id })
+        assertEquals(setOf("Abs.l"), success.detailedStabiliserMeshes)
         vm.viewModelScope.cancel()
     }
 }

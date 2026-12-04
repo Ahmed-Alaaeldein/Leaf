@@ -11,7 +11,9 @@ import androidx.compose.ui.unit.dp
 import com.example.muscle3d.domain.SubmuscleConfidence
 import com.example.muscle3d.domain.blendArgb
 import com.example.muscle3d.domain.estimateBlendFraction
+import com.example.ui.theme.LightMuscle3dStabiliserColor
 import com.example.ui.theme.Muscle3dStretchedColor
+import com.example.ui.theme.muscle3dStabiliserColor
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -29,7 +31,8 @@ data class BodyMapPalette(
     val nonMuscleFill: Color,
     val outlineStroke: Color,
     val nonMuscleOutline: Color,
-    val stretchedFill: Color = Muscle3dStretchedColor
+    val stretchedFill: Color = Muscle3dStretchedColor,
+    val stabiliserFill: Color = LightMuscle3dStabiliserColor
 )
 
 /**
@@ -48,10 +51,12 @@ fun computeBodyMapPalette(
     colorScheme: ColorScheme,
     confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
 ): BodyMapPalette {
+    val isDark = colorScheme.background.luminance() < 0.5f
     val neutralFill = lerp(colorScheme.surface, colorScheme.onSurfaceVariant, 0.26f)
     val baseSelectedFill = colorScheme.primary
     val baseSecondaryFill = lerp(colorScheme.secondaryContainer, colorScheme.secondary, 0.45f)
     val baseStretchedFill = Muscle3dStretchedColor
+    val baseStabiliserFill = muscle3dStabiliserColor(isDark)
     val fraction = estimateBlendFraction(confidence)
     val neutralArgb = neutralFill.toArgb()
 
@@ -70,6 +75,11 @@ fun computeBodyMapPalette(
     } else {
         Color(blendArgb(baseStretchedFill.toArgb(), neutralArgb, fraction))
     }
+    val stabiliserFill = if (fraction <= 0f) {
+        baseStabiliserFill
+    } else {
+        Color(blendArgb(baseStabiliserFill.toArgb(), neutralArgb, fraction))
+    }
 
     return BodyMapPalette(
         selectedFill = selectedFill,
@@ -79,7 +89,8 @@ fun computeBodyMapPalette(
         nonMuscleFill = lerp(colorScheme.surface, colorScheme.onSurfaceVariant, 0.14f),
         outlineStroke = lerp(colorScheme.surface, colorScheme.onSurfaceVariant, 0.85f),
         nonMuscleOutline = lerp(colorScheme.surface, colorScheme.onSurfaceVariant, 0.55f),
-        stretchedFill = stretchedFill
+        stretchedFill = stretchedFill,
+        stabiliserFill = stabiliserFill
     )
 }
 

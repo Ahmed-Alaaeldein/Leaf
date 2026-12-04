@@ -107,13 +107,18 @@ sealed interface ExerciseDetailUiState {
         val progressChartScale: ProgressChartScale? = null,
         val weightUnit: WeightUnit = WeightUnit.KG,
         val isStretchExercise: Boolean = false,
-        val muscleMapConfidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
+        val muscleMapConfidence: SubmuscleConfidence = SubmuscleConfidence.HIGH,
+        val stabiliserRegions: Set<MuscleRegion> = emptySet(),
+        val detailedStabiliserGroups: List<SubmuscleGroup> = emptyList(),
+        val detailedStabiliserMeshes: Set<String> = emptySet()
     ) : ExerciseDetailUiState {
         val effectivePeeledRegions: Set<MuscleRegion>
             get() = if (isLayerPeelActive) autoPeeledRegions else emptySet()
         val usesDetailedExerciseHighlight: Boolean
             get() = muscleMappingMode == MuscleMappingMode.DETAILED &&
-                (detailedPrimaryGroups.isNotEmpty() || detailedSecondaryGroups.isNotEmpty())
+                (detailedPrimaryGroups.isNotEmpty() ||
+                    detailedSecondaryGroups.isNotEmpty() ||
+                    detailedStabiliserGroups.isNotEmpty())
     }
 }
 
@@ -352,6 +357,18 @@ class ExerciseDetailViewModel(
                     emptyList()
                 }
                 val metadataEntry = controls.submuscleMap?.exerciseEntry(base.exercise.key)
+                val isStretch = metadataEntry?.isStretch ?: false
+                val stabiliserRegions = if (!isStretch &&
+                    metadataEntry != null &&
+                    activeMeshMap != null &&
+                    controls.submuscleMap != null
+                ) {
+                    metadataEntry.stabiliserGroupIds
+                        .mapNotNull { controls.submuscleMap.regionForGroup(it, activeMeshMap) }
+                        .filterTo(LinkedHashSet()) { it !in base.primaryRegions && it !in base.secondaryRegions }
+                } else {
+                    emptySet()
+                }
                 val activeSubMap = if (controls.mappingMode == MuscleMappingMode.DETAILED) {
                     controls.submuscleMap
                 } else {
@@ -364,6 +381,13 @@ class ExerciseDetailViewModel(
                     ?.filter { it !in primaryIdSet }
                     ?.mapNotNull { activeSubMap.group(it) }
                     .orEmpty()
+                val secondaryIdSet = entry?.secondaryGroupIds?.toSet().orEmpty()
+                val stabiliserGroupIds = if (entry != null && !isStretch) {
+                    entry.stabiliserGroupIds.filter { it !in primaryIdSet && it !in secondaryIdSet }
+                } else {
+                    emptyList()
+                }
+                val detailedStabiliser = stabiliserGroupIds.mapNotNull { activeSubMap?.group(it) }
                 val detailedPrimaryMeshes = if (entry != null) {
                     activeSubMap.meshesForGroups(entry.primaryGroupIds)
                 } else {
@@ -371,6 +395,13 @@ class ExerciseDetailViewModel(
                 }
                 val detailedSecondaryMeshes = if (entry != null) {
                     activeSubMap.meshesForGroups(entry.secondaryGroupIds.filter { it !in primaryIdSet })
+                } else {
+                    emptySet()
+                }
+                val detailedStabiliserMeshes = if (entry != null && !isStretch && activeSubMap != null) {
+                    activeSubMap.meshesForGroups(stabiliserGroupIds) -
+                        detailedPrimaryMeshes -
+                        detailedSecondaryMeshes
                 } else {
                     emptySet()
                 }
@@ -398,8 +429,11 @@ class ExerciseDetailViewModel(
                     progressChart = analyticsWithUnit.first.chart,
                     progressChartScale = analyticsWithUnit.first.chartScale,
                     weightUnit = analyticsWithUnit.second,
-                    isStretchExercise = metadataEntry?.isStretch ?: false,
-                    muscleMapConfidence = metadataEntry?.confidence ?: SubmuscleConfidence.HIGH
+                    isStretchExercise = isStretch,
+                    muscleMapConfidence = metadataEntry?.confidence ?: SubmuscleConfidence.HIGH,
+                    stabiliserRegions = stabiliserRegions,
+                    detailedStabiliserGroups = detailedStabiliser,
+                    detailedStabiliserMeshes = detailedStabiliserMeshes
                 )
             }
             else -> base

@@ -141,16 +141,22 @@ val DarkMuscle3dBackground = Color(0xFF10151E)
 val ModelBodyBaseColor = Color(0xFFD47369)
 val ModelTendonBaseColor = Color(0xFFF3EFDF)
 
-// Highlight colors for the shared tinted Filament MaterialInstances (and 2D stretched role)
+// Highlight colors for the shared tinted Filament MaterialInstances (and 2D stretched/stabiliser roles)
 val Muscle3dPrimaryColor = Color(0xFFE10B17)
 val Muscle3dSecondaryColor = Color(0xFFFFD400)
 val Muscle3dStretchedColor = DarkSecondaryAccent
+val LightMuscle3dStabiliserColor = Color(0xFFA855F7)
+val DarkMuscle3dStabiliserColor = Color(0xFFC084FC)
 val Muscle3dSelectedColor = Color(0xFFFF2A36)
+
+fun muscle3dStabiliserColor(isDark: Boolean): Color =
+    if (isDark) DarkMuscle3dStabiliserColor else LightMuscle3dStabiliserColor
 
 // Starting emissiveFactor scales for subtle glow on targeted muscles
 const val MUSCLE_3D_PRIMARY_EMISSIVE_SCALE: Float = 0.30f
 const val MUSCLE_3D_SECONDARY_EMISSIVE_SCALE: Float = 0.18f
 const val MUSCLE_3D_STRETCHED_EMISSIVE_SCALE: Float = MUSCLE_3D_PRIMARY_EMISSIVE_SCALE
+const val MUSCLE_3D_STABILISER_EMISSIVE_SCALE: Float = 0.24f
 const val MUSCLE_3D_SELECTED_EMISSIVE_SCALE: Float = 0.40f
 
 // Phase 11: 4 discrete weekly-volume bands interpolated strictly in sRGB from Secondary (yellow) to Primary (red)

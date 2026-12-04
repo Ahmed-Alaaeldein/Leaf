@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 27B — Muscle highlight roles: stabiliser tier
+Added
+- Optional `"t"` array parsing in `SubmuscleMap.kt` (`SubmuscleExerciseMapping.stabiliserGroupIds`), defaulting empty when missing/null and ignoring unknown group IDs inside `"t"` while failing `InvalidSchema` on non-array values
+- `Muscle3dMeshStyle.STABILISER` and precedence `SELECTED > PRIMARY/STRETCHED > SECONDARY > STABILISER > NEUTRAL` in `Muscle3dStyleResolver.kt`, ignoring stabilisers when `isStretch == true`
+- Shared Violet stabiliser palette tokens (`LightMuscle3dStabiliserColor = #A855F7`, `DarkMuscle3dStabiliserColor = #C084FC`, `muscle3dStabiliserColor`, `MUSCLE_3D_STABILISER_EMISSIVE_SCALE = 0.24f`) in `Color.kt`, shared by 2D (`BodyMapColors.kt`) and 3D (`Muscle3dMapToggle.kt`, `Muscle3dViewport.kt`, `FilamentMuscleRenderer.kt`) with 20%/40% estimate blending
+- Exposed `stabiliserRegions`, `detailedStabiliserGroups`, and `detailedStabiliserMeshes` on `ExerciseDetailViewModel.kt`, wired into 2D `StaticMiniFigure` (fill-only without `selectedOutline`), 3D `nodeStyles` (Groups & Detailed), and `ExerciseMusclesFigure.kt` legend (`R.string.legend_stabilisers` `"Stabilisers"`, ordered after Secondary and before the estimate note, matching the active 2D/3D swatch)
+- Pure-JVM tests (`MuscleHighlightRolesTest`, `MusclePaletteShadeTest`, `DetailRoleVmJvmTest`) and compile-only parser tests in `SubmuscleMapTest`
+
 ## Phase 27A — Muscle highlight roles: stretched colour & estimate shading
 Added
 - Pure domain module `Muscle3dHighlightRoles.kt`: single-source estimate blend constants (`ESTIMATE_BLEND_MEDIUM = 0.20f`, `ESTIMATE_BLEND_LOW = 0.40f`), `estimateBlendFraction`, alpha-preserving `blendArgb`, and pure legend state helper `resolveExerciseMuscleLegend`

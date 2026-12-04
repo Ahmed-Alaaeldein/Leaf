@@ -343,7 +343,11 @@ private fun DetailContent(
                         onAddToWorkout = onAddToWorkout
                     )
 
-                    if (state.primaryRegions.isNotEmpty() || state.secondaryRegions.isNotEmpty()) {
+                    if (state.primaryRegions.isNotEmpty() ||
+                        state.secondaryRegions.isNotEmpty() ||
+                        state.stabiliserRegions.isNotEmpty() ||
+                        state.detailedStabiliserMeshes.isNotEmpty()
+                    ) {
                         Spacer(modifier = Modifier.height(Spacing16))
                         ExerciseDetailTrainedMusclesFigure(
                             state = state,
@@ -428,7 +432,11 @@ private fun DetailContent(
 
                 ExerciseMetadataCard(state = state)
 
-                if (state.primaryRegions.isNotEmpty() || state.secondaryRegions.isNotEmpty()) {
+                if (state.primaryRegions.isNotEmpty() ||
+                    state.secondaryRegions.isNotEmpty() ||
+                    state.stabiliserRegions.isNotEmpty() ||
+                    state.detailedStabiliserMeshes.isNotEmpty()
+                ) {
                     Spacer(modifier = Modifier.height(Spacing16))
                     ExerciseDetailTrainedMusclesFigure(
                         state = state,
@@ -788,7 +796,9 @@ private fun ExerciseDetailTrainedMusclesFigure(
         isMuscleInfoExpanded = isMuscleInfoExpanded,
         onToggleMuscleInfoExpanded = onToggleMuscleInfoExpanded,
         isStretchExercise = state.isStretchExercise,
-        muscleMapConfidence = state.muscleMapConfidence
+        muscleMapConfidence = state.muscleMapConfidence,
+        stabiliserRegions = state.stabiliserRegions,
+        detailedStabiliserMeshes = state.detailedStabiliserMeshes
     )
 }
 

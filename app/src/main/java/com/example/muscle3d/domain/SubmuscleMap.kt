@@ -50,7 +50,8 @@ data class SubmuscleExerciseMapping(
     val primaryGroupIds: List<String>,
     val secondaryGroupIds: List<String>,
     val confidence: SubmuscleConfidence,
-    val kind: SubmuscleExerciseKind = SubmuscleExerciseKind.NORMAL
+    val kind: SubmuscleExerciseKind = SubmuscleExerciseKind.NORMAL,
+    val stabiliserGroupIds: List<String> = emptyList()
 ) {
     val isStretch: Boolean
         get() = kind == SubmuscleExerciseKind.STRETCH
@@ -374,12 +375,19 @@ object SubmuscleMapParser {
                     findBadGroupError(sArr, exKey, groups)
                 )
 
+            val stabiliserIds = when (val tRaw = exObj.opt("t")) {
+                null, JSONObject.NULL -> emptyList()
+                is JSONArray -> parseOptionalKnownGroupIdList(tRaw, groups)
+                else -> return SubmuscleMapResult.Failure(SubmuscleMapError.InvalidSchema)
+            }
+
             exercises[exKey] = SubmuscleExerciseMapping(
                 key = exKey,
                 primaryGroupIds = primaryIds,
                 secondaryGroupIds = secondaryIds,
                 confidence = confidence,
-                kind = kind
+                kind = kind,
+                stabiliserGroupIds = stabiliserIds
             )
         }
 
@@ -392,6 +400,21 @@ object SubmuscleMapParser {
                 exercises = exercises
             )
         )
+    }
+
+    private fun parseOptionalKnownGroupIdList(
+        arr: JSONArray,
+        groups: Map<String, SubmuscleGroup>
+    ): List<String> {
+        if (arr.length() == 0) return emptyList()
+        val result = ArrayList<String>(arr.length())
+        for (i in 0 until arr.length()) {
+            val raw = arr.opt(i)
+            if (raw is String && raw.isNotBlank() && groups.containsKey(raw)) {
+                result.add(raw)
+            }
+        }
+        return result
     }
 
     private fun parseGroupIdList(

@@ -49,6 +49,7 @@ import com.example.ui.theme.LightMuscle3dBackground
 import com.example.ui.theme.MUSCLE_3D_PRIMARY_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_SECONDARY_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_SELECTED_EMISSIVE_SCALE
+import com.example.ui.theme.MUSCLE_3D_STABILISER_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_STRETCHED_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_1_EMISSIVE_SCALE
 import com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_2_EMISSIVE_SCALE
@@ -64,6 +65,7 @@ import com.example.ui.theme.Muscle3dPrimaryColor
 import com.example.ui.theme.Muscle3dSecondaryColor
 import com.example.ui.theme.Muscle3dSelectedColor
 import com.example.ui.theme.Muscle3dStretchedColor
+import com.example.ui.theme.muscle3dStabiliserColor
 import com.example.ui.theme.Muscle3dVolumeBand1Color
 import com.example.ui.theme.Muscle3dVolumeBand2Color
 import com.example.ui.theme.Muscle3dVolumeBand3Color
@@ -118,6 +120,8 @@ fun computeMuscle3dStylePalette(
         selectedEmissiveScale = MUSCLE_3D_SELECTED_EMISSIVE_SCALE,
         stretchedArgb = blendArgb(Muscle3dStretchedColor.toArgb(), neutralArgb, fraction),
         stretchedEmissiveScale = MUSCLE_3D_STRETCHED_EMISSIVE_SCALE,
+        stabiliserArgb = blendArgb(muscle3dStabiliserColor(isDark).toArgb(), neutralArgb, fraction),
+        stabiliserEmissiveScale = MUSCLE_3D_STABILISER_EMISSIVE_SCALE,
         volumeBand1Argb = Muscle3dVolumeBand1Color.toArgb(),
         volumeBand2Argb = Muscle3dVolumeBand2Color.toArgb(),
         volumeBand3Argb = Muscle3dVolumeBand3Color.toArgb(),

@@ -47,6 +47,8 @@ data class Muscle3dStylePalette(
     val selectedEmissiveScale: Float = com.example.ui.theme.MUSCLE_3D_SELECTED_EMISSIVE_SCALE,
     val stretchedArgb: Int = com.example.ui.theme.Muscle3dStretchedColor.toArgb(),
     val stretchedEmissiveScale: Float = com.example.ui.theme.MUSCLE_3D_STRETCHED_EMISSIVE_SCALE,
+    val stabiliserArgb: Int = com.example.ui.theme.LightMuscle3dStabiliserColor.toArgb(),
+    val stabiliserEmissiveScale: Float = com.example.ui.theme.MUSCLE_3D_STABILISER_EMISSIVE_SCALE,
     val volumeBand1Argb: Int = com.example.ui.theme.Muscle3dVolumeBand1Color.toArgb(),
     val volumeBand2Argb: Int = com.example.ui.theme.Muscle3dVolumeBand2Color.toArgb(),
     val volumeBand3Argb: Int = com.example.ui.theme.Muscle3dVolumeBand3Color.toArgb(),

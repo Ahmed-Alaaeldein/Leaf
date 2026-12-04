@@ -990,6 +990,11 @@ internal class FilamentMuscleSession(
         for (style in Muscle3dMeshStyle.entries) {
             when (style) {
                 Muscle3dMeshStyle.NEUTRAL -> Unit // NEUTRAL keeps original gltfio materials untouched
+                Muscle3dMeshStyle.STABILISER -> tintMaterialInstance(
+                    instance = sharedStyleInstances[style],
+                    argb = palette.stabiliserArgb,
+                    emissiveScale = palette.stabiliserEmissiveScale
+                )
                 Muscle3dMeshStyle.SECONDARY -> tintMaterialInstance(
                     instance = sharedStyleInstances[style],
                     argb = palette.secondaryArgb,
@@ -1175,6 +1180,7 @@ internal class FilamentMuscleSession(
     companion object {
         private const val TAG = "FilamentMuscleRenderer"
         private val TINTED_REGION_STYLES = listOf(
+            Muscle3dMeshStyle.STABILISER,
             Muscle3dMeshStyle.SECONDARY,
             Muscle3dMeshStyle.PRIMARY,
             Muscle3dMeshStyle.STRETCHED,

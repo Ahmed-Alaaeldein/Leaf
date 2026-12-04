@@ -235,4 +235,192 @@ class MuscleHighlightRolesTest {
         assertEquals(SubmuscleExerciseKind.STRETCH, stretch.kind)
         assertTrue(stretch.isStretch)
     }
+
+    @Test
+    fun nodeStylesStabiliserPrecedenceWithOverlap() {
+        val meshes = listOf(
+            GlbMeshNode(nodeIndex = 0, meshIndex = 0, rawName = "Pec.l", triangleCount = 10),
+            GlbMeshNode(nodeIndex = 1, meshIndex = 1, rawName = "Biceps.l", triangleCount = 10),
+            GlbMeshNode(nodeIndex = 2, meshIndex = 2, rawName = "Abs.l", triangleCount = 10),
+            GlbMeshNode(nodeIndex = 3, meshIndex = 3, rawName = "Quad.l", triangleCount = 10)
+        )
+        val meshMap = Muscle3dMeshMap(
+            version = 1,
+            model = "test.glb",
+            source = "test",
+            note = "",
+            regionToMeshes = mapOf(
+                MuscleRegion.CHEST to listOf("Pec.l"),
+                MuscleRegion.BICEPS to listOf("Biceps.l"),
+                MuscleRegion.ABS to listOf("Abs.l"),
+                MuscleRegion.QUADRICEPS to listOf("Quad.l")
+            ),
+            meshToRegion = mapOf(
+                "Pec.l" to MuscleRegion.CHEST,
+                "Biceps.l" to MuscleRegion.BICEPS,
+                "Abs.l" to MuscleRegion.ABS,
+                "Quad.l" to MuscleRegion.QUADRICEPS
+            ),
+            unmappedNames = emptyList()
+        )
+        // Overlap: CHEST in primary/secondary/stabiliser; BICEPS in secondary/stabiliser;
+        // ABS in selected + stabiliser; QUADRICEPS only neutral
+        val styles = Muscle3dStyleResolver.resolveNodeStyles(
+            meshes = meshes,
+            meshMap = meshMap,
+            primaryRegions = setOf(MuscleRegion.CHEST),
+            secondaryRegions = setOf(MuscleRegion.CHEST, MuscleRegion.BICEPS),
+            selectedRegions = setOf(MuscleRegion.ABS),
+            isStretch = false,
+            stabiliserRegions = setOf(MuscleRegion.CHEST, MuscleRegion.BICEPS, MuscleRegion.ABS)
+        )
+        assertEquals(Muscle3dMeshStyle.PRIMARY, styles[0])
+        assertEquals(Muscle3dMeshStyle.SECONDARY, styles[1])
+        assertEquals(Muscle3dMeshStyle.SELECTED, styles[2])
+        assertEquals(Muscle3dMeshStyle.NEUTRAL, styles[3])
+
+        val pureStab = Muscle3dStyleResolver.resolveNodeStyles(
+            meshes = meshes,
+            meshMap = meshMap,
+            primaryRegions = setOf(MuscleRegion.CHEST),
+            secondaryRegions = setOf(MuscleRegion.BICEPS),
+            selectedRegions = emptySet(),
+            isStretch = false,
+            stabiliserRegions = setOf(MuscleRegion.ABS)
+        )
+        assertEquals(Muscle3dMeshStyle.STABILISER, pureStab[2])
+    }
+
+    @Test
+    fun exactMeshesStabiliserPrecedenceWithOverlap() {
+        val meshes = listOf(
+            GlbMeshNode(nodeIndex = 0, meshIndex = 0, rawName = "Pec.l", triangleCount = 10),
+            GlbMeshNode(nodeIndex = 1, meshIndex = 1, rawName = "Delt.l", triangleCount = 10),
+            GlbMeshNode(nodeIndex = 2, meshIndex = 2, rawName = "Rectus.l", triangleCount = 10),
+            GlbMeshNode(nodeIndex = 3, meshIndex = 3, rawName = "Oblique.l", triangleCount = 10),
+            GlbMeshNode(nodeIndex = 4, meshIndex = 4, rawName = "Quad.l", triangleCount = 10)
+        )
+        val styles = Muscle3dStyleResolver.resolveForExactMeshes(
+            meshes = meshes,
+            primaryMeshes = setOf("Pec.l"),
+            secondaryMeshes = setOf("Pec.l", "Delt.l"),
+            selectedMeshes = setOf("Rectus.l"),
+            isStretch = false,
+            stabiliserMeshes = setOf("Pec.l", "Delt.l", "Rectus.l", "Oblique.l")
+        )
+        assertEquals(Muscle3dMeshStyle.PRIMARY, styles[0])
+        assertEquals(Muscle3dMeshStyle.SECONDARY, styles[1])
+        assertEquals(Muscle3dMeshStyle.SELECTED, styles[2])
+        assertEquals(Muscle3dMeshStyle.STABILISER, styles[3])
+        assertEquals(Muscle3dMeshStyle.NEUTRAL, styles[4])
+    }
+
+    @Test
+    fun stretchIgnoresStabilisersIn3dAndLegend() {
+        val meshes = listOf(
+            GlbMeshNode(nodeIndex = 0, meshIndex = 0, rawName = "Pec.l", triangleCount = 10),
+            GlbMeshNode(nodeIndex = 1, meshIndex = 1, rawName = "Abs.l", triangleCount = 10)
+        )
+        val meshMap = Muscle3dMeshMap(
+            version = 1,
+            model = "test.glb",
+            source = "test",
+            note = "",
+            regionToMeshes = mapOf(
+                MuscleRegion.CHEST to listOf("Pec.l"),
+                MuscleRegion.ABS to listOf("Abs.l")
+            ),
+            meshToRegion = mapOf(
+                "Pec.l" to MuscleRegion.CHEST,
+                "Abs.l" to MuscleRegion.ABS
+            ),
+            unmappedNames = emptyList()
+        )
+
+        val nodeStyles = Muscle3dStyleResolver.resolveNodeStyles(
+            meshes = meshes,
+            meshMap = meshMap,
+            primaryRegions = setOf(MuscleRegion.CHEST),
+            stabiliserRegions = setOf(MuscleRegion.ABS),
+            isStretch = true
+        )
+        assertEquals(Muscle3dMeshStyle.STRETCHED, nodeStyles[0])
+        assertEquals(Muscle3dMeshStyle.NEUTRAL, nodeStyles[1])
+
+        val exactStyles = Muscle3dStyleResolver.resolveForExactMeshes(
+            meshes = meshes,
+            primaryMeshes = setOf("Pec.l"),
+            stabiliserMeshes = setOf("Abs.l"),
+            isStretch = true
+        )
+        assertEquals(Muscle3dMeshStyle.STRETCHED, exactStyles[0])
+        assertEquals(Muscle3dMeshStyle.NEUTRAL, exactStyles[1])
+
+        val legend = resolveExerciseMuscleLegend(
+            hasPrimary = true,
+            hasSecondary = false,
+            isStretch = true,
+            confidence = SubmuscleConfidence.HIGH,
+            hasStabiliser = true
+        )
+        assertTrue(legend.primaryIsStretched)
+        assertFalse(legend.showStabiliser)
+    }
+
+    @Test
+    fun legendStabiliserAndEstimateNoteCases() {
+        val normalHigh = resolveExerciseMuscleLegend(
+            hasPrimary = true,
+            hasSecondary = false,
+            isStretch = false,
+            confidence = SubmuscleConfidence.HIGH,
+            hasStabiliser = true
+        )
+        assertTrue(normalHigh.showPrimary)
+        assertFalse(normalHigh.showSecondary)
+        assertTrue(normalHigh.showStabiliser)
+        assertFalse(normalHigh.showEstimateNote)
+
+        val stabiliserOnlyMedium = resolveExerciseMuscleLegend(
+            hasPrimary = false,
+            hasSecondary = false,
+            isStretch = false,
+            confidence = SubmuscleConfidence.MEDIUM,
+            hasStabiliser = true
+        )
+        assertFalse(stabiliserOnlyMedium.showPrimary)
+        assertFalse(stabiliserOnlyMedium.showSecondary)
+        assertTrue(stabiliserOnlyMedium.showStabiliser)
+        assertTrue(stabiliserOnlyMedium.showEstimateNote)
+
+        val stretchStabiliserOnlyLow = resolveExerciseMuscleLegend(
+            hasPrimary = false,
+            hasSecondary = false,
+            isStretch = true,
+            confidence = SubmuscleConfidence.LOW,
+            hasStabiliser = true
+        )
+        assertFalse(stretchStabiliserOnlyLow.showStabiliser)
+        assertFalse(stretchStabiliserOnlyLow.showEstimateNote)
+    }
+
+    @Test
+    fun mappingStabiliserDefaultsEmptyList() {
+        val plain = SubmuscleExerciseMapping(
+            key = "GIFSET:001",
+            primaryGroupIds = listOf("CHEST"),
+            secondaryGroupIds = emptyList(),
+            confidence = SubmuscleConfidence.HIGH
+        )
+        assertTrue(plain.stabiliserGroupIds.isEmpty())
+
+        val withStab = SubmuscleExerciseMapping(
+            key = "GIFSET:003",
+            primaryGroupIds = listOf("CHEST"),
+            secondaryGroupIds = emptyList(),
+            confidence = SubmuscleConfidence.MEDIUM,
+            stabiliserGroupIds = listOf("RECTUS_ABDOMINIS", "ERECTOR_SPINAE")
+        )
+        assertEquals(listOf("RECTUS_ABDOMINIS", "ERECTOR_SPINAE"), withStab.stabiliserGroupIds)
+    }
 }

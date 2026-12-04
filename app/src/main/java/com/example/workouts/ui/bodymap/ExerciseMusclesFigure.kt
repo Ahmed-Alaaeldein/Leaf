@@ -108,9 +108,15 @@ fun ExerciseMusclesFigure(
     isMuscleInfoExpanded: Boolean? = null,
     onToggleMuscleInfoExpanded: (() -> Unit)? = null,
     isStretchExercise: Boolean = false,
-    muscleMapConfidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
+    muscleMapConfidence: SubmuscleConfidence = SubmuscleConfidence.HIGH,
+    stabiliserRegions: Set<MuscleRegion> = emptySet(),
+    detailedStabiliserMeshes: Set<String> = emptySet()
 ) {
-    if (primaryRegions.isEmpty() && secondaryRegions.isEmpty()) {
+    if (primaryRegions.isEmpty() &&
+        secondaryRegions.isEmpty() &&
+        stabiliserRegions.isEmpty() &&
+        detailedStabiliserMeshes.isEmpty()
+    ) {
         return
     }
 
@@ -205,6 +211,7 @@ fun ExerciseMusclesFigure(
                                 secondaryRegions = secondaryRegions,
                                 palette = palette,
                                 isStretchExercise = isStretchExercise,
+                                stabiliserRegions = stabiliserRegions,
                                 modifier = Modifier
                                     .weight(1f, fill = false)
                                     .aspectRatio(
@@ -233,6 +240,7 @@ fun ExerciseMusclesFigure(
                                 secondaryRegions = secondaryRegions,
                                 palette = palette,
                                 isStretchExercise = isStretchExercise,
+                                stabiliserRegions = stabiliserRegions,
                                 modifier = Modifier
                                     .weight(1f, fill = false)
                                     .aspectRatio(
@@ -272,11 +280,13 @@ fun ExerciseMusclesFigure(
                             bundle3dState.meshMap,
                             primaryRegions,
                             secondaryRegions,
+                            stabiliserRegions,
                             tappedRegion,
                             muscleMappingMode,
                             usesDetailedExerciseHighlight,
                             detailedPrimaryMeshes,
                             detailedSecondaryMeshes,
+                            detailedStabiliserMeshes,
                             tappedSubmuscleMeshes,
                             submuscleMap,
                             isStretchExercise
@@ -297,13 +307,21 @@ fun ExerciseMusclesFigure(
                                 } else {
                                     secondaryRegions.flatMap { bundle3dState.meshMap.meshesOf(it) }.toSet()
                                 }
+                                val resolvedStabiliserMeshes = if (isStretchExercise) {
+                                    emptySet()
+                                } else if (usesDetailedExerciseHighlight) {
+                                    detailedStabiliserMeshes
+                                } else {
+                                    stabiliserRegions.flatMap { bundle3dState.meshMap.meshesOf(it) }.toSet()
+                                }
                                 Muscle3dStyleResolver.resolveForExactMeshes(
                                     meshes = bundle3dState.metadata.meshNodes,
                                     primaryMeshes = resolvedPrimaryMeshes,
                                     secondaryMeshes = resolvedSecondaryMeshes,
                                     selectedMeshes = resolvedSelectedMeshes,
                                     submuscleMap = submuscleMap,
-                                    isStretch = isStretchExercise
+                                    isStretch = isStretchExercise,
+                                    stabiliserMeshes = resolvedStabiliserMeshes
                                 )
                             } else {
                                 Muscle3dStyleResolver.resolveNodeStyles(
@@ -312,7 +330,8 @@ fun ExerciseMusclesFigure(
                                     primaryRegions = primaryRegions,
                                     secondaryRegions = secondaryRegions,
                                     selectedRegions = setOfNotNull(tappedRegion),
-                                    isStretch = isStretchExercise
+                                    isStretch = isStretchExercise,
+                                    stabiliserRegions = stabiliserRegions
                                 )
                             }
                         }
@@ -462,11 +481,27 @@ fun ExerciseMusclesFigure(
             Spacer(modifier = Modifier.height(Spacing12))
 
             // Legend (FlowRow wraps cleanly at 320 dp and fontScale 2.0)
+            val useDetailedLegend = !show2dFigures &&
+                muscleMappingMode == MuscleMappingMode.DETAILED &&
+                usesDetailedExerciseHighlight
             val legendState = resolveExerciseMuscleLegend(
-                hasPrimary = primaryRegions.isNotEmpty(),
-                hasSecondary = secondaryRegions.isNotEmpty(),
+                hasPrimary = if (useDetailedLegend) {
+                    detailedPrimaryMeshes.isNotEmpty() || primaryRegions.isNotEmpty()
+                } else {
+                    primaryRegions.isNotEmpty()
+                },
+                hasSecondary = if (useDetailedLegend) {
+                    detailedSecondaryMeshes.isNotEmpty() || secondaryRegions.isNotEmpty()
+                } else {
+                    secondaryRegions.isNotEmpty()
+                },
                 isStretch = isStretchExercise,
-                confidence = muscleMapConfidence
+                confidence = muscleMapConfidence,
+                hasStabiliser = if (useDetailedLegend) {
+                    detailedStabiliserMeshes.isNotEmpty()
+                } else {
+                    stabiliserRegions.isNotEmpty()
+                }
             )
             val legendPrimaryColor = if (legendState.primaryIsStretched) {
                 if (show2dFigures) palette.stretchedFill else Color(stylePalette3d.stretchedArgb)
@@ -481,6 +516,7 @@ fun ExerciseMusclesFigure(
                 }
             )
             val legendSecondaryColor = if (show2dFigures) palette.secondaryFill else Color(stylePalette3d.secondaryArgb)
+            val legendStabiliserColor = if (show2dFigures) palette.stabiliserFill else Color(stylePalette3d.stabiliserArgb)
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -501,6 +537,14 @@ fun ExerciseMusclesFigure(
                         color = legendSecondaryColor,
                         label = stringResource(R.string.legend_secondary_muscles),
                         modifier = Modifier.testTag("exercise_muscles_legend_secondary")
+                    )
+                }
+
+                if (legendState.showStabiliser) {
+                    LegendItem(
+                        color = legendStabiliserColor,
+                        label = stringResource(R.string.legend_stabilisers),
+                        modifier = Modifier.testTag("exercise_muscles_legend_stabiliser")
                     )
                 }
             }
@@ -561,6 +605,7 @@ private fun StaticMiniFigure(
     secondaryRegions: Set<MuscleRegion>,
     palette: BodyMapPalette,
     isStretchExercise: Boolean = false,
+    stabiliserRegions: Set<MuscleRegion> = emptySet(),
     modifier: Modifier = Modifier
 ) {
     val viewBox = preparedFigure.figure.viewBox
@@ -577,13 +622,16 @@ private fun StaticMiniFigure(
                     for (region in preparedFigure.preparedRegions) {
                         val muscle = region.muscleRegion
                         val isPrimary = muscle != null && primaryRegions.contains(muscle)
-                        val isSecondary = muscle != null && secondaryRegions.contains(muscle)
+                        val isSecondary = !isPrimary && muscle != null && secondaryRegions.contains(muscle)
+                        val isStabiliser = !isStretchExercise && !isPrimary && !isSecondary &&
+                            muscle != null && stabiliserRegions.contains(muscle)
 
                         val fillColor = when {
                             isPrimary -> {
                                 if (isStretchExercise) palette.stretchedFill else palette.selectedFill
                             }
                             isSecondary -> palette.secondaryFill
+                            isStabiliser -> palette.stabiliserFill
                             region.isTappable -> palette.neutralFill
                             else -> palette.nonMuscleFill
                         }

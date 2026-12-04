@@ -5,11 +5,12 @@ import com.example.workouts.domain.regionsOf
 
 /**
  * Visual highlight tier for each mesh in styled 3D muscle views.
- * Precedence in exercise/filter views: [SELECTED] > [PRIMARY] > [SECONDARY] > [NEUTRAL].
+ * Precedence in exercise/filter views: [SELECTED] > [PRIMARY]/[STRETCHED] > [SECONDARY] > [STABILISER] > [NEUTRAL].
  * Weekly volume views assign [VOLUME_BAND_1]..[VOLUME_BAND_4] for active bands and [NEUTRAL] for 0 sets.
  */
 enum class Muscle3dMeshStyle {
     NEUTRAL,
+    STABILISER,
     SECONDARY,
     PRIMARY,
     STRETCHED,
@@ -36,7 +37,8 @@ object Muscle3dStyleResolver {
         primaryRegions: Set<MuscleRegion> = emptySet(),
         secondaryRegions: Set<MuscleRegion> = emptySet(),
         selectedRegions: Set<MuscleRegion> = emptySet(),
-        isStretch: Boolean = false
+        isStretch: Boolean = false,
+        stabiliserRegions: Set<MuscleRegion> = emptySet()
     ): Muscle3dMeshStyle {
         val region = meshMap.regionOf(meshName) ?: return Muscle3dMeshStyle.NEUTRAL
         return when {
@@ -45,6 +47,7 @@ object Muscle3dStyleResolver {
                 if (isStretch) Muscle3dMeshStyle.STRETCHED else Muscle3dMeshStyle.PRIMARY
             }
             region in secondaryRegions -> Muscle3dMeshStyle.SECONDARY
+            !isStretch && region in stabiliserRegions -> Muscle3dMeshStyle.STABILISER
             else -> Muscle3dMeshStyle.NEUTRAL
         }
     }
@@ -55,7 +58,8 @@ object Muscle3dStyleResolver {
         primaryRegions: Set<MuscleRegion> = emptySet(),
         secondaryRegions: Set<MuscleRegion> = emptySet(),
         selectedRegions: Set<MuscleRegion> = emptySet(),
-        isStretch: Boolean = false
+        isStretch: Boolean = false,
+        stabiliserRegions: Set<MuscleRegion> = emptySet()
     ): Map<Int, Muscle3dMeshStyle> {
         val result = LinkedHashMap<Int, Muscle3dMeshStyle>(meshes.size)
         for (mesh in meshes) {
@@ -65,7 +69,8 @@ object Muscle3dStyleResolver {
                 primaryRegions = primaryRegions,
                 secondaryRegions = secondaryRegions,
                 selectedRegions = selectedRegions,
-                isStretch = isStretch
+                isStretch = isStretch,
+                stabiliserRegions = stabiliserRegions
             )
         }
         return result
@@ -77,7 +82,8 @@ object Muscle3dStyleResolver {
         primaryMuscles: List<String>,
         secondaryMuscles: List<String>,
         selectedRegions: Set<MuscleRegion> = emptySet(),
-        isStretch: Boolean = false
+        isStretch: Boolean = false,
+        stabiliserRegions: Set<MuscleRegion> = emptySet()
     ): Map<Int, Muscle3dMeshStyle> {
         val resolvedRegions = regionsOf(primary = primaryMuscles, secondary = secondaryMuscles)
         return resolveNodeStyles(
@@ -86,7 +92,8 @@ object Muscle3dStyleResolver {
             primaryRegions = resolvedRegions.primary,
             secondaryRegions = resolvedRegions.secondary,
             selectedRegions = selectedRegions,
-            isStretch = isStretch
+            isStretch = isStretch,
+            stabiliserRegions = stabiliserRegions
         )
     }
 
@@ -121,7 +128,7 @@ object Muscle3dStyleResolver {
     /**
      * Maps each glTF mesh node by exact mesh name (with optional bilateral stem matching via
      * [SubmuscleMap.matchesMeshInSet]) to [Muscle3dMeshStyle]. Precedence:
-     * [SELECTED] > [PRIMARY] > [SECONDARY] > [NEUTRAL].
+     * [SELECTED] > [PRIMARY]/[STRETCHED] > [SECONDARY] > [STABILISER] > [NEUTRAL].
      */
     fun resolveForExactMeshes(
         meshes: List<GlbMeshNode>,
@@ -129,7 +136,8 @@ object Muscle3dStyleResolver {
         secondaryMeshes: Set<String> = emptySet(),
         selectedMeshes: Set<String> = emptySet(),
         submuscleMap: SubmuscleMap? = null,
-        isStretch: Boolean = false
+        isStretch: Boolean = false,
+        stabiliserMeshes: Set<String> = emptySet()
     ): Map<Int, Muscle3dMeshStyle> {
         val result = LinkedHashMap<Int, Muscle3dMeshStyle>(meshes.size)
         for (mesh in meshes) {
@@ -148,12 +156,20 @@ object Muscle3dStyleResolver {
             } else {
                 mesh.rawName in secondaryMeshes
             }
+            val inStabiliser = if (isStretch || stabiliserMeshes.isEmpty()) {
+                false
+            } else if (submuscleMap != null) {
+                submuscleMap.matchesMeshInSet(mesh.rawName, stabiliserMeshes)
+            } else {
+                mesh.rawName in stabiliserMeshes
+            }
             result[mesh.nodeIndex] = when {
                 inSelected -> Muscle3dMeshStyle.SELECTED
                 inPrimary -> {
                     if (isStretch) Muscle3dMeshStyle.STRETCHED else Muscle3dMeshStyle.PRIMARY
                 }
                 inSecondary -> Muscle3dMeshStyle.SECONDARY
+                inStabiliser -> Muscle3dMeshStyle.STABILISER
                 else -> Muscle3dMeshStyle.NEUTRAL
             }
         }

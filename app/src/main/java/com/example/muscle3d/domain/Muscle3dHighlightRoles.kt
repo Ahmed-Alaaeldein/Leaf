@@ -52,12 +52,14 @@ data class ExerciseMuscleLegendState(
     val showPrimary: Boolean,
     val primaryIsStretched: Boolean,
     val showSecondary: Boolean,
-    val showEstimateNote: Boolean
+    val showEstimateNote: Boolean,
+    val showStabiliser: Boolean = false
 )
 
 /**
  * Computes which legend entries should be visible for an exercise muscle diagram.
  * - Replaces "Primary" label with "Stretched" when [isStretch] is true.
+ * - Hides stabilisers when [isStretch] is true.
  * - Displays the estimate note whenever at least one highlighted group exists and
  *   [confidence] is not [SubmuscleConfidence.HIGH].
  */
@@ -65,13 +67,16 @@ fun resolveExerciseMuscleLegend(
     hasPrimary: Boolean,
     hasSecondary: Boolean,
     isStretch: Boolean,
-    confidence: SubmuscleConfidence
+    confidence: SubmuscleConfidence,
+    hasStabiliser: Boolean = false
 ): ExerciseMuscleLegendState {
-    val hasAnyHighlightedGroup = hasPrimary || hasSecondary
+    val showStabiliser = hasStabiliser && !isStretch
+    val hasAnyHighlightedGroup = hasPrimary || hasSecondary || showStabiliser
     return ExerciseMuscleLegendState(
         showPrimary = hasPrimary,
         primaryIsStretched = hasPrimary && isStretch,
         showSecondary = hasSecondary,
-        showEstimateNote = hasAnyHighlightedGroup && confidence != SubmuscleConfidence.HIGH
+        showEstimateNote = hasAnyHighlightedGroup && confidence != SubmuscleConfidence.HIGH,
+        showStabiliser = showStabiliser
     )
 }

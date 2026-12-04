@@ -643,4 +643,78 @@ class SubmuscleMapTest {
         val nonStringRes = SubmuscleMapParser.parse(nonStringKindJson)
         assertEquals(SubmuscleMapResult.Failure(SubmuscleMapError.InvalidSchema), nonStringRes)
     }
+
+    @Test
+    fun parsesOptionalTAndDefaultsWhenOmitted() {
+        val json = """
+            {
+              "version": 15,
+              "scope": "test",
+              "note": "test",
+              "groups": {
+                "PEC": { "label": "Chest", "meshes": ["Pec.l"] },
+                "RECTUS_ABDOMINIS": { "label": "Abs", "meshes": ["Abs.l"] },
+                "OBLIQUES_ABD": { "label": "Obliques", "meshes": ["Oblique.l"] }
+              },
+              "exercises": {
+                "GIFSET:old_entry": { "p": ["PEC"], "s": [], "c": "high" },
+                "GIFSET:null_t": { "p": ["PEC"], "s": [], "c": "high", "t": null },
+                "GIFSET:with_t": { "p": ["PEC"], "s": [], "c": "medium", "t": ["RECTUS_ABDOMINIS", "OBLIQUES_ABD"] }
+              }
+            }
+        """.trimIndent()
+        val res = SubmuscleMapParser.parse(json) as SubmuscleMapResult.Success
+        assertTrue(res.map.exerciseEntry("GIFSET:old_entry")!!.stabiliserGroupIds.isEmpty())
+        assertTrue(res.map.exerciseEntry("GIFSET:null_t")!!.stabiliserGroupIds.isEmpty())
+        assertEquals(
+            listOf("RECTUS_ABDOMINIS", "OBLIQUES_ABD"),
+            res.map.exerciseEntry("GIFSET:with_t")!!.stabiliserGroupIds
+        )
+    }
+
+    @Test
+    fun ignoresUnknownGroupIdsInsideOptionalT() {
+        val json = """
+            {
+              "version": 15,
+              "scope": "test",
+              "note": "test",
+              "groups": {
+                "PEC": { "label": "Chest", "meshes": ["Pec.l"] },
+                "RECTUS_ABDOMINIS": { "label": "Abs", "meshes": ["Abs.l"] }
+              },
+              "exercises": {
+                "GIFSET:unknown_t": {
+                  "p": ["PEC"],
+                  "s": [],
+                  "c": "high",
+                  "t": ["UNKNOWN_KEY", "RECTUS_ABDOMINIS", "ANOTHER_UNKNOWN"]
+                }
+              }
+            }
+        """.trimIndent()
+        val res = SubmuscleMapParser.parse(json) as SubmuscleMapResult.Success
+        assertEquals(
+            listOf("RECTUS_ABDOMINIS"),
+            res.map.exerciseEntry("GIFSET:unknown_t")!!.stabiliserGroupIds
+        )
+
+        val badShapeJson = """
+            {
+              "version": 15,
+              "scope": "test",
+              "note": "test",
+              "groups": {
+                "PEC": { "label": "Chest", "meshes": ["Pec.l"] }
+              },
+              "exercises": {
+                "GIFSET:bad_t": { "p": ["PEC"], "s": [], "c": "high", "t": "PEC" }
+              }
+            }
+        """.trimIndent()
+        assertEquals(
+            SubmuscleMapResult.Failure(SubmuscleMapError.InvalidSchema),
+            SubmuscleMapParser.parse(badShapeJson)
+        )
+    }
 }
