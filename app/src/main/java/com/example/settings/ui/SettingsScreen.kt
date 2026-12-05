@@ -138,6 +138,11 @@ fun SettingsScreen(
     val vitalsTempUnit by viewModel.vitalsTempUnit.collectAsStateWithLifecycle()
     val vitalsGlucoseUnit by viewModel.vitalsGlucoseUnit.collectAsStateWithLifecycle()
     val vitalsPermissionBannerState by viewModel.vitalsPermissionBannerState.collectAsStateWithLifecycle()
+    val activityDistanceEnabled by viewModel.activityDistanceEnabled.collectAsStateWithLifecycle()
+    val activityExerciseEnabled by viewModel.activityExerciseEnabled.collectAsStateWithLifecycle()
+    val activityTotalCaloriesEnabled by viewModel.activityTotalCaloriesEnabled.collectAsStateWithLifecycle()
+    val distanceUnit by viewModel.distanceUnit.collectAsStateWithLifecycle()
+    val activityExtrasPermissionBannerState by viewModel.activityExtrasPermissionBannerState.collectAsStateWithLifecycle()
     val remindersConfig by viewModel.remindersConfig.collectAsStateWithLifecycle()
     val reminderPermissionBannerState by viewModel.reminderPermissionBannerState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -146,7 +151,7 @@ fun SettingsScreen(
     val permissionContract = remember(viewModel) { viewModel.createHealthConnectPermissionContract() }
     val permissionLauncher = if (permissionContract != null) {
         rememberLauncherForActivityResult(contract = permissionContract) { granted ->
-            viewModel.onVitalsPermissionsResult(granted)
+            viewModel.onHealthConnectPermissionsResult(granted)
         }
     } else {
         null
@@ -1020,6 +1025,52 @@ fun SettingsScreen(
                 bloodGlucoseUnit = vitalsGlucoseUnit,
                 onTemperatureUnitSelected = viewModel::setVitalsTempUnit,
                 onBloodGlucoseUnitSelected = viewModel::setVitalsGlucoseUnit
+            )
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // SECTION: Activity & sessions
+            ActivityExtrasSettingsCard(
+                distanceEnabled = activityDistanceEnabled,
+                exerciseEnabled = activityExerciseEnabled,
+                totalCaloriesEnabled = activityTotalCaloriesEnabled,
+                distanceUnit = distanceUnit,
+                bannerState = activityExtrasPermissionBannerState,
+                onToggleDistance = { enabled ->
+                    viewModel.onActivityDistanceToggled(enabled) { perms ->
+                        permissionLauncher?.launch(perms)
+                    }
+                },
+                onToggleExercise = { enabled ->
+                    viewModel.onActivityExerciseToggled(enabled) { perms ->
+                        permissionLauncher?.launch(perms)
+                    }
+                },
+                onToggleTotalCalories = { enabled ->
+                    viewModel.onActivityTotalCaloriesToggled(enabled) { perms ->
+                        permissionLauncher?.launch(perms)
+                    }
+                },
+                onDistanceUnitSelected = viewModel::setDistanceUnit,
+                onGrantPermissions = {
+                    viewModel.onGrantActivityExtrasPermissionsClick { perms ->
+                        permissionLauncher?.launch(perms)
+                    }
+                },
+                onOpenHealthConnect = {
+                    val settingsIntent = viewModel.createHealthConnectSettingsIntent()
+                    if (activityExtrasPermissionBannerState == VitalsPermissionBannerState.DENIED_OPEN_SETTINGS &&
+                        settingsIntent != null
+                    ) {
+                        try {
+                            context.startActivity(settingsIntent)
+                        } catch (_: Exception) {
+                            onNavigateToHealthConnect()
+                        }
+                    } else {
+                        onNavigateToHealthConnect()
+                    }
+                }
             )
 
             Spacer(modifier = Modifier.height(Spacing16))

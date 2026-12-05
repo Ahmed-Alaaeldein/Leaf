@@ -307,6 +307,9 @@ class DiaryViewModelEnergyTest {
         val gateway = object : HealthConnectGateway {
             override fun stepsPermission() = "perm.STEPS"
             override fun activeCaloriesPermission() = "perm.ACTIVE"
+            override fun distancePermission() = "perm.DISTANCE"
+            override fun exercisePermission() = "perm.EXERCISE"
+            override fun totalCaloriesPermission() = "perm.TOTAL_CAL"
             override fun createPermissionRequestContract(): ActivityResultContract<Set<String>, Set<String>> = error("unused")
             override fun createHealthConnectSettingsIntent(): Intent = error("unused")
             override suspend fun getAvailability() = HealthConnectAvailability.AVAILABLE

@@ -137,13 +137,26 @@ object AppViewModelProvider {
             Trace.beginSection("VM:ProgressViewModel")
             try {
                 val app = workoutFitnessApplication()
+                val pm = app.packageManager
                 ProgressViewModel(
                     workoutLogRepository = app.container.workoutLogRepository,
                     exerciseRepository = app.container.exerciseRepository,
                     appSettings = app.container.appSettings,
                     glbAssetSource = app.container.glbAssetSource,
                     meshMapProvider = app.container.muscle3dMeshMapProvider,
-                    vitalsRepository = app.container.vitalsRepository
+                    vitalsRepository = app.container.vitalsRepository,
+                    activityExtrasRepository = app.container.activityExtrasRepository,
+                    appLabelLookup = { pkg ->
+                        try {
+                            val appInfo = pm.getApplicationInfo(pkg, 0)
+                            pm.getApplicationLabel(appInfo).toString()
+                        } catch (_: Exception) {
+                            null
+                        }
+                    },
+                    is24HourProvider = {
+                        android.text.format.DateFormat.is24HourFormat(app)
+                    }
                 )
             } finally {
                 Trace.endSection()

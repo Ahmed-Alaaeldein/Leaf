@@ -79,6 +79,9 @@ class SettingsVitalsVmTest {
 
         override fun stepsPermission(): String = "perm.STEPS"
         override fun activeCaloriesPermission(): String = "perm.CALORIES"
+        override fun distancePermission(): String = "perm.DISTANCE"
+        override fun exercisePermission(): String = "perm.EXERCISE"
+        override fun totalCaloriesPermission(): String = "perm.TOTAL_CALORIES"
         override fun createPermissionRequestContract(): ActivityResultContract<Set<String>, Set<String>> =
             error("unused")
         override fun createHealthConnectSettingsIntent(): Intent = error("unused")

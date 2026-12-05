@@ -10,6 +10,8 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -18,9 +20,16 @@ import androidx.health.connect.client.records.RespiratoryRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import com.example.activityextras.domain.ActivityExtraMetric
+import com.example.activityextras.domain.EXERCISE_SESSIONS_PAGE_SIZE
+import com.example.activityextras.domain.ExerciseTypeCategory
+import com.example.activityextras.domain.MAX_RAW_EXERCISE_RECORDS_PER_DAY
+import com.example.activityextras.domain.RawActivityExtrasSnapshot
+import com.example.activityextras.domain.RawExerciseSession
 import com.example.vitals.domain.MAX_VITALS_SAMPLES_PER_DAY
 import com.example.vitals.domain.RawBloodPressureSample
 import com.example.vitals.domain.RawHeartRateAggregate
@@ -60,6 +69,21 @@ class RealHealthConnectGateway(
         VitalsMetricType.BODY_TEMPERATURE to HealthPermission.getReadPermission(BodyTemperatureRecord::class),
         VitalsMetricType.BLOOD_PRESSURE to HealthPermission.getReadPermission(BloodPressureRecord::class),
         VitalsMetricType.BLOOD_GLUCOSE to HealthPermission.getReadPermission(BloodGlucoseRecord::class)
+    )
+
+    override fun distancePermission(): String =
+        HealthPermission.getReadPermission(DistanceRecord::class)
+
+    override fun exercisePermission(): String =
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class)
+
+    override fun totalCaloriesPermission(): String =
+        HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class)
+
+    override fun activityExtrasPermissionsMap(): Map<ActivityExtraMetric, String> = mapOf(
+        ActivityExtraMetric.DISTANCE to distancePermission(),
+        ActivityExtraMetric.EXERCISE to exercisePermission(),
+        ActivityExtraMetric.TOTAL_CALORIES to totalCaloriesPermission()
     )
 
     override fun createPermissionRequestContract(): ActivityResultContract<Set<String>, Set<String>> =
@@ -405,6 +429,162 @@ class RealHealthConnectGateway(
         SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> SleepStageType.AWAKE_IN_BED
         SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> SleepStageType.OUT_OF_BED
         else -> SleepStageType.UNKNOWN
+    }
+
+    override suspend fun readActivityExtras(
+        dayStart: Instant,
+        windowEnd: Instant,
+        grantedPermissions: Set<String>
+    ): RawActivityExtrasSnapshot? = withContext(ioDispatcher) {
+        if (!windowEnd.isAfter(dayStart)) {
+            return@withContext RawActivityExtrasSnapshot(grantedMetrics = emptySet())
+        }
+        val permMap = activityExtrasPermissionsMap()
+        val requestedMetrics = permMap
+            .filterValues { it in grantedPermissions }
+            .keys
+        if (requestedMetrics.isEmpty()) {
+            return@withContext RawActivityExtrasSnapshot(grantedMetrics = emptySet())
+        }
+
+        val client = HealthConnectClient.getOrCreate(context)
+        val dayFilter = TimeRangeFilter.between(dayStart, windowEnd)
+        val failedMetrics = mutableSetOf<ActivityExtraMetric>()
+        val revokedMetrics = mutableSetOf<ActivityExtraMetric>()
+
+        var distanceMeters: Double? = null
+        var distanceOrigins: List<String> = emptyList()
+        if (ActivityExtraMetric.DISTANCE in requestedMetrics) {
+            runActivityMetricRead(ActivityExtraMetric.DISTANCE, failedMetrics, revokedMetrics) {
+                val result = client.aggregate(
+                    AggregateRequest(
+                        metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
+                        timeRangeFilter = dayFilter
+                    )
+                )
+                distanceMeters = result[DistanceRecord.DISTANCE_TOTAL]?.inMeters
+                distanceOrigins = result.dataOrigins
+                    .map { it.packageName }
+                    .filter { it.isNotBlank() }
+                    .distinct()
+                    .sorted()
+            }
+        }
+
+        var exerciseTruncated = false
+        val exerciseSessions = if (ActivityExtraMetric.EXERCISE in requestedMetrics) {
+            runActivityMetricRead(ActivityExtraMetric.EXERCISE, failedMetrics, revokedMetrics) {
+                val collected = mutableListOf<RawExerciseSession>()
+                var token: String? = null
+                do {
+                    val response = client.readRecords(
+                        ReadRecordsRequest(
+                            recordType = ExerciseSessionRecord::class,
+                            timeRangeFilter = dayFilter,
+                            ascendingOrder = true,
+                            pageSize = EXERCISE_SESSIONS_PAGE_SIZE,
+                            pageToken = token
+                        )
+                    )
+                    for (record in response.records) {
+                        collected.add(
+                            RawExerciseSession(
+                                startTime = record.startTime,
+                                endTime = record.endTime,
+                                category = mapExerciseTypeCategory(record.exerciseType),
+                                title = record.title,
+                                sourcePackage = record.metadata.dataOrigin.packageName
+                            )
+                        )
+                    }
+                    token = response.pageToken
+                    if (collected.size >= MAX_RAW_EXERCISE_RECORDS_PER_DAY) {
+                        if (token != null || collected.size > MAX_RAW_EXERCISE_RECORDS_PER_DAY) {
+                            exerciseTruncated = true
+                        }
+                        break
+                    }
+                } while (token != null)
+                collected.take(MAX_RAW_EXERCISE_RECORDS_PER_DAY)
+            } ?: emptyList()
+        } else emptyList()
+
+        var totalCaloriesKcal: Double? = null
+        var totalCaloriesOrigins: List<String> = emptyList()
+        if (ActivityExtraMetric.TOTAL_CALORIES in requestedMetrics) {
+            runActivityMetricRead(ActivityExtraMetric.TOTAL_CALORIES, failedMetrics, revokedMetrics) {
+                val result = client.aggregate(
+                    AggregateRequest(
+                        metrics = setOf(TotalCaloriesBurnedRecord.ENERGY_TOTAL),
+                        timeRangeFilter = dayFilter
+                    )
+                )
+                totalCaloriesKcal = result[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories
+                totalCaloriesOrigins = result.dataOrigins
+                    .map { it.packageName }
+                    .filter { it.isNotBlank() }
+                    .distinct()
+                    .sorted()
+            }
+        }
+
+        RawActivityExtrasSnapshot(
+            grantedMetrics = requestedMetrics - failedMetrics - revokedMetrics,
+            distanceMeters = distanceMeters,
+            distanceOrigins = distanceOrigins,
+            exerciseSessions = exerciseSessions,
+            exerciseSessionsTruncated = exerciseTruncated,
+            totalCaloriesKcal = totalCaloriesKcal,
+            totalCaloriesOrigins = totalCaloriesOrigins,
+            failedMetrics = failedMetrics.toSet(),
+            revokedMetrics = revokedMetrics.toSet()
+        )
+    }
+
+    private suspend inline fun <T> runActivityMetricRead(
+        metric: ActivityExtraMetric,
+        failedMetrics: MutableSet<ActivityExtraMetric>,
+        revokedMetrics: MutableSet<ActivityExtraMetric>,
+        crossinline block: suspend () -> T
+    ): T? {
+        return try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: SecurityException) {
+            revokedMetrics.add(metric)
+            null
+        } catch (_: Exception) {
+            failedMetrics.add(metric)
+            null
+        }
+    }
+
+    private fun mapExerciseTypeCategory(exerciseType: Int): ExerciseTypeCategory = when (exerciseType) {
+        ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> ExerciseTypeCategory.WALKING
+        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> ExerciseTypeCategory.RUNNING
+        ExerciseSessionRecord.EXERCISE_TYPE_BIKING,
+        ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> ExerciseTypeCategory.BIKING
+        ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+        ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> ExerciseTypeCategory.STRENGTH_TRAINING
+        ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> ExerciseTypeCategory.HIIT
+        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> ExerciseTypeCategory.SWIMMING
+        ExerciseSessionRecord.EXERCISE_TYPE_YOGA -> ExerciseTypeCategory.YOGA
+        ExerciseSessionRecord.EXERCISE_TYPE_HIKING -> ExerciseTypeCategory.HIKING
+        ExerciseSessionRecord.EXERCISE_TYPE_ROWING,
+        ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE -> ExerciseTypeCategory.ROWING
+        ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL -> ExerciseTypeCategory.ELLIPTICAL
+        ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING,
+        ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING_MACHINE -> ExerciseTypeCategory.STAIR_CLIMBING
+        ExerciseSessionRecord.EXERCISE_TYPE_DANCING -> ExerciseTypeCategory.DANCING
+        ExerciseSessionRecord.EXERCISE_TYPE_PILATES -> ExerciseTypeCategory.PILATES
+        ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING -> ExerciseTypeCategory.STRETCHING
+        ExerciseSessionRecord.EXERCISE_TYPE_SOCCER,
+        ExerciseSessionRecord.EXERCISE_TYPE_FOOTBALL_AMERICAN,
+        ExerciseSessionRecord.EXERCISE_TYPE_FOOTBALL_AUSTRALIAN -> ExerciseTypeCategory.FOOTBALL_OR_SOCCER
+        else -> ExerciseTypeCategory.OTHER
     }
 
     companion object {

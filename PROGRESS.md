@@ -1,7 +1,8 @@
-Phase 27C — 2D Stretched vs Secondary Contrast (done)
-- [x] BodyMapPalette.stretchSecondaryFill (Light #BC6309, Dark #FFD400) + 20%/40% blend
-- [x] Stretched stays #60A5FA; non-stretch 2D secondaryFill untouched
-- [x] Pure resolve2dSecondaryFill & legend swatch helpers in BodyMapColors.kt
-- [x] StaticMiniFigure & ExerciseMusclesFigure legend wired for 2D vs 3D
-- [x] Pure-JVM tests passed; StretchLegend2dComposeTest compile-only (not run)
-- [x] CHANGELOG.md updated at top for Phase 27C
+Phase 24 — Health Connect Activity Extras (done)
+- [x] Read-only Distance, Exercise sessions & Total calories via HealthConnectGateway
+- [x] Total calories display-only; isolated from TrackerEnergyRepository & targets
+- [x] Single-origin sessions (no overlap merge, exact dedup, cap 50, app labels)
+- [x] 3 independent switches + km/mi unit persisted & backed up in Settings
+- [x] ProgressActivityCard sharing Vitals date nav + 12/24h & 320dp/scale2 safe
+- [x] Pure-JVM tests passed; ActivityExtrasUiTest compile-only (not run)
+- [x] CHANGELOG.md updated at top for Phase 24

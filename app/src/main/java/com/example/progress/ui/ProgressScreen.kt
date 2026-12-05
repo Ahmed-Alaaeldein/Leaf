@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -42,6 +43,7 @@ import com.example.ui.theme.Spacing12
 import com.example.ui.theme.Spacing16
 import com.example.ui.theme.Spacing4
 import com.example.ui.theme.Spacing8
+import com.example.vitals.domain.ProgressVitalsUiState
 import com.example.workouts.ui.bodymap.MUSCLE_3D_VIEWPORT_MAX_HEIGHT_DP
 import com.example.workouts.ui.bodymap.computeMuscle3dViewportHeight
 import com.example.weight.ui.ProgressBodyWeightCard
@@ -58,6 +60,11 @@ fun ProgressScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val vitalsState by viewModel.vitalsState.collectAsStateWithLifecycle()
+    val activityExtrasState by viewModel.activityExtrasState.collectAsStateWithLifecycle()
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    val showActivityDayNav = vitalsState !is ProgressVitalsUiState.Loading &&
+        vitalsState !is ProgressVitalsUiState.Error &&
+        vitalsState !is ProgressVitalsUiState.Content
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner, viewModel) {
@@ -131,6 +138,15 @@ fun ProgressScreen(
                         onRetry = viewModel::onVitalsRetry,
                         onOpenSettings = onNavigateToSettings
                     )
+                    ProgressActivityCard(
+                        activityState = activityExtrasState,
+                        showDayNavigation = showActivityDayNav,
+                        onPreviousDay = viewModel::onActivityPreviousDay,
+                        onNextDay = viewModel::onActivityNextDay,
+                        onRetry = viewModel::onActivityRetry,
+                        onOpenSettings = onNavigateToSettings,
+                        is24HourOverride = is24Hour
+                    )
                     ProgressBodyWeightCard(onOpenWeightLog = onOpenWeightLog)
                     ProgressNutritionTrendsRow(onOpenNutritionTrends = onOpenNutritionTrends)
                     ProgressStatusBanners(uiState = uiState)
@@ -171,6 +187,16 @@ fun ProgressScreen(
                         onNextDay = viewModel::onVitalsNextDay,
                         onRetry = viewModel::onVitalsRetry,
                         onOpenSettings = onNavigateToSettings
+                    )
+
+                    ProgressActivityCard(
+                        activityState = activityExtrasState,
+                        showDayNavigation = showActivityDayNav,
+                        onPreviousDay = viewModel::onActivityPreviousDay,
+                        onNextDay = viewModel::onActivityNextDay,
+                        onRetry = viewModel::onActivityRetry,
+                        onOpenSettings = onNavigateToSettings,
+                        is24HourOverride = is24Hour
                     )
 
                     ProgressBodyWeightCard(onOpenWeightLog = onOpenWeightLog)

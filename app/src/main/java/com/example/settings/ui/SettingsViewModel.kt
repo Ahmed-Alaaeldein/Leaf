@@ -8,6 +8,7 @@ import com.example.R
 import com.example.healthconnect.domain.HealthConnectAvailability
 import com.example.healthconnect.domain.HealthConnectGateway
 import com.example.settings.data.AppSettings
+import com.example.settings.data.DistanceUnit
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ProfileSettings
 import com.example.settings.data.ThemeMode
@@ -68,6 +69,10 @@ class SettingsViewModel(
     val vitalsDataEnabled: StateFlow<Boolean> = appSettings.vitalsDataEnabled
     val vitalsTempUnit: StateFlow<VitalsTempUnit> = appSettings.vitalsTempUnit
     val vitalsGlucoseUnit: StateFlow<VitalsGlucoseUnit> = appSettings.vitalsGlucoseUnit
+    val activityDistanceEnabled: StateFlow<Boolean> = appSettings.activityDistanceEnabled
+    val activityExerciseEnabled: StateFlow<Boolean> = appSettings.activityExerciseEnabled
+    val activityTotalCaloriesEnabled: StateFlow<Boolean> = appSettings.activityTotalCaloriesEnabled
+    val distanceUnit: StateFlow<DistanceUnit> = appSettings.distanceUnit
     val remindersConfig: StateFlow<RemindersConfig> = appSettings.remindersConfig
 
     private val _reminderPermissionBannerState = MutableStateFlow(ReminderPermissionBannerState.NONE)
@@ -86,11 +91,29 @@ class SettingsViewModel(
     val vitalsPermissionBannerState: StateFlow<VitalsPermissionBannerState> =
         _vitalsPermissionBannerState.asStateFlow()
 
+    private val _activityExtrasPermissionBannerState =
+        MutableStateFlow(VitalsPermissionBannerState.NONE)
+    val activityExtrasPermissionBannerState: StateFlow<VitalsPermissionBannerState> =
+        _activityExtrasPermissionBannerState.asStateFlow()
+
+    private enum class PendingHcRequest {
+        VITALS,
+        ACTIVITY_EXTRAS
+    }
+
+    private var pendingHcRequest: PendingHcRequest? = null
     private var preRequestGrantedVitals: Set<String> = emptySet()
     private var deniedWithoutNewGrant = false
     private var vitalsCheckJob: Job? = null
 
+    private var preRequestGrantedActivity: Set<String> = emptySet()
+    private var activityDeniedWithoutNewGrant = false
+    private var activityCheckJob: Job? = null
+
     fun vitalsPermissions(): Set<String> = healthConnectGateway?.vitalsPermissions() ?: emptySet()
+
+    fun activityExtrasPermissions(): Set<String> =
+        healthConnectGateway?.activityExtrasPermissions() ?: emptySet()
 
     fun createHealthConnectPermissionContract(): ActivityResultContract<Set<String>, Set<String>>? =
         healthConnectGateway?.createPermissionRequestContract()
@@ -166,6 +189,193 @@ class SettingsViewModel(
         appSettings.setVitalsGlucoseUnit(unit)
     }
 
+    fun setDistanceUnit(unit: DistanceUnit) {
+        appSettings.setDistanceUnit(unit)
+    }
+
+    fun onActivityDistanceToggled(
+        enabled: Boolean,
+        onLaunchPermissions: (Set<String>) -> Unit = {}
+    ) {
+        appSettings.setActivityDistanceEnabled(enabled)
+        onActivitySwitchChanged(enabled, onLaunchPermissions)
+    }
+
+    fun onActivityExerciseToggled(
+        enabled: Boolean,
+        onLaunchPermissions: (Set<String>) -> Unit = {}
+    ) {
+        appSettings.setActivityExerciseEnabled(enabled)
+        onActivitySwitchChanged(enabled, onLaunchPermissions)
+    }
+
+    fun onActivityTotalCaloriesToggled(
+        enabled: Boolean,
+        onLaunchPermissions: (Set<String>) -> Unit = {}
+    ) {
+        appSettings.setActivityTotalCaloriesEnabled(enabled)
+        onActivitySwitchChanged(enabled, onLaunchPermissions)
+    }
+
+    private fun enabledActivityExtrasPermissions(gateway: HealthConnectGateway): Set<String> = buildSet {
+        if (appSettings.activityDistanceEnabled.value) add(gateway.distancePermission())
+        if (appSettings.activityExerciseEnabled.value) add(gateway.exercisePermission())
+        if (appSettings.activityTotalCaloriesEnabled.value) add(gateway.totalCaloriesPermission())
+    }
+
+    private fun onActivitySwitchChanged(
+        justEnabled: Boolean,
+        onLaunchPermissions: (Set<String>) -> Unit
+    ) {
+        val gateway = healthConnectGateway
+        if (gateway == null) {
+            if (!hasAnyActivityExtraEnabled()) {
+                _activityExtrasPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            }
+            return
+        }
+        val enabledPerms = enabledActivityExtrasPermissions(gateway)
+        if (enabledPerms.isEmpty()) {
+            activityCheckJob?.cancel()
+            activityDeniedWithoutNewGrant = false
+            _activityExtrasPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            return
+        }
+        activityCheckJob?.cancel()
+        activityCheckJob = viewModelScope.launch {
+            val availability = readAvailabilitySafe(gateway) ?: return@launch
+            when (availability) {
+                HealthConnectAvailability.UNAVAILABLE -> {
+                    _activityExtrasPermissionBannerState.value =
+                        VitalsPermissionBannerState.UNAVAILABLE
+                    return@launch
+                }
+                HealthConnectAvailability.UPDATE_REQUIRED -> {
+                    _activityExtrasPermissionBannerState.value =
+                        VitalsPermissionBannerState.UPDATE_REQUIRED
+                    return@launch
+                }
+                HealthConnectAvailability.AVAILABLE -> Unit
+            }
+            val granted = readGrantedPermissionsSafe(gateway) ?: emptySet()
+            val grantedActivity = granted.intersect(enabledPerms)
+            preRequestGrantedActivity = grantedActivity
+            if (grantedActivity.containsAll(enabledPerms)) {
+                activityDeniedWithoutNewGrant = false
+                _activityExtrasPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            } else if (justEnabled && !activityDeniedWithoutNewGrant) {
+                pendingHcRequest = PendingHcRequest.ACTIVITY_EXTRAS
+                onLaunchPermissions(enabledPerms)
+            } else if (activityDeniedWithoutNewGrant) {
+                _activityExtrasPermissionBannerState.value =
+                    VitalsPermissionBannerState.DENIED_OPEN_SETTINGS
+            } else {
+                _activityExtrasPermissionBannerState.value =
+                    VitalsPermissionBannerState.NEEDS_GRANT
+            }
+        }
+    }
+
+    fun onGrantActivityExtrasPermissionsClick(onLaunchPermissions: (Set<String>) -> Unit) {
+        val gateway = healthConnectGateway ?: return
+        val enabledPerms = enabledActivityExtrasPermissions(gateway)
+        if (enabledPerms.isEmpty()) return
+        activityCheckJob?.cancel()
+        activityCheckJob = viewModelScope.launch {
+            val availability = readAvailabilitySafe(gateway) ?: return@launch
+            when (availability) {
+                HealthConnectAvailability.UNAVAILABLE -> {
+                    _activityExtrasPermissionBannerState.value =
+                        VitalsPermissionBannerState.UNAVAILABLE
+                    return@launch
+                }
+                HealthConnectAvailability.UPDATE_REQUIRED -> {
+                    _activityExtrasPermissionBannerState.value =
+                        VitalsPermissionBannerState.UPDATE_REQUIRED
+                    return@launch
+                }
+                HealthConnectAvailability.AVAILABLE -> Unit
+            }
+            val granted = readGrantedPermissionsSafe(gateway) ?: emptySet()
+            val grantedActivity = granted.intersect(enabledPerms)
+            preRequestGrantedActivity = grantedActivity
+            if (grantedActivity.containsAll(enabledPerms)) {
+                activityDeniedWithoutNewGrant = false
+                _activityExtrasPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            } else {
+                pendingHcRequest = PendingHcRequest.ACTIVITY_EXTRAS
+                onLaunchPermissions(enabledPerms)
+            }
+        }
+    }
+
+    fun onActivityExtrasPermissionsResult(returnedGranted: Set<String>) {
+        val gateway = healthConnectGateway ?: return
+        val enabledPerms = enabledActivityExtrasPermissions(gateway)
+        if (enabledPerms.isEmpty()) {
+            activityDeniedWithoutNewGrant = false
+            _activityExtrasPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            return
+        }
+        val newGranted = returnedGranted.intersect(enabledPerms)
+        val addedNewGrant = (newGranted - preRequestGrantedActivity).isNotEmpty()
+        preRequestGrantedActivity = newGranted
+        _activityExtrasPermissionBannerState.value = when {
+            newGranted.containsAll(enabledPerms) -> {
+                activityDeniedWithoutNewGrant = false
+                VitalsPermissionBannerState.NONE
+            }
+            !addedNewGrant -> {
+                activityDeniedWithoutNewGrant = true
+                VitalsPermissionBannerState.DENIED_OPEN_SETTINGS
+            }
+            else -> {
+                activityDeniedWithoutNewGrant = false
+                VitalsPermissionBannerState.NEEDS_GRANT
+            }
+        }
+    }
+
+    private fun hasAnyActivityExtraEnabled(): Boolean =
+        appSettings.activityDistanceEnabled.value ||
+            appSettings.activityExerciseEnabled.value ||
+            appSettings.activityTotalCaloriesEnabled.value
+
+    fun onHealthConnectPermissionsResult(returnedGranted: Set<String>) {
+        val target = pendingHcRequest
+        pendingHcRequest = null
+        when (target) {
+            PendingHcRequest.ACTIVITY_EXTRAS -> {
+                onActivityExtrasPermissionsResult(returnedGranted)
+                if (appSettings.vitalsDataEnabled.value) {
+                    val vitalsPerms = vitalsPermissions()
+                    val grantedVitals = returnedGranted.intersect(vitalsPerms)
+                    preRequestGrantedVitals = grantedVitals
+                    if (vitalsPerms.isNotEmpty() && grantedVitals.containsAll(vitalsPerms)) {
+                        deniedWithoutNewGrant = false
+                        _vitalsPermissionBannerState.value = VitalsPermissionBannerState.NONE
+                    }
+                }
+            }
+            PendingHcRequest.VITALS, null -> {
+                onVitalsPermissionsResult(returnedGranted)
+                if (hasAnyActivityExtraEnabled()) {
+                    val gateway = healthConnectGateway
+                    if (gateway != null) {
+                        val enabledPerms = enabledActivityExtrasPermissions(gateway)
+                        val grantedActivity = returnedGranted.intersect(enabledPerms)
+                        preRequestGrantedActivity = grantedActivity
+                        if (enabledPerms.isNotEmpty() && grantedActivity.containsAll(enabledPerms)) {
+                            activityDeniedWithoutNewGrant = false
+                            _activityExtrasPermissionBannerState.value =
+                                VitalsPermissionBannerState.NONE
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fun onVitalsSwitchToggled(
         enabled: Boolean,
         onLaunchPermissions: (Set<String>) -> Unit
@@ -200,6 +410,7 @@ class SettingsViewModel(
                 deniedWithoutNewGrant = false
                 _vitalsPermissionBannerState.value = VitalsPermissionBannerState.NONE
             } else if (grantedVitals.isEmpty() && !deniedWithoutNewGrant) {
+                pendingHcRequest = PendingHcRequest.VITALS
                 onLaunchPermissions(vitalsPerms)
             } else if (deniedWithoutNewGrant) {
                 _vitalsPermissionBannerState.value = VitalsPermissionBannerState.DENIED_OPEN_SETTINGS
@@ -233,6 +444,7 @@ class SettingsViewModel(
                 deniedWithoutNewGrant = false
                 _vitalsPermissionBannerState.value = VitalsPermissionBannerState.NONE
             } else {
+                pendingHcRequest = PendingHcRequest.VITALS
                 onLaunchPermissions(vitalsPerms)
             }
         }
@@ -267,11 +479,58 @@ class SettingsViewModel(
             reminderScheduler.rescheduleAll()
         } catch (_: Exception) {}
 
-        if (!appSettings.vitalsDataEnabled.value) return
         val gateway = healthConnectGateway ?: return
-        vitalsCheckJob?.cancel()
-        vitalsCheckJob = viewModelScope.launch {
-            refreshVitalsPermissionStatusInternal(gateway)
+        if (appSettings.vitalsDataEnabled.value) {
+            vitalsCheckJob?.cancel()
+            vitalsCheckJob = viewModelScope.launch {
+                refreshVitalsPermissionStatusInternal(gateway)
+            }
+        }
+        if (hasAnyActivityExtraEnabled()) {
+            activityCheckJob?.cancel()
+            activityCheckJob = viewModelScope.launch {
+                refreshActivityPermissionStatusInternal(gateway)
+            }
+        } else {
+            _activityExtrasPermissionBannerState.value = VitalsPermissionBannerState.NONE
+        }
+    }
+
+    private suspend fun refreshActivityPermissionStatusInternal(gateway: HealthConnectGateway) {
+        val enabledPerms = enabledActivityExtrasPermissions(gateway)
+        if (enabledPerms.isEmpty()) {
+            _activityExtrasPermissionBannerState.value = VitalsPermissionBannerState.NONE
+            return
+        }
+        val availability = readAvailabilitySafe(gateway) ?: return
+        when (availability) {
+            HealthConnectAvailability.UNAVAILABLE -> {
+                _activityExtrasPermissionBannerState.value =
+                    VitalsPermissionBannerState.UNAVAILABLE
+                return
+            }
+            HealthConnectAvailability.UPDATE_REQUIRED -> {
+                _activityExtrasPermissionBannerState.value =
+                    VitalsPermissionBannerState.UPDATE_REQUIRED
+                return
+            }
+            HealthConnectAvailability.AVAILABLE -> Unit
+        }
+        val granted = readGrantedPermissionsSafe(gateway) ?: return
+        val grantedActivity = granted.intersect(enabledPerms)
+        val gainedSinceLast = (grantedActivity - preRequestGrantedActivity).isNotEmpty()
+        preRequestGrantedActivity = grantedActivity
+        _activityExtrasPermissionBannerState.value = when {
+            grantedActivity.containsAll(enabledPerms) -> {
+                activityDeniedWithoutNewGrant = false
+                VitalsPermissionBannerState.NONE
+            }
+            activityDeniedWithoutNewGrant && !gainedSinceLast ->
+                VitalsPermissionBannerState.DENIED_OPEN_SETTINGS
+            else -> {
+                activityDeniedWithoutNewGrant = false
+                VitalsPermissionBannerState.NEEDS_GRANT
+            }
         }
     }
 

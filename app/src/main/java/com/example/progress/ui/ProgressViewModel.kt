@@ -2,6 +2,13 @@ package com.example.progress.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.activityextras.data.ActivityExtrasDayResult
+import com.example.activityextras.data.ActivityExtrasRepository
+import com.example.activityextras.data.NoOpActivityExtrasRepository
+import com.example.activityextras.domain.ActivityExtraMetric
+import com.example.activityextras.domain.ProgressActivityExtrasUiState
+import com.example.activityextras.domain.buildActivityExtrasLoadingState
+import com.example.activityextras.domain.buildProgressActivityExtrasUiState
 import com.example.muscle3d.domain.GlbAssetSource
 import com.example.muscle3d.domain.Muscle3dBundleError
 import com.example.muscle3d.domain.Muscle3dBundleLoader
@@ -13,6 +20,7 @@ import com.example.progress.domain.WeeklyMuscleVolumeCalculator
 import com.example.progress.domain.WeeklyMuscleVolumeSummary
 import com.example.progress.domain.WeeklyVolumeWindow
 import com.example.settings.data.AppSettings
+import com.example.settings.data.DistanceUnit
 import com.example.settings.data.VitalsGlucoseUnit
 import com.example.settings.data.VitalsTempUnit
 import com.example.settings.domain.Sex
@@ -65,7 +73,10 @@ class ProgressViewModel(
     private val meshMapProvider: Muscle3dMeshMapProvider? = null,
     private val todayEpochDayProvider: () -> Long = { LocalDate.now().toEpochDay() },
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val vitalsRepository: VitalsRepository = NoOpVitalsRepository
+    private val vitalsRepository: VitalsRepository = NoOpVitalsRepository,
+    private val activityExtrasRepository: ActivityExtrasRepository = NoOpActivityExtrasRepository,
+    private val appLabelLookup: (String) -> String? = { null },
+    private val is24HourProvider: () -> Boolean = { true }
 ) : ViewModel() {
 
     private data class VolumeComputationResult(
@@ -77,6 +88,11 @@ class ProgressViewModel(
     private sealed interface VitalsFetchState {
         data object Loading : VitalsFetchState
         data class Ready(val epochDay: Long, val result: VitalsDayResult) : VitalsFetchState
+    }
+
+    private sealed interface ActivityFetchState {
+        data object Loading : ActivityFetchState
+        data class Ready(val epochDay: Long, val result: ActivityExtrasDayResult) : ActivityFetchState
     }
 
     private val initialWindow: WeeklyVolumeWindow =
@@ -98,6 +114,12 @@ class ProgressViewModel(
     private val _vitalsRefreshSignal = MutableStateFlow(VitalsRefreshTick())
     private val _vitalsFetchState = MutableStateFlow<VitalsFetchState>(
         VitalsFetchState.Ready(initialWindow.endEpochDay, VitalsDayResult.Disabled)
+    )
+
+    private val _activityRefreshSignal = MutableStateFlow(VitalsRefreshTick())
+    private val _activityTimeFormatTick = MutableStateFlow(0L)
+    private val _activityFetchState = MutableStateFlow<ActivityFetchState>(
+        ActivityFetchState.Ready(initialWindow.endEpochDay, ActivityExtrasDayResult.Disabled)
     )
 
     @Volatile
@@ -237,9 +259,65 @@ class ProgressViewModel(
         initialValue = ProgressVitalsUiState.Hidden
     )
 
+    private val enabledActivityMetricsFlow: Flow<Set<ActivityExtraMetric>> = combine(
+        appSettings.activityDistanceEnabled,
+        appSettings.activityExerciseEnabled,
+        appSettings.activityTotalCaloriesEnabled
+    ) { distanceOn, exerciseOn, totalCaloriesOn ->
+        buildSet {
+            if (distanceOn) add(ActivityExtraMetric.DISTANCE)
+            if (exerciseOn) add(ActivityExtraMetric.EXERCISE)
+            if (totalCaloriesOn) add(ActivityExtraMetric.TOTAL_CALORIES)
+        }
+    }
+
+    val activityExtrasState: StateFlow<ProgressActivityExtrasUiState> = combine(
+        enabledActivityMetricsFlow,
+        _selectedVitalsEpochDay,
+        _vitalsTodayEpochDay,
+        appSettings.distanceUnit,
+        _activityFetchState,
+        _activityTimeFormatTick
+    ) { args: Array<Any?> ->
+        @Suppress("UNCHECKED_CAST")
+        val enabledMetrics = args[0] as Set<ActivityExtraMetric>
+        val selectedDay = args[1] as Long
+        val todayDay = args[2] as Long
+        val distanceUnit = args[3] as DistanceUnit
+        val fetchState = args[4] as ActivityFetchState
+
+        if (enabledMetrics.isEmpty()) {
+            ProgressActivityExtrasUiState.Hidden
+        } else {
+            when (fetchState) {
+                is ActivityFetchState.Loading -> buildActivityExtrasLoadingState(selectedDay, todayDay)
+                is ActivityFetchState.Ready -> {
+                    if (fetchState.epochDay != selectedDay) {
+                        buildActivityExtrasLoadingState(selectedDay, todayDay)
+                    } else {
+                        buildProgressActivityExtrasUiState(
+                            result = fetchState.result,
+                            enabledMetrics = enabledMetrics,
+                            selectedEpochDay = selectedDay,
+                            todayEpochDay = todayDay,
+                            distanceUnit = distanceUnit,
+                            is24Hour = is24HourProvider(),
+                            appLabelLookup = appLabelLookup
+                        )
+                    }
+                }
+            }
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000L),
+        initialValue = ProgressActivityExtrasUiState.Hidden
+    )
+
     init {
         ensure3dBundleLoaded()
         observeVitalsReads()
+        observeActivityExtrasReads()
     }
 
     private fun observeVitalsReads() {
@@ -274,6 +352,42 @@ class ProgressViewModel(
         }
     }
 
+    private fun observeActivityExtrasReads() {
+        var lastConsumedForceSeq = 0L
+        viewModelScope.launch {
+            combine(
+                enabledActivityMetricsFlow,
+                _selectedVitalsEpochDay,
+                _activityRefreshSignal
+            ) { enabledMetrics, day, tick -> Triple(enabledMetrics, day, tick) }
+                .collectLatest { (enabledMetrics, day, tick) ->
+                    if (enabledMetrics.isEmpty()) {
+                        _activityFetchState.value =
+                            ActivityFetchState.Ready(day, ActivityExtrasDayResult.Disabled)
+                    } else {
+                        val force = tick.force && tick.seq != lastConsumedForceSeq
+                        if (tick.force) {
+                            lastConsumedForceSeq = tick.seq
+                        }
+                        _activityFetchState.value = ActivityFetchState.Loading
+                        val result = try {
+                            withContext(ioDispatcher) {
+                                activityExtrasRepository.activityForDay(
+                                    epochDay = day,
+                                    forceRefresh = force
+                                )
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            ActivityExtrasDayResult.Error
+                        }
+                        _activityFetchState.value = ActivityFetchState.Ready(day, result)
+                    }
+                }
+        }
+    }
+
     /**
      * Called on [androidx.lifecycle.Lifecycle.Event.ON_RESUME] so the 7-day rolling window rolls
      * forward across midnight, any pending exercise-muscle lookup retries once import finishes,
@@ -303,6 +417,13 @@ class ProgressViewModel(
                 force = false
             )
         }
+        _activityTimeFormatTick.value += 1L
+        if (hasAnyActivityExtraEnabled()) {
+            _activityRefreshSignal.value = VitalsRefreshTick(
+                seq = _activityRefreshSignal.value.seq + 1L,
+                force = false
+            )
+        }
     }
 
     fun onVitalsPreviousDay() {
@@ -326,6 +447,23 @@ class ProgressViewModel(
             force = true
         )
     }
+
+    fun onActivityPreviousDay() = onVitalsPreviousDay()
+
+    fun onActivityNextDay() = onVitalsNextDay()
+
+    fun onActivityRetry() {
+        if (!hasAnyActivityExtraEnabled()) return
+        _activityRefreshSignal.value = VitalsRefreshTick(
+            seq = _activityRefreshSignal.value.seq + 1L,
+            force = true
+        )
+    }
+
+    private fun hasAnyActivityExtraEnabled(): Boolean =
+        appSettings.activityDistanceEnabled.value ||
+            appSettings.activityExerciseEnabled.value ||
+            appSettings.activityTotalCaloriesEnabled.value
 
     fun on3dMeshPicked(nodeIndex: Int) {
         val ready = _muscle3dBundleState.value as? Muscle3dBundleState.Ready ?: return

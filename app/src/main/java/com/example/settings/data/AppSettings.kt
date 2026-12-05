@@ -51,6 +51,11 @@ enum class VitalsGlucoseUnit {
     MMOL_L
 }
 
+enum class DistanceUnit {
+    KILOMETERS,
+    MILES
+}
+
 
 data class ProfileSettings(
     val sex: Sex = Sex.MALE,
@@ -156,6 +161,22 @@ interface AppSettings {
     val vitalsGlucoseUnit: StateFlow<VitalsGlucoseUnit>
         get() = MutableStateFlow(VitalsGlucoseUnit.MG_DL)
     fun setVitalsGlucoseUnit(unit: VitalsGlucoseUnit) {}
+
+    val activityDistanceEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(true)
+    fun setActivityDistanceEnabled(enabled: Boolean) {}
+
+    val activityExerciseEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(true)
+    fun setActivityExerciseEnabled(enabled: Boolean) {}
+
+    val activityTotalCaloriesEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(true)
+    fun setActivityTotalCaloriesEnabled(enabled: Boolean) {}
+
+    val distanceUnit: StateFlow<DistanceUnit>
+        get() = MutableStateFlow(DistanceUnit.KILOMETERS)
+    fun setDistanceUnit(unit: DistanceUnit) {}
 
     val remindersConfig: StateFlow<RemindersConfig>
         get() = MutableStateFlow(RemindersConfig())
@@ -397,6 +418,54 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putString(KEY_VITALS_GLUCOSE_UNIT, unit.name).apply()
     }
 
+    private val _activityDistanceEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_ACTIVITY_DISTANCE_ENABLED, true)
+    )
+    override val activityDistanceEnabled: StateFlow<Boolean> = _activityDistanceEnabled.asStateFlow()
+
+    override fun setActivityDistanceEnabled(enabled: Boolean) {
+        _activityDistanceEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_ACTIVITY_DISTANCE_ENABLED, enabled).apply()
+    }
+
+    private val _activityExerciseEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_ACTIVITY_EXERCISE_ENABLED, true)
+    )
+    override val activityExerciseEnabled: StateFlow<Boolean> = _activityExerciseEnabled.asStateFlow()
+
+    override fun setActivityExerciseEnabled(enabled: Boolean) {
+        _activityExerciseEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_ACTIVITY_EXERCISE_ENABLED, enabled).apply()
+    }
+
+    private val _activityTotalCaloriesEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_ACTIVITY_TOTAL_CALORIES_ENABLED, true)
+    )
+    override val activityTotalCaloriesEnabled: StateFlow<Boolean> =
+        _activityTotalCaloriesEnabled.asStateFlow()
+
+    override fun setActivityTotalCaloriesEnabled(enabled: Boolean) {
+        _activityTotalCaloriesEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_ACTIVITY_TOTAL_CALORIES_ENABLED, enabled).apply()
+    }
+
+    private val initialDistanceUnit: DistanceUnit = run {
+        val saved = prefs.getString(KEY_DISTANCE_UNIT, DistanceUnit.KILOMETERS.name)
+        try {
+            DistanceUnit.valueOf(saved ?: DistanceUnit.KILOMETERS.name)
+        } catch (_: Exception) {
+            DistanceUnit.KILOMETERS
+        }
+    }
+    private val _distanceUnit = MutableStateFlow(initialDistanceUnit)
+    override val distanceUnit: StateFlow<DistanceUnit> = _distanceUnit.asStateFlow()
+
+    override fun setDistanceUnit(unit: DistanceUnit) {
+        if (_distanceUnit.value == unit) return
+        _distanceUnit.value = unit
+        prefs.edit().putString(KEY_DISTANCE_UNIT, unit.name).apply()
+    }
+
     private val initialRemindersConfig: RemindersConfig = run {
         val saved = prefs.getString(KEY_REMINDERS_CONFIG, null)
         RemindersCodec.decode(saved)
@@ -548,6 +617,10 @@ class DefaultAppSettings internal constructor(
         private const val KEY_VITALS_DATA_ENABLED = "vitals_data_enabled"
         private const val KEY_VITALS_TEMP_UNIT = "vitals_temperature_unit"
         private const val KEY_VITALS_GLUCOSE_UNIT = "vitals_glucose_unit"
+        private const val KEY_ACTIVITY_DISTANCE_ENABLED = "activity_distance_enabled"
+        private const val KEY_ACTIVITY_EXERCISE_ENABLED = "activity_exercise_enabled"
+        private const val KEY_ACTIVITY_TOTAL_CALORIES_ENABLED = "activity_total_calories_enabled"
+        private const val KEY_DISTANCE_UNIT = "distance_unit"
         private const val KEY_REMINDERS_CONFIG = "reminders_config"
 
         private const val KEY_SEX = "profile_sex"

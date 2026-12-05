@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 24 — Health Connect activity extras
+Added
+- Read-only Health Connect permissions (`READ_DISTANCE`, `READ_EXERCISE`, `READ_TOTAL_CALORIES_BURNED`; no `READ_EXERCISE_ROUTE`, route, speed, or elevation) in `AndroidManifest.xml`, `HealthConnectGateway.kt`, `RealHealthConnectGateway.kt`, `strings.xml`, all 6 fake gateways in tests, and `MergedManifestPermissionTest.kt`
+- Pure domain and presentation layer (`ActivityExtrasDomain.kt`, `ActivityExtrasPresentation.kt`, `ActivityExtrasRepository.kt`): named unit constants (`METERS_PER_KILOMETER = 1000.0`, `METERS_PER_MILE = 1609.344`), 2-decimal `km`/`mi` formatting, 12/24h session start formatting, PackageManager + fallback source app resolution, single-origin session pick (largest total duration, no overlap merge, exact `(category, startTime, endTime)` dedup, sorted by `startTime`, max 50/day), `"Other sources hidden"` indicator, ~15 mapped exercise types plus title/`"Workout"` fallback, per-metric `<= 0` `"No data from your tracker"`, and `HealthDayCacheSupport` 60s/10m caching
+- Independent `AppSettings` switches (`activity_distance_enabled`, `activity_exercise_enabled`, `activity_total_calories_enabled`, all default `true`) and `distance_unit` (`KILOMETERS` default/`MILES`) registered in `BackupPreferenceRegistry`, plus `ActivityExtrasSettingsCard` with isolated `PendingHcRequest` permission flow in `SettingsViewModel.kt`
+- Read-only `ProgressActivityCard` below `ProgressVitalsCard` on `ProgressScreen` sharing `ProgressViewModel` date navigation, displaying `"Total energy burned (resting and active) as reported by your tracker"` with zero impact on `TrackerEnergyRepository`, `EnergyBalance`, calorie target, Diary, or Day Report
+- Pure-JVM tests (`ActivityExtrasDomainTest`, `ActivityExtrasVmTest`, `DistanceUnitSettingsTest`, `ActivitySettingsVmTest`) and compile-only `ActivityExtrasUiTest`
+
 ## Phase 27C — 2D stretched vs secondary contrast
 Fixed
 - Added `stretchSecondaryFill` to `BodyMapPalette` (`BodyMapColors.kt`): `lerp(colorScheme.tertiary, colorScheme.onTertiaryContainer, 0.30f)` in Light (`#BC6309`) and `Muscle3dSecondaryColor` (`#FFD400`) in Dark, blended toward `neutralFill` with `blendArgb` at `MEDIUM` (`0.20f`) and `LOW` (`0.40f`) confidence while keeping `stretchedFill` (`Muscle3dStretchedColor`), `secondaryFill`, `selectedFill`, and `stabiliserFill` unchanged

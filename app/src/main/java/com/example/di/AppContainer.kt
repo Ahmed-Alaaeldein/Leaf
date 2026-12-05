@@ -57,6 +57,8 @@ interface AppContainer {
         get() = com.example.energy.data.NoOpTrackerEnergyRepository
     val vitalsRepository: com.example.vitals.data.VitalsRepository
         get() = com.example.vitals.data.NoOpVitalsRepository
+    val activityExtrasRepository: com.example.activityextras.data.ActivityExtrasRepository
+        get() = com.example.activityextras.data.NoOpActivityExtrasRepository
     val reminderScheduler: com.example.reminders.data.ReminderScheduler
         get() = com.example.reminders.data.NoOpReminderScheduler
     val reminderNavTargetHolder: com.example.reminders.domain.ReminderNavTargetHolder
@@ -251,6 +253,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val vitalsRepository: com.example.vitals.data.VitalsRepository by lazy {
         com.example.vitals.data.DefaultVitalsRepository(
+            appSettings = appSettings,
+            healthConnectGateway = healthConnectGateway
+        )
+    }
+
+    override val activityExtrasRepository: com.example.activityextras.data.ActivityExtrasRepository by lazy {
+        com.example.activityextras.data.DefaultActivityExtrasRepository(
             appSettings = appSettings,
             healthConnectGateway = healthConnectGateway
         )

@@ -971,7 +971,7 @@
     <string name="health_connect_settings_unavailable">Could not open Health Connect settings on this device.</string>
 
     <string name="health_connect_rationale_title">How this app uses Health Connect</string>
-    <string name="health_connect_rationale_body">This app only requests read access to the Health Connect types you choose to enable: steps, active calories burned, sleep, heart rate, resting heart rate, heart rate variability (HRV), oxygen saturation, respiratory rate, body temperature, blood pressure, and blood glucose. Nothing is uploaded, stored in the app database or backups, or used for medical advice or to change your nutrition targets.</string>
+    <string name="health_connect_rationale_body">This app only requests read access to the Health Connect types you choose to enable: steps, active calories burned, distance, exercise sessions, total calories burned, sleep, heart rate, resting heart rate, heart rate variability (HRV), oxygen saturation, respiratory rate, body temperature, blood pressure, and blood glucose. Nothing is uploaded, stored in the app database or backups, or used for medical advice or to change your nutrition targets.</string>
 
     <string name="health_connect_permission_denied_title">Permission not granted</string>
     <string name="health_connect_permission_denied_missing_label">Missing permissions: %1$s</string>
@@ -1575,4 +1575,50 @@
     <string name="settings_reminders_day_fri_full">Friday</string>
     <string name="settings_reminders_day_sat_full">Saturday</string>
     <string name="settings_reminders_day_sun_full">Sunday</string>
+
+    <!-- Phase 24: Health Connect Activity Extras -->
+    <string name="activity_extras_section_title">Activity &amp; sessions</string>
+    <string name="activity_extras_setting_desc">Read-only distance, exercise sessions, and total calories burned from Health Connect. Total calories never change your calorie target.</string>
+    <string name="activity_extras_switch_distance">Show distance</string>
+    <string name="activity_extras_switch_exercise">Show exercise sessions</string>
+    <string name="activity_extras_switch_total_calories">Show total calories burned</string>
+    <string name="activity_extras_distance_unit_label">Distance unit</string>
+    <string name="activity_extras_unit_km">Kilometers (km)</string>
+    <string name="activity_extras_unit_mi">Miles (mi)</string>
+    <string name="activity_extras_perm_denied_instruction">Permissions were not granted. Open Health Connect settings to enable distance, exercise sessions, or total calories access.</string>
+
+    <string name="activity_progress_card_title">Activity &amp; sessions</string>
+    <string name="activity_progress_loading">Reading activity data\u2026</string>
+    <string name="activity_progress_error">Could not read activity data from Health Connect.</string>
+    <string name="activity_metric_distance">Distance</string>
+    <string name="activity_metric_sessions">Exercise sessions</string>
+    <string name="activity_metric_total_calories">Total calories burned</string>
+    <string name="activity_distance_km_value">%1$s km</string>
+    <string name="activity_distance_mi_value">%1$s mi</string>
+    <string name="activity_total_calories_value">%1$s kcal</string>
+    <string name="activity_total_calories_subtext">Total energy burned (resting and active) as reported by your tracker</string>
+    <string name="activity_no_data_from_tracker">No data from your tracker</string>
+    <string name="activity_metric_permission_needed">Permission needed</string>
+    <string name="activity_metric_read_error">Could not read metric</string>
+    <string name="activity_sessions_source_line">Source: %1$s</string>
+    <string name="activity_sessions_other_sources_hidden">Other sources hidden</string>
+    <string name="activity_sessions_more_truncated">Showing first %1$d sessions for this day</string>
+    <string name="activity_session_row_meta">%1$s \u00B7 %2$s</string>
+
+    <string name="activity_exercise_type_walking">Walking</string>
+    <string name="activity_exercise_type_running">Running</string>
+    <string name="activity_exercise_type_biking">Biking</string>
+    <string name="activity_exercise_type_strength">Strength training</string>
+    <string name="activity_exercise_type_hiit">HIIT</string>
+    <string name="activity_exercise_type_swimming">Swimming</string>
+    <string name="activity_exercise_type_yoga">Yoga</string>
+    <string name="activity_exercise_type_hiking">Hiking</string>
+    <string name="activity_exercise_type_rowing">Rowing</string>
+    <string name="activity_exercise_type_elliptical">Elliptical</string>
+    <string name="activity_exercise_type_stair_climbing">Stair climbing</string>
+    <string name="activity_exercise_type_dancing">Dancing</string>
+    <string name="activity_exercise_type_pilates">Pilates</string>
+    <string name="activity_exercise_type_stretching">Stretching</string>
+    <string name="activity_exercise_type_soccer">Football / Soccer</string>
+    <string name="activity_exercise_type_workout">Workout</string>
 </resources>
