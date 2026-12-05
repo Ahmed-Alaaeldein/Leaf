@@ -404,7 +404,10 @@ fun planReminders(
 enum class ReminderNavTargetType {
     MEAL,
     WEIGH_IN,
-    WORKOUT
+    WORKOUT,
+    DIARY,
+    FOODS,
+    PROFILE
 }
 
 data class ReminderNavTarget(

@@ -30,9 +30,7 @@
 
     <application
         android:name=".WorkoutFitnessApplication"
-        android:allowBackup="true"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher_a"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_a_round"
@@ -106,6 +104,22 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".widget.receiver.TodayWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_today_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_food_diary_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.receiver.TodayFoodDiaryMidnightReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

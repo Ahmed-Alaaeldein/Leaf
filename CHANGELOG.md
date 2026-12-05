@@ -1,6 +1,31 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 32B — Per-keystroke fixes (Weight Log & Targets)
+Fixed
+- Split `WeightLogViewModel.uiState` into a `derivedState` flow (`entries`, `profileSettings`, `_selectedRange`) and a lightweight `combine` with `_formState` and `_profilePrompt`, extracting `WeightTrendComputer` in `WeightTrendCalculator.kt` so weight/note keystrokes and form edits no longer re-run moving averages, range clipping, scale calculation, summary, or descending history sorting
+- Deferred `TargetsViewModel` JSON serialization and `SharedPreferences` writes out of keystroke handlers (`onTargetValueChanged`, `onMaxValueChanged`, `onProteinValueChanged`, `onFatValueChanged`, `onCarbsValueChanged`) into in-memory `TargetsDraftState` merged live into `uiState` (preserving real-time macro totals and AMDR/carbs-below-RDA warnings)
+- Added atomic synchronous `commitPendingEdits()` (clearing draft before saving, at most once per batch), `onCleared()` commit fallback, pre-flush before discrete toggles (`onCustomToggled`, `onVisibleToggled`, `setMacroMode`, `setCustomProteinEnabled`, `toggleHighlightedNutrient`), draft discard on `resetAllTargets()`, and focus-safe local text fields with IME `Done`, focus-lost, `Lifecycle.Event.ON_STOP`, and `DisposableEffect.onDispose` hooks in `TargetsScreen.kt`
+Added
+- Pure-JVM tests `WeightUiStateCacheTest` and `TargetsDraftCommitTest` verifying zero per-keystroke heavy trend recomputations, zero per-keystroke repository serializations, commit on Done/focus loss/leave/`onCleared`, discrete-action draft retention, and live error/warning state (Robolectric and Compose tests compiled only, not run)
+
+## Phase 34A — Release packaging fixes
+Changed
+- `app/build.gradle.kts`: restricted `buildTypes.release` native ABIs via `ndk { abiFilters += "arm64-v8a" }` while keeping `debug` unfiltered and leaving `isMinifyEnabled = false`, `proguard-rules.pro`, `signingConfigs`, and `noCompress` unchanged; bumped `versionName` to `"1.0.0"` (`versionCode` stays `1`)
+- `app/src/main/AndroidManifest.xml`: set `android:allowBackup="false"`, removed `android:dataExtractionRules` and `android:fullBackupContent`, and deleted `app/src/main/res/xml/backup_rules.xml` and `app/src/main/res/xml/data_extraction_rules.xml`; updated `BackupRoundTripTest` auto-backup guard (`auto backup disabled and rules files removed`)
+- `app/src/main/res/values/strings.xml` & `SettingsScreen.kt`: formatted `about_app_version` as `"Version %1$s"` bound to `BuildConfig.VERSION_NAME`
+- `.gitignore`: added `*.jks` and `keystore.properties` (with `.env` already present) and removed `debug.keystore` so the debug keystore stays tracked
+
+## Phase 31A — Home-screen widget "Today"
+Added
+- Offline home-screen `RemoteViews` widget (`TodayWidgetProvider`, `TodayWidgetUpdater`, `TodayWidgetBuilder`) displaying today's calories eaten, calorie target, remaining/over calories, and eaten P/C/F grams with 1:1 Diary parity via `ServingCalculator.nutrientAmount`, `buildDiaryEnergy`, and orphan-food exclusion
+- Single responsive widget layout (`widget_today_food_diary.xml`, 3x2 default `190x120dp`, resizable `180x120dp`–`350x220dp`) with `>= 48dp` interactive buttons, localized number formatting, API 26+ `autoSizeTextType="uniform"` for `fontScale = 1.3` and `12,345 kcal`, explicit `"Over"` label + error color when over budget, and `"Set up your profile"` fallback when profile/target are unconfigured
+- System day/night theming via `values/colors.xml` and `values-night/colors.xml` (limitation: the widget follows the Android system day/night theme and does not read or follow the app's in-app Light/Dark setting)
+- Zero-permission background refresh wiring: `MainActivity.onStop()`, unexported local midnight `AlarmManager.setAndAllowWhileIdle(RTC)` receiver (`TodayFoodDiaryMidnightReceiver`), reused `ReminderRescheduleReceiver` (`BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED`, active even with reminders OFF), and `updatePeriodMillis="1800000"` periodic fallback without WorkManager
+- Non-backup foreground tracker cache (`LastKnownTrackerEnergyStore` / `SharedPrefsLastKnownTrackerEnergyStore` in `widget_tracker_energy_cache`, updated by `DiaryViewModel` on today's foreground refreshes and excluded from Room and `BackupPreferenceRegistry`), avoiding `READ_HEALTH_DATA_IN_BACKGROUND` and falling back to base target/remaining when tracker energy is absent or stale
+- Tap navigation via Phase 30A `ReminderNavTargetHolder` (`DIARY`, `FOODS`, `PROFILE` in `ReminderNavTargetType` and `MainScreen`) with `FLAG_IMMUTABLE` PendingIntents and `savedInstanceState == null` replay guard
+- Pure-JVM tests (`TodayWidgetBuilderTest`, `DiaryViewModelEnergyTest.foregroundRefreshStoresAndClearsWidgetCache`) and compile-only Robolectric `TodayWidgetUiTest`
+
 ## Phase 24 — Health Connect activity extras
 Added
 - Read-only Health Connect permissions (`READ_DISTANCE`, `READ_EXERCISE`, `READ_TOTAL_CALORIES_BURNED`; no `READ_EXERCISE_ROUTE`, route, speed, or elevation) in `AndroidManifest.xml`, `HealthConnectGateway.kt`, `RealHealthConnectGateway.kt`, `strings.xml`, all 6 fake gateways in tests, and `MergedManifestPermissionTest.kt`

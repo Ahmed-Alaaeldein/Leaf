@@ -13,6 +13,7 @@ import com.example.targets.domain.MacroTargetSettings
 import com.example.targets.domain.NutrientCatalogItem
 import com.example.targets.domain.NutrientDefaultResult
 import com.example.targets.domain.NutrientTargetSetting
+import com.example.targets.domain.TargetStorageData
 import com.example.targets.domain.calculateMacroTargets
 import com.example.targets.domain.calculateNutrientDefault
 import com.example.targets.domain.convertGramsToPercent
@@ -21,8 +22,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.update
+
+private data class TargetsDraftState(
+    val pendingNutrients: Map<String, NutrientTargetSetting> = emptyMap(),
+    val pendingMacro: MacroTargetSettings? = null
+) {
+    val isDirty: Boolean get() = pendingNutrients.isNotEmpty() || pendingMacro != null
+}
 
 data class NutrientRowUiState(
     val item: NutrientCatalogItem,
@@ -56,17 +65,49 @@ class TargetsViewModel(
     private val nutrientTargetsRepository: NutrientTargetsRepository
 ) : ViewModel() {
 
+    private val _draftState = MutableStateFlow(TargetsDraftState())
     private val _selectedTab = MutableStateFlow(0)
     private val _helpItem = MutableStateFlow<NutrientRowUiState?>(null)
     private val _showHighlightedDialog = MutableStateFlow(false)
     private val _showResetDialog = MutableStateFlow(false)
     private val _snackbarMessageRes = MutableStateFlow<Int?>(null)
 
+    private fun applyDraft(base: TargetStorageData, draft: TargetsDraftState): TargetStorageData {
+        if (!draft.isDirty) return base
+        val mergedNutrients = if (draft.pendingNutrients.isEmpty()) {
+            base.nutrients
+        } else {
+            base.nutrients.toMutableMap().apply { putAll(draft.pendingNutrients) }
+        }
+        return base.copy(
+            macro = draft.pendingMacro ?: base.macro,
+            nutrients = mergedNutrients
+        )
+    }
+
+    private fun computeMacroResultFor(macroSettings: MacroTargetSettings): MacroCalculationResult {
+        val calTarget = appSettings.calorieTargetKcal.value ?: 2000.0
+        val effectiveProfile = com.example.settings.domain.resolveEffectiveProfile(
+            appSettings.profileSettings.value,
+            appSettings.profileSaved.value
+        )
+        val refData = referenceValuesRepository.getReferenceValues()
+        return calculateMacroTargets(
+            calorieTarget = calTarget,
+            sex = effectiveProfile.sex,
+            ageYears = effectiveProfile.ageYears,
+            weightKg = effectiveProfile.weightKg,
+            macroSettings = macroSettings,
+            referenceData = refData
+        )
+    }
+
     val uiState: StateFlow<TargetsUiState> = combine(
         appSettings.profileSettings,
         appSettings.profileSaved,
         appSettings.calorieTargetKcal,
         nutrientTargetsRepository.targetStorageData,
+        _draftState,
         _selectedTab,
         _helpItem,
         _showHighlightedDialog,
@@ -76,12 +117,15 @@ class TargetsViewModel(
         val profile = args[0] as com.example.settings.data.ProfileSettings
         val profileSaved = args[1] as Boolean
         val calTargetKcal = args[2] as Double?
-        val targetData = args[3] as com.example.targets.domain.TargetStorageData
-        val selectedTab = args[4] as Int
-        val helpItem = args[5] as NutrientRowUiState?
-        val showHl = args[6] as Boolean
-        val showReset = args[7] as Boolean
-        val snackbarMsgRes = args[8] as Int?
+        val repoTargetData = args[3] as TargetStorageData
+        val draft = args[4] as TargetsDraftState
+        val selectedTab = args[5] as Int
+        val helpItem = args[6] as NutrientRowUiState?
+        val showHl = args[7] as Boolean
+        val showReset = args[8] as Boolean
+        val snackbarMsgRes = args[9] as Int?
+
+        val targetData = applyDraft(repoTargetData, draft)
 
         val calTarget = calTargetKcal ?: 2000.0
         val effectiveProfile = com.example.settings.domain.resolveEffectiveProfile(profile, profileSaved)
@@ -160,6 +204,19 @@ class TargetsViewModel(
         initialValue = TargetsUiState()
     )
 
+    fun commitPendingEdits() {
+        val draft = _draftState.getAndUpdate { TargetsDraftState() }
+        if (!draft.isDirty) return
+        val currentRepoData = nutrientTargetsRepository.targetStorageData.value
+        val mergedData = applyDraft(currentRepoData, draft)
+        nutrientTargetsRepository.saveTargetStorageData(mergedData)
+    }
+
+    override fun onCleared() {
+        commitPendingEdits()
+        super.onCleared()
+    }
+
     fun setSelectedTab(tabIndex: Int) {
         _selectedTab.value = tabIndex
     }
@@ -186,25 +243,34 @@ class TargetsViewModel(
 
     fun onTargetValueChanged(key: String, text: String) {
         val num = text.toDoubleOrNull()
-        nutrientTargetsRepository.updateNutrientTarget(key) { current ->
-            current.copy(
+        _draftState.update { draft ->
+            val current = draft.pendingNutrients[key]
+                ?: nutrientTargetsRepository.targetStorageData.value.nutrients[key]
+                ?: NutrientTargetSetting(key = key)
+            val updated = current.copy(
                 targetCustom = true,
                 target = num
             )
+            draft.copy(pendingNutrients = draft.pendingNutrients + (key to updated))
         }
     }
 
     fun onMaxValueChanged(key: String, text: String) {
         val num = text.toDoubleOrNull()
-        nutrientTargetsRepository.updateNutrientTarget(key) { current ->
-            current.copy(
+        _draftState.update { draft ->
+            val current = draft.pendingNutrients[key]
+                ?: nutrientTargetsRepository.targetStorageData.value.nutrients[key]
+                ?: NutrientTargetSetting(key = key)
+            val updated = current.copy(
                 maxCustom = true,
                 max = num
             )
+            draft.copy(pendingNutrients = draft.pendingNutrients + (key to updated))
         }
     }
 
     fun onCustomToggled(key: String, enabled: Boolean) {
+        commitPendingEdits()
         nutrientTargetsRepository.updateNutrientTarget(key) { current ->
             if (enabled) {
                 current.copy(targetCustom = true)
@@ -220,22 +286,23 @@ class TargetsViewModel(
     }
 
     fun onVisibleToggled(key: String) {
+        commitPendingEdits()
         nutrientTargetsRepository.updateNutrientTarget(key) { current ->
             current.copy(visible = !current.visible)
         }
     }
 
     fun setMacroMode(mode: MacroMode) {
-        val state = uiState.value
-        val currentMacro = state.macroSettings
+        commitPendingEdits()
+        val currentMacro = nutrientTargetsRepository.targetStorageData.value.macro
         if (mode == currentMacro.mode) return
 
-        val calTarget = state.calorieTarget
-        val macroRes = state.macroResult
+        val calTarget = appSettings.calorieTargetKcal.value ?: 2000.0
+        val macroRes = computeMacroResultFor(currentMacro)
 
         if (mode == MacroMode.GRAMS) {
-            val pPct = macroRes?.proteinPercent ?: 15.0
-            val fPct = macroRes?.fatPercent ?: 30.0
+            val pPct = macroRes.proteinPercent
+            val fPct = macroRes.fatPercent
             val grams = convertPercentToGrams(calTarget, pPct, fPct)
             nutrientTargetsRepository.updateMacroSettings(
                 currentMacro.copy(mode = MacroMode.GRAMS, gramsModeValues = grams)
@@ -255,14 +322,14 @@ class TargetsViewModel(
     }
 
     fun setCustomProteinEnabled(enabled: Boolean) {
-        val state = uiState.value
-        val currentMacro = state.macroSettings
-        val macroRes = state.macroResult
+        commitPendingEdits()
+        val currentMacro = nutrientTargetsRepository.targetStorageData.value.macro
+        val macroRes = computeMacroResultFor(currentMacro)
         if (enabled) {
             val defaultVal = if (currentMacro.mode == MacroMode.PERCENT) {
-                macroRes?.proteinPercent ?: 15.0
+                macroRes.proteinPercent
             } else {
-                macroRes?.proteinGrams ?: 75.0
+                macroRes.proteinGrams
             }
             nutrientTargetsRepository.updateMacroSettings(
                 currentMacro.copy(
@@ -283,53 +350,59 @@ class TargetsViewModel(
 
     fun onProteinValueChanged(valueStr: String) {
         val num = valueStr.toDoubleOrNull()
-        val currentMacro = uiState.value.macroSettings
-        if (currentMacro.mode == MacroMode.PERCENT) {
-            nutrientTargetsRepository.updateMacroSettings(
+        _draftState.update { draft ->
+            val currentMacro = draft.pendingMacro
+                ?: nutrientTargetsRepository.targetStorageData.value.macro
+            val updatedMacro = if (currentMacro.mode == MacroMode.PERCENT) {
                 currentMacro.copy(proteinValue = num, proteinUnitIsGrams = false)
-            )
-        } else {
-            val currentGrams = currentMacro.gramsModeValues
-            nutrientTargetsRepository.updateMacroSettings(
+            } else {
+                val currentGrams = currentMacro.gramsModeValues
                 currentMacro.copy(
                     gramsModeValues = currentGrams.copy(proteinG = num ?: 0.0)
                 )
-            )
+            }
+            draft.copy(pendingMacro = updatedMacro)
         }
     }
 
     fun onFatValueChanged(valueStr: String) {
         val num = valueStr.toDoubleOrNull() ?: 0.0
-        val currentMacro = uiState.value.macroSettings
-        if (currentMacro.mode == MacroMode.PERCENT) {
-            nutrientTargetsRepository.updateMacroSettings(
+        _draftState.update { draft ->
+            val currentMacro = draft.pendingMacro
+                ?: nutrientTargetsRepository.targetStorageData.value.macro
+            val updatedMacro = if (currentMacro.mode == MacroMode.PERCENT) {
                 currentMacro.copy(fatPercent = num)
-            )
-        } else {
-            val currentGrams = currentMacro.gramsModeValues
-            nutrientTargetsRepository.updateMacroSettings(
+            } else {
+                val currentGrams = currentMacro.gramsModeValues
                 currentMacro.copy(
                     gramsModeValues = currentGrams.copy(fatG = num)
                 )
-            )
+            }
+            draft.copy(pendingMacro = updatedMacro)
         }
     }
 
     fun onCarbsValueChanged(valueStr: String) {
         val num = valueStr.toDoubleOrNull() ?: 0.0
-        val currentMacro = uiState.value.macroSettings
-        if (currentMacro.mode == MacroMode.GRAMS) {
-            val currentGrams = currentMacro.gramsModeValues
-            nutrientTargetsRepository.updateMacroSettings(
-                currentMacro.copy(
-                    gramsModeValues = currentGrams.copy(carbsG = num)
+        _draftState.update { draft ->
+            val currentMacro = draft.pendingMacro
+                ?: nutrientTargetsRepository.targetStorageData.value.macro
+            if (currentMacro.mode == MacroMode.GRAMS) {
+                val currentGrams = currentMacro.gramsModeValues
+                draft.copy(
+                    pendingMacro = currentMacro.copy(
+                        gramsModeValues = currentGrams.copy(carbsG = num)
+                    )
                 )
-            )
+            } else {
+                draft
+            }
         }
     }
 
     fun toggleHighlightedNutrient(key: String) {
-        val current = uiState.value.highlightedKeys
+        commitPendingEdits()
+        val current = nutrientTargetsRepository.targetStorageData.value.highlighted
         if (current.contains(key)) {
             nutrientTargetsRepository.updateHighlightedNutrients(current - key)
         } else {
@@ -342,6 +415,7 @@ class TargetsViewModel(
     }
 
     fun resetAllTargets() {
+        _draftState.value = TargetsDraftState()
         nutrientTargetsRepository.resetAllTargetsToDefaults()
         _showResetDialog.value = false
         _snackbarMessageRes.value = R.string.targets_reset_all_success

@@ -5,6 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.example.WorkoutFitnessApplication
+import com.example.widget.data.TodayWidgetAlarmScheduler
+import com.example.widget.data.TodayWidgetUpdater
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class ReminderRescheduleReceiver : BroadcastReceiver() {
 
@@ -24,6 +32,23 @@ class ReminderRescheduleReceiver : BroadcastReceiver() {
             app?.container?.reminderScheduler?.rescheduleAll()
         } catch (e: Exception) {
             Log.e("ReminderReschedule", "Failed to reschedule reminders on action $action", e)
+        }
+
+        val pendingResult = goAsync()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        scope.launch {
+            try {
+                withTimeoutOrNull(4_000L) {
+                    TodayWidgetUpdater.updateAllSuspend(context.applicationContext)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("ReminderReschedule", "Failed to refresh Today widget on action $action", e)
+            } finally {
+                TodayWidgetAlarmScheduler.scheduleNextMidnightIfWidgetsExist(context.applicationContext)
+                pendingResult?.finish()
+            }
         }
     }
 }

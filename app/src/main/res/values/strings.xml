@@ -216,7 +216,7 @@
     <string name="unit_lb">lb</string>
     <string name="unit_cm">cm</string>
     <string name="unit_ft_in">ft / in</string>
-    <string name="about_app_version">Version 1.0.0</string>
+    <string name="about_app_version">Version %1$s</string>
     <string name="about_nutrition_source">Nutrition data: USDA FoodData Central (CC0)</string>
 
     <!-- First Run & Diary Prompts -->
@@ -1621,4 +1621,22 @@
     <string name="activity_exercise_type_stretching">Stretching</string>
     <string name="activity_exercise_type_soccer">Football / Soccer</string>
     <string name="activity_exercise_type_workout">Workout</string>
+
+    <!-- Phase 31A: Home-Screen Widget "Today" -->
+    <string name="widget_today_title">Today</string>
+    <string name="widget_today_description">Today\'s calories eaten, target, remaining budget, and macros.</string>
+    <string name="widget_today_add_food">+ Add food</string>
+    <string name="widget_today_add_food_desc">Add food to today\'s diary</string>
+    <string name="widget_today_label_eaten">Eaten</string>
+    <string name="widget_today_label_target">Target</string>
+    <string name="widget_today_label_over">Over</string>
+    <string name="widget_today_macro_p">P %1$s g</string>
+    <string name="widget_today_macro_c">C %1$s g</string>
+    <string name="widget_today_macro_f">F %1$s g</string>
+    <string name="widget_today_placeholder_kcal">– kcal</string>
+    <string name="widget_today_placeholder_macro_p">P – g</string>
+    <string name="widget_today_placeholder_macro_c">C – g</string>
+    <string name="widget_today_placeholder_macro_f">F – g</string>
+    <string name="widget_today_setup_message">Set up your profile</string>
+    <string name="widget_today_setup_button">Set up</string>
 </resources>

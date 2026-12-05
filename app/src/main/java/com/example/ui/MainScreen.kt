@@ -203,6 +203,39 @@ fun MainScreen(
                     launchSingleTop = true
                 }
             }
+            com.example.reminders.domain.ReminderNavTargetType.DIARY -> {
+                navController.navigate(Screen.Diary.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+            com.example.reminders.domain.ReminderNavTargetType.FOODS -> {
+                val meal = target.mealName?.let { com.example.diary.data.MealType.fromName(it) }
+                    ?: com.example.diary.domain.MealTimeMapper.mealForTime()
+                navController.navigate(Screen.Diary.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+                navController.navigate(Screen.Foods.createRoute(meal = meal, epochDay = todayEpochDay))
+            }
+            com.example.reminders.domain.ReminderNavTargetType.PROFILE -> {
+                navController.navigate(Screen.Diary.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+                navController.navigate(Screen.Profile.route) {
+                    launchSingleTop = true
+                }
+            }
         }
     }
 

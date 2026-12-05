@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#F3F4F6</color>
+    <color name="widget_today_surface">#FFFFFF</color>
+    <color name="widget_today_outline">#D5DAE1</color>
+    <color name="widget_today_divider">#E5E7EB</color>
+    <color name="widget_today_on_surface">#0F1115</color>
+    <color name="widget_today_on_surface_variant">#4B5563</color>
+    <color name="widget_today_primary">#15803D</color>
+    <color name="widget_today_primary_container">#DCFCE7</color>
+    <color name="widget_today_on_primary_container">#14532D</color>
+    <color name="widget_today_error">#DC2626</color>
 </resources>

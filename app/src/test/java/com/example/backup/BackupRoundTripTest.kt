@@ -55,7 +55,6 @@ import java.time.ZoneOffset
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
-import javax.xml.parsers.DocumentBuilderFactory
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = Application::class)
@@ -668,52 +667,18 @@ class BackupRoundTripTest {
     }
 
     @Test
-    fun `auto backup xml excludes temp and ref`() {
+    fun `auto backup disabled and rules files removed`() {
         val root = resolveProjectRoot()
         val dataExtraction = File(root, "app/src/main/res/xml/data_extraction_rules.xml")
         val backupRules = File(root, "app/src/main/res/xml/backup_rules.xml")
         val manifest = File(root, "app/src/main/AndroidManifest.xml")
 
-        assertTrue(manifest.readText().contains("""android:allowBackup="true""""))
-
-        val expectedPaths = setOf(
-            "database:food_reference.db",
-            "database:food_reference.db-wal",
-            "database:food_reference.db-shm",
-            "database:exercise_reference.db",
-            "database:exercise_reference.db-wal",
-            "database:exercise_reference.db-shm",
-            "file:restore_safety",
-            "file:pending_restore"
-        )
-
-        val doc1 = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(dataExtraction)
-        val cloudNodes = doc1.getElementsByTagName("cloud-backup").item(0)
-        val deviceNodes = doc1.getElementsByTagName("device-transfer").item(0)
-        assertNotNull(cloudNodes)
-        assertNotNull(deviceNodes)
-
-        fun collectExcludes(parent: org.w3c.dom.Node): Set<String> {
-            val out = mutableSetOf<String>()
-            val children = parent.childNodes
-            for (i in 0 until children.length) {
-                val n = children.item(i)
-                if (n.nodeName == "exclude") {
-                    val domain = n.attributes.getNamedItem("domain")?.nodeValue
-                    val path = n.attributes.getNamedItem("path")?.nodeValue
-                    out.add("$domain:$path")
-                }
-            }
-            return out
-        }
-
-        assertTrue(collectExcludes(cloudNodes).containsAll(expectedPaths))
-        assertTrue(collectExcludes(deviceNodes).containsAll(expectedPaths))
-
-        val doc2 = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(backupRules)
-        val fullBackupNode = doc2.getElementsByTagName("full-backup-content").item(0)
-        assertNotNull(fullBackupNode)
-        assertTrue(collectExcludes(fullBackupNode).containsAll(expectedPaths))
+        val manifestText = manifest.readText()
+        assertTrue(manifestText.contains("""android:allowBackup="false""""))
+        assertFalse(manifestText.contains("dataExtractionRules"))
+        assertFalse(manifestText.contains("fullBackupContent"))
+        assertFalse(dataExtraction.exists())
+        assertFalse(backupRules.exists())
     }
 
     @Test

@@ -17,6 +17,7 @@ import com.example.weight.domain.WeightInputError
 import com.example.weight.domain.WeightPoint
 import com.example.weight.domain.WeightProfileLinkHelper
 import com.example.weight.domain.WeightTrendCalculator
+import com.example.weight.domain.WeightTrendComputer
 import com.example.weight.domain.WeightValidationResult
 import com.example.weight.domain.WeightValidator
 import kotlinx.coroutines.channels.Channel
@@ -39,6 +40,16 @@ private data class WeightFormState(
     val editingEntry: WeightEntryEntity? = null,
     val weightError: WeightInputError? = null,
     val dateError: WeightInputError? = null
+)
+
+private data class WeightDerivedState(
+    val weightUnit: WeightUnit,
+    val todayEpochDay: Long,
+    val selectedRange: WeightChartRange,
+    val visibleChartPoints: List<SmoothedWeightPoint>,
+    val chartScale: ChartScale,
+    val chartSummary: WeightChartSummary?,
+    val historyEntries: List<WeightEntryEntity>
 )
 
 data class WeightLogUiState(
@@ -70,7 +81,8 @@ sealed interface WeightLogEvent {
 class WeightLogViewModel(
     private val repository: WeightEntryRepository,
     private val appSettings: AppSettings,
-    private val clock: Clock = Clock.systemDefaultZone()
+    private val clock: Clock = Clock.systemDefaultZone(),
+    private val trendCalculator: WeightTrendComputer = WeightTrendCalculator
 ) : ViewModel() {
 
     private fun currentTodayEpochDay(): Long = LocalDate.now(clock).toEpochDay()
@@ -84,37 +96,51 @@ class WeightLogViewModel(
     private val _events = Channel<WeightLogEvent>(Channel.BUFFERED)
     val events: Flow<WeightLogEvent> = _events.receiveAsFlow()
 
-    val uiState: StateFlow<WeightLogUiState> = combine(
+    private val derivedState: Flow<WeightDerivedState> = combine(
         repository.observeAllAsc(),
         appSettings.profileSettings,
-        _selectedRange,
-        _formState,
-        _profilePrompt
-    ) { entries, profile, range, form, prompt ->
+        _selectedRange
+    ) { entries, profile, range ->
         val today = currentTodayEpochDay()
         val points = entries.map { WeightPoint(epochDay = it.date, weightKg = it.weightKg) }
-        val allSmoothed = WeightTrendCalculator.calculate7DayMovingAverage(points)
-        val visible = WeightTrendCalculator.filterSmoothedPointsForRange(
+        val allSmoothed = trendCalculator.calculate7DayMovingAverage(points)
+        val visible = trendCalculator.filterSmoothedPointsForRange(
             allSmoothedPoints = allSmoothed,
             range = range,
             todayEpochDay = today
         )
         val scale = WeightChartScaleCalculator.computeChartScale(visible)
-        val summary = WeightTrendCalculator.computeChartSummary(visible)
-        WeightLogUiState(
+        val summary = trendCalculator.computeChartSummary(visible)
+        WeightDerivedState(
             weightUnit = profile.weightUnit,
             todayEpochDay = today,
+            selectedRange = range,
+            visibleChartPoints = visible,
+            chartScale = scale,
+            chartSummary = summary,
+            historyEntries = entries.sortedByDescending { it.date }
+        )
+    }
+
+    val uiState: StateFlow<WeightLogUiState> = combine(
+        derivedState,
+        _formState,
+        _profilePrompt
+    ) { derived, form, prompt ->
+        WeightLogUiState(
+            weightUnit = derived.weightUnit,
+            todayEpochDay = derived.todayEpochDay,
             weightInput = form.weightInput,
             selectedEpochDay = form.selectedEpochDay,
             noteInput = form.noteInput,
             editingEntry = form.editingEntry,
             weightError = form.weightError,
             dateError = form.dateError,
-            selectedRange = range,
-            visibleChartPoints = visible,
-            chartScale = scale,
-            chartSummary = summary,
-            historyEntries = entries.sortedByDescending { it.date },
+            selectedRange = derived.selectedRange,
+            visibleChartPoints = derived.visibleChartPoints,
+            chartScale = derived.chartScale,
+            chartSummary = derived.chartSummary,
+            historyEntries = derived.historyEntries,
             profilePrompt = prompt
         )
     }.stateIn(

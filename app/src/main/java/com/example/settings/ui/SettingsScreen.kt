@@ -77,6 +77,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.BuildConfig
 import com.example.R
 import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
@@ -1132,7 +1133,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(Spacing8))
                     Text(
-                        text = stringResource(R.string.about_app_version),
+                        text = stringResource(R.string.about_app_version, BuildConfig.VERSION_NAME),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

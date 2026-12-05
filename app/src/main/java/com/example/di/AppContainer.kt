@@ -63,6 +63,8 @@ interface AppContainer {
         get() = com.example.reminders.data.NoOpReminderScheduler
     val reminderNavTargetHolder: com.example.reminders.domain.ReminderNavTargetHolder
         get() = com.example.reminders.domain.ReminderNavTargetHolder()
+    val lastKnownTrackerEnergyStore: com.example.widget.domain.LastKnownTrackerEnergyStore
+        get() = com.example.widget.domain.NoOpLastKnownTrackerEnergyStore
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -274,5 +276,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             context = context,
             appSettings = appSettings
         )
+    }
+
+    override val lastKnownTrackerEnergyStore: com.example.widget.domain.LastKnownTrackerEnergyStore by lazy {
+        com.example.widget.domain.SharedPrefsLastKnownTrackerEnergyStore(context)
     }
 }

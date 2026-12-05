@@ -111,7 +111,9 @@ class DiaryViewModel(
     private val referenceValuesRepository: ReferenceValuesRepository,
     private val nutrientTargetsRepository: NutrientTargetsRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
-    private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository
+    private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository,
+    private val lastKnownTrackerEnergyStore: com.example.widget.domain.LastKnownTrackerEnergyStore =
+        com.example.widget.domain.NoOpLastKnownTrackerEnergyStore
 ) : ViewModel() {
 
     constructor(
@@ -127,7 +129,8 @@ class DiaryViewModel(
         referenceValuesRepository = referenceValuesRepository,
         nutrientTargetsRepository = nutrientTargetsRepository,
         clock = Clock.systemDefaultZone(),
-        trackerEnergyRepository = NoOpTrackerEnergyRepository
+        trackerEnergyRepository = NoOpTrackerEnergyRepository,
+        lastKnownTrackerEnergyStore = com.example.widget.domain.NoOpLastKnownTrackerEnergyStore
     )
 
     val importState = foodsRepository.importState
@@ -148,7 +151,21 @@ class DiaryViewModel(
                 _refreshSignal
             ) { day, _, _ -> day }
                 .collectLatest { day ->
-                    _trackerResult.value = trackerEnergyRepository.activeKcalForDay(day)
+                    val result = trackerEnergyRepository.activeKcalForDay(day)
+                    _trackerResult.value = result
+                    val todayEpochDay = LocalDate.now(clock).toEpochDay()
+                    if (day == todayEpochDay) {
+                        when (result) {
+                            is TrackerEnergyResult.Value ->
+                                lastKnownTrackerEnergyStore.save(epochDay = day, activeKcal = result.kcal)
+                            is TrackerEnergyResult.Disabled,
+                            is TrackerEnergyResult.NoPermission,
+                            is TrackerEnergyResult.NoData ->
+                                lastKnownTrackerEnergyStore.clear()
+                            is TrackerEnergyResult.Unavailable,
+                            is TrackerEnergyResult.Error -> Unit
+                        }
+                    }
                 }
         }
     }

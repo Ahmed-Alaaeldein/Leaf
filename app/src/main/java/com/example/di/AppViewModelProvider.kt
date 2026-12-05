@@ -85,7 +85,8 @@ object AppViewModelProvider {
                     appSettings = app.container.appSettings,
                     referenceValuesRepository = app.container.referenceValuesRepository,
                     nutrientTargetsRepository = app.container.nutrientTargetsRepository,
-                    trackerEnergyRepository = app.container.trackerEnergyRepository
+                    trackerEnergyRepository = app.container.trackerEnergyRepository,
+                    lastKnownTrackerEnergyStore = app.container.lastKnownTrackerEnergyStore
                 )
             } finally {
                 Trace.endSection()

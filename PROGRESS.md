@@ -1,8 +1,6 @@
-Phase 24 — Health Connect Activity Extras (done)
-- [x] Read-only Distance, Exercise sessions & Total calories via HealthConnectGateway
-- [x] Total calories display-only; isolated from TrackerEnergyRepository & targets
-- [x] Single-origin sessions (no overlap merge, exact dedup, cap 50, app labels)
-- [x] 3 independent switches + km/mi unit persisted & backed up in Settings
-- [x] ProgressActivityCard sharing Vitals date nav + 12/24h & 320dp/scale2 safe
-- [x] Pure-JVM tests passed; ActivityExtrasUiTest compile-only (not run)
-- [x] CHANGELOG.md updated at top for Phase 24
+Phase 32B — Per-keystroke fixes (Weight Log & Targets)
+- [x] WeightLogViewModel heavy derived combine split + WeightTrendComputer interface
+- [x] TargetsViewModel in-memory draft state + atomic commitPendingEdits + onCleared
+- [x] TargetsScreen focus-safe text fields + Done/focus-lost/ON_STOP/onDispose hooks
+- [x] Added WeightUiStateCacheTest (3) & TargetsDraftCommitTest (5); C1: Problem 3 dropped
+- [x] Updated CHANGELOG.md; compile_applet + 43 pure-JVM tests passed (Robolectric/Compose not run)

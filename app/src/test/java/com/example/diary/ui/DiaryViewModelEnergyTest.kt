@@ -196,7 +196,9 @@ class DiaryViewModelEnergyTest {
     private fun createVm(
         settings: FakeAppSettings,
         trackerRepo: TrackerEnergyRepository,
-        clock: Clock = fixedClock
+        clock: Clock = fixedClock,
+        trackerStore: com.example.widget.domain.LastKnownTrackerEnergyStore =
+            com.example.widget.domain.NoOpLastKnownTrackerEnergyStore
     ): DiaryViewModel {
         val vm = DiaryViewModel(
             diaryRepository = EmptyDiaryRepo(),
@@ -205,7 +207,8 @@ class DiaryViewModelEnergyTest {
             referenceValuesRepository = FakeRefRepo(),
             nutrientTargetsRepository = FakeTargetsRepo(),
             clock = clock,
-            trackerEnergyRepository = trackerRepo
+            trackerEnergyRepository = trackerRepo,
+            lastKnownTrackerEnergyStore = trackerStore
         )
         createdViewModels.add(vm)
         return vm
@@ -401,6 +404,30 @@ class DiaryViewModelEnergyTest {
         advanceUntilIdle()
         assertEquals(2500.0, vm.uiState.value.ringCalorieTarget, 0.001)
         assertEquals(0.0, vm.uiState.value.ringExtraRoomKcal, 0.001)
+        job.cancel()
+    }
+
+    @Test
+    fun foregroundRefreshStoresAndClearsWidgetCache() = testScope.runTest {
+        val settings = FakeAppSettings(
+            enabled = true,
+            mode = TrackerEnergyMode.EXTRA_ROOM,
+            profile = sedentaryProfile,
+            targetKcal = 2000.0
+        )
+        val trackerRepo = RecordingTrackerRepo(settings, kcal = 475.0)
+        val store = com.example.widget.domain.InMemoryLastKnownTrackerEnergyStore()
+        val vm = createVm(settings, trackerRepo, trackerStore = store)
+
+        val job = launch { vm.uiState.collect {} }
+        advanceUntilIdle()
+
+        val todayEpoch = LocalDate.now(fixedClock).toEpochDay()
+        assertEquals(475.0, store.readForDay(todayEpoch) ?: -1.0, 0.001)
+
+        settings.setTrackerEnergyEnabled(false)
+        advanceUntilIdle()
+        assertNull(store.readForDay(todayEpoch))
         job.cancel()
     }
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_today_surface">#171A21</color>
+    <color name="widget_today_outline">#333A48</color>
+    <color name="widget_today_divider">#262C37</color>
+    <color name="widget_today_on_surface">#E5E7EB</color>
+    <color name="widget_today_on_surface_variant">#9CA3AF</color>
+    <color name="widget_today_primary">#4ADE80</color>
+    <color name="widget_today_primary_container">#005322</color>
+    <color name="widget_today_on_primary_container">#6DFDB6</color>
+    <color name="widget_today_error">#F87171</color>
+</resources>

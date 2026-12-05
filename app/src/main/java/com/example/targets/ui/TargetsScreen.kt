@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -61,6 +62,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,12 +72,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.targets.domain.MacroMode
@@ -104,6 +112,21 @@ fun TargetsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val focusManager = LocalFocusManager.current
+
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                viewModel.commitPendingEdits()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            viewModel.commitPendingEdits()
+        }
+    }
 
     LaunchedEffect(uiState.snackbarMessageRes) {
         uiState.snackbarMessageRes?.let { resId ->
@@ -125,7 +148,10 @@ fun TargetsScreen(
                 },
                 navigationIcon = {
                     IconButton(
-                        onClick = onNavigateBack,
+                        onClick = {
+                            viewModel.commitPendingEdits()
+                            onNavigateBack()
+                        },
                         modifier = Modifier
                             .size(MinTouchTarget)
                             .testTag("targets_back_button")
@@ -138,7 +164,10 @@ fun TargetsScreen(
                 },
                 actions = {
                     TextButton(
-                        onClick = { viewModel.showResetDialog(true) },
+                        onClick = {
+                            focusManager.clearFocus()
+                            viewModel.showResetDialog(true)
+                        },
                         modifier = Modifier.testTag("reset_targets_button")
                     ) {
                         Text(
@@ -281,7 +310,8 @@ fun TargetsScreen(
                                     onCustomProteinToggled = viewModel::setCustomProteinEnabled,
                                     onProteinChanged = viewModel::onProteinValueChanged,
                                     onFatChanged = viewModel::onFatValueChanged,
-                                    onCarbsChanged = viewModel::onCarbsValueChanged
+                                    onCarbsChanged = viewModel::onCarbsValueChanged,
+                                    onCommit = viewModel::commitPendingEdits
                                 )
 
                                 Spacer(modifier = Modifier.height(Spacing12))
@@ -506,7 +536,8 @@ fun TargetsScreen(
                         onCustomToggled = { enabled -> viewModel.onCustomToggled(rowState.item.key, enabled) },
                         onVisibleToggled = { viewModel.onVisibleToggled(rowState.item.key) },
                         onHelpClicked = { viewModel.openHelpSheet(rowState) },
-                        onNavigateToProfile = onNavigateToProfile
+                        onNavigateToProfile = onNavigateToProfile,
+                        onCommit = viewModel::commitPendingEdits
                     )
                 }
 
@@ -582,8 +613,10 @@ fun MacroRowsSection(
     onCustomProteinToggled: (Boolean) -> Unit,
     onProteinChanged: (String) -> Unit,
     onFatChanged: (String) -> Unit,
-    onCarbsChanged: (String) -> Unit
+    onCarbsChanged: (String) -> Unit,
+    onCommit: () -> Unit = {}
 ) {
+    val focusManager = LocalFocusManager.current
     Column(
         verticalArrangement = Arrangement.spacedBy(Spacing12),
         modifier = Modifier.fillMaxWidth()
@@ -632,10 +665,22 @@ fun MacroRowsSection(
             }
 
             if (macroSettings.proteinCustom) {
-                var textVal by remember(macroSettings.proteinValue, mode) {
+                var isFocused by remember { mutableStateOf(false) }
+                var wasFocused by remember { mutableStateOf(false) }
+                var textVal by remember(mode, macroSettings.proteinCustom) {
                     mutableStateOf(
                         macroSettings.proteinValue?.let { String.format(Locale.US, "%.1f", it) } ?: ""
                     )
+                }
+                LaunchedEffect(macroSettings.proteinValue, mode, macroSettings.proteinCustom, isFocused) {
+                    if (!isFocused) {
+                        val formatted = macroSettings.proteinValue?.let {
+                            String.format(Locale.US, "%.1f", it)
+                        } ?: ""
+                        if (textVal != formatted) {
+                            textVal = formatted
+                        }
+                    }
                 }
                 OutlinedTextField(
                     value = textVal,
@@ -644,9 +689,27 @@ fun MacroRowsSection(
                         onProteinChanged(it)
                     },
                     label = { Text(if (mode == MacroMode.PERCENT) stringResource(R.string.unit_percent) else stringResource(R.string.unit_grams)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            onCommit()
+                            focusManager.clearFocus()
+                        }
+                    ),
                     singleLine = true,
-                    modifier = Modifier.width(100.dp).testTag("custom_protein_input")
+                    modifier = Modifier
+                        .width(100.dp)
+                        .onFocusChanged { focusState ->
+                            if (wasFocused && !focusState.isFocused) {
+                                onCommit()
+                            }
+                            wasFocused = focusState.isFocused
+                            isFocused = focusState.isFocused
+                        }
+                        .testTag("custom_protein_input")
                 )
             }
         }
@@ -683,8 +746,18 @@ fun MacroRowsSection(
             }
 
             if (mode == MacroMode.GRAMS) {
-                var textVal by remember(macroSettings.gramsModeValues.carbsG) {
+                var isFocused by remember { mutableStateOf(false) }
+                var wasFocused by remember { mutableStateOf(false) }
+                var textVal by remember(mode) {
                     mutableStateOf(String.format(Locale.US, "%.1f", macroSettings.gramsModeValues.carbsG))
+                }
+                LaunchedEffect(macroSettings.gramsModeValues.carbsG, mode, isFocused) {
+                    if (!isFocused) {
+                        val formatted = String.format(Locale.US, "%.1f", macroSettings.gramsModeValues.carbsG)
+                        if (textVal != formatted) {
+                            textVal = formatted
+                        }
+                    }
                 }
                 OutlinedTextField(
                     value = textVal,
@@ -693,9 +766,27 @@ fun MacroRowsSection(
                         onCarbsChanged(it)
                     },
                     label = { Text(stringResource(R.string.unit_grams)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            onCommit()
+                            focusManager.clearFocus()
+                        }
+                    ),
                     singleLine = true,
-                    modifier = Modifier.width(100.dp).testTag("carbs_grams_input")
+                    modifier = Modifier
+                        .width(100.dp)
+                        .onFocusChanged { focusState ->
+                            if (wasFocused && !focusState.isFocused) {
+                                onCommit()
+                            }
+                            wasFocused = focusState.isFocused
+                            isFocused = focusState.isFocused
+                        }
+                        .testTag("carbs_grams_input")
                 )
             }
         }
@@ -724,7 +815,9 @@ fun MacroRowsSection(
                 )
             }
 
-            var fatTextVal by remember(macroSettings.fatPercent, macroSettings.gramsModeValues.fatG, mode) {
+            var isFocused by remember { mutableStateOf(false) }
+            var wasFocused by remember { mutableStateOf(false) }
+            var fatTextVal by remember(mode) {
                 mutableStateOf(
                     if (mode == MacroMode.PERCENT) {
                         String.format(Locale.US, "%.0f", macroSettings.fatPercent)
@@ -733,6 +826,18 @@ fun MacroRowsSection(
                     }
                 )
             }
+            LaunchedEffect(macroSettings.fatPercent, macroSettings.gramsModeValues.fatG, mode, isFocused) {
+                if (!isFocused) {
+                    val formatted = if (mode == MacroMode.PERCENT) {
+                        String.format(Locale.US, "%.0f", macroSettings.fatPercent)
+                    } else {
+                        String.format(Locale.US, "%.1f", macroSettings.gramsModeValues.fatG)
+                    }
+                    if (fatTextVal != formatted) {
+                        fatTextVal = formatted
+                    }
+                }
+            }
             OutlinedTextField(
                 value = fatTextVal,
                 onValueChange = {
@@ -740,9 +845,27 @@ fun MacroRowsSection(
                     onFatChanged(it)
                 },
                 label = { Text(if (mode == MacroMode.PERCENT) stringResource(R.string.unit_percent) else stringResource(R.string.unit_grams)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        onCommit()
+                        focusManager.clearFocus()
+                    }
+                ),
                 singleLine = true,
-                modifier = Modifier.width(100.dp).testTag("fat_input_field")
+                modifier = Modifier
+                    .width(100.dp)
+                    .onFocusChanged { focusState ->
+                        if (wasFocused && !focusState.isFocused) {
+                            onCommit()
+                        }
+                        wasFocused = focusState.isFocused
+                        isFocused = focusState.isFocused
+                    }
+                    .testTag("fat_input_field")
             )
         }
     }
@@ -757,7 +880,8 @@ fun NutrientRowCard(
     onVisibleToggled: () -> Unit,
     onHelpClicked: () -> Unit,
     onNavigateToProfile: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCommit: () -> Unit = {}
 ) {
     val isDimmed = !row.item.hasData
     val alphaModifier = if (isDimmed) Modifier.alpha(0.6f) else Modifier
@@ -876,14 +1000,37 @@ fun NutrientRowCard(
             }
 
             // Regular nutrient: Target and Max fields
+            val focusManager = LocalFocusManager.current
+            var targetFocused by remember { mutableStateOf(false) }
+            var targetWasFocused by remember { mutableStateOf(false) }
+            var maxFocused by remember { mutableStateOf(false) }
+            var maxWasFocused by remember { mutableStateOf(false) }
+
+            DisposableEffect(row.item.key) {
+                onDispose {
+                    if (targetFocused || maxFocused) {
+                        onCommit()
+                    }
+                }
+            }
+
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing12),
                 modifier = Modifier.fillMaxWidth().padding(vertical = Spacing4)
             ) {
                 // Daily Target field
-                var targetText by remember(row.setting.target, row.effectiveTarget, row.setting.targetCustom) {
+                var targetText by remember(row.item.key) {
                     val v = if (row.setting.targetCustom) row.setting.target else row.effectiveTarget
                     mutableStateOf(v?.let { String.format(Locale.US, "%.1f", it) } ?: "")
+                }
+                LaunchedEffect(row.setting.target, row.effectiveTarget, row.setting.targetCustom, targetFocused) {
+                    if (!targetFocused) {
+                        val v = if (row.setting.targetCustom) row.setting.target else row.effectiveTarget
+                        val formatted = v?.let { String.format(Locale.US, "%.1f", it) } ?: ""
+                        if (targetText != formatted) {
+                            targetText = formatted
+                        }
+                    }
                 }
 
                 OutlinedTextField(
@@ -898,15 +1045,42 @@ fun NutrientRowCard(
                             Text(stringResource(R.string.nutrient_no_published_reference), style = MaterialTheme.typography.bodySmall)
                         }
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            onCommit()
+                            focusManager.clearFocus()
+                        }
+                    ),
                     singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("target_input_${row.item.key}")
+                    modifier = Modifier
+                        .weight(1f)
+                        .onFocusChanged { focusState ->
+                            if (targetWasFocused && !focusState.isFocused) {
+                                onCommit()
+                            }
+                            targetWasFocused = focusState.isFocused
+                            targetFocused = focusState.isFocused
+                        }
+                        .testTag("target_input_${row.item.key}")
                 )
 
                 // Max Threshold field
-                var maxText by remember(row.setting.max, row.effectiveMax, row.setting.maxCustom) {
+                var maxText by remember(row.item.key) {
                     val v = if (row.setting.maxCustom) row.setting.max else row.effectiveMax
                     mutableStateOf(v?.let { String.format(Locale.US, "%.1f", it) } ?: "")
+                }
+                LaunchedEffect(row.setting.max, row.effectiveMax, row.setting.maxCustom, maxFocused) {
+                    if (!maxFocused) {
+                        val v = if (row.setting.maxCustom) row.setting.max else row.effectiveMax
+                        val formatted = v?.let { String.format(Locale.US, "%.1f", it) } ?: ""
+                        if (maxText != formatted) {
+                            maxText = formatted
+                        }
+                    }
                 }
 
                 val maxLabel = when {
@@ -923,9 +1097,27 @@ fun NutrientRowCard(
                         onMaxChanged(it)
                     },
                     label = { Text(maxLabel) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            onCommit()
+                            focusManager.clearFocus()
+                        }
+                    ),
                     singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("max_input_${row.item.key}")
+                    modifier = Modifier
+                        .weight(1f)
+                        .onFocusChanged { focusState ->
+                            if (maxWasFocused && !focusState.isFocused) {
+                                onCommit()
+                            }
+                            maxWasFocused = focusState.isFocused
+                            maxFocused = focusState.isFocused
+                        }
+                        .testTag("max_input_${row.item.key}")
                 )
             }
 

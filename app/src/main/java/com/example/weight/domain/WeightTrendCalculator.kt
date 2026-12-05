@@ -28,7 +28,17 @@ data class WeightChartSummary(
     val weeklyRateKg: Double?
 )
 
-object WeightTrendCalculator {
+interface WeightTrendComputer {
+    fun calculate7DayMovingAverage(entries: List<WeightPoint>): List<SmoothedWeightPoint>
+    fun filterSmoothedPointsForRange(
+        allSmoothedPoints: List<SmoothedWeightPoint>,
+        range: WeightChartRange,
+        todayEpochDay: Long
+    ): List<SmoothedWeightPoint>
+    fun computeChartSummary(points: List<SmoothedWeightPoint>): WeightChartSummary?
+}
+
+object WeightTrendCalculator : WeightTrendComputer {
 
     /**
      * Calculates a 7-calendar-day smoothed moving average for each weight point.
@@ -41,7 +51,7 @@ object WeightTrendCalculator {
      * to the display range, ensuring that the first visible point of a 30-day or 90-day
      * window has an identical smoothed value as in the "All" range.
      */
-    fun calculate7DayMovingAverage(entries: List<WeightPoint>): List<SmoothedWeightPoint> {
+    override fun calculate7DayMovingAverage(entries: List<WeightPoint>): List<SmoothedWeightPoint> {
         if (entries.isEmpty()) return emptyList()
         val sorted = entries.sortedBy { it.epochDay }
         val result = ArrayList<SmoothedWeightPoint>(sorted.size)
@@ -71,7 +81,7 @@ object WeightTrendCalculator {
     /**
      * Clips already-smoothed points to [range] ending on [todayEpochDay].
      */
-    fun filterSmoothedPointsForRange(
+    override fun filterSmoothedPointsForRange(
         allSmoothedPoints: List<SmoothedWeightPoint>,
         range: WeightChartRange,
         todayEpochDay: Long
@@ -110,7 +120,7 @@ object WeightTrendCalculator {
      * Builds the chart summary statistics from visible [points].
      * Weekly rate uses the smoothed first and last points and appears only when span >= 14 days.
      */
-    fun computeChartSummary(points: List<SmoothedWeightPoint>): WeightChartSummary? {
+    override fun computeChartSummary(points: List<SmoothedWeightPoint>): WeightChartSummary? {
         if (points.size < 2) return null
         val first = points.first()
         val last = points.last()
