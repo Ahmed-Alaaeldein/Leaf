@@ -74,6 +74,7 @@ class SettingsViewModel(
     val activityTotalCaloriesEnabled: StateFlow<Boolean> = appSettings.activityTotalCaloriesEnabled
     val distanceUnit: StateFlow<DistanceUnit> = appSettings.distanceUnit
     val remindersConfig: StateFlow<RemindersConfig> = appSettings.remindersConfig
+    val developerOptionsUnlocked: StateFlow<Boolean> = appSettings.developerOptionsUnlocked
 
     private val _reminderPermissionBannerState = MutableStateFlow(ReminderPermissionBannerState.NONE)
     val reminderPermissionBannerState: StateFlow<ReminderPermissionBannerState> =
@@ -145,6 +146,10 @@ class SettingsViewModel(
 
     fun setOnlineBarcodeLookupEnabled(enabled: Boolean) {
         appSettings.setOnlineBarcodeLookupEnabled(enabled)
+    }
+
+    fun setDeveloperOptionsUnlocked(unlocked: Boolean) {
+        appSettings.setDeveloperOptionsUnlocked(unlocked)
     }
 
     fun setRestTimerAutoStart(enabled: Boolean) {

@@ -58,7 +58,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -1116,6 +1118,10 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(Spacing16))
 
             // SECTION 6: About
+            val developerOptionsUnlocked by viewModel.developerOptionsUnlocked.collectAsStateWithLifecycle()
+            var tapCount by remember { mutableStateOf(0) }
+            var lastTapTime by remember { mutableStateOf(0L) }
+
             Card(
                 shape = CardShape,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -1135,7 +1141,37 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(R.string.about_app_version, BuildConfig.VERSION_NAME),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = MinTouchTarget)
+                            .clickable {
+                                val now = System.currentTimeMillis()
+                                if (now - lastTapTime > 3000L) {
+                                    tapCount = 1
+                                } else {
+                                    tapCount++
+                                }
+                                lastTapTime = now
+                                val tapsLeft = 10 - tapCount
+                                if (tapCount >= 10) {
+                                    tapCount = 0
+                                    viewModel.setDeveloperOptionsUnlocked(true)
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        context.getString(R.string.developer_options_unlocked_toast),
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                } else if (tapsLeft <= 5) {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        context.getString(R.string.developer_options_taps_left, tapsLeft),
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                            .padding(vertical = Spacing4)
+                            .testTag("about_version_row")
                     )
                     Spacer(modifier = Modifier.height(Spacing4))
                     Text(
@@ -1154,19 +1190,42 @@ fun SettingsScreen(
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsNavigationRow(
-                        title = stringResource(R.string.settings_row_muscle_3d_lab),
+                        title = stringResource(R.string.settings_row_personal_use_notice),
                         value = "",
-                        onClick = onNavigateToMuscle3dLab,
-                        testTag = "settings_row_muscle_3d_lab"
+                        onClick = onNavigateToLicenses,
+                        testTag = "settings_row_personal_use_notice"
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingsNavigationRow(
-                        title = stringResource(R.string.settings_row_diagnostics),
-                        subtitle = stringResource(R.string.settings_row_diagnostics_subtitle),
-                        value = "",
-                        onClick = onNavigateToDiagnostics,
-                        testTag = "settings_row_diagnostics"
-                    )
+                    if (developerOptionsUnlocked) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(modifier = Modifier.height(Spacing8))
+                        Text(
+                            text = stringResource(R.string.settings_section_developer_options),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                        Spacer(modifier = Modifier.height(Spacing4))
+                        SettingsNavigationRow(
+                            title = stringResource(R.string.settings_row_muscle_3d_lab),
+                            value = "",
+                            onClick = onNavigateToMuscle3dLab,
+                            testTag = "settings_row_muscle_3d_lab"
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        SettingsNavigationRow(
+                            title = stringResource(R.string.settings_row_diagnostics),
+                            subtitle = stringResource(R.string.settings_row_diagnostics_subtitle),
+                            value = "",
+                            onClick = onNavigateToDiagnostics,
+                            testTag = "settings_row_diagnostics"
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        SettingsNavigationRow(
+                            title = stringResource(R.string.action_hide_developer_options),
+                            value = "",
+                            onClick = { viewModel.setDeveloperOptionsUnlocked(false) },
+                            testTag = "settings_row_hide_developer_options"
+                        )
+                    }
                 }
             }
 

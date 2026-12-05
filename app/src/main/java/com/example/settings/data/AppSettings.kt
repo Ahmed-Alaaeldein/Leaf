@@ -182,6 +182,10 @@ interface AppSettings {
         get() = MutableStateFlow(RemindersConfig())
     fun setRemindersConfig(config: RemindersConfig) {}
 
+    val developerOptionsUnlocked: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setDeveloperOptionsUnlocked(unlocked: Boolean) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -478,6 +482,17 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putString(KEY_REMINDERS_CONFIG, RemindersCodec.encode(config)).apply()
     }
 
+    private val _developerOptionsUnlocked = MutableStateFlow(
+        prefs.getBoolean(KEY_DEVELOPER_OPTIONS_UNLOCKED, false)
+    )
+    override val developerOptionsUnlocked: StateFlow<Boolean> = _developerOptionsUnlocked.asStateFlow()
+
+    override fun setDeveloperOptionsUnlocked(unlocked: Boolean) {
+        if (_developerOptionsUnlocked.value == unlocked) return
+        _developerOptionsUnlocked.value = unlocked
+        prefs.edit().putBoolean(KEY_DEVELOPER_OPTIONS_UNLOCKED, unlocked).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -622,6 +637,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_ACTIVITY_TOTAL_CALORIES_ENABLED = "activity_total_calories_enabled"
         private const val KEY_DISTANCE_UNIT = "distance_unit"
         private const val KEY_REMINDERS_CONFIG = "reminders_config"
+        private const val KEY_DEVELOPER_OPTIONS_UNLOCKED = "developer_options_unlocked"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

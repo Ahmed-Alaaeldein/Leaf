@@ -352,6 +352,9 @@ class BackupZipCodecAndValidationTest {
         assertTrue(
             BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "profile_activity_scale") is BackupPrefClassification.Excluded
         )
+        assertTrue(
+            BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "developer_options_unlocked") is BackupPrefClassification.Excluded
+        )
     }
 
     private fun buildValidArchive(

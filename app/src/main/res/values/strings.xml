@@ -1639,4 +1639,31 @@
     <string name="widget_today_placeholder_macro_f">F – g</string>
     <string name="widget_today_setup_message">Set up your profile</string>
     <string name="widget_today_setup_button">Set up</string>
+
+    <!-- Phase 34B: Personal-Use Notice, Licenses & Developer Options -->
+    <string name="title_personal_use_notice">Personal-use notice</string>
+    <string name="personal_use_notice_text">This app is provided for personal use only. © 2026 Ahmed Alaaeldein. You may not copy, clone, redistribute, sell or publish this app or its original code and content without first contacting the author and obtaining a written licence, except for strictly personal use. Third-party materials listed on this screen remain under their own licences and are not covered by this notice.</string>
+    <string name="personal_use_contact_info"></string>
+    <string name="settings_row_personal_use_notice">Personal use notice</string>
+
+    <string name="license_usda_name">USDA FoodData Central</string>
+    <string name="license_usda_author">CC0 · Foundation Foods (2026-04-30) + SR Legacy (2018-04)</string>
+    <string name="license_usda_text">Nutrition data sourced from USDA FoodData Central. Public domain (CC0).</string>
+
+    <string name="license_free_exercise_name">free-exercise-db</string>
+    <string name="license_free_exercise_author">Unlicense · Restructured from wrkout/exercises.json by Ollie Jennings</string>
+    <string name="license_free_exercise_text">Exercise instructions and metadata. Public domain dedication (Unlicense).</string>
+
+    <string name="license_gym_visual_name">Exercise Media (GIF/MP4 set)</string>
+    <string name="license_gym_visual_author">Media rights belong to original creators; license not verified. Private personal use only.</string>
+    <string name="license_gym_visual_attribution">&#169; Gym visual — https://gymvisual.com/</string>
+
+    <string name="license_libraries_name">Open-Source Libraries &amp; Frameworks</string>
+    <string name="license_libraries_author">Jetpack Compose, AndroidX, Kotlin Coroutines, Filament, gltfio, ML Kit</string>
+    <string name="license_libraries_text">This software uses open-source libraries and components under Apache License 2.0 and Google ML Kit Terms of Service.</string>
+
+    <string name="developer_options_unlocked_toast">Developer options unlocked</string>
+    <string name="developer_options_taps_left">%1$d taps left</string>
+    <string name="action_hide_developer_options">Hide developer options</string>
+    <string name="settings_section_developer_options">Developer options</string>
 </resources>
