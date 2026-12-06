@@ -1,6 +1,12 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 36 — Diary/Foods UI fixes
+Fixed
+- `MyFoodsScreen.kt`: moved food `item.name` to its own full-width line (`maxLines = 2`, `TextOverflow.Ellipsis`) and placed `CUSTOM` / `Supplement` badges inside a compact `FlowRow` below with `maxLines = 1, softWrap = false` on all badge `Text` nodes (`CUSTOM`, `Supplement`, `Estimate`)
+- `DiaryViewModel.kt` & `DiaryScreen.kt`: added `totalProteinG`, `totalCarbsG`, `totalFatG` (default `0.0`) on `MealSectionUi` derived from the existing `ServingCalculator.nutrientAmount(...)` pass and rendered `"P %1$s · C %2$s · F %3$s g"` (`meal_macros_<meal>`) under non-empty meal titles
+- `DiaryScreen.kt`: added compact `diary_tracker_chip` (`Surface` with `ic_timer` + tracker active kcal or short status label) in `diary_title_header` using `uiState.energy` when status is not `OFF`
+
 ## Phase 34B — Personal-use notice and developer options
 Added
 - Personal-use notice card (`license_card_personal_use`) at the top of `LicensesScreen.kt` with exact copyright notice (`personal_use_notice_text`), optional empty `personal_use_contact_info` string (no placeholder shown when empty), and `"Personal use notice"` row (`settings_row_personal_use_notice`) in Settings About

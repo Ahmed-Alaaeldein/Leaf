@@ -46,6 +46,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -71,6 +72,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -442,7 +444,7 @@ fun DiaryScreen(
                     .fillMaxWidth()
                     .widthIn(max = ScreenMaxWidth)
             ) {
-                // Row 1: Title, Diary Overflow & Settings Gear Button
+                // Row 1: Title, Tracker Chip (when ON), Diary Overflow & Settings Gear Button
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -454,10 +456,56 @@ fun DiaryScreen(
                         text = stringResource(R.string.title_diary),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("diary_screen_title")
                     )
+
+                    val headerEnergy = uiState.energy
+                    if (headerEnergy != null && headerEnergy.status != DiaryEnergyStatus.OFF) {
+                        val chipText = when (headerEnergy.status) {
+                            DiaryEnergyStatus.OFF -> ""
+                            DiaryEnergyStatus.ACTIVE -> stringResource(
+                                R.string.format_kcal,
+                                String.format(Locale.US, "%.0f", headerEnergy.trackerActiveKcal)
+                            )
+                            DiaryEnergyStatus.NO_PERMISSION -> stringResource(R.string.tracker_chip_no_permission)
+                            DiaryEnergyStatus.NO_DATA -> stringResource(R.string.tracker_chip_no_data)
+                            DiaryEnergyStatus.UNAVAILABLE -> stringResource(R.string.tracker_chip_unavailable)
+                            DiaryEnergyStatus.ERROR -> stringResource(R.string.tracker_chip_error)
+                        }
+                        Spacer(modifier = Modifier.width(Spacing8))
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier
+                                .widthIn(max = 152.dp)
+                                .testTag("diary_tracker_chip")
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing4),
+                                modifier = Modifier.padding(horizontal = Spacing8, vertical = Spacing4)
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_timer),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = chipText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val totalDayEntries = uiState.meals.sumOf { it.entries.size }
@@ -826,17 +874,35 @@ fun DiaryScreen(
                         .testTag("meal_section_${mealSection.mealType.name.lowercase()}")
                 ) {
                     Column(modifier = Modifier.padding(Spacing16)) {
+                        val mealHasEntries = mealSection.entries.isNotEmpty()
+                        val mealTagSuffix = mealSection.mealType.name.lowercase()
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = mealTitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f)
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = mealTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                if (mealHasEntries) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.format_meal_macros,
+                                            String.format(Locale.US, "%.0f", mealSection.totalProteinG),
+                                            String.format(Locale.US, "%.0f", mealSection.totalCarbsG),
+                                            String.format(Locale.US, "%.0f", mealSection.totalFatG)
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.testTag("meal_macros_$mealTagSuffix")
+                                    )
+                                }
+                            }
                             Spacer(modifier = Modifier.width(Spacing8))
                             Text(
                                 text = stringResource(R.string.format_meal_calories, String.format(Locale.US, "%.0f", mealSection.totalCaloriesKcal)),
@@ -844,8 +910,6 @@ fun DiaryScreen(
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1
                             )
-                            val mealHasEntries = mealSection.entries.isNotEmpty()
-                            val mealTagSuffix = mealSection.mealType.name.lowercase()
                             Box {
                                 IconButton(
                                     onClick = { expandedMealMenu = mealSection.mealType },

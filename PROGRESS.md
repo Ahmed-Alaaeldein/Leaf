@@ -1,6 +1,6 @@
-Phase 32B — Per-keystroke fixes (Weight Log & Targets)
-- [x] WeightLogViewModel heavy derived combine split + WeightTrendComputer interface
-- [x] TargetsViewModel in-memory draft state + atomic commitPendingEdits + onCleared
-- [x] TargetsScreen focus-safe text fields + Done/focus-lost/ON_STOP/onDispose hooks
-- [x] Added WeightUiStateCacheTest (3) & TargetsDraftCommitTest (5); C1: Problem 3 dropped
-- [x] Updated CHANGELOG.md; compile_applet + 43 pure-JVM tests passed (Robolectric/Compose not run)
+Phase 36 — Diary/Foods UI fixes + Tab-lag Diagnosis (Step 0)
+- [x] A3: MyFoodsScreen full-width item.name, FlowRow badges, maxLines=1/softWrap=false + MyFoodsBadgeWrapTest (compile-only)
+- [x] A2: MealSectionUi P/C/F totals from single ServingCalculator pass + meal_macros_<meal> + MealMacrosSumTest (JVM)
+- [x] A1: DiaryEnergyStatus.NO_DATA diagnosis + diary_tracker_chip in diary_title_header
+- [x] Updated CHANGELOG.md; Part A verified via compile_applet + MealMacrosSumTest (Robolectric/Compose not run)
+- [ ] Part B Step 0: awaiting re-paste of 10-switch diagnostics log & H1-H4 hypotheses lost in compaction

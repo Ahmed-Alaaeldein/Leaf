@@ -1666,4 +1666,11 @@
     <string name="developer_options_taps_left">%1$d taps left</string>
     <string name="action_hide_developer_options">Hide developer options</string>
     <string name="settings_section_developer_options">Developer options</string>
+
+    <!-- Phase 36: Diary & Foods UI Fixes -->
+    <string name="format_meal_macros">P %1$s \u00B7 C %2$s \u00B7 F %3$s g</string>
+    <string name="tracker_chip_no_permission">No permission</string>
+    <string name="tracker_chip_no_data">No data</string>
+    <string name="tracker_chip_unavailable">Unavailable</string>
+    <string name="tracker_chip_error">Error</string>
 </resources>

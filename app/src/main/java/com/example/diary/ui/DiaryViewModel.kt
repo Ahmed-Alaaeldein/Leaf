@@ -58,13 +58,19 @@ data class DiaryEntryUiItem(
     val grams: Double,
     val caloriesKcal: Double,
     val isAvailable: Boolean = true,
-    val displayCalories: String = ""
+    val displayCalories: String = "",
+    val proteinG: Double = 0.0,
+    val carbsG: Double = 0.0,
+    val fatG: Double = 0.0
 )
 
 data class MealSectionUi(
     val mealType: MealType,
     val totalCaloriesKcal: Double,
-    val entries: List<DiaryEntryUiItem>
+    val entries: List<DiaryEntryUiItem>,
+    val totalProteinG: Double = 0.0,
+    val totalCarbsG: Double = 0.0,
+    val totalFatG: Double = 0.0
 )
 
 data class DiaryUiState(
@@ -225,6 +231,9 @@ class DiaryViewModel(
             val macros = if (isAvailable) macroMap[entry.foodId] else null
 
             val entryKcal: Double
+            val entryProtein: Double
+            val entryCarbs: Double
+            val entryFat: Double
             val displayCalories: String
 
             if (isAvailable && macros != null) {
@@ -234,9 +243,9 @@ class DiaryViewModel(
                 val fatPer100g = macros.fatG
 
                 entryKcal = ServingCalculator.nutrientAmount(energyPer100g, entry.grams)
-                val entryProtein = ServingCalculator.nutrientAmount(proteinPer100g, entry.grams)
-                val entryCarbs = ServingCalculator.nutrientAmount(carbsPer100g, entry.grams)
-                val entryFat = ServingCalculator.nutrientAmount(fatPer100g, entry.grams)
+                entryProtein = ServingCalculator.nutrientAmount(proteinPer100g, entry.grams)
+                entryCarbs = ServingCalculator.nutrientAmount(carbsPer100g, entry.grams)
+                entryFat = ServingCalculator.nutrientAmount(fatPer100g, entry.grams)
 
                 dayKcal += entryKcal
                 dayProtein += entryProtein
@@ -247,6 +256,9 @@ class DiaryViewModel(
             } else {
                 // Orphan food: Count as 0 in day totals, display "–"
                 entryKcal = 0.0
+                entryProtein = 0.0
+                entryCarbs = 0.0
+                entryFat = 0.0
                 displayCalories = "–"
             }
 
@@ -259,7 +271,10 @@ class DiaryViewModel(
                 grams = entry.grams,
                 caloriesKcal = entryKcal,
                 isAvailable = isAvailable,
-                displayCalories = displayCalories
+                displayCalories = displayCalories,
+                proteinG = entryProtein,
+                carbsG = entryCarbs,
+                fatG = entryFat
             )
         }
 
@@ -271,10 +286,16 @@ class DiaryViewModel(
         val mealSections = MealType.entries.map { mealType ->
             val items = entriesByMeal[mealType] ?: emptyList()
             val mealCalories = items.sumOf { it.caloriesKcal }
+            val mealProtein = items.sumOf { it.proteinG }
+            val mealCarbs = items.sumOf { it.carbsG }
+            val mealFat = items.sumOf { it.fatG }
             MealSectionUi(
                 mealType = mealType,
                 totalCaloriesKcal = mealCalories,
-                entries = items
+                entries = items,
+                totalProteinG = mealProtein,
+                totalCarbsG = mealCarbs,
+                totalFatG = mealFat
             )
         }
 
