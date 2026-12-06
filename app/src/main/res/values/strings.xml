@@ -406,6 +406,14 @@
     <string name="day_report_supplement_no_supplements_note">Upper limit applies to supplements only: no supplements logged today</string>
     <string name="day_report_breakdown_portion_multiplier">%1$s &#215; %2$s (%3$s g)</string>
     <string name="day_report_breakdown_portion_standard">%1$s %2$s (%3$s g)</string>
+    <string name="format_serving_multiplier_no_grams">%1$s &#215; %2$s</string>
+    <string name="format_serving_standard_no_grams">%1$s %2$s</string>
+    <plurals name="format_serving_count">
+        <item quantity="one">%1$s serving</item>
+        <item quantity="other">%1$s servings</item>
+    </plurals>
+    <string name="helper_choline_supplement">Enter elemental choline. Choline bitartrate is about 41% choline by weight (for example 500 mg bitartrate &#8776; 205 mg choline).</string>
+    <string name="helper_folate_supplement">Folate is entered in &#181;g DFE. If the label shows &#181;g DFE, enter that number. If it shows folic acid only: with food, 1 &#181;g folic acid &#8776; 1.7 &#181;g DFE; on an empty stomach, 2 &#181;g DFE.</string>
 
     <!-- Phase 9A Exercise Library Strings -->
     <string name="search_exercises_placeholder">Search exercises</string>

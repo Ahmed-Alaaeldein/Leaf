@@ -27,7 +27,7 @@ object FoodDatabaseCallback {
         // Vitamins
         NutrientEntity("vitamin_c_mg", "Vitamin C", "mg", "Vitamins", 14, hasData = true),
         NutrientEntity("vitamin_d_ug", "Vitamin D", "µg", "Vitamins", 15, hasData = true),
-        NutrientEntity("vitamin_b12_ug", "Vitamin B12", "µg", "Vitamins", 16, hasData = true)
+        NutrientEntity("vitamin_b12_ug", "Vitamin B12 (Cobalamin)", "µg", "Vitamins", 16, hasData = true)
     )
 
     private data class RawFood(

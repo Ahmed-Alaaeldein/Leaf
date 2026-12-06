@@ -3,6 +3,7 @@ package com.example.foods.data
 import android.content.Context
 import android.util.Log
 import androidx.room.withTransaction
+import com.example.recipes.bundled.domain.SimpleJsonReader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +36,95 @@ data class ParsedFoodLine(
     val portions: List<FoodPortionEntity>,
     val nutrients: List<FoodNutrientEntity>
 )
+
+internal data class ParsedNutrientCatalog(
+    val entities: List<NutrientEntity>,
+    val keys: List<String>,
+    val valueCount: Int,
+    val validOrder: Boolean
+)
+
+/**
+ * Pure-Kotlin parser and order validator for `assets/foodsdata/nutrients.json`.
+ * Validation rule: `hasData=true` entries must be the first [valueCount] entries.
+ */
+internal fun parseAndValidateNutrients(nutrientsString: String): ParsedNutrientCatalog? {
+    val root = SimpleJsonReader.parseObject(nutrientsString) ?: return null
+    val orderRaw = root["order"] as? List<*> ?: return null
+    if (orderRaw.isEmpty()) return null
+
+    val nutrientEntities = ArrayList<NutrientEntity>(orderRaw.size)
+    val nutrientKeys = ArrayList<String>(orderRaw.size)
+
+    for (i in orderRaw.indices) {
+        val obj = orderRaw[i] as? Map<*, *> ?: return null
+        val key = obj["key"] as? String ?: return null
+        val name = obj["name"] as? String ?: return null
+        val unit = obj["unit"] as? String ?: return null
+        val group = obj["group"] as? String ?: return null
+        val hasData = obj["hasData"] as? Boolean ?: false
+        val note = obj["note"] as? String
+        nutrientKeys.add(key)
+        nutrientEntities.add(
+            NutrientEntity(
+                key = key,
+                name = name,
+                unit = unit,
+                group = group,
+                displayOrder = i + 1,
+                hasData = hasData,
+                note = note
+            )
+        )
+    }
+
+    val valueCount = nutrientEntities.count { it.hasData }
+    var validOrder = true
+    for (i in 0 until valueCount) {
+        if (!nutrientEntities[i].hasData) {
+            validOrder = false
+            break
+        }
+    }
+    if (validOrder) {
+        for (i in valueCount until nutrientEntities.size) {
+            if (nutrientEntities[i].hasData) {
+                validOrder = false
+                break
+            }
+        }
+    }
+
+    return ParsedNutrientCatalog(
+        entities = nutrientEntities,
+        keys = nutrientKeys,
+        valueCount = valueCount,
+        validOrder = validOrder
+    )
+}
+
+/**
+ * Single-source-of-truth catalog sync from `nutrients.json` into `nutrients`.
+ * Safe on repeat launches: [FoodNutrientEntity] has no foreign keys on `nutrients`,
+ * so `OnConflictStrategy.REPLACE` updates labels/groups without cascading deletes.
+ */
+internal suspend fun syncNutrientsCatalog(
+    foodDao: FoodDao,
+    nutrientsString: String,
+    onError: (String, Throwable?) -> Unit = { msg, tr -> Log.e("FoodsRepository", msg, tr) }
+): Boolean {
+    val parsed = parseAndValidateNutrients(nutrientsString)
+    if (parsed == null) {
+        onError("Invalid nutrients.json during catalog sync; skipping nutrient name sync.", null)
+        return false
+    }
+    if (!parsed.validOrder) {
+        onError("Invalid nutrient order: hasData=true nutrients must be the first ${parsed.valueCount} entries.", null)
+        return false
+    }
+    foodDao.insertNutrients(parsed.entities)
+    return true
+}
 
 /**
  * Pure function parsing one line of foods.jsonl.
@@ -252,6 +342,13 @@ class DefaultFoodsRepository(
                 val currentCount = foodDao.getFoodCount()
 
                 if (currentVersionStr == targetVersion.toString() && currentCount > 0) {
+                    try {
+                        val nutrientsString = assetManager.open(nutrientsPath).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        syncNutrientsCatalog(foodDao = foodDao, nutrientsString = nutrientsString)
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        Log.e("FoodsRepository", "Failed to read/sync nutrients.json when skipping import: ${e.message}", e)
+                    }
                     Log.i("FoodsRepository", "Food database already at version $targetVersion with $currentCount items. Skipping import.")
                     _importState.value = ImportState.Success
                     return@withContext
@@ -260,60 +357,27 @@ class DefaultFoodsRepository(
                 Log.i("FoodsRepository", "Starting USDA food import to version $targetVersion (current version: $currentVersionStr, current count: $currentCount)")
                 _importState.value = ImportState.Importing(0f)
 
-                // Read nutrients.json
+                // Read and validate nutrients.json
                 val nutrientsString = assetManager.open(nutrientsPath).bufferedReader(Charsets.UTF_8).use { it.readText() }
-                val nutrientsJson = JSONObject(nutrientsString)
-                val orderArray = nutrientsJson.getJSONArray("order")
-                val nutrientEntities = ArrayList<NutrientEntity>(orderArray.length())
-                val nutrientKeys = ArrayList<String>(orderArray.length())
-
-                for (i in 0 until orderArray.length()) {
-                    val obj = orderArray.getJSONObject(i)
-                    val key = obj.getString("key")
-                    val name = obj.getString("name")
-                    val unit = obj.getString("unit")
-                    val group = obj.getString("group")
-                    val hasData = obj.optBoolean("hasData", false)
-                    val note = if (obj.has("note") && !obj.isNull("note")) obj.getString("note") else null
-                    nutrientKeys.add(key)
-                    nutrientEntities.add(
-                        NutrientEntity(
-                            key = key,
-                            name = name,
-                            unit = unit,
-                            group = group,
-                            displayOrder = i + 1,
-                            hasData = hasData,
-                            note = note
-                        )
-                    )
+                val parsedCatalog = parseAndValidateNutrients(nutrientsString)
+                if (parsedCatalog == null) {
+                    val errorMsg = "Failed to parse nutrients.json during food database import."
+                    Log.e("FoodsRepository", errorMsg)
+                    _importState.value = ImportState.Error(errorMsg)
+                    seedFallbackIfEmpty()
+                    return@withContext
                 }
 
-                // Validation rule: nutrients with hasData=true must be the first valueCount entries of nutrients.json
-                val valueCount = nutrientEntities.count { it.hasData }
-                var validOrder = true
-                for (i in 0 until valueCount) {
-                    if (!nutrientEntities[i].hasData) {
-                        validOrder = false
-                        break
-                    }
-                }
-                if (validOrder) {
-                    for (i in valueCount until nutrientEntities.size) {
-                        if (nutrientEntities[i].hasData) {
-                            validOrder = false
-                            break
-                        }
-                    }
-                }
-
-                if (!validOrder) {
+                val valueCount = parsedCatalog.valueCount
+                if (!parsedCatalog.validOrder) {
                     val errorMsg = "Invalid nutrient order: hasData=true nutrients must be the first $valueCount entries."
                     Log.e("FoodsRepository", errorMsg)
                     _importState.value = ImportState.Error(errorMsg)
                     seedFallbackIfEmpty()
                     return@withContext
                 }
+                val nutrientEntities = parsedCatalog.entities
+                val nutrientKeys = parsedCatalog.keys
 
                 // Open foods.jsonl for streaming line-by-line
                 val foodsInputStream = assetManager.open(foodsPath)

@@ -238,7 +238,8 @@ class DayReportViewModel(
             entries = entries,
             existingFoods = existingFoods,
             amountsByFood = amountsByFood,
-            nutrients = reportableNutrients
+            nutrients = reportableNutrients,
+            supplementFoodIds = supplementFoodIds
         )
 
         val aggregatedByKey = aggregateResult.categories.flatMap { it.nutrients }.associateBy { it.nutrientKey }

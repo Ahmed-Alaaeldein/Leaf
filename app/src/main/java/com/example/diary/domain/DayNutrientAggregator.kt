@@ -48,7 +48,8 @@ data class FoodNutrientContribution(
     val foodId: String = "",
     val servingAmount: Double = 0.0,
     val servingLabel: String = "",
-    val grams: Double = 0.0
+    val grams: Double = 0.0,
+    val isSupplement: Boolean = false
 )
 
 fun formatBreakdownGrams(grams: Double): String {
@@ -64,20 +65,47 @@ fun formatBreakdownGrams(grams: Double): String {
     }
 }
 
+fun formatServingQuantity(quantity: Double): String {
+    return if (quantity % 1.0 == 0.0) {
+        quantity.toInt().toString()
+    } else {
+        String.format(Locale.US, "%.4f", quantity).trimEnd('0').trimEnd('.')
+    }
+}
+
+fun pluralQuantityForServing(quantity: Double): Int {
+    return if (quantity == 1.0) 1 else 2
+}
+
+fun isOneServingLabel(label: String): Boolean {
+    return label.trim().equals("1 serving", ignoreCase = true)
+}
+
 fun formatBreakdownPortion(
     quantity: Double,
     label: String,
     grams: Double,
     multiplierFormat: String,
-    standardFormat: String
+    standardFormat: String,
+    isSupplement: Boolean = false,
+    multiplierNoGramsFormat: String = "",
+    standardNoGramsFormat: String = "",
+    supplementOneServingFormatted: String? = null
 ): String {
-    val quantityStr = if (quantity % 1.0 == 0.0) {
-        quantity.toInt().toString()
-    } else {
-        String.format(Locale.US, "%.4f", quantity).trimEnd('0').trimEnd('.')
+    val quantityStr = formatServingQuantity(quantity)
+    val startsWithDigit = label.trimStart().firstOrNull()?.isDigit() == true
+    if (isSupplement) {
+        if (isOneServingLabel(label) && !supplementOneServingFormatted.isNullOrBlank()) {
+            return supplementOneServingFormatted
+        }
+        val noGramsPattern = if (startsWithDigit) {
+            multiplierNoGramsFormat.ifBlank { multiplierFormat }
+        } else {
+            standardNoGramsFormat.ifBlank { standardFormat }
+        }
+        return String.format(Locale.US, noGramsPattern, quantityStr, label)
     }
     val gramsStr = formatBreakdownGrams(grams)
-    val startsWithDigit = label.trimStart().firstOrNull()?.isDigit() == true
     val pattern = if (startsWithDigit) multiplierFormat else standardFormat
     return String.format(Locale.US, pattern, quantityStr, label, gramsStr)
 }
@@ -219,7 +247,8 @@ fun aggregateDayNutrients(
     entries: List<DiaryEntryEntity>,
     existingFoods: Map<String, FoodEntity>,
     amountsByFood: List<FoodNutrientAmount>,
-    nutrients: List<NutrientEntity>
+    nutrients: List<NutrientEntity>,
+    supplementFoodIds: Set<String> = emptySet()
 ): DayNutrientAggregateResult {
     if (entries.isEmpty()) {
         return DayNutrientAggregateResult(
@@ -270,18 +299,17 @@ fun aggregateDayNutrients(
 
             if (amountPer100g != null) {
                 val contribution = amountPer100g * entry.grams / 100.0
-                val amountStr = if (entry.servingAmount % 1.0 == 0.0) {
-                    entry.servingAmount.toInt().toString()
-                } else {
-                    String.format(Locale.US, "%.4f", entry.servingAmount).trimEnd('0').trimEnd('.')
-                }
-                val gramsStr = formatBreakdownGrams(entry.grams)
-                val startsWithDigit = entry.servingLabel.trimStart().firstOrNull()?.isDigit() == true
-                val loggedDisplay = if (startsWithDigit) {
-                    "$amountStr \u00d7 ${entry.servingLabel} ($gramsStr g)"
-                } else {
-                    "$amountStr ${entry.servingLabel} ($gramsStr g)"
-                }
+                val isSupplement = entry.foodId in supplementFoodIds
+                val loggedDisplay = formatBreakdownPortion(
+                    quantity = entry.servingAmount,
+                    label = entry.servingLabel,
+                    grams = entry.grams,
+                    multiplierFormat = "%1\$s \u00d7 %2\$s (%3\$s g)",
+                    standardFormat = "%1\$s %2\$s (%3\$s g)",
+                    isSupplement = isSupplement,
+                    multiplierNoGramsFormat = "%1\$s \u00d7 %2\$s",
+                    standardNoGramsFormat = "%1\$s %2\$s"
+                )
 
                 reportingContributions.add(
                     FoodNutrientContribution(
@@ -291,7 +319,8 @@ fun aggregateDayNutrients(
                         foodId = entry.foodId,
                         servingAmount = entry.servingAmount,
                         servingLabel = entry.servingLabel,
-                        grams = entry.grams
+                        grams = entry.grams,
+                        isSupplement = isSupplement
                     )
                 )
             } else {

@@ -346,16 +346,16 @@ class CustomFoodNumericParserTest {
     }
 
     @Test
-    fun `Check C - every micronutrient in the 96-nutrient catalog enforces shared parser rules`() {
+    fun `Check C - every micronutrient in the 98-nutrient catalog enforces shared parser rules`() {
         val vm = createVm()
         ShadowLooper.idleMainLooper()
 
         val loadedCatalog = vm.uiState.value.catalogNutrients
-        assertEquals(96, loadedCatalog.size)
+        assertEquals(98, loadedCatalog.size)
 
         val macroKeys = setOf("energy_kcal", "protein_g", "carbs_g", "fat_g")
         val microKeys = loadedCatalog.map { it.key }.filterNot { it in macroKeys }
-        assertEquals(92, microKeys.size)
+        assertEquals(94, microKeys.size)
 
         vm.onNameChange("All Micros Food")
         vm.onEnergyChange("100")

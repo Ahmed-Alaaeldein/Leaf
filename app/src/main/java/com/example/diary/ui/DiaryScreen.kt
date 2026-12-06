@@ -71,8 +71,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.diary.domain.formatBreakdownPortion
+import com.example.diary.domain.formatServingQuantity
+import com.example.diary.domain.pluralQuantityForServing
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -1013,13 +1017,23 @@ fun DiaryScreen(
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
+                                        val servingSubtitle = formatBreakdownPortion(
+                                            quantity = entry.servingAmount,
+                                            label = entry.servingLabel,
+                                            grams = entry.grams,
+                                            multiplierFormat = stringResource(R.string.day_report_breakdown_portion_multiplier),
+                                            standardFormat = stringResource(R.string.day_report_breakdown_portion_standard),
+                                            isSupplement = entry.isSupplement,
+                                            multiplierNoGramsFormat = stringResource(R.string.format_serving_multiplier_no_grams),
+                                            standardNoGramsFormat = stringResource(R.string.format_serving_standard_no_grams),
+                                            supplementOneServingFormatted = pluralStringResource(
+                                                R.plurals.format_serving_count,
+                                                pluralQuantityForServing(entry.servingAmount),
+                                                formatServingQuantity(entry.servingAmount)
+                                            )
+                                        )
                                         Text(
-                                            text = stringResource(
-                                                R.string.format_serving_detail,
-                                                ServingCalculator.formatForDisplay("amount", entry.servingAmount),
-                                                entry.servingLabel,
-                                                ServingCalculator.formatGramsDisplay(entry.grams)
-                                            ),
+                                            text = servingSubtitle,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

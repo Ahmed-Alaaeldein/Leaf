@@ -149,8 +149,8 @@ class DayReportRadarWiringTest {
                 NutrientEntity(key = "magnesium_mg", name = "Magnesium", unit = "mg", group = "Minerals", displayOrder = 3, hasData = true),
                 NutrientEntity(key = "vitamin_a_ug", name = "Vitamin A", unit = "ug", group = "Vitamins", displayOrder = 4, hasData = true),
                 NutrientEntity(key = "vitamin_c_mg", name = "Vitamin C", unit = "mg", group = "Vitamins", displayOrder = 5, hasData = true),
-                NutrientEntity(key = "vitamin_b12_ug", name = "Vitamin B12", unit = "ug", group = "Vitamins", displayOrder = 6, hasData = true),
-                NutrientEntity(key = "folate_ug", name = "Folate", unit = "ug", group = "Vitamins", displayOrder = 7, hasData = true),
+                NutrientEntity(key = "vitamin_b12_ug", name = "Vitamin B12 (Cobalamin)", unit = "ug", group = "Vitamins", displayOrder = 6, hasData = true),
+                NutrientEntity(key = "folate_ug", name = "Vitamin B9 (Folate / Folic acid)", unit = "ug", group = "Vitamins", displayOrder = 7, hasData = true),
                 NutrientEntity(key = "potassium_mg", name = "Potassium", unit = "mg", group = "Minerals", displayOrder = 8, hasData = true)
             )
         )

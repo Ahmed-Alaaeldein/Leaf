@@ -1,6 +1,16 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 37 — Supplement logging fixes
+Changed
+- Nutrient catalog (`assets/foodsdata/nutrients.json`, `FoodDatabaseCallback.kt`, `reference_values.json`): updated B-vitamin labels to include B-numbers and common names (`Vitamin B1 (Thiamine)` through `Vitamin B12 (Cobalamin)`, including `Vitamin B7 (Biotin)` and `Vitamin B9 (Folate / Folic acid)`), appended `inositol_mg` (`"Inositol"`) and `paba_mg` (`"PABA (Para-Aminobenzoic Acid)"`) as `hasData = false` in `Vitamins`, keeping `82` `hasData = true` + `16` `hasData = false` (`98` total, `valueCount = 82`); added `inositol_mg` and `paba_mg` to `noReferenceValue` in `reference_values.json`
+- Single-source-of-truth DB sync (`FoodsRepository.kt`): extracted shared `parseAndValidateNutrients` / `syncNutrientsCatalog` helpers and synced the `nutrients` table from `nutrients.json` even when `initializeDatabase()` skips a full USDA re-import (`REPLACE` without touching `food_nutrients`), skipping cleanly on corrupt/misordered JSON
+- `FoodDetailViewModel.kt` & `FoodDetailScreen.kt`: defaulted new supplement logs (when prefill args are empty and a `"1 serving"` portion exists) to amount `"1"` / unit `"1 serving"` once before any user edit, and hid `calculated_grams_text` (`= X g`) for supplements
+- `DayNutrientAggregator.kt`, `DiaryViewModel.kt`, `DiaryScreen.kt`, `DayReportViewModel.kt`, `DayReportScreen.kt`: extended `formatBreakdownPortion` to suppress `(X g)` for supplements and format `"1 serving"` via `R.plurals.format_serving_count` (`"1 serving"` / `"2 servings"` / `"1.5 servings"`) and non-`"1 serving"` digit-prefixed portions as `"3 × 1 capsule"`
+- `CustomFoodScreen.kt` & `strings.xml`: added supplement-only helper notes under `choline_mg` (elemental choline / ~41% choline bitartrate conversion) and `folate_ug` (µg DFE / folic acid 1.7×–2.0× note)
+Added
+- Pure-JVM test `SupplementLoggingVmTest` covering Food Details supplement defaults, fallback behavior, prefill/edit preservation, all 6 serving formatting cases, `82 + 16 = 98` catalog validation, and DB name sync; updated `BarcodeAccuracyTest` and `CustomFoodNumericParserTest` counts (`98` total, `94` micronutrients) and `DayReportRadarWiringTest` B12/Folate labels (Robolectric and Compose tests compiled only, not run)
+
 ## Phase 36B — Tab-lag fixes (3D engine reuse)
 Changed
 - `Muscle3dEngineHolder` (`FilamentMuscleRenderer.kt`): added process-scoped holder retaining surface-independent Filament objects (`Engine`, `UbershaderProvider`, `AssetLoader`, `ResourceLoader`, `Renderer`, `Scene`, `View`, `Camera`, lights, and parsed `FilamentAsset`), while keeping `SurfaceView`, `SwapChain`, `UiHelper`, and `DisplayHelper` per-visit inside `FilamentMuscleSession`; added `Muscle3dPerf` (`Log.i` + `SystemClock.elapsedRealtime()`) logs for `engine_setup`, `asset_load`, `destroy_swapchain`, `destroy_rest`, `HIT`, `MISS`, and `RELEASED(<reason>)`

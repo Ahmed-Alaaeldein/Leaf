@@ -835,6 +835,28 @@ fun CustomFoodScreen(
                                                                 )
                                                             }
                                                         }
+                                                        if (nutrient.key == "choline_mg" && uiState.isSupplement) {
+                                                            Text(
+                                                                text = stringResource(R.string.helper_choline_supplement),
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier
+                                                                    .padding(start = Spacing4, top = Spacing4)
+                                                                    .testTag("helper_choline_supplement")
+                                                            )
+                                                        }
+                                                        // NIH ODS Folate Fact Sheet for Health Professionals:
+                                                        // 1 mcg folic acid = 1.7 mcg DFE (food) or 2.0 mcg DFE (fasting)
+                                                        if (nutrient.key == "folate_ug" && uiState.isSupplement) {
+                                                            Text(
+                                                                text = stringResource(R.string.helper_folate_supplement),
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier
+                                                                    .padding(start = Spacing4, top = Spacing4)
+                                                                    .testTag("helper_folate_supplement")
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }

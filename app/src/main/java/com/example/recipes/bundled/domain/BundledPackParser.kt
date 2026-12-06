@@ -185,7 +185,7 @@ object BundledPackParser {
  * Minimal pure-Kotlin RFC 8259 JSON reader so [BundledPackParser] has zero Android `org.json`
  * dependencies and runs cleanly in pure-JVM unit tests.
  */
-private class SimpleJsonReader(private val input: String) {
+internal class SimpleJsonReader(private val input: String) {
     private var pos = 0
 
     companion object {

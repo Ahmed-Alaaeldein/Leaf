@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.diary.domain.SupplementUlStatus
 import com.example.diary.domain.formatBreakdownPortion
+import com.example.diary.domain.formatServingQuantity
+import com.example.diary.domain.pluralQuantityForServing
 import com.example.energy.domain.DiaryEnergyStatus
 import com.example.foods.domain.SaltEquivalent
 import com.example.targets.domain.NutrientStatus
@@ -773,7 +776,15 @@ private fun NutrientRow(
                             label = contrib.servingLabel,
                             grams = contrib.grams,
                             multiplierFormat = stringResource(R.string.day_report_breakdown_portion_multiplier),
-                            standardFormat = stringResource(R.string.day_report_breakdown_portion_standard)
+                            standardFormat = stringResource(R.string.day_report_breakdown_portion_standard),
+                            isSupplement = contrib.isSupplement,
+                            multiplierNoGramsFormat = stringResource(R.string.format_serving_multiplier_no_grams),
+                            standardNoGramsFormat = stringResource(R.string.format_serving_standard_no_grams),
+                            supplementOneServingFormatted = pluralStringResource(
+                                R.plurals.format_serving_count,
+                                pluralQuantityForServing(contrib.servingAmount),
+                                formatServingQuantity(contrib.servingAmount)
+                            )
                         )
                     } else {
                         contrib.loggedAmountDisplay

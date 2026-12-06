@@ -139,10 +139,10 @@ class BarcodeAccuracyTest {
     }
 
     @Test
-    fun `nutrient catalog guardrail contains strictly 96 nutrients and zero salt key`() {
+    fun `nutrient catalog guardrail contains strictly 98 nutrients and zero salt key`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val catalog = DefaultReferenceValuesRepository(context).getNutrientCatalog()
-        assertEquals(96, catalog.size)
+        assertEquals(98, catalog.size)
         assertTrue(catalog.none { it.key.contains("salt", ignoreCase = true) || it.name.contains("salt", ignoreCase = true) })
     }
 }

@@ -421,15 +421,17 @@ fun FoodDetailScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(Spacing12))
+                    if (!uiState.isSupplement) {
+                        Spacer(modifier = Modifier.height(Spacing12))
 
-                    // Calculated grams display with format string
-                    Text(
-                        text = stringResource(R.string.format_equals_grams, ServingCalculator.formatGramsDisplay(uiState.calculatedGrams)),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.testTag("calculated_grams_text")
-                    )
+                        // Calculated grams display with format string
+                        Text(
+                            text = stringResource(R.string.format_equals_grams, ServingCalculator.formatGramsDisplay(uiState.calculatedGrams)),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.testTag("calculated_grams_text")
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(Spacing16))
 

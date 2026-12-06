@@ -37,49 +37,49 @@
   },
   {
    "key": "vitamin_b1_mg",
-   "name": "B1 (Thiamine)",
+   "name": "Vitamin B1 (Thiamine)",
    "unit": "mg",
    "group": "Vitamins",
    "hasData": true
   },
   {
    "key": "vitamin_b2_mg",
-   "name": "B2 (Riboflavin)",
+   "name": "Vitamin B2 (Riboflavin)",
    "unit": "mg",
    "group": "Vitamins",
    "hasData": true
   },
   {
    "key": "vitamin_b3_mg",
-   "name": "B3 (Niacin)",
+   "name": "Vitamin B3 (Niacin)",
    "unit": "mg",
    "group": "Vitamins",
    "hasData": true
   },
   {
    "key": "vitamin_b5_mg",
-   "name": "B5 (Pantothenic Acid)",
+   "name": "Vitamin B5 (Pantothenic Acid)",
    "unit": "mg",
    "group": "Vitamins",
    "hasData": true
   },
   {
    "key": "vitamin_b6_mg",
-   "name": "B6 (Pyridoxine)",
+   "name": "Vitamin B6 (Pyridoxine)",
    "unit": "mg",
    "group": "Vitamins",
    "hasData": true
   },
   {
    "key": "vitamin_b12_ug",
-   "name": "B12 (Cobalamin)",
+   "name": "Vitamin B12 (Cobalamin)",
    "unit": "µg",
    "group": "Vitamins",
    "hasData": true
   },
   {
    "key": "biotin_ug",
-   "name": "Biotin",
+   "name": "Vitamin B7 (Biotin)",
    "unit": "µg",
    "group": "Vitamins",
    "hasData": true
@@ -93,7 +93,7 @@
   },
   {
    "key": "folate_ug",
-   "name": "Folate",
+   "name": "Vitamin B9 (Folate / Folic acid)",
    "unit": "µg",
    "group": "Vitamins",
    "hasData": true,
@@ -678,6 +678,20 @@
    "name": "Taurine",
    "unit": "g",
    "group": "Protein",
+   "hasData": false
+  },
+  {
+   "key": "inositol_mg",
+   "name": "Inositol",
+   "unit": "mg",
+   "group": "Vitamins",
+   "hasData": false
+  },
+  {
+   "key": "paba_mg",
+   "name": "PABA (Para-Aminobenzoic Acid)",
+   "unit": "mg",
+   "group": "Vitamins",
    "hasData": false
   }
  ]

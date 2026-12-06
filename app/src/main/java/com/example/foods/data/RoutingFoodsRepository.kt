@@ -195,8 +195,8 @@ class RoutingFoodsRepository(
     }
 
     override suspend fun getAllReportableNutrients(): List<NutrientEntity> {
-        // Return all 96 catalog nutrients in display order so custom foods
-        // reporting has_data = 0 nutrients (e.g. taurine) can appear in day reports
+        // Return all 98 catalog nutrients in display order so custom foods
+        // reporting has_data = 0 nutrients (e.g. taurine, inositol) can appear in day reports
         return foodDao.getAllCatalogNutrients()
     }
 

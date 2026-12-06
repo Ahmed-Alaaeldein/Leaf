@@ -12,6 +12,7 @@ import com.example.foods.data.FoodEntity
 import com.example.foods.data.FoodNutrientDetail
 import com.example.foods.data.FoodPortionEntity
 import com.example.foods.data.FoodsRepository
+import com.example.customfoods.domain.PORTION_LABEL_ONE_SERVING
 import com.example.foods.domain.SaltEquivalent
 import com.example.foods.domain.ServingCalculator
 import com.example.ui.navigation.FoodDiaryNavArgs
@@ -120,6 +121,9 @@ class FoodDetailViewModel(
     private val _selectedDate = MutableStateFlow(initialNavArgs.second ?: LocalDate.now())
     val selectedDate: StateFlow<LocalDate> = _selectedDate.asStateFlow()
 
+    private var hasUserEditedServing = false
+    private var hasAppliedSupplementDefault = false
+
     private val _eventChannel = Channel<FoodDetailEvent>()
     val events = _eventChannel.receiveAsFlow()
 
@@ -180,6 +184,20 @@ class FoodDetailViewModel(
                     if (!isStandard && !matchesPortion) {
                         _selectedUnit.value = "g"
                         _amountInput.value = "100"
+                    }
+                }
+            }
+        } else if (prefillArgs.first == null) {
+            viewModelScope.launch {
+                val ref = foodReferenceFlow.firstOrNull { it.food != null }
+                if (ref != null && ref.isSupplement && !hasUserEditedServing && !hasAppliedSupplementDefault) {
+                    val oneServingPortion = ref.portions.firstOrNull {
+                        it.label.equals(PORTION_LABEL_ONE_SERVING, ignoreCase = true)
+                    }
+                    if (oneServingPortion != null) {
+                        hasAppliedSupplementDefault = true
+                        _selectedUnit.value = oneServingPortion.label
+                        _amountInput.value = "1"
                     }
                 }
             }
@@ -268,10 +286,12 @@ class FoodDetailViewModel(
     )
 
     fun onAmountChanged(newAmount: String) {
+        hasUserEditedServing = true
         _amountInput.value = newAmount
     }
 
     fun onUnitSelected(unit: String) {
+        hasUserEditedServing = true
         _selectedUnit.value = unit
         // Reset amount: "100" when the unit is g, "1" for oz or any portion
         _amountInput.value = if (unit.equals("g", ignoreCase = true)) "100" else "1"

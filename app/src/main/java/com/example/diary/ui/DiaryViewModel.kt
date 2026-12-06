@@ -61,7 +61,8 @@ data class DiaryEntryUiItem(
     val displayCalories: String = "",
     val proteinG: Double = 0.0,
     val carbsG: Double = 0.0,
-    val fatG: Double = 0.0
+    val fatG: Double = 0.0,
+    val isSupplement: Boolean = false
 )
 
 data class MealSectionUi(
@@ -220,6 +221,7 @@ class DiaryViewModel(
         val foodIds = entries.map { it.foodId }.distinct()
         val existingFoodsMap = foodsRepository.getFoodsByIds(foodIds)
         val macroMap = foodsRepository.getMacrosForFoodIds(foodIds)
+        val supplementFoodIds = foodsRepository.getSupplementFoodIds(foodIds)
 
         var dayKcal = 0.0
         var dayProtein = 0.0
@@ -274,7 +276,8 @@ class DiaryViewModel(
                 displayCalories = displayCalories,
                 proteinG = entryProtein,
                 carbsG = entryCarbs,
-                fatG = entryFat
+                fatG = entryFat,
+                isSupplement = entry.foodId in supplementFoodIds
             )
         }
 
