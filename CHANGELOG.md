@@ -1,6 +1,17 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 34B — Personal-use notice and developer options
+Added
+- Personal-use notice card (`license_card_personal_use`) at the top of `LicensesScreen.kt` with exact copyright notice (`personal_use_notice_text`), optional empty `personal_use_contact_info` string (no placeholder shown when empty), and `"Personal use notice"` row (`settings_row_personal_use_notice`) in Settings About
+- Complete attribution and license entries in `LicensesScreen.kt`: USDA FoodData Central (CC0), `free-exercise-db` (Unlicense), Exercise Media card with `gifset/manifest.json` `attributionNote` and separate `© Gym visual — https://gymvisual.com/` line, grouped third-party libraries (Jetpack Compose, AndroidX, Kotlin Coroutines, Filament, gltfio, ML Kit) with verbatim Apache License 2.0 asset (`app/src/main/assets/licenses/apache-2.0-LICENSE.txt`, 10,175 bytes from `navigation-common-2.8.9`), keeping Z-Anatomy, Open Food Facts, and `react-native-body-highlighter` cards intact
+- 10-tap developer options unlock gate on `about_version_row` in `SettingsScreen.kt` (3-second window, `"N taps left"` countdown toast for remaining 1–5 taps, `"Developer options unlocked"` toast, and `"Hide developer options"` lock row) gating `settings_row_muscle_3d_lab` and `settings_row_diagnostics` via `AppSettings.developerOptionsUnlocked`
+- Explicit `BackupPrefClassification.Excluded` registration for `developer_options_unlocked` in `BackupPreferenceRegistry` (`BackupModels.kt`) plus assertion in `BackupZipCodecAndValidationTest`
+Fixed (Phase 34B-fix)
+- Updated `license_gym_visual_author` in `strings.xml` to match `attributionNote` in `assets/exercises/gifset/manifest.json` verbatim (`"Media rights belong to the original creators; license not verified. Private personal use only; do not publish or share the APK."`)
+- Disabled `TabSwitchDiagnosticsTracker.setEnabled(false)` when developer options are locked via `SettingsViewModel.setDeveloperOptionsUnlocked(false)` and on app start in `WorkoutFitnessApplication.onCreate()` when `developerOptionsUnlocked` is `false`
+- Added pure-JVM test `DevOptionsLockTest.lockingDisablesDiagnosticsTracking` verifying locking developer options switches diagnostics recording off (Robolectric and Compose tests compiled only, not run)
+
 ## Phase 32B — Per-keystroke fixes (Weight Log & Targets)
 Fixed
 - Split `WeightLogViewModel.uiState` into a `derivedState` flow (`entries`, `profileSettings`, `_selectedRange`) and a lightweight `combine` with `_formState` and `_profilePrompt`, extracting `WeightTrendComputer` in `WeightTrendCalculator.kt` so weight/note keystrokes and form edits no longer re-run moving averages, range clipping, scale calculation, summary, or descending history sorting

@@ -150,6 +150,9 @@ class SettingsViewModel(
 
     fun setDeveloperOptionsUnlocked(unlocked: Boolean) {
         appSettings.setDeveloperOptionsUnlocked(unlocked)
+        if (!unlocked) {
+            TabSwitchDiagnosticsTracker.setEnabled(false)
+        }
     }
 
     fun setRestTimerAutoStart(enabled: Boolean) {

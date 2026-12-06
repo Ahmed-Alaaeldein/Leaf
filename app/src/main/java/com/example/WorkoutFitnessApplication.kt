@@ -21,6 +21,9 @@ class WorkoutFitnessApplication : Application() {
         super.onCreate()
         com.example.backup.data.StartupRestoreApplier.applyPendingOrRecoverBeforeDbInit(this)
         container = DefaultAppContainer(this)
+        if (!container.appSettings.developerOptionsUnlocked.value) {
+            com.example.settings.ui.TabSwitchDiagnosticsTracker.setEnabled(false)
+        }
         try {
             container.reminderScheduler.rescheduleAll()
         } catch (e: Exception) {

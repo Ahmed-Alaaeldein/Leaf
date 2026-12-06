@@ -1655,7 +1655,7 @@
     <string name="license_free_exercise_text">Exercise instructions and metadata. Public domain dedication (Unlicense).</string>
 
     <string name="license_gym_visual_name">Exercise Media (GIF/MP4 set)</string>
-    <string name="license_gym_visual_author">Media rights belong to original creators; license not verified. Private personal use only.</string>
+    <string name="license_gym_visual_author">Media rights belong to the original creators; license not verified. Private personal use only; do not publish or share the APK.</string>
     <string name="license_gym_visual_attribution">&#169; Gym visual — https://gymvisual.com/</string>
 
     <string name="license_libraries_name">Open-Source Libraries &amp; Frameworks</string>
