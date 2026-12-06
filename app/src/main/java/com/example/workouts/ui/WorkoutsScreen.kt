@@ -1471,7 +1471,8 @@ private fun MuscleMap3dViewportBox(
                     nodeStyles = nodeStyles,
                     palette = stylePalette
                 ),
-                initialYawRad = Muscle3dFacingRule.FRONT_YAW_RAD
+                initialYawRad = Muscle3dFacingRule.FRONT_YAW_RAD,
+                screenName = "Workouts"
             )
             val callbacks = remember(on3dMeshPicked, on3dRendererError) {
                 object : Muscle3dViewportCallbacks {

@@ -9,6 +9,7 @@ import com.example.activityextras.domain.ActivityExtraMetric
 import com.example.activityextras.domain.ProgressActivityExtrasUiState
 import com.example.activityextras.domain.buildActivityExtrasLoadingState
 import com.example.activityextras.domain.buildProgressActivityExtrasUiState
+import com.example.healthconnect.domain.HealthConnectGateway
 import com.example.muscle3d.domain.GlbAssetSource
 import com.example.muscle3d.domain.Muscle3dBundleError
 import com.example.muscle3d.domain.Muscle3dBundleLoader
@@ -41,6 +42,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -52,6 +54,9 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 
 data class ProgressUiState(
@@ -76,7 +81,9 @@ class ProgressViewModel(
     private val vitalsRepository: VitalsRepository = NoOpVitalsRepository,
     private val activityExtrasRepository: ActivityExtrasRepository = NoOpActivityExtrasRepository,
     private val appLabelLookup: (String) -> String? = { null },
-    private val is24HourProvider: () -> Boolean = { true }
+    private val is24HourProvider: () -> Boolean = { true },
+    private val healthConnectGateway: HealthConnectGateway? = null,
+    private val clock: Clock = Clock.systemDefaultZone()
 ) : ViewModel() {
 
     private data class VolumeComputationResult(
@@ -116,11 +123,25 @@ class ProgressViewModel(
         VitalsFetchState.Ready(initialWindow.endEpochDay, VitalsDayResult.Disabled)
     )
 
+    private data class RefreshSnapshot(
+        val completedAt: Instant,
+        val epochDay: Long,
+        val grantedPermissions: Set<String>?,
+        val wasSuccessful: Boolean
+    )
+
     private val _activityRefreshSignal = MutableStateFlow(VitalsRefreshTick())
     private val _activityTimeFormatTick = MutableStateFlow(0L)
     private val _activityFetchState = MutableStateFlow<ActivityFetchState>(
         ActivityFetchState.Ready(initialWindow.endEpochDay, ActivityExtrasDayResult.Disabled)
     )
+
+    private var lastIs24Hour: Boolean = is24HourProvider()
+    @Volatile
+    private var vitalsLastSnapshot: RefreshSnapshot? = null
+    @Volatile
+    private var activityLastSnapshot: RefreshSnapshot? = null
+    private var resumePermissionCheckJob: Job? = null
 
     @Volatile
     private var cachedMusclesByKey: Map<String, List<ExerciseMuscleLink>>? = null
@@ -211,7 +232,7 @@ class ProgressViewModel(
         )
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(0L),
+        started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = ProgressUiState(
             summary = WeeklyMuscleVolumeSummary.empty(initialWindow),
             isLoading = true
@@ -337,6 +358,7 @@ class ProgressViewModel(
                             lastConsumedForceSeq = tick.seq
                         }
                         _vitalsFetchState.value = VitalsFetchState.Loading
+                        val grantedBefore = readGrantedPermissionsOrNull()
                         val result = try {
                             withContext(ioDispatcher) {
                                 vitalsRepository.vitalsForDay(epochDay = day, forceRefresh = force)
@@ -346,6 +368,13 @@ class ProgressViewModel(
                         } catch (_: Exception) {
                             VitalsDayResult.Error
                         }
+                        vitalsLastSnapshot = RefreshSnapshot(
+                            completedAt = clock.instant(),
+                            epochDay = day,
+                            grantedPermissions = grantedBefore,
+                            wasSuccessful = result is VitalsDayResult.Loaded ||
+                                result is VitalsDayResult.NoData
+                        )
                         _vitalsFetchState.value = VitalsFetchState.Ready(day, result)
                     }
                 }
@@ -370,6 +399,7 @@ class ProgressViewModel(
                             lastConsumedForceSeq = tick.seq
                         }
                         _activityFetchState.value = ActivityFetchState.Loading
+                        val grantedBefore = readGrantedPermissionsOrNull()
                         val result = try {
                             withContext(ioDispatcher) {
                                 activityExtrasRepository.activityForDay(
@@ -382,9 +412,29 @@ class ProgressViewModel(
                         } catch (_: Exception) {
                             ActivityExtrasDayResult.Error
                         }
+                        activityLastSnapshot = RefreshSnapshot(
+                            completedAt = clock.instant(),
+                            epochDay = day,
+                            grantedPermissions = grantedBefore,
+                            wasSuccessful = result is ActivityExtrasDayResult.Loaded &&
+                                (result.grantedMetrics.isNotEmpty() || result.missingMetrics.isEmpty())
+                        )
                         _activityFetchState.value = ActivityFetchState.Ready(day, result)
                     }
                 }
+        }
+    }
+
+    private suspend fun readGrantedPermissionsOrNull(): Set<String>? {
+        val gateway = healthConnectGateway ?: return null
+        return try {
+            withContext(ioDispatcher) {
+                gateway.getGrantedPermissions()
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -392,11 +442,17 @@ class ProgressViewModel(
      * Called on [androidx.lifecycle.Lifecycle.Event.ON_RESUME] so the 7-day rolling window rolls
      * forward across midnight, any pending exercise-muscle lookup retries once import finishes,
      * and vitals follow today across midnight (or stay pinned if the user selected a past day).
+     *
+     * Refreshes for vitals and activity extras are skipped on resume only when all three hold:
+     * (1) last successful refresh is `< 60 s` old (`< 60_000L`),
+     * (2) epoch day is unchanged, and
+     * (3) Health Connect permission state is unchanged.
      */
     fun onScreenResumed() {
         val previousToday = _todayEpochDay.value
         val latestToday = todayEpochDayProvider()
-        if (previousToday != latestToday) {
+        val dayChanged = previousToday != latestToday
+        if (dayChanged) {
             _todayEpochDay.value = latestToday
             _vitalsTodayEpochDay.value = latestToday
             if (_selectedVitalsEpochDay.value == previousToday) {
@@ -411,24 +467,90 @@ class ProgressViewModel(
         if (cachedMusclesByKey == null) {
             _muscleReloadTrigger.value += 1
         }
-        if (appSettings.vitalsDataEnabled.value) {
-            _vitalsRefreshSignal.value = VitalsRefreshTick(
-                seq = _vitalsRefreshSignal.value.seq + 1L,
-                force = false
-            )
+        val currentIs24Hour = is24HourProvider()
+        if (currentIs24Hour != lastIs24Hour) {
+            lastIs24Hour = currentIs24Hour
+            _activityTimeFormatTick.value += 1L
         }
-        _activityTimeFormatTick.value += 1L
-        if (hasAnyActivityExtraEnabled()) {
-            _activityRefreshSignal.value = VitalsRefreshTick(
-                seq = _activityRefreshSignal.value.seq + 1L,
-                force = false
-            )
+
+        val now = clock.instant()
+        val selectedDay = _selectedVitalsEpochDay.value
+        val vitalsEnabled = appSettings.vitalsDataEnabled.value
+        val activityEnabled = hasAnyActivityExtraEnabled()
+
+        val vitalsFreshBeforePerm = vitalsEnabled && isSnapshotFreshWithinWindow(
+            snapshot = vitalsLastSnapshot,
+            dayChanged = dayChanged,
+            selectedDay = selectedDay,
+            isReadyForSelectedDay = (_vitalsFetchState.value as? VitalsFetchState.Ready)?.epochDay == selectedDay,
+            now = now
+        )
+        val activityFreshBeforePerm = activityEnabled && isSnapshotFreshWithinWindow(
+            snapshot = activityLastSnapshot,
+            dayChanged = dayChanged,
+            selectedDay = selectedDay,
+            isReadyForSelectedDay = (_activityFetchState.value as? ActivityFetchState.Ready)?.epochDay == selectedDay,
+            now = now
+        )
+
+        if (vitalsEnabled && !vitalsFreshBeforePerm) {
+            triggerVitalsRefresh(force = false)
         }
+        if (activityEnabled && !activityFreshBeforePerm) {
+            triggerActivityRefresh(force = false)
+        }
+
+        resumePermissionCheckJob?.cancel()
+        if ((vitalsFreshBeforePerm || activityFreshBeforePerm) && healthConnectGateway != null) {
+            resumePermissionCheckJob = viewModelScope.launch {
+                val currentGranted = readGrantedPermissionsOrNull()
+                if (vitalsFreshBeforePerm) {
+                    val lastGranted = vitalsLastSnapshot?.grantedPermissions
+                    if (currentGranted == null || lastGranted == null || currentGranted != lastGranted) {
+                        triggerVitalsRefresh(force = false)
+                    }
+                }
+                if (activityFreshBeforePerm) {
+                    val lastGranted = activityLastSnapshot?.grantedPermissions
+                    if (currentGranted == null || lastGranted == null || currentGranted != lastGranted) {
+                        triggerActivityRefresh(force = false)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun isSnapshotFreshWithinWindow(
+        snapshot: RefreshSnapshot?,
+        dayChanged: Boolean,
+        selectedDay: Long,
+        isReadyForSelectedDay: Boolean,
+        now: Instant
+    ): Boolean {
+        if (dayChanged || snapshot == null || !snapshot.wasSuccessful) return false
+        if (!isReadyForSelectedDay || snapshot.epochDay != selectedDay) return false
+        val ageMs = Duration.between(snapshot.completedAt, now).toMillis()
+        return ageMs in 0L until RESUME_REFRESH_THROTTLE_MS
+    }
+
+    private fun triggerVitalsRefresh(force: Boolean) {
+        _vitalsRefreshSignal.value = VitalsRefreshTick(
+            seq = _vitalsRefreshSignal.value.seq + 1L,
+            force = force
+        )
+    }
+
+    private fun triggerActivityRefresh(force: Boolean) {
+        _activityRefreshSignal.value = VitalsRefreshTick(
+            seq = _activityRefreshSignal.value.seq + 1L,
+            force = force
+        )
     }
 
     fun onVitalsPreviousDay() {
         val minEpochDay = _vitalsTodayEpochDay.value - MAX_VITALS_LOOKBACK_DAYS
         if (_selectedVitalsEpochDay.value > minEpochDay) {
+            resumePermissionCheckJob?.cancel()
             _selectedVitalsEpochDay.value -= 1L
         }
     }
@@ -436,16 +558,15 @@ class ProgressViewModel(
     fun onVitalsNextDay() {
         val today = _vitalsTodayEpochDay.value
         if (_selectedVitalsEpochDay.value < today) {
+            resumePermissionCheckJob?.cancel()
             _selectedVitalsEpochDay.value += 1L
         }
     }
 
     fun onVitalsRetry() {
         if (!appSettings.vitalsDataEnabled.value) return
-        _vitalsRefreshSignal.value = VitalsRefreshTick(
-            seq = _vitalsRefreshSignal.value.seq + 1L,
-            force = true
-        )
+        resumePermissionCheckJob?.cancel()
+        triggerVitalsRefresh(force = true)
     }
 
     fun onActivityPreviousDay() = onVitalsPreviousDay()
@@ -454,10 +575,8 @@ class ProgressViewModel(
 
     fun onActivityRetry() {
         if (!hasAnyActivityExtraEnabled()) return
-        _activityRefreshSignal.value = VitalsRefreshTick(
-            seq = _activityRefreshSignal.value.seq + 1L,
-            force = true
-        )
+        resumePermissionCheckJob?.cancel()
+        triggerActivityRefresh(force = true)
     }
 
     private fun hasAnyActivityExtraEnabled(): Boolean =
@@ -515,5 +634,9 @@ class ProgressViewModel(
             }
         cachedMusclesByKey = grouped
         return grouped
+    }
+
+    companion object {
+        internal const val RESUME_REFRESH_THROTTLE_MS = 60_000L
     }
 }

@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -93,7 +96,8 @@ data class Muscle3dViewportState(
     val resetCameraTrigger: Int,
     val glbAssetPath: String = AssetManagerGlbAssetSource.DEFAULT_ASSET_PATH,
     val renderMode: Muscle3dRenderMode = Muscle3dRenderMode.LabHighlight,
-    val initialYawRad: Double = 0.0
+    val initialYawRad: Double = 0.0,
+    val screenName: String = "Lab"
 )
 
 /**
@@ -118,6 +122,13 @@ fun interface Muscle3dViewportFactory {
         callbacks: Muscle3dViewportCallbacks,
         modifier: Modifier
     )
+
+    /**
+     * C6 (F1): Returns true when the underlying 3D engine and parsed asset are already warm
+     * in the process holder (HIT) so the viewport can mount immediately without deferring past the
+     * tab's first frame. Test fakes default to true.
+     */
+    fun isWarmHit(state: Muscle3dViewportState): Boolean = true
 }
 
 /**
@@ -126,6 +137,10 @@ fun interface Muscle3dViewportFactory {
  * [Lifecycle.State.RESUMED]. Whenever the entry pauses/stops or leaves the foreground, the 3D
  * `SurfaceView` is unmounted immediately (disposing its Filament session) and replaced by a
  * lightweight studio-background placeholder box.
+ *
+ * C6 (F1): On a holder MISS (first visit in process or after trim-memory release), keeps the
+ * studio-background placeholder visible for the tab's first frame and mounts the 3D viewport
+ * after `withFrameNanos`. On a holder HIT, mounts immediately with zero deferral.
  */
 @Composable
 fun ResumedOnly3dViewportHost(
@@ -135,14 +150,34 @@ fun ResumedOnly3dViewportHost(
     modifier: Modifier = Modifier
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
+    val latestFactory by rememberUpdatedState(viewportFactory)
+    val latestState by rememberUpdatedState(state)
     var lifecycleState by remember(lifecycleOwner) {
         mutableStateOf(lifecycleOwner.lifecycle.currentState)
     }
+    var allowMount by remember(lifecycleOwner, viewportFactory) {
+        mutableStateOf(
+            lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                viewportFactory.isWarmHit(state)
+        )
+    }
 
     DisposableEffect(lifecycleOwner) {
-        lifecycleState = lifecycleOwner.lifecycle.currentState
+        val current = lifecycleOwner.lifecycle.currentState
+        if (current.isAtLeast(Lifecycle.State.RESUMED) && !lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+            allowMount = latestFactory.isWarmHit(latestState)
+        } else if (!current.isAtLeast(Lifecycle.State.RESUMED)) {
+            allowMount = false
+        }
+        lifecycleState = current
         val observer = LifecycleEventObserver { source, _ ->
-            lifecycleState = source.lifecycle.currentState
+            val next = source.lifecycle.currentState
+            if (next.isAtLeast(Lifecycle.State.RESUMED) && !lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+                allowMount = latestFactory.isWarmHit(latestState)
+            } else if (!next.isAtLeast(Lifecycle.State.RESUMED)) {
+                allowMount = false
+            }
+            lifecycleState = next
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
@@ -150,7 +185,22 @@ fun ResumedOnly3dViewportHost(
         }
     }
 
-    if (lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+    LaunchedEffect(lifecycleState, viewportFactory, state.glbAssetPath, state.glbPayload) {
+        if (lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+            if (!allowMount) {
+                if (viewportFactory.isWarmHit(state)) {
+                    allowMount = true
+                } else {
+                    withFrameNanos { }
+                    allowMount = true
+                }
+            }
+        } else {
+            allowMount = false
+        }
+    }
+
+    if (lifecycleState.isAtLeast(Lifecycle.State.RESUMED) && allowMount) {
         viewportFactory.Render(
             state = state,
             callbacks = callbacks,

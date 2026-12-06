@@ -1,10 +1,12 @@
 package com.example
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.util.Log
 import com.example.di.AppContainer
 import com.example.di.DefaultAppContainer
 import com.example.foods.data.ImportState
+import com.example.muscle3d.ui.Muscle3dEngineHolder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +47,19 @@ class WorkoutFitnessApplication : Application() {
                     Log.e("WorkoutFitnessApp", "Bundled recipe import failed", e)
                 }
             }
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (!Muscle3dEngineHolder.hasRetainedBundle()) return
+        val reason = when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> "trim_ui_hidden_$level"
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL -> "trim_running_critical_$level"
+            else -> null
+        }
+        if (reason != null) {
+            Muscle3dEngineHolder.release(reason)
         }
     }
 }

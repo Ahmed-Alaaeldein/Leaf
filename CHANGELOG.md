@@ -1,6 +1,16 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 36B — Tab-lag fixes (3D engine reuse)
+Changed
+- `Muscle3dEngineHolder` (`FilamentMuscleRenderer.kt`): added process-scoped holder retaining surface-independent Filament objects (`Engine`, `UbershaderProvider`, `AssetLoader`, `ResourceLoader`, `Renderer`, `Scene`, `View`, `Camera`, lights, and parsed `FilamentAsset`), while keeping `SurfaceView`, `SwapChain`, `UiHelper`, and `DisplayHelper` per-visit inside `FilamentMuscleSession`; added `Muscle3dPerf` (`Log.i` + `SystemClock.elapsedRealtime()`) logs for `engine_setup`, `asset_load`, `destroy_swapchain`, `destroy_rest`, `HIT`, `MISS`, and `RELEASED(<reason>)`
+- `Muscle3dSessionResetController` (`Muscle3dSessionResetter.kt`): extracted deterministic per-exit reset of `attachedEntities`, Lab highlight copies, and `RegionStyled` shared materials so switching between `Workouts`, `Progress`, `ExerciseDetail`, and `3D Lab` never leaks highlights, volume bands, or hidden meshes
+- `WorkoutFitnessApplication.kt`: added `onTrimMemory` release of `Muscle3dEngineHolder` at `TRIM_MEMORY_UI_HIDDEN` or higher and `>= TRIM_MEMORY_RUNNING_CRITICAL`
+- `ResumedOnly3dViewportHost` (`Muscle3dViewport.kt`): on holder `MISS` (cold visit or after trim release), defers 3D viewport mount by one frame (`withFrameNanos`) over the studio-background placeholder; mounts immediately on `HIT`
+- `ProgressViewModel.kt` & `AppViewModelProvider.kt`: switched `uiState` to `SharingStarted.WhileSubscribed(5_000L)` and throttled `onScreenResumed()` vitals/activity refreshes when `< 60 s` old (`Clock`), same epoch day, and same `HealthConnectGateway.getGrantedPermissions()`
+Added
+- Pure-JVM tests `Muscle3dResetLeakTest` and `ProgressResumeThrottleTest` covering multi-screen reset/coordinator isolation, 5s state retention, and 60s/midnight/permission/retry resume behavior (Robolectric and Compose tests compiled only, not run)
+
 ## Phase 36 — Diary/Foods UI fixes
 Fixed
 - `MyFoodsScreen.kt`: moved food `item.name` to its own full-width line (`maxLines = 2`, `TextOverflow.Ellipsis`) and placed `CUSTOM` / `Supplement` badges inside a compact `FlowRow` below with `maxLines = 1, softWrap = false` on all badge `Text` nodes (`CUSTOM`, `Supplement`, `Estimate`)

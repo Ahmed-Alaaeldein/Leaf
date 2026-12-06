@@ -157,7 +157,8 @@ object AppViewModelProvider {
                     },
                     is24HourProvider = {
                         android.text.format.DateFormat.is24HourFormat(app)
-                    }
+                    },
+                    healthConnectGateway = app.container.healthConnectGateway
                 )
             } finally {
                 Trace.endSection()

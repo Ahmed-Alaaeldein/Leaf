@@ -364,7 +364,8 @@ fun ExerciseMusclesFigure(
                                 nodeStyles = nodeStyles,
                                 palette = stylePalette3d
                             ),
-                            initialYawRad = initialYawRad
+                            initialYawRad = initialYawRad,
+                            screenName = "Detail"
                         )
                         val callbacks = remember(on3dMeshPicked, on3dRendererError) {
                             object : Muscle3dViewportCallbacks {

@@ -405,7 +405,8 @@ private fun Muscle3dReadyContent(
             visibleNodeIndices = visibleNodes,
             backgroundColorArgb = backgroundColor.toArgb(),
             highlightColorArgb = highlightColor.toArgb(),
-            resetCameraTrigger = state.resetCameraTrigger
+            resetCameraTrigger = state.resetCameraTrigger,
+            screenName = "Lab"
         )
     }
 

@@ -201,7 +201,8 @@ fun ProgressVolumeModelCard(
                             renderMode = Muscle3dRenderMode.RegionStyled(
                                 nodeStyles = nodeStyles,
                                 palette = palette
-                            )
+                            ),
+                            screenName = "Progress"
                         )
                     }
 
