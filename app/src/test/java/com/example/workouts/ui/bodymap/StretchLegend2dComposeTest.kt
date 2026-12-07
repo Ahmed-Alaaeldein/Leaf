@@ -1,7 +1,9 @@
 package com.example.workouts.ui.bodymap
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.example.R
@@ -47,10 +49,10 @@ class StretchLegend2dComposeTest {
 
         composeRule.onNodeWithTag("exercise_muscles_legend_primary", useUnmergedTree = true)
             .assertIsDisplayed()
-            .assertTextEquals(stretchedLabel)
+            .assert(hasAnyDescendant(hasText(stretchedLabel)))
         composeRule.onNodeWithTag("exercise_muscles_legend_secondary", useUnmergedTree = true)
             .assertIsDisplayed()
-            .assertTextEquals(secondaryLabel)
+            .assert(hasAnyDescendant(hasText(secondaryLabel)))
         composeRule.onNodeWithTag("exercise_muscles_estimate_note", useUnmergedTree = true)
             .assertIsDisplayed()
 

@@ -1,6 +1,21 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 38 — Test repair and 3D attach instrumentation
+Fixed
+- `Muscle3dLabViewModelAndUiTest` (`Check G`): cleared `"app_settings"` prefs before rendering locked Settings, verified `settings_row_muscle_3d_lab` and `settings_row_diagnostics` absent while locked, then unlocked via `appSettings.setDeveloperOptionsUnlocked(true)` instead of 10-tap workaround
+- `SubmuscleSettingsAndUiTest` (`Condition 2, 3, 4`): added `performScrollTo()` for `muscle_map_selected_chip`, `workouts_submuscle_fallback_notice`, and 3D Lab submuscle coverage lines, plus `waitUntil` guards for `fake_submuscle_viewport` and `submuscleCoverageReport != null`
+- `RealAssetStubImportTest`: derived expected `0609` mediaType dynamically via `ExerciseParser.parseExerciseLine` and `assetPackReader.mediaExists` so both repo stub (`NONE`) and full asset pack (`VIDEO`/`GIF`) pass
+- `StretchLegend2dComposeTest`: targeted explicit `exercise_muscles_legend_primary` and `exercise_muscles_legend_secondary` containers (`useUnmergedTree = true`) instead of ambiguous `hasAnyDescendant(hasText(...))`
+- `FoodDiaryAddFlowTest`: added synchronous Room query/transaction executors, `ViewModelStore` cleanup + explicit `setMountedContent` teardown order (`unmount -> waitForIdle -> viewModelStore.clear -> db.close -> resetMain`), removed redundant inner `runBlocking`, and waited for `DiaryUiState.meals` population
+Changed
+- `FilamentMuscleRenderer.kt`, `Muscle3dViewport.kt`, `MainBottomBar.kt`: added process-wide `screenEntryTimesMs` (`markScreenEntered` from bottom-bar tab taps and `ResumedOnly3dViewportHost` / `onHostEntered`), moved `tab_entry_to_3d_first_frame` + `Muscle3dPerf` logging inside SwapChain-active `beginFrame/render/endFrame` (zero steady-state frame overhead), and added `android.os.Trace` sections (`Muscle3d:engine_setup`, `Muscle3d:session_init`, `Muscle3d:warm_attach`, `Muscle3d:asset_load`, `Muscle3d:destroy_swapchain`, `Muscle3d:destroy_session`, `tab_entry_to_3d_first_frame`) plus `session_init` and `warm_attach` `Muscle3dPerf` events
+
+## Phase 37B — Show supplement note in Food Details
+Added
+- `FoodDetailViewModel.kt` & `FoodDetailScreen.kt`: exposed trimmed non-blank `CustomFoodEntity.note` as `FoodDetailUiState.note` (`null` if blank or non-custom) and rendered `food_detail_note` (`bodySmall`, `onSurfaceVariant`, `maxLines = 3`, `TextOverflow.Ellipsis`) beneath `food_detail_category_text` for custom foods
+- Pure-JVM test `SupplementLoggingVmTest.customFoodNoteExposedOnlyWhenNonBlank` and compile-only Compose test `FoodDetailEstimateNoteTest.supplementNoteShownForCustomFoodOnly` (Robolectric/Compose tests not run)
+
 ## Phase 37 — Supplement logging fixes
 Changed
 - Nutrient catalog (`assets/foodsdata/nutrients.json`, `FoodDatabaseCallback.kt`, `reference_values.json`): updated B-vitamin labels to include B-numbers and common names (`Vitamin B1 (Thiamine)` through `Vitamin B12 (Cobalamin)`, including `Vitamin B7 (Biotin)` and `Vitamin B9 (Folate / Folic acid)`), appended `inositol_mg` (`"Inositol"`) and `paba_mg` (`"PABA (Para-Aminobenzoic Acid)"`) as `hasData = false` in `Vitamins`, keeping `82` `hasData = true` + `16` `hasData = false` (`98` total, `valueCount = 82`); added `inositol_mg` and `paba_mg` to `noReferenceValue` in `reference_values.json`

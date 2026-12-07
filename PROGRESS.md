@@ -1,7 +1,8 @@
-Phase 37 — Supplement logging fixes
-- [x] C1/C3/C4: nutrients.json updated (82 hasData=true + 16 hasData=false = 98), 8 B-vitamins renamed, inositol_mg & paba_mg added to catalog & noReferenceValue
-- [x] C2: FoodsRepository skip-import syncs nutrients table from nutrients.json via shared parseAndValidateNutrients/syncNutrientsCatalog
-- [x] C5: FoodDetailViewModel defaults new supplement logs to 1 serving / 1; FoodDetailScreen hides calculated_grams_text for supplements
-- [x] C6: DayNutrientAggregator.formatBreakdownPortion shared by DiaryScreen & DayReportScreen (no (X g) for supplements, plurals from strings.xml)
-- [x] C7/C8/C9: CustomFoodScreen supplement helpers for choline_mg & folate_ug; verified end-to-end 98-nutrient flows
-- [x] C10/C12: Added pure-JVM SupplementLoggingVmTest; updated 96->98 counts & CHANGELOG.md
+Phase 38 — Test repair and 3D attach instrumentation (+ Phase 37B)
+- [x] Phase 37B: FoodDetailUiState.note & food_detail_note in FoodDetailScreen; SupplementLoggingVmTest & FoodDetailEstimateNoteTest updated
+- [x] T1/T2: Muscle3dLabViewModelAndUiTest (Check G dev-options lock/unlock) & SubmuscleSettingsAndUiTest (scroll + coverage/viewport waits) repaired
+- [x] T3/T4: RealAssetStubImportTest (dynamic gifset media expectation) & StretchLegend2dComposeTest (scoped primary/secondary legend tags) repaired
+- [x] T5/T6: FoodDiaryAddFlowTest (sync Room executors, ViewModelStore/unmount teardown order, meals waitUntil) repaired
+- [x] Part 2: MainBottomBar/ResumedOnly3dViewportHost entry timing + SwapChain-backed tab_entry_to_3d_first_frame + Muscle3dPerf/Trace sections
+- [x] CHANGELOG.md & PROGRESS.md updated
+- [ ] User Studio verification: rerun the 6 Robolectric/Compose tests & inspect Muscle3dPerf / Trace output

@@ -129,6 +129,12 @@ fun interface Muscle3dViewportFactory {
      * tab's first frame. Test fakes default to true.
      */
     fun isWarmHit(state: Muscle3dViewportState): Boolean = true
+
+    /**
+     * Records that a screen hosting this 3D viewport became active/resumed for attach latency
+     * instrumentation (`tab_entry_to_3d_first_frame`). Test fakes keep the default no-op.
+     */
+    fun onHostEntered(screenName: String) {}
 }
 
 /**
@@ -165,14 +171,18 @@ fun ResumedOnly3dViewportHost(
     DisposableEffect(lifecycleOwner) {
         val current = lifecycleOwner.lifecycle.currentState
         if (current.isAtLeast(Lifecycle.State.RESUMED) && !lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+            latestFactory.onHostEntered(latestState.screenName)
             allowMount = latestFactory.isWarmHit(latestState)
-        } else if (!current.isAtLeast(Lifecycle.State.RESUMED)) {
+        } else if (current.isAtLeast(Lifecycle.State.RESUMED)) {
+            latestFactory.onHostEntered(latestState.screenName)
+        } else {
             allowMount = false
         }
         lifecycleState = current
         val observer = LifecycleEventObserver { source, _ ->
             val next = source.lifecycle.currentState
             if (next.isAtLeast(Lifecycle.State.RESUMED) && !lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+                latestFactory.onHostEntered(latestState.screenName)
                 allowMount = latestFactory.isWarmHit(latestState)
             } else if (!next.isAtLeast(Lifecycle.State.RESUMED)) {
                 allowMount = false

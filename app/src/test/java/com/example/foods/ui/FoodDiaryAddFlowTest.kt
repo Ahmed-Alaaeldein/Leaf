@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.example.diary.data.DefaultDiaryRepository
@@ -93,17 +96,27 @@ class FoodDiaryAddFlowTest {
     private lateinit var foodDatabase: FoodDatabase
     private lateinit var diaryRepository: DefaultDiaryRepository
     private lateinit var foodsRepository: DefaultFoodsRepository
+    private lateinit var viewModelStore: ViewModelStore
+    private val showContent = mutableStateOf(true)
+    private var contentMounted = false
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         context = ApplicationProvider.getApplicationContext()
         context.getSharedPreferences("app_settings", Context.MODE_PRIVATE).edit().clear().commit()
+        viewModelStore = ViewModelStore()
+        showContent.value = true
+        contentMounted = false
         userDatabase = Room.inMemoryDatabaseBuilder(context, UserDatabase::class.java)
             .allowMainThreadQueries()
+            .setQueryExecutor { it.run() }
+            .setTransactionExecutor { it.run() }
             .build()
         foodDatabase = Room.inMemoryDatabaseBuilder(context, FoodDatabase::class.java)
             .allowMainThreadQueries()
+            .setQueryExecutor { it.run() }
+            .setTransactionExecutor { it.run() }
             .build()
         diaryRepository = DefaultDiaryRepository(userDatabase.diaryDao())
         foodsRepository = DefaultFoodsRepository(context, foodDatabase)
@@ -111,9 +124,69 @@ class FoodDiaryAddFlowTest {
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
-        userDatabase.close()
-        foodDatabase.close()
+        try {
+            if (contentMounted) {
+                composeRule.runOnIdle { showContent.value = false }
+                composeRule.waitForIdle()
+            }
+        } finally {
+            try {
+                viewModelStore.clear()
+            } finally {
+                try {
+                    userDatabase.close()
+                    foodDatabase.close()
+                } finally {
+                    Dispatchers.resetMain()
+                }
+            }
+        }
+    }
+
+    private fun setMountedContent(content: @androidx.compose.runtime.Composable () -> Unit) {
+        contentMounted = true
+        composeRule.setContent {
+            if (showContent.value) {
+                content()
+            }
+        }
+    }
+
+    private fun createFoodDetailVm(
+        storeKey: String,
+        handle: SavedStateHandle
+    ): FoodDetailViewModel {
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return FoodDetailViewModel(
+                    savedStateHandle = handle,
+                    foodsRepository = foodsRepository,
+                    diaryRepository = diaryRepository
+                ) as T
+            }
+        }
+        return ViewModelProvider(viewModelStore, factory)[storeKey, FoodDetailViewModel::class.java]
+    }
+
+    private fun createDiaryVm(
+        readyFoodsRepo: FoodsRepository,
+        storeKey: String = "diary"
+    ): DiaryViewModel {
+        val appSettings = DefaultAppSettings(context)
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return DiaryViewModel(
+                    diaryRepository = diaryRepository,
+                    foodsRepository = readyFoodsRepo,
+                    appSettings = appSettings,
+                    referenceValuesRepository = DefaultReferenceValuesRepository(context),
+                    nutrientTargetsRepository = DefaultNutrientTargetsRepository(context)
+                ) as T
+            }
+        }
+        return ViewModelProvider(viewModelStore, factory)[storeKey, DiaryViewModel::class.java]
     }
 
     @Test
@@ -147,7 +220,7 @@ class FoodDiaryAddFlowTest {
     }
 
     @Test
-    fun `parser falls back cleanly on absent args and literal placeholder strings`() {
+    fun `parser falls back cleanly on absent args and literal placeholder strings`() = runBlocking {
         val emptyHandle = SavedStateHandle(mapOf("foodId" to "SAMPLE_OATS"))
         val emptyParsed = FoodDiaryNavArgs.readFromSavedStateHandle(emptyHandle)
         assertNull(emptyParsed.first)
@@ -164,11 +237,11 @@ class FoodDiaryAddFlowTest {
         assertNull(placeholderParsed.first)
         assertNull(placeholderParsed.second)
 
-        val vmFromPlaceholders = FoodDetailViewModel(
-            savedStateHandle = placeholderHandle,
-            foodsRepository = foodsRepository,
-            diaryRepository = diaryRepository
+        foodDatabase.foodDao().insertFoods(
+            listOf(FoodEntity(id = "SAMPLE_OATS", description = "Sample Oats", category = "Grains", source = "SAMPLE"))
         )
+
+        val vmFromPlaceholders = createFoodDetailVm("placeholders", placeholderHandle)
         assertEquals(MealType.BREAKFAST, vmFromPlaceholders.selectedMeal.value)
         assertEquals(LocalDate.now(), vmFromPlaceholders.selectedDate.value)
     }
@@ -192,16 +265,15 @@ class FoodDiaryAddFlowTest {
         )
 
         val targetDate = LocalDate.of(2026, 11, 30)
-        val preselectedVm = FoodDetailViewModel(
-            savedStateHandle = SavedStateHandle(
+        val preselectedVm = createFoodDetailVm(
+            "preselected",
+            SavedStateHandle(
                 mapOf(
                     "foodId" to "FOOD_SALMON",
                     FoodDiaryNavArgs.ARG_MEAL to MealType.DINNER.name,
                     FoodDiaryNavArgs.ARG_EPOCH_DAY to targetDate.toEpochDay()
                 )
-            ),
-            foodsRepository = foodsRepository,
-            diaryRepository = diaryRepository
+            )
         )
 
         val collectJob = launch { preselectedVm.uiState.collect {} }
@@ -222,10 +294,9 @@ class FoodDiaryAddFlowTest {
         assertEquals(targetDate.toEpochDay(), savedEntries.first().date)
         collectJob.cancel()
 
-        val defaultVm = FoodDetailViewModel(
-            savedStateHandle = SavedStateHandle(mapOf("foodId" to "FOOD_SALMON")),
-            foodsRepository = foodsRepository,
-            diaryRepository = diaryRepository
+        val defaultVm = createFoodDetailVm(
+            "default",
+            SavedStateHandle(mapOf("foodId" to "FOOD_SALMON"))
         )
         assertEquals(MealType.BREAKFAST, defaultVm.selectedMeal.value)
         assertEquals(LocalDate.now(), defaultVm.selectedDate.value)
@@ -233,21 +304,14 @@ class FoodDiaryAddFlowTest {
 
     @Test
     fun `DiaryScreen displays Add food buttons for all 4 meals at 320dp and passes meal and selected date`() {
-        val appSettings = DefaultAppSettings(context)
         val readyFoodsRepo = object : FoodsRepository by foodsRepository {
             override val importState: StateFlow<ImportState> = MutableStateFlow(ImportState.Success)
         }
-        val diaryVm = DiaryViewModel(
-            diaryRepository = diaryRepository,
-            foodsRepository = readyFoodsRepo,
-            appSettings = appSettings,
-            referenceValuesRepository = DefaultReferenceValuesRepository(context),
-            nutrientTargetsRepository = DefaultNutrientTargetsRepository(context)
-        )
+        val diaryVm = createDiaryVm(readyFoodsRepo)
         var capturedMeal: MealType? = null
         var capturedEpochDay: Long? = null
 
-        composeRule.setContent {
+        setMountedContent {
             WorkoutFitnessTheme(themeMode = ThemeMode.LIGHT) {
                 Box(modifier = Modifier.width(320.dp)) {
                     DiaryScreen(
@@ -259,6 +323,10 @@ class FoodDiaryAddFlowTest {
                     )
                 }
             }
+        }
+        composeRule.waitUntil(3_000L) {
+            ShadowLooper.idleMainLooper()
+            diaryVm.uiState.value.meals.size == MealType.entries.size
         }
         composeRule.waitForIdle()
 
@@ -309,16 +377,15 @@ class FoodDiaryAddFlowTest {
             dao.insertFoodNutrients(listOf(FoodNutrientEntity("FOOD_OATS", "energy_kcal", 379.0)))
         }
         val targetDate = LocalDate.of(2026, 11, 16)
-        val detailVm = FoodDetailViewModel(
-            savedStateHandle = SavedStateHandle(
+        val detailVm = createFoodDetailVm(
+            "chips_${fontScale}_${themeMode.name}",
+            SavedStateHandle(
                 mapOf(
                     "foodId" to "FOOD_OATS",
                     FoodDiaryNavArgs.ARG_MEAL to MealType.DINNER.name,
                     FoodDiaryNavArgs.ARG_EPOCH_DAY to targetDate.toEpochDay()
                 )
-            ),
-            foodsRepository = foodsRepository,
-            diaryRepository = diaryRepository
+            )
         )
         verifyMealChipsLayoutConfig(detailVm, fontScale, themeMode)
     }
@@ -329,7 +396,7 @@ class FoodDiaryAddFlowTest {
         themeMode: ThemeMode
     ) {
         var maxRootPx = 0f
-        composeRule.setContent {
+        setMountedContent {
             val baseDensity = LocalDensity.current
             val scaled = Density(baseDensity.density, fontScale)
             maxRootPx = with(scaled) { 320.dp.toPx() }
@@ -423,12 +490,11 @@ class FoodDiaryAddFlowTest {
             )
         }
 
-        val vm = FoodDetailViewModel(
-            savedStateHandle = SavedStateHandle(mapOf("foodId" to "FOOD_CRACKER")),
-            foodsRepository = foodsRepository,
-            diaryRepository = diaryRepository
+        val vm = createFoodDetailVm(
+            "cracker",
+            SavedStateHandle(mapOf("foodId" to "FOOD_CRACKER"))
         )
-        composeRule.setContent {
+        setMountedContent {
             WorkoutFitnessTheme(themeMode = ThemeMode.LIGHT) {
                 Box(modifier = Modifier.width(320.dp)) {
                     FoodDetailScreen(viewModel = vm, onNavigateBack = {})
@@ -458,10 +524,9 @@ class FoodDiaryAddFlowTest {
             .assertTextContains("0.53 g", substring = true)
 
         // Food with missing sodium_mg -> saltEquivalentGrams is null
-        val noSodiumVm = FoodDetailViewModel(
-            savedStateHandle = SavedStateHandle(mapOf("foodId" to "FOOD_NO_NA")),
-            foodsRepository = foodsRepository,
-            diaryRepository = diaryRepository
+        val noSodiumVm = createFoodDetailVm(
+            "no_sodium",
+            SavedStateHandle(mapOf("foodId" to "FOOD_NO_NA"))
         )
         val noSodiumState = runBlocking { noSodiumVm.uiState.first { it.food != null } }
         val allItems = noSodiumState.groupedNutrients.values.flatten()
@@ -523,20 +588,18 @@ class FoodDiaryAddFlowTest {
             )
         }
 
-        val normalVm = FoodDetailViewModel(
-            savedStateHandle = SavedStateHandle(mapOf("foodId" to "FOOD_CRACKER")),
-            foodsRepository = foodsRepository,
-            diaryRepository = diaryRepository
+        val normalVm = createFoodDetailVm(
+            "salt_normal_${fontScale}_${themeMode.name}",
+            SavedStateHandle(mapOf("foodId" to "FOOD_CRACKER"))
         )
-        val zeroVm = FoodDetailViewModel(
-            savedStateHandle = SavedStateHandle(mapOf("foodId" to "FOOD_ZERO_NA")),
-            foodsRepository = foodsRepository,
-            diaryRepository = diaryRepository
+        val zeroVm = createFoodDetailVm(
+            "salt_zero_${fontScale}_${themeMode.name}",
+            SavedStateHandle(mapOf("foodId" to "FOOD_ZERO_NA"))
         )
 
         var maxWidthPx = 0f
         var showZero by mutableStateOf(false)
-        composeRule.setContent {
+        setMountedContent {
             val baseDensity = LocalDensity.current
             val scaled = Density(baseDensity.density, fontScale)
             maxWidthPx = with(scaled) { 320.dp.toPx() }

@@ -654,9 +654,11 @@ class SubmuscleSettingsAndUiTest {
         composeRule.runOnIdle { workoutsVm.on3dMeshPicked(3) } // Tibialis posterior -> empty -> fallback notice
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("muscle_map_selected_chip")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("Tibialis posterior", substring = true)
         composeRule.onNodeWithTag("workouts_submuscle_fallback_notice")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("No exercise targets this muscle specifically. Showing exercises for Calves.")
 
@@ -667,7 +669,8 @@ class SubmuscleSettingsAndUiTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             shadowOf(android.os.Looper.getMainLooper()).idle()
             detailVm.uiState.value is ExerciseDetailUiState.Success &&
-                composeRule.onAllNodesWithTag("exercise_detail_submuscle_primary").fetchSemanticsNodes().isNotEmpty()
+                composeRule.onAllNodesWithTag("exercise_detail_submuscle_primary").fetchSemanticsNodes().isNotEmpty() &&
+                composeRule.onAllNodesWithTag("fake_submuscle_viewport").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("exercise_detail_submuscle_primary")
             .performScrollTo()
@@ -689,7 +692,8 @@ class SubmuscleSettingsAndUiTest {
         composeRule.runOnIdle { screenSelector.value = 2 }
         composeRule.waitUntil(timeoutMillis = 5_000) {
             shadowOf(android.os.Looper.getMainLooper()).idle()
-            labVm.uiState.value is Muscle3dLabUiState.Ready &&
+            val ready = labVm.uiState.value as? Muscle3dLabUiState.Ready
+            ready?.submuscleCoverageReport != null &&
                 composeRule.onAllNodesWithTag("muscle_3d_ready_list").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("muscle_3d_ready_list").performScrollToKey("submuscle_coverage")
@@ -701,9 +705,12 @@ class SubmuscleSettingsAndUiTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("muscle_3d_submuscle_coverage_table").assertIsDisplayed()
         composeRule.onNodeWithTag("muscle_3d_submuscle_unmatched_line")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("Map keys not found in the imported exercises:", substring = true)
-        composeRule.onNodeWithTag("muscle_3d_submuscle_confidence_line").assertIsDisplayed()
+        composeRule.onNodeWithTag("muscle_3d_submuscle_confidence_line")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     private fun verifyLayoutMatrix(fontScale: Float, themeMode: ThemeMode) {

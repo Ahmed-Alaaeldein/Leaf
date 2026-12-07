@@ -725,7 +725,9 @@ class Muscle3dLabViewModelAndUiTest {
     @Test
     fun `Check G - Settings navigates to 3D lab and Licenses shows Z-Anatomy CC BY-SA 4_0 card without organui`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val settingsVm = SettingsViewModel(DefaultAppSettings(context))
+        context.getSharedPreferences("app_settings", Context.MODE_PRIVATE).edit().clear().commit()
+        val appSettings = DefaultAppSettings(context)
+        val settingsVm = SettingsViewModel(appSettings)
         var labNavigated = false
         var showLicenses by mutableStateOf(false)
 
@@ -745,6 +747,16 @@ class Muscle3dLabViewModelAndUiTest {
                 }
             }
         }
+
+        // Phase 34B gate: 3D Lab and Diagnostics rows must be absent while developer options are locked
+        composeRule.onNodeWithTag("settings_row_personal_use_notice")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_row_muscle_3d_lab").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_row_diagnostics").assertDoesNotExist()
+
+        composeRule.runOnIdle { appSettings.setDeveloperOptionsUnlocked(true) }
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("settings_row_muscle_3d_lab")
             .performScrollTo()

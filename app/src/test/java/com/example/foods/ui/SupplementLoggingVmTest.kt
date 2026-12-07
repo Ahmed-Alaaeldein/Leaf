@@ -45,6 +45,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -452,5 +453,59 @@ class SupplementLoggingVmTest {
         assertFalse(badOrderResult)
         assertEquals(2, errorMessages.size)
         assertEquals("Old Biotin", dao.nutrientsMap.getValue("biotin_ug").name)
+    }
+
+    @Test
+    fun customFoodNoteExposedOnlyWhenNonBlank() = runTest(testDispatcher) {
+        val suppId = "CUSTOM:vit-b-note"
+        val blankId = "CUSTOM:blank-note"
+        val usdaId = "USDA:12345"
+        val foodsRepo = FakeFoodsRepo(
+            foods = MutableStateFlow(
+                mapOf(
+                    suppId to FoodEntity(suppId, "Vit B Complex", "Supplements", "CUSTOM"),
+                    blankId to FoodEntity(blankId, "Plain Omega", "Supplements", "CUSTOM"),
+                    usdaId to FoodEntity(usdaId, "Rolled Oats", "Grains", "USDA_SR_LEGACY")
+                )
+            ),
+            portions = MutableStateFlow(emptyList())
+        )
+        val customRepo = FakeCustomRepo(
+            listOf(
+                CustomFoodEntity(suppId, "Vit B Complex", "Supplements", "  B12: cyanocobalamin; choline: bitartrate  ", isSupplement = true, createdAt = 1L, updatedAt = 1L),
+                CustomFoodEntity(blankId, "Plain Omega", "Supplements", "   \n  ", isSupplement = true, createdAt = 1L, updatedAt = 1L),
+                CustomFoodEntity(usdaId, "Rolled Oats", "Grains", "Should not show", isSupplement = false, createdAt = 1L, updatedAt = 1L)
+            )
+        )
+
+        val suppVm = FoodDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("foodId" to suppId)),
+            foodsRepository = foodsRepo,
+            diaryRepository = FakeDiaryRepo(),
+            customFoodsRepository = customRepo
+        )
+        val j1 = backgroundScope.launch { suppVm.uiState.collect {} }
+        assertEquals("B12: cyanocobalamin; choline: bitartrate", suppVm.uiState.value.note)
+        j1.cancel()
+
+        val blankVm = FoodDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("foodId" to blankId)),
+            foodsRepository = foodsRepo,
+            diaryRepository = FakeDiaryRepo(),
+            customFoodsRepository = customRepo
+        )
+        val j2 = backgroundScope.launch { blankVm.uiState.collect {} }
+        assertNull(blankVm.uiState.value.note)
+        j2.cancel()
+
+        val usdaVm = FoodDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("foodId" to usdaId)),
+            foodsRepository = foodsRepo,
+            diaryRepository = FakeDiaryRepo(),
+            customFoodsRepository = customRepo
+        )
+        val j3 = backgroundScope.launch { usdaVm.uiState.collect {} }
+        assertNull(usdaVm.uiState.value.note)
+        j3.cancel()
     }
 }

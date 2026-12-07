@@ -44,8 +44,9 @@ class RealAssetStubImportTest {
         val discoveredFolders = assetPackReader.listPackFolders()
         assertTrue("Expected at least one exercise pack in assets/exercises", discoveredFolders.isNotEmpty())
 
-        // Dynamically compute expected counts for each discovered pack by reading lines in its exercises.jsonl
+        // Dynamically compute expected counts and 0609 mediaType for each discovered pack from its exercises.jsonl
         val expectedCounts = mutableMapOf<String, Int>()
+        val expected0609MediaTypes = mutableMapOf<String, String>()
         for (folder in discoveredFolders) {
             val manifestJson = assetPackReader.readManifest(folder)
             assertTrue("manifest.json must exist for folder: $folder", manifestJson != null)
@@ -56,7 +57,21 @@ class RealAssetStubImportTest {
             var nonBlankCount = 0
             BufferedReader(InputStreamReader(stream!!)).use { reader ->
                 reader.lineSequence().forEach { line ->
-                    if (line.isNotBlank()) nonBlankCount++
+                    if (line.isNotBlank()) {
+                        nonBlankCount++
+                        val parsed = ExerciseParser.parseExerciseLine(
+                            line = line,
+                            sourceKey = manifest.sourceKey,
+                            defaultMediaType = manifest.mediaType,
+                            mediaFolder = manifest.mediaFolder,
+                            mediaExists = { fileName ->
+                                assetPackReader.mediaExists(folder, manifest.mediaFolder, fileName)
+                            }
+                        )
+                        if (parsed?.id == "0609") {
+                            expected0609MediaTypes[manifest.sourceKey] = parsed.mediaType
+                        }
+                    }
                 }
             }
             expectedCounts[manifest.sourceKey] = nonBlankCount
@@ -95,13 +110,12 @@ class RealAssetStubImportTest {
             }
         }
 
-        // Assert for id 0609: if present in any pack, its media_type must be NONE
-        for (meta in allPackMetas) {
-            val key0609 = "${meta.source}:0609"
+        // Assert for id 0609: imported media_type matches exercises.jsonl + actual pack media assets
+        for ((source, expectedMediaType) in expected0609MediaTypes) {
+            val key0609 = "$source:0609"
             val ex0609 = dao.getExerciseByKey(key0609)
-            if (ex0609 != null) {
-                assertEquals("Exercise $key0609 must have media_type NONE when present", "NONE", ex0609.mediaType)
-            }
+            assertTrue("Expected $key0609 to be imported", ex0609 != null)
+            assertEquals("Exercise $key0609 media_type mismatch", expectedMediaType, ex0609!!.mediaType)
         }
     }
 }

@@ -305,6 +305,19 @@ fun FoodDetailScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.testTag("food_detail_category_text")
                     )
+
+                    val noteText = uiState.note
+                    if (uiState.isCustomFood && !noteText.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(Spacing4))
+                        Text(
+                            text = noteText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag("food_detail_note")
+                        )
+                    }
                 }
             }
 

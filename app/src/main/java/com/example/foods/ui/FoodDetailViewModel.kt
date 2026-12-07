@@ -54,6 +54,7 @@ data class FoodDetailUiState(
     val isCustomFood: Boolean = false,
     val isSupplement: Boolean = false,
     val supplementForm: String? = null,
+    val note: String? = null,
     val isRecipe: Boolean = false,
     val isEstimateRecipe: Boolean = false
 )
@@ -69,6 +70,7 @@ private data class FoodReferenceData(
     val nutrients: List<FoodNutrientDetail> = emptyList(),
     val isSupplement: Boolean = false,
     val supplementForm: String? = null,
+    val note: String? = null,
     val isRecipe: Boolean = false,
     val isEstimateRecipe: Boolean = false
 )
@@ -160,6 +162,7 @@ class FoodDetailViewModel(
             nutrients = nutrients,
             isSupplement = customFood?.isSupplement ?: false,
             supplementForm = customFood?.supplementForm,
+            note = customFood?.note?.trim()?.takeIf { it.isNotEmpty() },
             isRecipe = recipeFlags.isRecipe,
             isEstimateRecipe = recipeFlags.isEstimate
         )
@@ -276,6 +279,7 @@ class FoodDetailViewModel(
             isCustomFood = isCustom,
             isSupplement = ref.isSupplement,
             supplementForm = ref.supplementForm,
+            note = ref.note,
             isRecipe = ref.isRecipe,
             isEstimateRecipe = ref.isEstimateRecipe
         )

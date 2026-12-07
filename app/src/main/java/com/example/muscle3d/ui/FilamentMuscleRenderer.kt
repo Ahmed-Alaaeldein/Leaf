@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.os.Trace
 import android.util.Log
 import android.view.Choreographer
 import android.view.GestureDetector
@@ -68,6 +69,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.pow
@@ -118,11 +120,30 @@ object Muscle3dEngineHolder {
     private var retained: RetainedBundle? = null
     @Volatile
     private var filamentInitialized: Boolean = false
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+    private val screenEntryTimesMs = ConcurrentHashMap<String, Long>()
 
     internal fun assetKeyFor(state: Muscle3dViewportState): String {
         val payload = state.glbPayload
         return if (payload != null) "payload:${payload.loadId}" else "asset:${state.glbAssetPath}"
+    }
+
+    fun markScreenEntered(screenName: String, fromTap: Boolean = false) {
+        val now = SystemClock.elapsedRealtime()
+        if (fromTap) {
+            screenEntryTimesMs[screenName] = now
+            return
+        }
+        val existing = screenEntryTimesMs[screenName]
+        if (existing == null || (now - existing) > 2_000L) {
+            screenEntryTimesMs[screenName] = now
+        }
+    }
+
+    internal fun consumeScreenEntryTimeMs(screenName: String, maxAgeMs: Long = 10_000L): Long? {
+        val ts = screenEntryTimesMs.remove(screenName) ?: return null
+        val age = SystemClock.elapsedRealtime() - ts
+        return if (age in 0L..maxAgeMs) ts else null
     }
 
     fun hasRetainedBundle(): Boolean = retained != null
@@ -145,62 +166,67 @@ object Muscle3dEngineHolder {
         }
 
         val t0 = SystemClock.elapsedRealtime()
-        ensureFilamentInitialized()
-        val eng = Engine.create()
-        val renderer = eng.createRenderer()
-        val scene = eng.createScene()
-        val view = eng.createView()
+        Trace.beginSection("Muscle3d:engine_setup")
+        val created = try {
+            ensureFilamentInitialized()
+            val eng = Engine.create()
+            val renderer = eng.createRenderer()
+            val scene = eng.createScene()
+            val view = eng.createView()
 
-        val camEntity = EntityManager.get().create()
-        val cam = eng.createCamera(camEntity)
-        view.scene = scene
-        view.camera = cam
-        view.isPostProcessingEnabled = true
+            val camEntity = EntityManager.get().create()
+            val cam = eng.createCamera(camEntity)
+            view.scene = scene
+            view.camera = cam
+            view.isPostProcessingEnabled = true
 
-        val lightEntity = EntityManager.get().create()
-        LightManager.Builder(LightManager.Type.DIRECTIONAL)
-            .color(1.0f, 0.98f, 0.95f)
-            .intensity(95_000f)
-            .direction(-0.45f, -0.7f, -0.55f)
-            .castShadows(false)
-            .build(eng, lightEntity)
-        scene.addEntity(lightEntity)
+            val lightEntity = EntityManager.get().create()
+            LightManager.Builder(LightManager.Type.DIRECTIONAL)
+                .color(1.0f, 0.98f, 0.95f)
+                .intensity(95_000f)
+                .direction(-0.45f, -0.7f, -0.55f)
+                .castShadows(false)
+                .build(eng, lightEntity)
+            scene.addEntity(lightEntity)
 
-        val irradianceSh = floatArrayOf(
-            0.78f, 0.78f, 0.80f,
-            0.16f, 0.16f, 0.18f,
-            0.05f, 0.05f, 0.06f,
-            0.08f, 0.07f, 0.07f,
-            0.00f, 0.00f, 0.00f,
-            0.00f, 0.00f, 0.00f,
-            0.02f, 0.02f, 0.02f,
-            0.00f, 0.00f, 0.00f,
-            0.01f, 0.01f, 0.01f
-        )
-        val ibl = IndirectLight.Builder()
-            .irradiance(3, irradianceSh)
-            .intensity(32_000f)
-            .build(eng)
-        scene.indirectLight = ibl
+            val irradianceSh = floatArrayOf(
+                0.78f, 0.78f, 0.80f,
+                0.16f, 0.16f, 0.18f,
+                0.05f, 0.05f, 0.06f,
+                0.08f, 0.07f, 0.07f,
+                0.00f, 0.00f, 0.00f,
+                0.00f, 0.00f, 0.00f,
+                0.02f, 0.02f, 0.02f,
+                0.00f, 0.00f, 0.00f,
+                0.01f, 0.01f, 0.01f
+            )
+            val ibl = IndirectLight.Builder()
+                .irradiance(3, irradianceSh)
+                .intensity(32_000f)
+                .build(eng)
+            scene.indirectLight = ibl
 
-        val provider = UbershaderProvider(eng)
-        val loader = AssetLoader(eng, provider, EntityManager.get())
-        val resLoader = ResourceLoader(eng, true)
+            val provider = UbershaderProvider(eng)
+            val loader = AssetLoader(eng, provider, EntityManager.get())
+            val resLoader = ResourceLoader(eng, true)
 
-        val created = RetainedBundle(
-            engine = eng,
-            renderer = renderer,
-            scene = scene,
-            view = view,
-            camera = cam,
-            cameraEntity = camEntity,
-            keyLightEntity = lightEntity,
-            indirectLight = ibl,
-            materialProvider = provider,
-            assetLoader = loader,
-            resourceLoader = resLoader,
-            lastScreenName = screenName
-        )
+            RetainedBundle(
+                engine = eng,
+                renderer = renderer,
+                scene = scene,
+                view = view,
+                camera = cam,
+                cameraEntity = camEntity,
+                keyLightEntity = lightEntity,
+                indirectLight = ibl,
+                materialProvider = provider,
+                assetLoader = loader,
+                resourceLoader = resLoader,
+                lastScreenName = screenName
+            )
+        } finally {
+            Trace.endSection()
+        }
         retained = created
         val setupMs = (SystemClock.elapsedRealtime() - t0).coerceAtLeast(0L)
         Log.i(PERF_TAG, "Muscle3dPerf event=engine_setup ms=$setupMs screen=$screenName")
@@ -270,6 +296,10 @@ object Muscle3dEngineHolder {
 object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
     override fun isWarmHit(state: Muscle3dViewportState): Boolean =
         Muscle3dEngineHolder.isHitFor(state)
+
+    override fun onHostEntered(screenName: String) {
+        Muscle3dEngineHolder.markScreenEntered(screenName, fromTap = false)
+    }
 
     @Composable
     override fun Render(
@@ -458,6 +488,10 @@ internal class FilamentMuscleSession(
     private var swapChainDestroyMsInDestroy: Long = 0L
     private var lastFrameNanos: Long = 0L
     private var framesSinceUiPublish: Int = 0
+    private val sessionCreationTimeMs = SystemClock.elapsedRealtime()
+    private val entryStartTimeMs: Long =
+        Muscle3dEngineHolder.consumeScreenEntryTimeMs(initialState.screenName) ?: sessionCreationTimeMs
+    private var firstFrameLogged = false
 
     // Camera spherical orbit & pan state around normalized unit-cube model
     private var yawRad: Double = initialState.initialYawRad
@@ -578,28 +612,60 @@ internal class FilamentMuscleSession(
             val activeSwapChain = swapChain ?: return
             val activeView = view ?: return
 
-            if (activeRenderer.beginFrame(activeSwapChain, frameTimeNanos)) {
-                activeRenderer.render(activeView)
-                activeRenderer.endFrame()
+            val isFirstFrame = !firstFrameLogged
+            if (isFirstFrame) {
+                Trace.beginSection("tab_entry_to_3d_first_frame")
+            }
+            val rendered = try {
+                if (activeRenderer.beginFrame(activeSwapChain, frameTimeNanos)) {
+                    activeRenderer.render(activeView)
+                    activeRenderer.endFrame()
+                    true
+                } else {
+                    false
+                }
+            } finally {
+                if (isFirstFrame) {
+                    Trace.endSection()
+                }
+            }
+            if (isFirstFrame && rendered) {
+                firstFrameLogged = true
+                val firstFrameMs = (SystemClock.elapsedRealtime() - entryStartTimeMs).coerceAtLeast(0L)
+                Log.i(
+                    Muscle3dEngineHolder.PERF_TAG,
+                    "Muscle3dPerf event=tab_entry_to_3d_first_frame ms=$firstFrameMs screen=$screenName"
+                )
             }
         }
     }
 
     init {
-        // Condition 5: destroy any stale session first, never throw
-        Muscle3dSessionCoordinator.shared.activate(coordinatorHandle)
-        acquireHeldEngineAndScene()
-        setupSurfaceCallbacks()
-        setupTouchGestures()
-        val loadedOk = attachOrLoadAsset(initialState, initialDirectBuffer)
-        applyBackgroundColor(initialState.backgroundColorArgb)
-        if (loadedOk) {
-            applyVisibility(initialState.visibleNodeIndices)
-            applyRenderMode(initialState)
+        val initT0 = SystemClock.elapsedRealtime()
+        Trace.beginSection("Muscle3d:session_init")
+        try {
+            // Condition 5: destroy any stale session first, never throw
+            Muscle3dSessionCoordinator.shared.activate(coordinatorHandle)
+            acquireHeldEngineAndScene()
+            setupSurfaceCallbacks()
+            setupTouchGestures()
+            val loadedOk = attachOrLoadAsset(initialState, initialDirectBuffer)
+            applyBackgroundColor(initialState.backgroundColorArgb)
+            if (loadedOk) {
+                applyVisibility(initialState.visibleNodeIndices)
+                applyRenderMode(initialState)
+            }
+            updateCameraLookAt()
+            publishGestureDebug(Muscle3dGesturePublishReason.INIT)
+            choreographer.postFrameCallback(frameCallback)
+        } finally {
+            Trace.endSection()
         }
-        updateCameraLookAt()
-        publishGestureDebug(Muscle3dGesturePublishReason.INIT)
-        choreographer.postFrameCallback(frameCallback)
+        val sessionInitMs = (SystemClock.elapsedRealtime() - initT0).coerceAtLeast(0L)
+        Log.i(
+            Muscle3dEngineHolder.PERF_TAG,
+            "Muscle3dPerf event=session_init ms=$sessionInitMs screen=$screenName"
+        )
     }
 
     fun needsAssetReload(state: Muscle3dViewportState): Boolean {
@@ -653,49 +719,58 @@ internal class FilamentMuscleSession(
         destroyed = true
         val totalT0 = SystemClock.elapsedRealtime()
         swapChainDestroyMsInDestroy = 0L
+        Trace.beginSection("Muscle3d:destroy_session")
+        try {
+            Muscle3dSessionCoordinator.shared.deactivate(coordinatorHandle)
+            choreographer.removeFrameCallback(frameCallback)
+            surfaceView.setOnTouchListener(null)
 
-        Muscle3dSessionCoordinator.shared.deactivate(coordinatorHandle)
-        choreographer.removeFrameCallback(frameCallback)
-        surfaceView.setOnTouchListener(null)
+            val eng = engine
+            if (eng != null) {
+                // C2/C3: reset highlight/region material overrides and remove asset entities from scene,
+                // while keeping Engine, Loaders, Renderer, Scene, View, Camera, and FilamentAsset in holder.
+                resetController.resetForSessionExit(backendOps)
+                nodeIndexToEntity.clear()
+                entityToNodeIndex.clear()
 
-        val eng = engine
-        if (eng != null) {
-            // C2/C3: reset highlight/region material overrides and remove asset entities from scene,
-            // while keeping Engine, Loaders, Renderer, Scene, View, Camera, and FilamentAsset in holder.
-            resetController.resetForSessionExit(backendOps)
-            nodeIndexToEntity.clear()
-            entityToNodeIndex.clear()
+                uiHelper?.detach()
+                uiHelper = null
+                displayHelper?.detach()
+                displayHelper = null
 
-            uiHelper?.detach()
-            uiHelper = null
-            displayHelper?.detach()
-            displayHelper = null
-
-            swapChain?.let {
-                val swapT0 = SystemClock.elapsedRealtime()
-                eng.destroySwapChain(it)
-                eng.flushAndWait()
-                val swapMs = (SystemClock.elapsedRealtime() - swapT0).coerceAtLeast(0L)
-                swapChainDestroyMsInDestroy += swapMs
-                Log.i(Muscle3dEngineHolder.PERF_TAG, "Muscle3dPerf event=destroy_swapchain ms=$swapMs screen=$screenName")
+                swapChain?.let {
+                    val swapT0 = SystemClock.elapsedRealtime()
+                    Trace.beginSection("Muscle3d:destroy_swapchain")
+                    try {
+                        eng.destroySwapChain(it)
+                        eng.flushAndWait()
+                    } finally {
+                        Trace.endSection()
+                    }
+                    val swapMs = (SystemClock.elapsedRealtime() - swapT0).coerceAtLeast(0L)
+                    swapChainDestroyMsInDestroy += swapMs
+                    Log.i(Muscle3dEngineHolder.PERF_TAG, "Muscle3dPerf event=destroy_swapchain ms=$swapMs screen=$screenName")
+                }
+                swapChain = null
             }
-            swapChain = null
-        }
 
-        engine = null
-        renderer = null
-        scene = null
-        view = null
-        camera = null
-        cameraEntity = 0
-        keyLightEntity = 0
-        indirectLight = null
-        materialProvider = null
-        assetLoader = null
-        resourceLoader = null
-        filamentAsset = null
-        loadedAssetKey = null
-        retainedBundle = null
+            engine = null
+            renderer = null
+            scene = null
+            view = null
+            camera = null
+            cameraEntity = 0
+            keyLightEntity = 0
+            indirectLight = null
+            materialProvider = null
+            assetLoader = null
+            resourceLoader = null
+            filamentAsset = null
+            loadedAssetKey = null
+            retainedBundle = null
+        } finally {
+            Trace.endSection()
+        }
 
         val totalMs = (SystemClock.elapsedRealtime() - totalT0).coerceAtLeast(0L)
         val restMs = (totalMs - swapChainDestroyMsInDestroy).coerceAtLeast(0L)
@@ -743,8 +818,13 @@ internal class FilamentMuscleSession(
                 val eng = engine ?: return
                 swapChain?.let {
                     val swapT0 = SystemClock.elapsedRealtime()
-                    eng.destroySwapChain(it)
-                    eng.flushAndWait()
+                    Trace.beginSection("Muscle3d:destroy_swapchain")
+                    try {
+                        eng.destroySwapChain(it)
+                        eng.flushAndWait()
+                    } finally {
+                        Trace.endSection()
+                    }
                     val swapMs = (SystemClock.elapsedRealtime() - swapT0).coerceAtLeast(0L)
                     if (destroyed) {
                         swapChainDestroyMsInDestroy += swapMs
@@ -926,12 +1006,20 @@ internal class FilamentMuscleSession(
         val desiredKey = assetKeyFor(state)
         val existingAsset = bundle.filamentAsset
         if (existingAsset != null && bundle.loadedAssetKey == desiredKey) {
-            filamentAsset = existingAsset
-            loadedAssetKey = desiredKey
-            modelPanHalfExtents = bundle.modelPanHalfExtents
-            cameraTarget = Muscle3dPanMath.clampTarget(cameraTarget, modelPanHalfExtents)
-            val mappedOk = buildEntityNodeMapping(eng, existingAsset, state.meshes)
+            val warmT0 = SystemClock.elapsedRealtime()
+            Trace.beginSection("Muscle3d:warm_attach")
+            val mappedOk = try {
+                filamentAsset = existingAsset
+                loadedAssetKey = desiredKey
+                modelPanHalfExtents = bundle.modelPanHalfExtents
+                cameraTarget = Muscle3dPanMath.clampTarget(cameraTarget, modelPanHalfExtents)
+                buildEntityNodeMapping(eng, existingAsset, state.meshes)
+            } finally {
+                Trace.endSection()
+            }
             if (!mappedOk) return false
+            val warmMs = (SystemClock.elapsedRealtime() - warmT0).coerceAtLeast(0L)
+            Log.i(Muscle3dEngineHolder.PERF_TAG, "Muscle3dPerf event=warm_attach ms=$warmMs screen=$screenName")
             val postMem = AndroidMemorySnapshotProvider.currentAllocatedBytes()
             onRendererReady(0L, postMem)
             return true
@@ -952,15 +1040,20 @@ internal class FilamentMuscleSession(
         destroyLoadedAsset()
 
         val gpuStartMs = SystemClock.elapsedRealtime()
-        directBuffer.rewind()
-        val asset = loader.createAsset(directBuffer)
-        if (asset == null) {
-            onRendererError()
-            return false
+        Trace.beginSection("Muscle3d:asset_load")
+        val asset = try {
+            directBuffer.rewind()
+            val createdAsset = loader.createAsset(directBuffer)
+            if (createdAsset == null) {
+                onRendererError()
+                return false
+            }
+            resLoader.loadResources(createdAsset)
+            createdAsset.releaseSourceData()
+            createdAsset
+        } finally {
+            Trace.endSection()
         }
-
-        resLoader.loadResources(asset)
-        asset.releaseSourceData()
         val assetLoadMs = (SystemClock.elapsedRealtime() - gpuStartMs).coerceAtLeast(0L)
         Log.i(Muscle3dEngineHolder.PERF_TAG, "Muscle3dPerf event=asset_load ms=$assetLoadMs screen=$screenName")
 

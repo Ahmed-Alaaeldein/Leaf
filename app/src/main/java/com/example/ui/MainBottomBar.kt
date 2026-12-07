@@ -148,6 +148,11 @@ fun navigateOnBottomTabSelected(
                 }
                 else -> screen.route
             }
+            if (targetRoute == Screen.Workouts.route) {
+                com.example.muscle3d.ui.Muscle3dEngineHolder.markScreenEntered("Workouts", fromTap = true)
+            } else if (targetRoute == Screen.Progress.route) {
+                com.example.muscle3d.ui.Muscle3dEngineHolder.markScreenEntered("Progress", fromTap = true)
+            }
             navController.navigate(targetRoute) {
                 popUpTo(navController.graph.findStartDestination().id) {
                     saveState = shouldSaveOutgoingState

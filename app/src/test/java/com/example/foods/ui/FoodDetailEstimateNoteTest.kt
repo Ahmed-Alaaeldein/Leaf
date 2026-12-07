@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
@@ -211,5 +214,58 @@ class FoodDetailEstimateNoteTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("food_detail_estimate_note").assertDoesNotExist()
+    }
+
+    @Test
+    fun supplementNoteShownForCustomFoodOnly() {
+        val suppId = "CUSTOM:supp_note"
+        val usdaId = "usda_no_note"
+        val foods = mapOf(
+            suppId to FoodEntity(suppId, "Vitamin B", "Supplements", "CUSTOM"),
+            usdaId to FoodEntity(usdaId, "Oats", "Grains", "USDA")
+        )
+        val customItems = listOf(
+            CustomFoodEntity(
+                id = suppId,
+                name = "Vitamin B",
+                category = "Supplements",
+                note = "B12: cyanocobalamin",
+                isSupplement = true,
+                supplementForm = "Capsule",
+                createdAt = 1L,
+                updatedAt = 1L
+            )
+        )
+        val suppVm = FoodDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("foodId" to suppId)),
+            foodsRepository = FakeFoodsRepo(foods),
+            diaryRepository = FakeDiaryRepo(),
+            customFoodsRepository = FakeCustomFoodsRepo(customItems)
+        )
+
+        val usdaVm = FoodDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("foodId" to usdaId)),
+            foodsRepository = FakeFoodsRepo(foods),
+            diaryRepository = FakeDiaryRepo(),
+            customFoodsRepository = FakeCustomFoodsRepo(customItems)
+        )
+        var showUsda by mutableStateOf(false)
+
+        composeRule.setContent {
+            WorkoutFitnessTheme {
+                FoodDetailScreen(
+                    viewModel = if (showUsda) usdaVm else suppVm,
+                    onNavigateBack = {}
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("food_detail_note")
+            .assertIsDisplayed()
+            .assertTextEquals("B12: cyanocobalamin")
+
+        composeRule.runOnIdle { showUsda = true }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("food_detail_note").assertDoesNotExist()
     }
 }
