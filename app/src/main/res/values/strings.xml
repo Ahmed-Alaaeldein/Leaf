@@ -1685,4 +1685,49 @@
     <string name="tracker_chip_no_data">No data</string>
     <string name="tracker_chip_unavailable">Unavailable</string>
     <string name="tracker_chip_error">Error</string>
+
+    <!-- Phase 41A: PDF Observations & Recommendations -->
+    <string name="export_pdf_section_observations">Observations</string>
+    <string name="export_pdf_obs_nutrition_heading">Nutrition</string>
+    <string name="export_pdf_obs_workouts_heading">Workout balance</string>
+    <string name="export_pdf_obs_energy_weight_heading">Energy and weight</string>
+    <string name="export_pdf_obs_disclaimer">Informational summary of your logged data only; not medical or dietary advice.</string>
+    <string name="export_pdf_obs_nutrition_not_enough">Not enough logged days in this range to evaluate nutrient trends (minimum %1$d logged days).</string>
+    <string name="export_pdf_obs_nutrition_no_gaps">No evaluated nutrients averaged under %1$d%% of target across %2$s.</string>
+    <string name="export_pdf_obs_nutrition_all_incomplete">No nutrients had complete food data on at least %1$d%% of logged days.</string>
+    <plurals name="export_pdf_obs_incomplete_nutrients_line">
+        <item quantity="one">%1$d nutrient was not evaluated because food data was complete on under %2$d%% of logged days.</item>
+        <item quantity="other">%1$d nutrients were not evaluated because food data was complete on under %2$d%% of logged days.</item>
+    </plurals>
+    <string name="export_pdf_obs_gap_item">%1$s averaged %2$s (%3$d%% of the %4$s target; complete on %5$s).</string>
+    <string name="export_pdf_obs_suggestions_line">Nutrient-dense logged or catalog foods for %1$s: %2$s.</string>
+    <string name="export_pdf_obs_suggestion_entry">%1$s (%2$s)</string>
+    <string name="export_pdf_obs_portion_100g">100 g</string>
+    <string name="export_pdf_obs_ul_overall_alert">%1$s exceeded its upper limit on %2$s (daily average %3$s vs %4$s limit).</string>
+    <string name="export_pdf_obs_ul_supplement_alert">Supplement %1$s exceeded its supplement-only upper limit on %2$s (supplement average %3$s vs %4$s limit).</string>
+    <string name="export_pdf_obs_cdrr_alert">%1$s exceeded the CDRR guideline on %2$s (daily average %3$s vs %4$s level).</string>
+    <plurals name="export_pdf_obs_day_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="export_pdf_obs_entry_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <plurals name="export_pdf_obs_session_count">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <string name="export_pdf_obs_workouts_not_enough">Not enough workout data in this range to assess weekly muscle balance (requires at least %1$d days from first session and %2$d sessions).</string>
+    <string name="export_pdf_obs_workouts_under_threshold">Across %1$s (%2$s), these major muscle regions averaged under %3$s weighted sets per week: %4$s.</string>
+    <string name="export_pdf_obs_workouts_balanced">Across %1$s (%2$s), all major muscle regions averaged at least %3$s weighted sets per week.</string>
+    <string name="export_pdf_obs_workouts_all_under">Across %1$s (%2$s), every major muscle region averaged under %3$s weighted sets per week.</string>
+    <string name="export_pdf_obs_workouts_region_stat">%1$s (%2$s/wk)</string>
+    <string name="export_pdf_obs_energy_weight_not_enough">Not enough calorie target, tracker, or weight data in this range to summarize energy and weight trends.</string>
+    <string name="export_pdf_obs_energy_intake_vs_target">Daily intake averaged %1$s kcal across %2$s compared with a %3$s kcal base target (%4$s kcal).</string>
+    <string name="export_pdf_obs_energy_intake_no_target">Daily intake averaged %1$s kcal across %2$s with no configured calorie target.</string>
+    <string name="export_pdf_obs_tracker_energy">Tracker active energy averaged %1$s kcal per day across %2$d of %3$d completed logged days.</string>
+    <string name="export_pdf_obs_tracker_energy_unavailable">Tracker active energy was unavailable across %1$d completed logged days.</string>
+    <string name="export_pdf_obs_weight_trend_no_rate">Smoothed 7-day weight changed %1$s %2$s across %3$s spanning %4$s.</string>
+    <string name="export_pdf_obs_weight_trend_with_rate">Smoothed 7-day weight changed %1$s %2$s across %3$s spanning %4$s (%5$s %2$s per week).</string>
 </resources>

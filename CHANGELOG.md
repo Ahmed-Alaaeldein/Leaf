@@ -1,6 +1,17 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 41A — PDF Observations & Recommendations (Part 1: Engine, Models, Strings, Pure-JVM Tests)
+Added
+- `PdfObservationModels.kt`, `PdfFoodSuggestionsRanker.kt`, `PdfObservationsEngine.kt` (`com.example.export.domain`): pure-Kotlin observation models, `FoodSuggestionSource`, `PdfObservationTextResolver`, offline food suggestion allowlist/guard/ranker, and rules engine (zero `android.*` imports; no DAO/UI wiring in Part 1):
+  - Nutrition gaps (< 70% target on `>= 5` logged days when catalog `hasData = true`, `RDA`/`AI` with non-zero target, excluded keys `water_g`/`sodium_mg`/`energy_kcal`/`protein_g`/`carbs_g`/`fat_g` and `noReferenceValue` skipped, `>= 80%` complete days via `noDataFoodNames.isEmpty()` (`MIN_COMPLETE_DAYS_RATIO = 0.80`), top 3 worst gaps + incomplete count line)
+  - UL / CDRR alerts reusing Day Report semantics (`evaluateNutrient`, `evaluateSupplementUl`, `SUPPLEMENT_UL_EXEMPT_KEYS` for `folate_ug`, capped at 3)
+  - Offline food suggestions: Tier 1 frequent logged -> Tier 2 custom/recipes -> Tier 3 USDA allowlist (11 FDC categories), `>= 15%` daily target in 1 serving (`"100 g"` fallback ranked after real portions within same tier), density per 100 kcal (`25 kcal` floor), non-supplement UL safety guard (`ulScope != "supplement_only"`, catching `retinol_ug` and `iodine_ug`)
+  - Workout balance over `[max(rangeStart, firstWorkout), min(rangeEnd, today)]` (`>= 7` days, `>= 2` sessions, 12 major `MuscleRegion`s averaging `< 4.0` weighted sets/week, capped at 4)
+  - Energy & weight trend: base fixed calorie target comparison, reverse-chronological completed-day tracker energy collector (stops after 3 consecutive `Error`s or `3,000 ms` budget), and smoothed 7-day moving average weight delta via `WeightTrendComputer` (`>= 3` entries, `>= 7`d span; weekly rate only when `>= 14`d)
+- `res/values/strings.xml`: added full-sentence English observation strings, `<plurals>`, and fixed disclaimer `"Informational summary of your logged data only; not medical or dietary advice."`
+- `PdfObservationsEngineTest.kt`: 25 pure-JVM unit tests (class <= 25 chars, methods <= 49 chars) including Day Report nutrient-row regression check and tone guard check; existing `ExportDataGatherer`, DAOs, `PdfReportPaginator`, and `PdfReportWriter` untouched pending Part 2 review
+
 ## Phase 38C — Release-like build type for measuring (build config only)
 Added
 - `app/build.gradle.kts`: added `releaseLike` build type (`initWith(getByName("release"))`, `isDebuggable = false`, `isMinifyEnabled = false`, `isShrinkResources = false` — R8 stays deferred — `signingConfig = signingConfigs.getByName("debugConfig")` matching `buildTypes.debug` and `${rootDir}/debug.keystore`, no `applicationIdSuffix`/`versionNameSuffix`, `matchingFallbacks += listOf("release")`); existing `debug`, `release`, and `signingConfigs` left unchanged
