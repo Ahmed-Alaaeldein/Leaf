@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.settings.data.MuscleMapLook
 
 internal val EditorialLightColorScheme: ColorScheme = lightColorScheme(
     primary = Color(0xFF6D1523), onPrimary = Color(0xFFFFFFFF),
@@ -139,6 +140,11 @@ internal val ClassicDarkLeafTokens = classicLeafTokens(
     DarkSecondaryAccent, DarkPrimaryAccent, DarkTertiary, DarkError, DarkSurface, DarkOutline
 )
 val LocalLeafTokens = staticCompositionLocalOf { ClassicLightLeafTokens }
+
+val LocalMuscleMapLook = staticCompositionLocalOf { MuscleMapLook.ORIGINAL }
+
+val MuscleMapLook.isStudio: Boolean
+    get() = this == MuscleMapLook.STUDIO
 
 @Composable
 fun leafCardShape(): Shape = LocalLeafTokens.current.cardShape

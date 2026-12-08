@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.example.settings.data.AppVisualTheme
+import com.example.settings.data.MuscleMapLook
 import com.example.settings.data.ThemeMode
 
 internal val DarkColorScheme = darkColorScheme(
@@ -137,6 +138,7 @@ fun resolveThemeBackgroundColor(
 fun WorkoutFitnessTheme(
     themeMode: ThemeMode = ThemeMode.LIGHT,
     visualTheme: AppVisualTheme = AppVisualTheme.CLASSIC,
+    muscleMapLook: MuscleMapLook = MuscleMapLook.ORIGINAL,
     content: @Composable () -> Unit
 ) {
     val resolved = resolveThemePalette(themeMode = themeMode, visualTheme = visualTheme)
@@ -164,7 +166,8 @@ fun WorkoutFitnessTheme(
 
     CompositionLocalProvider(
         LocalMacroColors provides resolved.macroColors,
-        LocalLeafTokens provides leafTokens
+        LocalLeafTokens provides leafTokens,
+        LocalMuscleMapLook provides muscleMapLook
     ) {
         MaterialTheme(
             colorScheme = resolved.colorScheme,

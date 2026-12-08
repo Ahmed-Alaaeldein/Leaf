@@ -399,4 +399,52 @@ class Editorial3dSessionResetTest {
         assertEquals("asset:bodymap/model.glb", keyClassic)
         assertEquals(keyClassic, keyEditorial)
     }
+
+    @Test
+    fun checkRegionStyledStudioToOriginalSwitch() {
+        val origs = mapOf(
+            1 to listOf(TestMaterial("orig_1", true)),
+            2 to listOf(TestMaterial("orig_2", true))
+        )
+        val graph = TestSceneGraph(origs)
+        val controller = Muscle3dSessionResetController<TestMaterial>()
+        val studioPal = buildEditorialMuscle3dStylePalette(isDark = false)
+        val originalPal = studioPal.copy(isEditorial = false, neutralArgb = null)
+        val styles = mapOf(0 to Muscle3dMeshStyle.PRIMARY, 1 to Muscle3dMeshStyle.NEUTRAL)
+
+        controller.applyVisibility(setOf(0, 1), mapOf(0 to 1, 1 to 2), graph)
+        controller.applyRegionStyles(
+            nodeIndexToEntity = mapOf(0 to 1, 1 to 2),
+            nodeStyles = styles,
+            palette = studioPal,
+            tintedStyles = tintedStyles,
+            ops = graph,
+            useEditorialClay = true,
+            clayArgb = studioPal.neutralArgb,
+            highlightedRoleArgbs = highlightedRoleArgbsForContrastGuard(studioPal)
+        )
+        val studioPrimaryMat = controller.sharedStyleInstances[Muscle3dMeshStyle.PRIMARY]!!
+        assertEquals(studioPrimaryMat, graph.boundMaterials[1 to 0])
+        assertTrue(controller.appliedEditorialActive)
+
+        // Runtime switch STUDIO -> ORIGINAL must destroy Studio shared instances and recreate clean ones
+        controller.applyRegionStyles(
+            nodeIndexToEntity = mapOf(0 to 1, 1 to 2),
+            nodeStyles = styles,
+            palette = originalPal,
+            tintedStyles = tintedStyles,
+            ops = graph,
+            useEditorialClay = false,
+            clayArgb = null
+        )
+        assertTrue("Stale Studio style instance must be destroyed", studioPrimaryMat in graph.destroyedTemporaryMaterials)
+        val originalPrimaryMat = controller.sharedStyleInstances[Muscle3dMeshStyle.PRIMARY]!!
+        assertNotEquals(studioPrimaryMat, originalPrimaryMat)
+        assertEquals(originalPrimaryMat, graph.boundMaterials[1 to 0])
+        assertSame(origs[2]!![0], graph.boundMaterials[2 to 0])
+        assertFalse(controller.appliedEditorialActive)
+
+        controller.resetForSessionExit(graph)
+        graph.assertAllOriginalsRestoredAndZeroLiveCopies()
+    }
 }

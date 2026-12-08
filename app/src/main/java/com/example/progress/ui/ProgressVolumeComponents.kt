@@ -160,7 +160,7 @@ fun ProgressVolumeModelCard(
 
                 is Muscle3dBundleState.Ready -> {
                     val colorScheme = MaterialTheme.colorScheme
-                    val isEditorial = LocalLeafTokens.current.isEditorial
+                    val isEditorial = LocalMuscleMapLook.current.isStudio
                     val palette = remember(colorScheme, isEditorial) {
                         computeMuscle3dStylePalette(colorScheme, isEditorial = isEditorial)
                     }
@@ -301,7 +301,7 @@ fun ProgressVolumeModelCard(
                         )
                     }
 
-                    val isEditorial = LocalLeafTokens.current.isEditorial
+                    val isEditorial = LocalMuscleMapLook.current.isStudio
                     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                     val regionFillOverrides = remember(summary, isEditorial, isDark) {
                         summary.regionVolumes.mapNotNull { rv ->
@@ -340,7 +340,7 @@ fun ProgressVolumeModelCard(
 fun ProgressVolumeLegend(
     modifier: Modifier = Modifier
 ) {
-    val isEditorial = LocalLeafTokens.current.isEditorial
+    val isEditorial = LocalMuscleMapLook.current.isStudio
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val entries = listOf(
         Pair(volumeNeutralSwatchColor(isEditorial, isDark), R.string.progress_band_none_label),
@@ -489,7 +489,7 @@ fun ProgressSelectedRegionCard(
             topExercises = emptyList()
         )
     val regionName = stringResource(selectedRegion.titleRes)
-    val isEditorial = LocalLeafTokens.current.isEditorial
+    val isEditorial = LocalMuscleMapLook.current.isStudio
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val swatchColor = volumeBandColor(regionSummary.band, isEditorial, isDark)
         ?: volumeNeutralSwatchColor(isEditorial, isDark)
@@ -627,7 +627,7 @@ fun ProgressRegionVolumeList(
             color = MaterialTheme.colorScheme.onBackground
         )
 
-        val isEditorial = LocalLeafTokens.current.isEditorial
+        val isEditorial = LocalMuscleMapLook.current.isStudio
         val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
         summary.regionVolumes.forEach { item ->
             val isSelected = item.region == selectedRegion

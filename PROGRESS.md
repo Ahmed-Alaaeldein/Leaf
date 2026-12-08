@@ -1,5 +1,6 @@
-Phase 41A — PDF Observations & Recommendations (Part 1 & Part 2 Complete)
-- [x] Part 1 (af6ef07): PdfObservationModels.kt, PdfFoodSuggestionsRanker.kt, PdfObservationsEngine.kt, strings.xml, PdfObservationsEngineTest.kt (25 pure-JVM tests)
-- [x] Part 2 DAO/Repos: FoodDao, FoodsRepository, RoutingFoodsRepository, CustomFoodDao/Repo, RecipeDao/Repo, DiaryDao/Repo, WeightEntryDao/Repo
-- [x] Part 2 Wiring: AndroidPdfObservationTextResolver, PdfObservationsGatherer, ExportDataGatherer, AppContainer (CSV untouched)
-- [x] Part 2 PDF/Tests: PdfReportModels, PdfReportBuilder, PdfReportPaginator, PdfReportWriter, PdfObservationsGathererTest (3 tests), PdfReportPaginatorAndBuilderTest (+5 tests)
+Phase 42B — Independent Muscle Map Look Switch (Original / Studio)
+- [x] AppSettings & Backup: MuscleMapLook (ORIGINAL default, key "muscle_map_look"), BackupPreferenceRegistry Included STRING
+- [x] Theme & Activities: LocalMuscleMapLook + isStudio in EditorialTokens/Theme; wired in MainActivity & PermissionsRationaleActivity
+- [x] Muscle-map wiring: ProgressVolumeComponents (5), WorkoutsScreen (3), BodyMapFigure, ExerciseMusclesFigure, Muscle3dLabScreen
+- [x] Settings & 3D runtime: Segmented Original/Studio + helper in Settings Appearance; LaunchedEffect + SessionResetter fix
+- [x] Pure-JVM tests: AppVisualThemeSettingsTest (+5), AppVisualThemeBackupTest (+2), ThemeTokensTest (+1), MuscleMapLookPaletteTest (5), Editorial3dSessionResetTest (+1)

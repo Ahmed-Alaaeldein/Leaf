@@ -10,6 +10,7 @@ import com.example.healthconnect.domain.HealthConnectGateway
 import com.example.settings.data.AppSettings
 import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.DistanceUnit
+import com.example.settings.data.MuscleMapLook
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ProfileSettings
 import com.example.settings.data.ThemeMode
@@ -58,6 +59,7 @@ class SettingsViewModel(
 
     val themeMode: StateFlow<ThemeMode> = appSettings.themeMode
     val appVisualTheme: StateFlow<AppVisualTheme> = appSettings.appVisualTheme
+    val muscleMapLook: StateFlow<MuscleMapLook> = appSettings.muscleMapLook
     val profileSettings: StateFlow<ProfileSettings> = appSettings.profileSettings
     val profileSaved: StateFlow<Boolean> = appSettings.profileSaved
     val calorieTargetKcal: StateFlow<Double?> = appSettings.calorieTargetKcal
@@ -148,6 +150,10 @@ class SettingsViewModel(
 
     fun setAppVisualTheme(theme: AppVisualTheme) {
         appSettings.setAppVisualTheme(theme)
+    }
+
+    fun setMuscleMapLook(look: MuscleMapLook) {
+        appSettings.setMuscleMapLook(look)
     }
 
     fun setMuscleMappingMode(mode: MuscleMappingMode) {

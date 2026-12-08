@@ -187,6 +187,14 @@ class Muscle3dSessionResetController<Mat> {
         clampTone: (Int, Int?, List<Int>) -> Int = { base, _, _ -> base }
     ) {
         ensureOriginalsSaved(nodeIndexToEntity, ops)
+        val prevEditorial = appliedEditorialActive
+        val editorialChanged = useEditorialClay != prevEditorial
+        if (editorialChanged && sharedStyleInstances.isNotEmpty()) {
+            for (instance in sharedStyleInstances.values) ops.destroyMaterialInstance(instance)
+            sharedStyleInstances.clear()
+            appliedRegionPalette = null
+            appliedRegionNodeStyles = null
+        }
         if (sharedStyleInstances.isEmpty()) {
             val baseTemplate = orderedDistinctTemplates.firstOrNull() ?: return
             for (style in tintedStyles) {
@@ -195,9 +203,6 @@ class Muscle3dSessionResetController<Mat> {
             appliedRegionPalette = null
             appliedRegionNodeStyles = null
         }
-
-        val prevEditorial = appliedEditorialActive
-        val editorialChanged = useEditorialClay != prevEditorial
 
         if (useEditorialClay && clayArgb != null) {
             ensureAndUpdateEditorialNeutrals(clayArgb, highlightedRoleArgbs, palette, clampTone, ops)

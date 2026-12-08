@@ -1,6 +1,16 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 42A — Independent "Muscle Map Look" switch (Phase 42B: Original / Studio)
+Added
+- `AppSettings.kt` & `BackupModels.kt`: added `enum class MuscleMapLook { ORIGINAL, STUDIO }` (default `ORIGINAL`), `muscleMapLook: StateFlow<MuscleMapLook>`, `setMuscleMapLook(...)`, SharedPreferences key `"muscle_map_look"` (invalid stored value falls back to `ORIGINAL`), and registered `"muscle_map_look"` as `Included(PrefStore.APP_SETTINGS, ..., PrefValueType.STRING)` in `BackupPreferenceRegistry`.
+- `EditorialTokens.kt`, `Theme.kt`, `MainActivity.kt`, `PermissionsRationaleActivity.kt`: added `LocalMuscleMapLook` (`staticCompositionLocalOf { MuscleMapLook.ORIGINAL }`) and `MuscleMapLook.isStudio`, provided at root in `WorkoutFitnessTheme`, keeping `AppVisualTheme` / `LocalLeafTokens` completely independent.
+- `SettingsViewModel.kt`, `SettingsScreen.kt`, `strings.xml`: exposed `muscleMapLook` / `setMuscleMapLook` and added the `Muscle map look` M3 segmented control (`Original` / `Studio`, `>= 48dp` targets, `maxLines = 1` + ellipsis) with helper `"Applies to the 3D model, body figure and Progress colours."` in the Appearance card.
+- Pure-JVM tests: added 5 tests in `AppVisualThemeSettingsTest`, 2 in `AppVisualThemeBackupTest`, 1 in `ThemeTokensTest`, 5 in new `MuscleMapLookPaletteTest`, and 1 in `Editorial3dSessionResetTest`.
+Changed
+- Replaced the 11 muscle-map `LocalLeafTokens.current.isEditorial` call sites (`ProgressVolumeComponents.kt` x5, `WorkoutsScreen.kt` x3, `BodyMapFigure.kt`, `ExerciseMusclesFigure.kt`, `Muscle3dLabScreen.kt`) with `LocalMuscleMapLook.current.isStudio`; all app UI chrome remains on `LocalLeafTokens`.
+- `FilamentMuscleRenderer.kt` & `Muscle3dSessionResetter.kt`: added `state.studioPalette` to `LaunchedEffect` keys so `LabHighlight` mode reacts to look switches without asset reload, and destroyed/recreated `sharedStyleInstances` on `editorialChanged` in `applyRegionStyles` so `STUDIO -> ORIGINAL` drops Studio PBR roughness/metallic parameters cleanly.
+
 ## Restyle port - Editorial UI theme + Studio 3D/2D muscle look (ported from the clone repo, phases 40A, 40B, 40D-1, 40D-2, 40C)
 - Adds the Classic/Editorial app theme (Settings > Appearance, backup key app_visual_theme), Leaf fonts and OFL licences, Editorial design tokens, shared Editorial controls and card/screen sweeps.
 - Adds the Editorial 3D look (clay material, studio lighting, palette), 2D figure and Progress volume-band palettes, off-thread GLB colour cache.

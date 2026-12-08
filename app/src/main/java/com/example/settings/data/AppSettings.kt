@@ -28,6 +28,14 @@ enum class AppVisualTheme {
 private val DEFAULT_APP_VISUAL_THEME_FLOW: StateFlow<AppVisualTheme> =
     MutableStateFlow(AppVisualTheme.CLASSIC)
 
+enum class MuscleMapLook {
+    ORIGINAL,
+    STUDIO
+}
+
+private val DEFAULT_MUSCLE_MAP_LOOK_FLOW: StateFlow<MuscleMapLook> =
+    MutableStateFlow(MuscleMapLook.ORIGINAL)
+
 enum class WorkoutsTabMode {
     LIBRARY,
     WORKOUT,
@@ -102,6 +110,10 @@ interface AppSettings {
     val appVisualTheme: StateFlow<AppVisualTheme>
         get() = DEFAULT_APP_VISUAL_THEME_FLOW
     fun setAppVisualTheme(theme: AppVisualTheme) {}
+
+    val muscleMapLook: StateFlow<MuscleMapLook>
+        get() = DEFAULT_MUSCLE_MAP_LOOK_FLOW
+    fun setMuscleMapLook(look: MuscleMapLook) {}
 
     val profileSettings: StateFlow<ProfileSettings>
     fun updateProfileSettings(settings: ProfileSettings)
@@ -241,6 +253,17 @@ class DefaultAppSettings internal constructor(
     }
     private val _appVisualTheme = MutableStateFlow(initialVisualTheme)
     override val appVisualTheme: StateFlow<AppVisualTheme> = _appVisualTheme.asStateFlow()
+
+    private val initialMuscleMapLook: MuscleMapLook = run {
+        val saved = prefs.getString(KEY_MUSCLE_MAP_LOOK, MuscleMapLook.ORIGINAL.name)
+        try {
+            MuscleMapLook.valueOf(saved ?: MuscleMapLook.ORIGINAL.name)
+        } catch (_: Exception) {
+            MuscleMapLook.ORIGINAL
+        }
+    }
+    private val _muscleMapLook = MutableStateFlow(initialMuscleMapLook)
+    override val muscleMapLook: StateFlow<MuscleMapLook> = _muscleMapLook.asStateFlow()
 
     private val _profileSettings = MutableStateFlow(loadProfileSettings())
     override val profileSettings: StateFlow<ProfileSettings> = _profileSettings.asStateFlow()
@@ -528,6 +551,12 @@ class DefaultAppSettings internal constructor(
         _appVisualTheme.value = theme
     }
 
+    override fun setMuscleMapLook(look: MuscleMapLook) {
+        if (_muscleMapLook.value == look) return
+        prefs.edit().putString(KEY_MUSCLE_MAP_LOOK, look.name).apply()
+        _muscleMapLook.value = look
+    }
+
     override fun updateProfileSettings(settings: ProfileSettings) {
         _profileSettings.value = settings
         prefs.edit()
@@ -643,6 +672,7 @@ class DefaultAppSettings internal constructor(
     companion object {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_APP_VISUAL_THEME = "app_visual_theme"
+        private const val KEY_MUSCLE_MAP_LOOK = "muscle_map_look"
         private const val KEY_PROFILE_SAVED = "profile_saved"
         private const val KEY_FIRST_RUN_DONE = "first_run_done"
         private const val KEY_CALORIE_TARGET = "calorie_target_kcal"

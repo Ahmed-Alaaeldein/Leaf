@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -60,6 +61,7 @@ import com.example.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
@@ -76,6 +78,7 @@ fun SettingsScreen(
 ) {
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
     val currentVisualTheme by viewModel.appVisualTheme.collectAsStateWithLifecycle()
+    val currentMuscleMapLook by viewModel.muscleMapLook.collectAsStateWithLifecycle()
     val profileSettings by viewModel.profileSettings.collectAsStateWithLifecycle()
     val isProfileSaved by viewModel.profileSaved.collectAsStateWithLifecycle()
     val calorieTarget by viewModel.calorieTargetKcal.collectAsStateWithLifecycle()
@@ -292,6 +295,76 @@ fun SettingsScreen(
                             testTag = "theme_style_editorial"
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(Spacing12))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(modifier = Modifier.height(Spacing12))
+
+                    Text(
+                        text = stringResource(R.string.muscle_map_look_section),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(Spacing8))
+
+                    val lookSegmentedColors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        inactiveContainerColor = MaterialTheme.colorScheme.surface,
+                        inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+                        activeBorderColor = MaterialTheme.colorScheme.outline,
+                        inactiveBorderColor = MaterialTheme.colorScheme.outline
+                    )
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("muscle_map_look_switch")
+                    ) {
+                        SegmentedButton(
+                            selected = currentMuscleMapLook == MuscleMapLook.ORIGINAL,
+                            onClick = { viewModel.setMuscleMapLook(MuscleMapLook.ORIGINAL) },
+                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                            colors = lookSegmentedColors,
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = MinTouchTarget)
+                                .testTag("muscle_map_look_original"),
+                            label = {
+                                Text(
+                                    text = stringResource(R.string.muscle_map_look_original),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                        SegmentedButton(
+                            selected = currentMuscleMapLook == MuscleMapLook.STUDIO,
+                            onClick = { viewModel.setMuscleMapLook(MuscleMapLook.STUDIO) },
+                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                            colors = lookSegmentedColors,
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = MinTouchTarget)
+                                .testTag("muscle_map_look_studio"),
+                            label = {
+                                Text(
+                                    text = stringResource(R.string.muscle_map_look_studio),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(Spacing8))
+
+                    Text(
+                        text = stringResource(R.string.muscle_map_look_helper),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("muscle_map_look_helper")
+                    )
                 }
             }
 

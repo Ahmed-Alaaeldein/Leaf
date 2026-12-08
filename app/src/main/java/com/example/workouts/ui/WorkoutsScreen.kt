@@ -1121,7 +1121,7 @@ internal fun MuscleMapSection(
                                 side = uiState.figureSide,
                                 selectedRegion = uiState.selectedRegion,
                                 onRegionSelected = onRegionSelected,
-                                isEditorial = com.example.ui.theme.LocalLeafTokens.current.isEditorial,
+                                isEditorial = LocalMuscleMapLook.current.isStudio,
                                 modifier = Modifier.height(figureHeight)
                             )
                         }
@@ -1254,7 +1254,7 @@ internal fun MuscleMapSection(
                             side = uiState.figureSide,
                             selectedRegion = uiState.selectedRegion,
                             onRegionSelected = onRegionSelected,
-                            isEditorial = com.example.ui.theme.LocalLeafTokens.current.isEditorial,
+                            isEditorial = LocalMuscleMapLook.current.isStudio,
                             modifier = Modifier.height(figureHeight)
                         )
                     }
@@ -1393,7 +1393,7 @@ private fun MuscleMap3dViewportBox(
     on3dRendererError: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val isEditorial = LocalLeafTokens.current.isEditorial
+    val isEditorial = LocalMuscleMapLook.current.isStudio
     val stylePalette = remember(colorScheme, isEditorial) {
         computeMuscle3dStylePalette(colorScheme, isEditorial = isEditorial)
     }

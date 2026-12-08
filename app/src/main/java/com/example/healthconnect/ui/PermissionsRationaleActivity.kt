@@ -30,6 +30,7 @@ class PermissionsRationaleActivity : ComponentActivity() {
         val app = application as WorkoutFitnessApplication
         val themeMode = app.container.appSettings.themeMode.value
         val visualTheme = app.container.appSettings.appVisualTheme.value
+        val muscleMapLook = app.container.appSettings.muscleMapLook.value
         val bgColor = resolveThemeBackgroundColor(themeMode, visualTheme).toArgb()
         window.setBackgroundDrawable(ColorDrawable(bgColor))
 
@@ -38,7 +39,11 @@ class PermissionsRationaleActivity : ComponentActivity() {
         setContent {
             val snackbarHostState = remember { SnackbarHostState() }
             val coroutineScope = rememberCoroutineScope()
-            WorkoutFitnessTheme(themeMode = themeMode, visualTheme = visualTheme) {
+            WorkoutFitnessTheme(
+                themeMode = themeMode,
+                visualTheme = visualTheme,
+                muscleMapLook = muscleMapLook
+            ) {
                 Scaffold(
                     contentWindowInsets = WindowInsets.safeDrawing,
                     snackbarHost = { LeafSnackbarHost(snackbarHostState) }

@@ -88,7 +88,8 @@ import com.example.ui.TWO_PANE_MIN_WIDTH
 import com.example.ui.computeTwoPaneSplitWidthsOrNull
 import com.example.ui.theme.CardBorderWidth
 import com.example.ui.theme.CardShape
-import com.example.ui.theme.LocalLeafTokens
+import com.example.ui.theme.LocalMuscleMapLook
+import com.example.ui.theme.isStudio
 import com.example.ui.theme.MinTouchTarget
 import com.example.ui.theme.ScreenMaxWidth
 import com.example.ui.theme.Spacing12
@@ -385,7 +386,7 @@ private fun Muscle3dReadyContent(
 ) {
     var isMuscleInfoExpanded by rememberSaveable { mutableStateOf(false) }
     val colorScheme = MaterialTheme.colorScheme
-    val isEditorial = LocalLeafTokens.current.isEditorial
+    val isEditorial = LocalMuscleMapLook.current.isStudio
     val stylePalette = remember(colorScheme, isEditorial) {
         computeMuscle3dStylePalette(colorScheme, isEditorial = isEditorial)
     }

@@ -20,6 +20,10 @@
     <string name="theme_style_section">Theme</string>
     <string name="theme_style_classic">Classic</string>
     <string name="theme_style_editorial">Editorial</string>
+    <string name="muscle_map_look_section">Muscle map look</string>
+    <string name="muscle_map_look_original">Original</string>
+    <string name="muscle_map_look_studio">Studio</string>
+    <string name="muscle_map_look_helper">Applies to the 3D model, body figure and Progress colours.</string>
     <string name="action_settings">Settings</string>
     <string name="section_nutrition_facts">Nutrition Facts</string>
     <string name="section_daily_summary">Daily Nutrition Summary</string>

@@ -38,4 +38,16 @@ class AppVisualThemeBackupTest {
             fail("Missing AppSettings keys from BackupPreferenceRegistry: $missing")
         }
     }
+
+    @Test
+    fun muscleMapLookRegisteredInBackup() {
+        val entry = BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "muscle_map_look")
+        assertTrue(entry is BackupPrefClassification.Included)
+        assertEquals(PrefValueType.STRING, (entry as BackupPrefClassification.Included).valueType)
+        assertEquals(
+            PrefValueType.STRING,
+            BackupPreferenceRegistry.expectedType(PrefStore.APP_SETTINGS, "muscle_map_look")
+        )
+        assertTrue("muscle_map_look" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
+    }
 }

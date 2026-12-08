@@ -415,6 +415,7 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
             state.highlightColorArgb,
             state.resetCameraTrigger,
             state.renderMode,
+            state.studioPalette,
             state.initialYawRad
         ) {
             val activeSession = session ?: return@LaunchedEffect

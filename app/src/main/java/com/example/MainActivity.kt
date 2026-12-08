@@ -44,13 +44,18 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by app.container.appSettings.themeMode.collectAsStateWithLifecycle()
             val visualTheme by app.container.appSettings.appVisualTheme.collectAsStateWithLifecycle()
+            val muscleMapLook by app.container.appSettings.muscleMapLook.collectAsStateWithLifecycle()
 
             LaunchedEffect(themeMode, visualTheme) {
                 val dynamicBgColor = resolveThemeBackgroundColor(themeMode, visualTheme).toArgb()
                 window.setBackgroundDrawable(ColorDrawable(dynamicBgColor))
             }
 
-            WorkoutFitnessTheme(themeMode = themeMode, visualTheme = visualTheme) {
+            WorkoutFitnessTheme(
+                themeMode = themeMode,
+                visualTheme = visualTheme,
+                muscleMapLook = muscleMapLook
+            ) {
                 MainScreen(isFirstRunDone = isFirstRunDone)
             }
         }

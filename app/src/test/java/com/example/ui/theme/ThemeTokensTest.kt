@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.settings.data.AppSettings
 import com.example.settings.data.AppVisualTheme
+import com.example.settings.data.MuscleMapLook
 import com.example.settings.data.ProfileSettings
 import com.example.settings.data.ThemeMode
 import com.example.settings.data.WorkoutsTabMode
@@ -271,5 +272,42 @@ class ThemeTokensTest {
         assertEquals(AppVisualTheme.CLASSIC, first.value)
         stub.setAppVisualTheme(AppVisualTheme.EDITORIAL)
         assertEquals(AppVisualTheme.CLASSIC, stub.appVisualTheme.value)
+    }
+
+    @Test
+    fun muscleMapLookDefaultFlowIsShared() {
+        val stub = object : AppSettings {
+            override val themeMode: StateFlow<ThemeMode> = MutableStateFlow(ThemeMode.LIGHT)
+            override fun setThemeMode(mode: ThemeMode) = Unit
+            override val profileSettings: StateFlow<ProfileSettings> = MutableStateFlow(ProfileSettings())
+            override fun updateProfileSettings(settings: ProfileSettings) = Unit
+            override val profileSaved: StateFlow<Boolean> = MutableStateFlow(false)
+            override fun setProfileSaved(saved: Boolean) = Unit
+            override val firstRunDone: StateFlow<Boolean> = MutableStateFlow(false)
+            override fun setFirstRunDone(done: Boolean) = Unit
+            override fun isFirstRunDoneSync(): Boolean = false
+            override val calorieTargetKcal: StateFlow<Double?> = MutableStateFlow(null)
+            override fun setCalorieTargetKcal(target: Double?) = Unit
+            override val energyMigrationPromptDone: StateFlow<Boolean> = MutableStateFlow(false)
+            override fun setEnergyMigrationPromptDone(done: Boolean) = Unit
+            override val foodSourceFilter: StateFlow<String> = MutableStateFlow("ALL")
+            override fun setFoodSourceFilter(source: String) = Unit
+            override val exerciseSourceFilter: StateFlow<String> = MutableStateFlow("ALL")
+            override fun setExerciseSourceFilter(source: String) = Unit
+            override val workoutsTabMode: StateFlow<WorkoutsTabMode> = MutableStateFlow(WorkoutsTabMode.LIBRARY)
+            override fun setWorkoutsTabMode(mode: WorkoutsTabMode) = Unit
+            override val muscleMapCollapsed: StateFlow<Boolean> = MutableStateFlow(false)
+            override fun setMuscleMapCollapsed(collapsed: Boolean) = Unit
+            override val onlineBarcodeLookupEnabled: StateFlow<Boolean> = MutableStateFlow(true)
+            override fun setOnlineBarcodeLookupEnabled(enabled: Boolean) = Unit
+        }
+        val first = stub.muscleMapLook
+        val second = stub.muscleMapLook
+        assertSame(first, second)
+        assertEquals(MuscleMapLook.ORIGINAL, first.value)
+        assertFalse(first.value.isStudio)
+        stub.setMuscleMapLook(MuscleMapLook.STUDIO)
+        assertEquals(MuscleMapLook.ORIGINAL, stub.muscleMapLook.value)
+        assertTrue(MuscleMapLook.STUDIO.isStudio)
     }
 }

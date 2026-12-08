@@ -31,7 +31,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.theme.LocalLeafTokens
+import com.example.ui.theme.LocalMuscleMapLook
+import com.example.ui.theme.isStudio
 import com.example.workouts.domain.BodyFigureParseResult
 import com.example.workouts.domain.FigureGender
 import com.example.workouts.domain.FigureSide
@@ -59,7 +60,7 @@ fun BodyMapFigure(
     regionFillOverrides: Map<MuscleRegion, Color> = emptyMap(),
     preserveOverrideFillWhenSelected: Boolean = false,
     emphasizeSelection: Boolean = false,
-    isEditorial: Boolean = LocalLeafTokens.current.isEditorial
+    isEditorial: Boolean = LocalMuscleMapLook.current.isStudio
 ) {
     val context = LocalContext.current
 

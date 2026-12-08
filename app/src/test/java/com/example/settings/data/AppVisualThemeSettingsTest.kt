@@ -85,4 +85,55 @@ class AppVisualThemeSettingsTest {
         assertEquals(ThemeMode.DARK, settings.themeMode.value)
         assertEquals(AppVisualTheme.CLASSIC, settings.appVisualTheme.value)
     }
+
+    @Test
+    fun defaultMuscleMapLookIsOriginal() {
+        val settings = DefaultAppSettings(InMemoryPrefs())
+        assertEquals(MuscleMapLook.ORIGINAL, settings.muscleMapLook.value)
+    }
+
+    @Test
+    fun muscleMapLookPersistsAndReloads() {
+        val prefs = InMemoryPrefs()
+        val first = DefaultAppSettings(prefs)
+        first.setMuscleMapLook(MuscleMapLook.STUDIO)
+        assertEquals(MuscleMapLook.STUDIO, first.muscleMapLook.value)
+
+        val reloaded = DefaultAppSettings(prefs)
+        assertEquals(MuscleMapLook.STUDIO, reloaded.muscleMapLook.value)
+    }
+
+    @Test
+    fun unknownMuscleMapLookFallsBackToOriginal() {
+        val prefs = InMemoryPrefs()
+        prefs.edit().putString("muscle_map_look", "FUTURE_LOOK").commit()
+        val settings = DefaultAppSettings(prefs)
+        assertEquals(MuscleMapLook.ORIGINAL, settings.muscleMapLook.value)
+    }
+
+    @Test
+    fun olderBackupPrefsDefaultToOriginalLook() {
+        val prefs = InMemoryPrefs()
+        prefs.edit().putString("app_visual_theme", AppVisualTheme.EDITORIAL.name).commit()
+        val settings = DefaultAppSettings(prefs)
+        assertEquals(AppVisualTheme.EDITORIAL, settings.appVisualTheme.value)
+        assertEquals(MuscleMapLook.ORIGINAL, settings.muscleMapLook.value)
+    }
+
+    @Test
+    fun muscleMapLookAndThemeStayIndependent() {
+        val prefs = InMemoryPrefs()
+        val first = DefaultAppSettings(prefs)
+        first.setAppVisualTheme(AppVisualTheme.CLASSIC)
+        first.setMuscleMapLook(MuscleMapLook.STUDIO)
+        val reloaded = DefaultAppSettings(prefs)
+        assertEquals(AppVisualTheme.CLASSIC, reloaded.appVisualTheme.value)
+        assertEquals(MuscleMapLook.STUDIO, reloaded.muscleMapLook.value)
+
+        reloaded.setAppVisualTheme(AppVisualTheme.EDITORIAL)
+        reloaded.setMuscleMapLook(MuscleMapLook.ORIGINAL)
+        val reloadedAgain = DefaultAppSettings(prefs)
+        assertEquals(AppVisualTheme.EDITORIAL, reloadedAgain.appVisualTheme.value)
+        assertEquals(MuscleMapLook.ORIGINAL, reloadedAgain.muscleMapLook.value)
+    }
 }
