@@ -338,14 +338,19 @@ class PdfReportWriter(
             }
 
             is PdfDrawElement.Paragraph -> {
+                val paraColor = when {
+                    el.isAlert -> COLOR_FLAG_HIGHLIGHT
+                    el.isItalicOrMuted -> COLOR_MUTED
+                    else -> COLOR_INK
+                }
                 canvas.drawText(
                     text = el.text,
-                    x = left,
+                    x = left + el.leftIndentPt,
                     y = y + 2f,
-                    maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
+                    maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT - el.leftIndentPt,
                     textSizePt = 8f,
                     isBold = false,
-                    colorArgb = if (el.isItalicOrMuted) COLOR_MUTED else COLOR_INK
+                    colorArgb = paraColor
                 )
             }
 

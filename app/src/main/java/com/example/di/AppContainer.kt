@@ -185,7 +185,16 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             exerciseRepository = exerciseRepository,
             appSettings = appSettings,
             referenceValuesRepository = referenceValuesRepository,
-            nutrientTargetsRepository = nutrientTargetsRepository
+            nutrientTargetsRepository = nutrientTargetsRepository,
+            weightEntryRepository = weightEntryRepository,
+            trackerEnergyRepository = trackerEnergyRepository,
+            healthConnectGateway = healthConnectGateway,
+            customFoodsRepository = customFoodsRepository,
+            recipeRepository = recipeRepository,
+            foodSuggestionSource = com.example.export.domain.RoomFoodSuggestionSource(
+                diaryRepository, foodsRepository, customFoodsRepository, recipeRepository
+            ),
+            observationTextResolver = com.example.export.domain.AndroidPdfObservationTextResolver(context)
         )
     }
 

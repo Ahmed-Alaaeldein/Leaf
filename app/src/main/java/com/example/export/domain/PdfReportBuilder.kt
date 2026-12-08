@@ -4,6 +4,8 @@ import com.example.diary.data.DiaryEntryEntity
 import com.example.diary.domain.CATEGORY_SORT_ORDER
 import com.example.diary.domain.aggregateDayMacros
 import com.example.diary.domain.aggregateDayNutrients
+import com.example.diary.domain.calculateSupplementSubtotal
+import com.example.diary.domain.evaluateSupplementUl
 import com.example.foods.data.FoodEntity
 import com.example.foods.data.FoodMacros
 import com.example.foods.data.FoodNutrientAmount
@@ -50,7 +52,11 @@ class PdfNutritionAccumulator(
         var sumAmount: Double = 0.0,
         var reportedDays: Int = 0,
         var daysOverMax: Int = 0,
-        var anyPartialCoverage: Boolean = false
+        var anyPartialCoverage: Boolean = false,
+        var completeDays: Int = 0,
+        var suppSumAmount: Double = 0.0,
+        var suppReportedDays: Int = 0,
+        var suppDaysOverMax: Int = 0
     )
 
     private val resolvedTargetCache = HashMap<String, ResolvedNutrientTarget>()
@@ -113,7 +119,8 @@ class PdfNutritionAccumulator(
             entries = dayEntries,
             existingFoods = existingFoods,
             amountsByFood = amountsByFood,
-            nutrients = nutrientsForAggregation
+            nutrients = nutrientsForAggregation,
+            supplementFoodIds = supplementFoodIds
         )
 
         for (category in dayResult.categories) {
@@ -145,8 +152,17 @@ class PdfNutritionAccumulator(
                     maxIsSupplementOnly = maxIsSupplementOnly,
                     partialCoverage = isPartialCoverage
                 )
+                if (nutrient.noDataFoodNames.isEmpty()) acc.completeDays += 1
                 if (dayEval.status == NutrientStatus.OVER_MAX) {
                     acc.daysOverMax += 1
+                }
+                val suppSubtotal = calculateSupplementSubtotal(nutrient.contributions, supplementFoodIds)
+                if (suppSubtotal > 0.0) {
+                    acc.suppSumAmount += suppSubtotal
+                    acc.suppReportedDays += 1
+                    if (evaluateSupplementUl(nutrient.nutrientKey, suppSubtotal, resolved.max, resolved.ulScope, resolved.isDefaultMax).isAboveUl) {
+                        acc.suppDaysOverMax += 1
+                    }
                 }
             }
         }
@@ -159,7 +175,9 @@ class PdfNutritionAccumulator(
         val hasConfiguredMacroTargets: Boolean,
         val macroRows: List<PdfMacroSummaryRow>,
         val nutrientGroups: List<PdfNutrientCategoryGroup>,
-        val hasSupplementsInRange: Boolean
+        val hasSupplementsInRange: Boolean,
+        val avgDailyCalories: Double = 0.0,
+        val nutrientObsStatsByKey: Map<String, PdfNutrientObsData> = emptyMap()
     )
 
     fun build(): Result {
@@ -269,6 +287,10 @@ class PdfNutritionAccumulator(
             }
         }
 
+        val obsStatsMap = nutrientAccums.mapValues { (_, acc) ->
+            PdfNutrientObsData(acc.sumAmount, acc.completeDays, acc.daysOverMax, acc.suppSumAmount, acc.suppReportedDays, acc.suppDaysOverMax)
+        }
+
         return Result(
             loggedNutritionDays = loggedAvailableDays,
             totalNutritionEntries = totalEntriesCount,
@@ -276,7 +298,9 @@ class PdfNutritionAccumulator(
             hasConfiguredMacroTargets = hasConfiguredMacroTargets,
             macroRows = macroRows,
             nutrientGroups = orderedGroups,
-            hasSupplementsInRange = hasSupplementsInRange
+            hasSupplementsInRange = hasSupplementsInRange,
+            avgDailyCalories = if (loggedAvailableDays > 0) sumCalories / loggedAvailableDays.toDouble() else 0.0,
+            nutrientObsStatsByKey = obsStatsMap
         )
     }
 
@@ -415,7 +439,8 @@ object PdfReportBuilder {
         nutrition: PdfNutritionAccumulator.Result,
         workouts: PdfWorkoutAccumulator.Result,
         profileSex: Sex,
-        muscleVolumeSummary: WeeklyMuscleVolumeSummary
+        muscleVolumeSummary: WeeklyMuscleVolumeSummary,
+        observations: PdfObservationsSection? = null
     ): PdfReportSnapshot {
         val figureGender = if (profileSex == Sex.FEMALE) FigureGender.FEMALE else FigureGender.MALE
         val regionRows = muscleVolumeSummary.regionVolumes.map { regionSummary ->
@@ -444,7 +469,8 @@ object PdfReportBuilder {
             muscleWindow = muscleVolumeSummary.window,
             figureGender = figureGender,
             muscleVolumeSummary = muscleVolumeSummary,
-            muscleRegionRows = regionRows
+            muscleRegionRows = regionRows,
+            observations = observations
         )
     }
 }

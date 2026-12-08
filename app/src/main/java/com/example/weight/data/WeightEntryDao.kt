@@ -53,6 +53,9 @@ interface WeightEntryDao {
     @Query("SELECT * FROM weight_entries ORDER BY date ASC")
     fun observeAllAsc(): Flow<List<WeightEntryEntity>>
 
+    @Query("SELECT * FROM weight_entries ORDER BY date ASC")
+    suspend fun getAllAscSync(): List<WeightEntryEntity>
+
     @Query("SELECT * FROM weight_entries ORDER BY date DESC")
     fun observeAllDesc(): Flow<List<WeightEntryEntity>>
 

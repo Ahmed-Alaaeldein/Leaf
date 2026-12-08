@@ -35,6 +35,8 @@ interface CustomFoodsRepository {
     suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<CustomFoodNutrientEntity>
     suspend fun getMacrosForFoodIds(foodIds: List<String>): Map<String, FoodMacros>
     suspend fun getSupplementFoodIds(ids: List<String>): Set<String>
+    suspend fun getNonSupplementCustomFoodsSync(limit: Int = 100): List<CustomFoodEntity> = emptyList()
+    suspend fun getPortionsForFoodIds(foodIds: List<String>): List<CustomFoodPortionEntity> = emptyList()
     suspend fun findByBarcode(barcode: String): CustomFoodEntity? = null
     suspend fun saveCustomFoodWithResult(draft: CustomFoodDraft, existingId: String? = null): SaveCustomFoodResult =
         SaveCustomFoodResult.Success(saveCustomFood(draft, existingId))
@@ -123,6 +125,17 @@ class DefaultCustomFoodsRepository(
             result.addAll(customFoodDao.getSupplementFoodIds(chunk))
         }
         return result
+    }
+
+    override suspend fun getNonSupplementCustomFoodsSync(limit: Int): List<CustomFoodEntity> {
+        if (limit <= 0) return emptyList()
+        return customFoodDao.getNonSupplementCustomFoodsSync(limit)
+    }
+
+    override suspend fun getPortionsForFoodIds(foodIds: List<String>): List<CustomFoodPortionEntity> {
+        val distinct = foodIds.distinct()
+        if (distinct.isEmpty()) return emptyList()
+        return distinct.chunked(900).flatMap { customFoodDao.getPortionsForFoodIds(it) }
     }
 
     override suspend fun findByBarcode(barcode: String): CustomFoodEntity? {

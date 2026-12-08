@@ -78,6 +78,20 @@ interface DiaryDao {
         limit: Int = 100
     ): Flow<List<com.example.diary.domain.FoodCountTuple>>
 
+    @Query("""
+        SELECT food_id, COUNT(*) AS log_count, MAX(logged_at) AS max_logged_at, MAX(id) AS max_id
+        FROM diary_entries
+        WHERE date BETWEEN :minEpochDay AND :maxEpochDay
+        GROUP BY food_id
+        ORDER BY log_count DESC, max_logged_at DESC, max_id DESC
+        LIMIT :limit
+    """)
+    suspend fun getFrequentFoodCountsSync(
+        minEpochDay: Long,
+        maxEpochDay: Long,
+        limit: Int = 60
+    ): List<com.example.diary.domain.FoodCountTuple>
+
     @Query("SELECT * FROM diary_entries WHERE food_id = :foodId AND date <= :maxEpochDay ORDER BY logged_at DESC, id DESC LIMIT 1")
     suspend fun getLatestEntryForFood(foodId: String, maxEpochDay: Long): DiaryEntryEntity?
 

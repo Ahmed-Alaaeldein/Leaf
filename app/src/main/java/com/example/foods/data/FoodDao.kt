@@ -7,6 +7,15 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
+data class UsdaNutrientSuggestionRow(
+    val foodId: String,
+    val description: String,
+    val category: String,
+    val nutrientKey: String,
+    val amountPer100g: Double,
+    val energyKcalPer100g: Double
+)
+
 @Dao
 interface FoodDao {
 
@@ -81,6 +90,41 @@ interface FoodDao {
           AND n.has_data = 1
     """)
     suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<FoodNutrientAmount>
+
+    @Query("""
+        SELECT * FROM food_portions
+        WHERE food_id IN (:foodIds)
+        ORDER BY food_id ASC, sort_order ASC
+    """)
+    suspend fun getPortionsForFoodIds(foodIds: List<String>): List<FoodPortionEntity>
+
+    @Query("""
+        SELECT f.id AS foodId,
+               f.description AS description,
+               f.category AS category,
+               fn.nutrient_key AS nutrientKey,
+               fn.amount_per_100g AS amountPer100g,
+               COALESCE(fe.amount_per_100g, 0.0) AS energyKcalPer100g
+        FROM foods f
+        INNER JOIN food_nutrients fn
+            ON fn.food_id = f.id
+           AND fn.nutrient_key = :nutrientKey
+           AND fn.amount_per_100g IS NOT NULL
+           AND fn.amount_per_100g > 0
+        LEFT JOIN food_nutrients fe
+            ON fe.food_id = f.id
+           AND fe.nutrient_key = 'energy_kcal'
+        WHERE f.category IN (:eligibleCategories)
+          AND f.source IN ('USDA_FOUNDATION', 'USDA_SR_LEGACY')
+        ORDER BY (fn.amount_per_100g / CASE WHEN COALESCE(fe.amount_per_100g, 0.0) > 25.0 THEN COALESCE(fe.amount_per_100g, 0.0) ELSE 25.0 END) DESC,
+                 fn.amount_per_100g DESC
+        LIMIT :limit
+    """)
+    suspend fun getTopUsdaSuggestionRows(
+        nutrientKey: String,
+        eligibleCategories: List<String>,
+        limit: Int
+    ): List<UsdaNutrientSuggestionRow>
 
     @Query("SELECT * FROM nutrients WHERE has_data = 1 ORDER BY display_order ASC")
     suspend fun getAllReportableNutrients(): List<NutrientEntity>

@@ -25,6 +25,7 @@ import com.example.foods.data.FoodPortionEntity
 import com.example.foods.data.FoodsRepository
 import com.example.foods.data.ImportState
 import com.example.foods.data.NutrientEntity
+import com.example.foods.data.UsdaNutrientSuggestionRow
 import com.example.foods.data.parseAndValidateNutrients
 import com.example.foods.data.syncNutrientsCatalog
 import com.example.foods.domain.FoodSourceCount
@@ -147,6 +148,12 @@ class SupplementLoggingVmTest {
         override fun getNutrientsForFood(foodId: String): Flow<List<FoodNutrientDetail>> = flowOf(emptyList())
         override suspend fun getMacrosForFoodIds(foodIds: List<String>): List<FoodNutrientEntity> = emptyList()
         override suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<FoodNutrientAmount> = emptyList()
+        override suspend fun getPortionsForFoodIds(foodIds: List<String>): List<FoodPortionEntity> = emptyList()
+        override suspend fun getTopUsdaSuggestionRows(
+            nutrientKey: String,
+            eligibleCategories: List<String>,
+            limit: Int
+        ): List<UsdaNutrientSuggestionRow> = emptyList()
         override suspend fun getAllReportableNutrients(): List<NutrientEntity> =
             nutrientsMap.values.filter { it.hasData }.sortedBy { it.displayOrder }
         override suspend fun getAllCatalogNutrients(): List<NutrientEntity> =

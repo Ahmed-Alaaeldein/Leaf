@@ -220,6 +220,12 @@ interface FoodsRepository {
     suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<FoodNutrientAmount>
     suspend fun getAllReportableNutrients(): List<NutrientEntity>
     suspend fun getSupplementFoodIds(foodIds: List<String>): Set<String> = emptySet()
+    suspend fun getPortionsForFoodIds(foodIds: List<String>): List<FoodPortionEntity> = emptyList()
+    suspend fun getTopUsdaSuggestionRows(
+        nutrientKey: String,
+        eligibleCategories: Set<String>,
+        limit: Int = 50
+    ): List<UsdaNutrientSuggestionRow> = emptyList()
     suspend fun findByBarcode(barcode: String): FoodEntity? = null
     suspend fun initializeDatabase()
     suspend fun seedIfEmpty()
@@ -315,6 +321,15 @@ class DefaultFoodsRepository(
     override suspend fun getAllReportableNutrients(): List<NutrientEntity> {
         return foodDao.getAllReportableNutrients()
     }
+
+    override suspend fun getPortionsForFoodIds(foodIds: List<String>): List<FoodPortionEntity> {
+        val distinct = foodIds.distinct()
+        if (distinct.isEmpty()) return emptyList()
+        return distinct.chunked(900).flatMap { foodDao.getPortionsForFoodIds(it) }
+    }
+
+    override suspend fun getTopUsdaSuggestionRows(nutrientKey: String, eligibleCategories: Set<String>, limit: Int) =
+        if (eligibleCategories.isEmpty() || limit <= 0) emptyList() else foodDao.getTopUsdaSuggestionRows(nutrientKey, eligibleCategories.toList(), limit)
 
     override suspend fun initializeDatabase() {
         withContext(Dispatchers.IO) {

@@ -41,6 +41,12 @@ interface CustomFoodDao {
     @Query("SELECT id FROM custom_foods WHERE id IN (:ids) AND is_supplement = 1")
     suspend fun getSupplementFoodIds(ids: List<String>): List<String>
 
+    @Query("SELECT * FROM custom_foods WHERE is_supplement = 0 ORDER BY updated_at DESC LIMIT :limit")
+    suspend fun getNonSupplementCustomFoodsSync(limit: Int = 100): List<CustomFoodEntity>
+
+    @Query("SELECT * FROM custom_food_portions WHERE food_id IN (:foodIds) ORDER BY food_id ASC, sort_order ASC")
+    suspend fun getPortionsForFoodIds(foodIds: List<String>): List<CustomFoodPortionEntity>
+
     @Query("SELECT * FROM custom_food_portions WHERE food_id = :foodId ORDER BY sort_order ASC")
     fun getPortionsForFood(foodId: String): Flow<List<CustomFoodPortionEntity>>
 

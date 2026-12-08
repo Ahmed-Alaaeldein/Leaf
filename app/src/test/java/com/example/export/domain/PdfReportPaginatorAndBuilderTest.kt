@@ -603,4 +603,397 @@ class PdfReportPaginatorAndBuilderTest {
             arabicRow.heightPt > shortRow.heightPt
         )
     }
+
+    private fun testObsTextResolver(): PdfObservationTextResolver = object : PdfObservationTextResolver {
+        override fun sectionTitle() = PdfReportConstants.SECTION_OBSERVATIONS
+        override fun nutritionHeading() = "Nutrition"
+        override fun workoutsHeading() = "Workout balance"
+        override fun energyWeightHeading() = "Energy and weight"
+        override fun disclaimer() = "Informational summary of your logged data only; not medical or dietary advice."
+        override fun nutritionNotEnough(minDays: Int) = "Not enough logged days (min $minDays days)."
+        override fun nutritionNoGaps(thresholdPercent: Int, dayCountText: String) =
+            "No evaluated nutrients under $thresholdPercent% across $dayCountText."
+        override fun nutritionAllIncomplete(completePercent: Int) = "All incomplete (< $completePercent%)."
+        override fun incompleteNutrientsLine(count: Int, completePercent: Int) =
+            "$count nutrients had complete food data on under $completePercent% of logged days."
+        override fun gapItem(nutrientName: String, avgText: String, percentOfTarget: Int, targetText: String, completeDaysText: String) =
+            "$nutrientName averaged $avgText ($percentOfTarget% of the $targetText target; complete on $completeDaysText)."
+        override fun suggestionsLine(nutrientName: String, formattedSuggestions: String) =
+            "Nutrient-dense logged or catalog foods for $nutrientName: $formattedSuggestions."
+        override fun suggestionEntry(foodName: String, portionText: String) = "$foodName ($portionText)"
+        override fun fallback100gLabel() = "100 g"
+        override fun ulOverallAlert(nutrientName: String, daysOverText: String, avgText: String, limitText: String) =
+            "$nutrientName exceeded upper limit on $daysOverText ($avgText vs $limitText)."
+        override fun ulSupplementAlert(nutrientName: String, daysOverText: String, avgText: String, limitText: String) =
+            "Supplement $nutrientName exceeded limit on $daysOverText ($avgText vs $limitText)."
+        override fun cdrrAlert(nutrientName: String, daysOverText: String, avgText: String, levelText: String) =
+            "$nutrientName exceeded CDRR on $daysOverText ($avgText vs $levelText)."
+        override fun dayCount(days: Int) = if (days == 1) "$days day" else "$days days"
+        override fun entryCount(entries: Int) = if (entries == 1) "$entries entry" else "$entries entries"
+        override fun sessionCount(sessions: Int) = if (sessions == 1) "$sessions session" else "$sessions sessions"
+        override fun workoutsNotEnough(minDays: Int, minSessions: Int) = "Not enough workouts ($minDays days, $minSessions sessions)."
+        override fun workoutsUnderThreshold(dayCountText: String, sessionCountText: String, thresholdSetsText: String, regionsList: String) =
+            "Across $dayCountText ($sessionCountText), under $thresholdSetsText sets/wk: $regionsList."
+        override fun workoutsBalanced(dayCountText: String, sessionCountText: String, thresholdSetsText: String) =
+            "Across $dayCountText ($sessionCountText), balanced above $thresholdSetsText sets/wk."
+        override fun workoutsAllUnder(dayCountText: String, sessionCountText: String, thresholdSetsText: String) =
+            "Across $dayCountText ($sessionCountText), every major region averaged under $thresholdSetsText."
+        override fun workoutRegionStat(regionLabel: String, weeklySetsText: String) = "$regionLabel ($weeklySetsText/wk)"
+        override fun regionLabel(region: MuscleRegion) = region.pdfLabel()
+        override fun weightUnitLabel(unit: WeightUnit) = if (unit == WeightUnit.LB) "lb" else "kg"
+        override fun energyWeightNotEnough() = "Not enough energy or weight data."
+        override fun energyIntakeVsTarget(avgKcalText: String, dayCountText: String, targetKcalText: String, diffKcalText: String) =
+            "Daily intake averaged $avgKcalText kcal across $dayCountText vs $targetKcalText kcal base target ($diffKcalText kcal)."
+        override fun energyIntakeNoTarget(avgKcalText: String, dayCountText: String) =
+            "Daily intake averaged $avgKcalText kcal across $dayCountText."
+        override fun trackerEnergy(avgKcalText: String, validDays: Int, totalCompletedLoggedDays: Int) =
+            "Tracker active energy averaged $avgKcalText kcal per day across $validDays of $totalCompletedLoggedDays completed logged days."
+        override fun trackerEnergyUnavailable(completedLoggedDays: Int) =
+            "Tracker active energy was unavailable across $completedLoggedDays completed logged days."
+        override fun weightTrendNoRate(deltaText: String, unitText: String, entriesCountText: String, spanDaysText: String) =
+            "Smoothed 7-day weight changed $deltaText $unitText across $entriesCountText spanning $spanDaysText."
+        override fun weightTrendWithRate(deltaText: String, unitText: String, entriesCountText: String, spanDaysText: String, weeklyRateText: String) =
+            "Smoothed 7-day weight changed $deltaText $unitText across $entriesCountText spanning $spanDaysText ($weeklyRateText $unitText per week)."
+    }
+
+    @Test
+    fun `realBuilderMacroAndNutrientRowsMatchExpected`() {
+        val acc = buildAccumulator()
+        val nutrients = listOf(
+            NutrientEntity("vitamin_c_mg", "Vitamin C", "mg", "Vitamins", 1, true, null),
+            NutrientEntity("magnesium_mg", "Magnesium", "mg", "Minerals", 2, true, null),
+            NutrientEntity("iron_mg", "Iron", "mg", "Minerals", 3, true, null)
+        )
+        val foods = mapOf(
+            "f1" to FoodEntity("f1", "Apple", "Fruits", "CUSTOM"),
+            "f2" to FoodEntity("f2", "Bread", "Grains", "CUSTOM"),
+            "supp1" to FoodEntity("supp1", "Mag Pill", "Supplement", "CUSTOM")
+        )
+        val macros = mapOf(
+            "f1" to FoodMacros(50.0, 1.0, 12.0, 0.2),
+            "f2" to FoodMacros(250.0, 8.0, 50.0, 2.0),
+            "supp1" to FoodMacros(0.0, 0.0, 0.0, 0.0)
+        )
+        val amounts = listOf(
+            FoodNutrientAmount("f1", "vitamin_c_mg", 45.0),
+            FoodNutrientAmount("f2", "magnesium_mg", 20.0),
+            FoodNutrientAmount("f2", "iron_mg", 2.0),
+            FoodNutrientAmount("supp1", "magnesium_mg", 400.0)
+        )
+        acc.acceptDay(
+            dayEntries = listOf(
+                DiaryEntryEntity(1, baseDate.minusDays(1).toEpochDay(), MealType.BREAKFAST.name, "f1", "Apple", 100.0, "g", 100.0),
+                DiaryEntryEntity(2, baseDate.minusDays(1).toEpochDay(), MealType.LUNCH.name, "f2", "Bread", 100.0, "g", 100.0),
+                DiaryEntryEntity(3, baseDate.minusDays(1).toEpochDay(), MealType.SNACKS.name, "supp1", "Mag Pill", 100.0, "tab", 1.0)
+            ),
+            existingFoods = foods,
+            macroMap = macros,
+            amountsByFood = amounts,
+            supplementFoodIds = setOf("supp1"),
+            nutrientsForAggregation = nutrients
+        )
+        acc.acceptDay(
+            dayEntries = listOf(
+                DiaryEntryEntity(4, baseDate.toEpochDay(), MealType.BREAKFAST.name, "f1", "Apple", 200.0, "g", 200.0)
+            ),
+            existingFoods = foods,
+            macroMap = macros,
+            amountsByFood = amounts,
+            supplementFoodIds = setOf("supp1"),
+            nutrientsForAggregation = nutrients
+        )
+
+        val nutritionResult = acc.build()
+        val snapshot = PdfReportBuilder.assembleSnapshot(
+            range = defaultRange,
+            nutrition = nutritionResult,
+            workouts = PdfWorkoutAccumulator(WeightUnit.KG).build(emptyMap()),
+            profileSex = Sex.MALE,
+            muscleVolumeSummary = WeeklyMuscleVolumeSummary.empty(WeeklyVolumeWindow.last7Days(baseDate.toEpochDay()))
+        )
+
+        assertEquals(
+            listOf(
+                PdfMacroSummaryRow("Calories", "200 kcal", "2000 kcal", "10%"),
+                PdfMacroSummaryRow("Protein", "5.50 g", "150 g", "4%"),
+                PdfMacroSummaryRow("Carbs", "43.0 g", "200 g", "22%"),
+                PdfMacroSummaryRow("Fat", "1.30 g", "67.0 g", "2%")
+            ),
+            snapshot.macroRows
+        )
+        assertEquals(
+            listOf(
+                PdfNutrientCategoryGroup(
+                    categoryName = "Vitamins",
+                    rows = listOf(
+                        PdfNutrientRow("vitamin_c_mg", "Vitamin C", "67.5 mg (2 d)", "90.0 mg", "75%", "0 of 2 days", "")
+                    )
+                ),
+                PdfNutrientCategoryGroup(
+                    categoryName = "Minerals",
+                    rows = listOf(
+                        PdfNutrientRow("magnesium_mg", "Magnesium", "420 mg (1 d)", "400 mg", "105%", "0 of 1 days", ""),
+                        PdfNutrientRow("iron_mg", "Iron", "2.00 mg (1 d)", "", "", "", "")
+                    )
+                )
+            ),
+            snapshot.nutrientGroups
+        )
+        assertEquals(200.0, nutritionResult.avgDailyCalories, 0.001)
+        assertEquals(1, nutritionResult.nutrientObsStatsByKey["vitamin_c_mg"]?.completeDays)
+        assertEquals(0, nutritionResult.nutrientObsStatsByKey["magnesium_mg"]?.completeDays)
+        assertEquals(400.0, nutritionResult.nutrientObsStatsByKey["magnesium_mg"]?.supplementSumAmount ?: 0.0, 0.001)
+        assertEquals(1, nutritionResult.nutrientObsStatsByKey["magnesium_mg"]?.supplementReportedDays)
+        assertEquals(1, nutritionResult.nutrientObsStatsByKey["magnesium_mg"]?.supplementDaysOverMax)
+    }
+
+    @Test
+    fun `observationsIsLastAndEmptyHasNone`() {
+        val resolver = testObsTextResolver()
+        val obsSection = PdfObservationsSection(
+            title = resolver.sectionTitle(),
+            blocks = listOf(
+                PdfObservationBlock(resolver.nutritionHeading(), listOf(PdfObservationLine("Vit C averaged 45.0 mg."))),
+                PdfObservationBlock(resolver.workoutsHeading(), listOf(PdfObservationLine("Balanced sets.")))
+            ),
+            disclaimer = resolver.disclaimer()
+        )
+        val nonEmpty = PdfReportSnapshot(
+            range = defaultRange,
+            loggedNutritionDays = 5,
+            totalNutritionEntries = 5,
+            orphanNutritionEntries = 0,
+            hasConfiguredMacroTargets = true,
+            macroRows = listOf(PdfMacroSummaryRow("Calories", "2000 kcal", "2000 kcal", "100%")),
+            nutrientGroups = emptyList(),
+            hasSupplementsInRange = false,
+            workoutSessionCount = 2,
+            workoutTotalSets = 10,
+            workoutTotalVolumeText = "500 kg",
+            topExercises = emptyList(),
+            muscleWindow = WeeklyVolumeWindow.last7Days(baseDate.toEpochDay()),
+            figureGender = com.example.workouts.domain.FigureGender.MALE,
+            muscleVolumeSummary = WeeklyMuscleVolumeSummary.empty(WeeklyVolumeWindow.last7Days(baseDate.toEpochDay())),
+            muscleRegionRows = MuscleRegion.entries.map { PdfMuscleRegionRow(it, it.pdfLabel(), "0", VolumeBand.NONE, "0") },
+            observations = obsSection
+        )
+        val pages = PdfReportPaginator.paginate(nonEmpty, fakeMeasurer)
+        val sectionTitles = pages.flatMap { it.elements }.map { it.element }.filterIsInstance<PdfDrawElement.SectionTitle>()
+        assertEquals(PdfReportConstants.SECTION_OBSERVATIONS, sectionTitles.last().title)
+
+        val emptyWithObs = nonEmpty.copy(
+            loggedNutritionDays = 0,
+            totalNutritionEntries = 0,
+            workoutSessionCount = 0
+        )
+        val emptyPages = PdfReportPaginator.paginate(emptyWithObs, fakeMeasurer)
+        val emptyStrings = collectAllStrings(emptyPages)
+        assertFalse(emptyStrings.contains(PdfReportConstants.SECTION_OBSERVATIONS))
+        assertFalse(emptyStrings.contains(obsSection.disclaimer))
+    }
+
+    @Test
+    fun `observationsNeverOrphansTitleOrHeading`() {
+        val resolver = testObsTextResolver()
+        val obsSection = PdfObservationsSection(
+            title = resolver.sectionTitle(),
+            blocks = listOf(
+                PdfObservationBlock(
+                    heading = resolver.nutritionHeading(),
+                    lines = (1..10).map { PdfObservationLine("Observation detail line $it across multiple nutrients and foods.") }
+                ),
+                PdfObservationBlock(
+                    heading = resolver.workoutsHeading(),
+                    lines = (1..8).map { PdfObservationLine("Workout balance detail line $it comparing muscle regions.") }
+                ),
+                PdfObservationBlock(
+                    heading = resolver.energyWeightHeading(),
+                    lines = (1..8).map { PdfObservationLine("Energy and smoothed weight trend detail line $it.") }
+                )
+            ),
+            disclaimer = resolver.disclaimer()
+        )
+        val snapshot = PdfReportSnapshot(
+            range = defaultRange,
+            loggedNutritionDays = 5,
+            totalNutritionEntries = 5,
+            orphanNutritionEntries = 0,
+            hasConfiguredMacroTargets = true,
+            macroRows = listOf(PdfMacroSummaryRow("Calories", "2000 kcal", "2000 kcal", "100%")),
+            nutrientGroups = emptyList(),
+            hasSupplementsInRange = false,
+            workoutSessionCount = 2,
+            workoutTotalSets = 10,
+            workoutTotalVolumeText = "500 kg",
+            topExercises = emptyList(),
+            muscleWindow = WeeklyVolumeWindow.last7Days(baseDate.toEpochDay()),
+            figureGender = com.example.workouts.domain.FigureGender.MALE,
+            muscleVolumeSummary = WeeklyMuscleVolumeSummary.empty(WeeklyVolumeWindow.last7Days(baseDate.toEpochDay())),
+            muscleRegionRows = MuscleRegion.entries.map { PdfMuscleRegionRow(it, it.pdfLabel(), "0", VolumeBand.NONE, "0") },
+            observations = obsSection
+        )
+        val pages = PdfReportPaginator.paginate(snapshot, fakeMeasurer)
+        for (page in pages) {
+            val els = page.elements.map { it.element }
+            assertFalse("SectionTitle must never be last on page", els.lastOrNull() is PdfDrawElement.SectionTitle)
+            assertFalse("CategoryHeader must never be last on page", els.lastOrNull() is PdfDrawElement.CategoryHeader)
+            val obsIdx = els.indexOfFirst { it is PdfDrawElement.SectionTitle && it.title == PdfReportConstants.SECTION_OBSERVATIONS }
+            if (obsIdx >= 0) {
+                assertTrue(obsIdx + 2 < els.size)
+                assertTrue(els[obsIdx + 1] is PdfDrawElement.CategoryHeader)
+                assertTrue(els[obsIdx + 2] is PdfDrawElement.Paragraph)
+            }
+            els.forEachIndexed { idx, el ->
+                if (el is PdfDrawElement.CategoryHeader) {
+                    assertTrue("Block heading orphaned without following line", idx + 1 < els.size)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `observationsDisclaimerAppearsOnceAtEnd`() {
+        val resolver = testObsTextResolver()
+        val disclaimer = resolver.disclaimer()
+        val obsSection = PdfObservationsSection(
+            title = resolver.sectionTitle(),
+            blocks = listOf(
+                PdfObservationBlock(resolver.nutritionHeading(), listOf(PdfObservationLine("Vitamin C gap."))),
+                PdfObservationBlock(resolver.workoutsHeading(), listOf(PdfObservationLine("Calves under 4 sets/wk."))),
+                PdfObservationBlock(resolver.energyWeightHeading(), listOf(PdfObservationLine("Energy balanced.")))
+            ),
+            disclaimer = disclaimer
+        )
+        val snapshot = PdfReportSnapshot(
+            range = defaultRange,
+            loggedNutritionDays = 5,
+            totalNutritionEntries = 5,
+            orphanNutritionEntries = 0,
+            hasConfiguredMacroTargets = true,
+            macroRows = listOf(PdfMacroSummaryRow("Calories", "2000 kcal", "2000 kcal", "100%")),
+            nutrientGroups = emptyList(),
+            hasSupplementsInRange = false,
+            workoutSessionCount = 2,
+            workoutTotalSets = 10,
+            workoutTotalVolumeText = "500 kg",
+            topExercises = emptyList(),
+            muscleWindow = WeeklyVolumeWindow.last7Days(baseDate.toEpochDay()),
+            figureGender = com.example.workouts.domain.FigureGender.MALE,
+            muscleVolumeSummary = WeeklyMuscleVolumeSummary.empty(WeeklyVolumeWindow.last7Days(baseDate.toEpochDay())),
+            muscleRegionRows = MuscleRegion.entries.map { PdfMuscleRegionRow(it, it.pdfLabel(), "0", VolumeBand.NONE, "0") },
+            observations = obsSection
+        )
+        val pages = PdfReportPaginator.paginate(snapshot, fakeMeasurer)
+        val allParagraphs = pages.flatMap { it.elements }.map { it.element }.filterIsInstance<PdfDrawElement.Paragraph>()
+        assertEquals(1, allParagraphs.count { it.text == disclaimer })
+        val lastEl = pages.last().elements.last().element
+        assertTrue(lastEl is PdfDrawElement.Paragraph && lastEl.text == disclaimer && lastEl.isItalicOrMuted)
+    }
+
+    @Test
+    fun `observations90DayAddsAtMostOnePage`() {
+        val resolver = testObsTextResolver()
+        val maximalObs = kotlinx.coroutines.runBlocking {
+            val stats = listOf("vitamin_c_mg", "iron_mg", "calcium_mg", "magnesium_mg").mapIndexed { idx, key ->
+                ObservationNutrientStats(
+                    key = key,
+                    name = "Nutrient $idx",
+                    unit = "mg",
+                    displayOrder = idx + 1,
+                    hasData = true,
+                    referenceType = "RDA",
+                    totalIntakeAmount = 900.0,
+                    completeDays = 85,
+                    daysOverMax = 0,
+                    supplementTotalAmount = 0.0,
+                    supplementReportedDays = 0,
+                    supplementDaysOverMax = 0,
+                    resolvedTarget = com.example.targets.domain.ResolvedNutrientTarget(100.0, 1000.0, "UL", null, true, false)
+                )
+            } + listOf(
+                ObservationNutrientStats(
+                    key = "zinc_mg",
+                    name = "Zinc",
+                    unit = "mg",
+                    displayOrder = 5,
+                    hasData = true,
+                    referenceType = "RDA",
+                    totalIntakeAmount = 4500.0,
+                    completeDays = 90,
+                    daysOverMax = 45,
+                    supplementTotalAmount = 0.0,
+                    supplementReportedDays = 0,
+                    supplementDaysOverMax = 0,
+                    resolvedTarget = com.example.targets.domain.ResolvedNutrientTarget(11.0, 40.0, "UL", null, true, false)
+                )
+            )
+            val suggestionSource = object : FoodSuggestionSource {
+                override suspend fun getTier1AndTier2Candidates(gapKeys: List<String>) = listOf(
+                    FoodSuggestionCandidate("c1", "Lentils Cooked", "Legumes and Legume Products", FoodSuggestionTier.LOGGED_FREQUENT, true, false, 12, FoodSuggestionPortion("1 cup", 198.0), 116.0, gapKeys.associateWith { 50.0 }),
+                    FoodSuggestionCandidate("c2", "Spinach Steamed", "Vegetables and Vegetable Products", FoodSuggestionTier.LOGGED_FREQUENT, true, false, 9, FoodSuggestionPortion("1 cup", 180.0), 23.0, gapKeys.associateWith { 50.0 }),
+                    FoodSuggestionCandidate("c3", "Pumpkin Seeds", "Nut and Seed Products", FoodSuggestionTier.CUSTOM_OR_RECIPE, false, false, 0, FoodSuggestionPortion("1 oz", 28.0), 559.0, gapKeys.associateWith { 200.0 })
+                )
+                override suspend fun getTier3UsdaCandidates(gapKeys: List<String>, eligibleUsdaCategories: Set<String>) = emptyList<FoodSuggestionCandidate>()
+            }
+            val start90 = baseDate.minusDays(89).toEpochDay()
+            val end90 = baseDate.toEpochDay()
+            PdfObservationsEngine.build(
+                input = PdfObservationsInput(
+                    isCompletelyEmpty = false,
+                    rangeStartEpochDay = start90,
+                    rangeEndEpochDay = end90,
+                    loggedNutritionDays = 90,
+                    avgDailyCalories = 2150.0,
+                    hasConfiguredCalorieTarget = true,
+                    baseCalorieTargetKcal = 2000.0,
+                    nutrientStats = stats,
+                    referenceData = ReferenceValuesData(),
+                    nonSupplementUlByNutrientKey = emptyMap(),
+                    workouts = ObservationWorkoutsInput(
+                        rangeStartEpochDay = start90,
+                        rangeEndEpochDay = end90,
+                        todayEpochDay = end90,
+                        firstLoggedWorkoutEpochDay = start90,
+                        sessionCount = 36,
+                        weightedSetsByRegion = mapOf(MuscleRegion.CHEST to 140.0, MuscleRegion.UPPER_BACK to 140.0, MuscleRegion.CALVES to 12.0)
+                    ),
+                    trackerEnergySummary = ObservationTrackerEnergySummary(88, 89, 540.0),
+                    trackerEnergyEnabledAndPermitted = true,
+                    completedLoggedDaysCount = 89,
+                    allWeightPointsUpToRangeEnd = listOf(
+                        com.example.weight.domain.WeightPoint(start90, 80.5),
+                        com.example.weight.domain.WeightPoint(start90 + 30, 79.8),
+                        com.example.weight.domain.WeightPoint(end90, 79.1)
+                    ),
+                    weightUnit = WeightUnit.KG
+                ),
+                textResolver = resolver,
+                foodSuggestionSource = suggestionSource
+            )!!
+        }
+        val baseSnapshot = PdfReportSnapshot(
+            range = ExportDateRange(baseDate.minusDays(89), baseDate),
+            loggedNutritionDays = 90,
+            totalNutritionEntries = 270,
+            orphanNutritionEntries = 0,
+            hasConfiguredMacroTargets = true,
+            macroRows = listOf(PdfMacroSummaryRow("Calories", "2150 kcal", "2000 kcal", "108%")),
+            nutrientGroups = emptyList(),
+            hasSupplementsInRange = false,
+            workoutSessionCount = 36,
+            workoutTotalSets = 360,
+            workoutTotalVolumeText = "24000 kg",
+            topExercises = emptyList(),
+            muscleWindow = WeeklyVolumeWindow.last7Days(baseDate.toEpochDay()),
+            figureGender = com.example.workouts.domain.FigureGender.MALE,
+            muscleVolumeSummary = WeeklyMuscleVolumeSummary.empty(WeeklyVolumeWindow.last7Days(baseDate.toEpochDay())),
+            muscleRegionRows = MuscleRegion.entries.map { PdfMuscleRegionRow(it, it.pdfLabel(), "4", VolumeBand.BAND_2, "4-9.5") }
+        )
+        val baselinePages = PdfReportPaginator.paginate(baseSnapshot, fakeMeasurer).size
+        val withObsPages = PdfReportPaginator.paginate(baseSnapshot.copy(observations = maximalObs), fakeMeasurer).size
+        assertTrue(
+            "Maximal 90-day observations must add <= 1 page (baseline=$baselinePages, withObs=$withObsPages)",
+            withObsPages <= baselinePages + 1
+        )
+    }
 }

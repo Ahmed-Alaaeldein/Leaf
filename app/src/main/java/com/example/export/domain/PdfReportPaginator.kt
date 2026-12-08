@@ -17,7 +17,9 @@ sealed interface PdfDrawElement {
     data class Paragraph(
         val text: String,
         val isItalicOrMuted: Boolean = false,
-        override val heightPt: Float
+        override val heightPt: Float,
+        val isAlert: Boolean = false,
+        val leftIndentPt: Float = 0f
     ) : PdfDrawElement
 
     data class TableHeader(
@@ -456,6 +458,36 @@ object PdfReportPaginator {
             }
         }
 
+        val obs = snapshot.observations
+        if (obs != null && !snapshot.isCompletelyEmpty && obs.blocks.isNotEmpty()) {
+            val obsCtx = obs.title
+            val obsTitle = makeSectionTitle(obsCtx, null, measurer)
+            val disclaimerEl = makeParagraph(obs.disclaimer, true, measurer)
+            val blockPairs = obs.blocks.map { blk ->
+                makeCategoryHeader(blk.heading, measurer) to blk.lines.map { ln ->
+                    makeParagraph(ln.text, ln.tone == ObservationTone.MUTED, measurer, ln.tone == ObservationTone.ALERT, if (ln.indented) 10f else 0f)
+                }
+            }
+            val firstPair = blockPairs.first()
+            val firstBlockH = firstPair.first.heightPt + (firstPair.second.firstOrNull()?.heightPt ?: 0f)
+            if (cursorY + 12f + obsTitle.heightPt + firstBlockH > PdfPageSpec.CONTENT_BOTTOM_PT && currentElements.isNotEmpty()) {
+                startNewPage(obsCtx)
+            } else {
+                addElement(PdfDrawElement.SpacerBlock(12f), obsCtx)
+            }
+            currentContext = obsCtx
+            addElement(obsTitle, obsCtx)
+            for ((catHeader, lineEls) in blockPairs) {
+                val needed = catHeader.heightPt + (lineEls.firstOrNull()?.heightPt ?: 0f)
+                if (cursorY + needed > PdfPageSpec.CONTENT_BOTTOM_PT && currentElements.isNotEmpty()) startNewPage(obsCtx)
+                addElement(catHeader, obsCtx)
+                for (lineEl in lineEls) addElement(lineEl, obsCtx)
+            }
+            ensureSpace(4f + disclaimerEl.heightPt, obsCtx)
+            addElement(PdfDrawElement.SpacerBlock(4f), obsCtx)
+            addElement(disclaimerEl, obsCtx)
+        }
+
         if (currentElements.isNotEmpty() || pages.isEmpty()) {
             pages.add(currentElements)
             pageContexts.add(currentContext)
@@ -495,13 +527,17 @@ object PdfReportPaginator {
     private fun makeParagraph(
         text: String,
         isItalicOrMuted: Boolean,
-        measurer: PdfTextMeasurer
+        measurer: PdfTextMeasurer,
+        isAlert: Boolean = false,
+        leftIndentPt: Float = 0f
     ): PdfDrawElement.Paragraph {
-        val h = measurer.measureHeight(text, PdfPageSpec.CONTENT_WIDTH_PT, NOTE_TEXT_PT, isBold = false)
+        val h = measurer.measureHeight(text, PdfPageSpec.CONTENT_WIDTH_PT - leftIndentPt, NOTE_TEXT_PT, isBold = false)
         return PdfDrawElement.Paragraph(
             text = text,
             isItalicOrMuted = isItalicOrMuted,
-            heightPt = h + 6f
+            heightPt = h + 6f,
+            isAlert = isAlert,
+            leftIndentPt = leftIndentPt
         )
     }
 

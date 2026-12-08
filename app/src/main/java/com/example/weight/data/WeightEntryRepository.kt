@@ -6,6 +6,7 @@ interface WeightEntryRepository {
     fun observeLatest(): Flow<WeightEntryEntity?>
     fun observeAllAsc(): Flow<List<WeightEntryEntity>>
     fun observeAllDesc(): Flow<List<WeightEntryEntity>>
+    suspend fun getAllAscSync(): List<WeightEntryEntity> = emptyList()
     suspend fun getById(id: Long): WeightEntryEntity?
     suspend fun getByDate(epochDay: Long): WeightEntryEntity?
     suspend fun getLatestSync(): WeightEntryEntity?
@@ -29,6 +30,8 @@ class DefaultWeightEntryRepository(
     override fun observeAllAsc(): Flow<List<WeightEntryEntity>> = dao.observeAllAsc()
 
     override fun observeAllDesc(): Flow<List<WeightEntryEntity>> = dao.observeAllDesc()
+
+    override suspend fun getAllAscSync(): List<WeightEntryEntity> = dao.getAllAscSync()
 
     override suspend fun getById(id: Long): WeightEntryEntity? = dao.getById(id)
 

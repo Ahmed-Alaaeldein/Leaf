@@ -210,6 +210,24 @@ class RoutingFoodsRepository(
         }
     }
 
+    override suspend fun getPortionsForFoodIds(foodIds: List<String>): List<FoodPortionEntity> {
+        if (foodIds.isEmpty()) return emptyList()
+        val (customIds, usdaIds) = foodIds.distinct().partition { isCustomId(it) }
+        val usdaPortions = if (usdaIds.isNotEmpty()) defaultFoodsRepository.getPortionsForFoodIds(usdaIds) else emptyList()
+        val customPortions = if (customIds.isNotEmpty()) {
+            customFoodsRepository.getPortionsForFoodIds(customIds).map {
+                FoodPortionEntity(id = it.id, foodId = it.foodId, label = it.label, gramWeight = it.gramWeight, sortOrder = it.sortOrder)
+            }
+        } else emptyList()
+        return usdaPortions + customPortions
+    }
+
+    override suspend fun getTopUsdaSuggestionRows(
+        nutrientKey: String,
+        eligibleCategories: Set<String>,
+        limit: Int
+    ): List<UsdaNutrientSuggestionRow> = defaultFoodsRepository.getTopUsdaSuggestionRows(nutrientKey, eligibleCategories, limit)
+
     override suspend fun findByBarcode(barcode: String): FoodEntity? {
         val normalized = com.example.customfoods.domain.BarcodeNormalizer.normalize(barcode) ?: return null
         val custom = customFoodsRepository.findByBarcode(normalized) ?: return null

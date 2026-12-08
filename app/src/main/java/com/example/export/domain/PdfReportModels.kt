@@ -33,6 +33,7 @@ object PdfReportConstants {
     const val SECTION_NUTRIENT_AVERAGES = "Daily Nutrient Averages"
     const val SECTION_TOP_EXERCISES = "Workouts & Top Exercises"
     const val SECTION_MUSCLE_VOLUME = "Muscle Volume"
+    const val SECTION_OBSERVATIONS = "Observations"
 
     const val NO_DATA_IN_RANGE = "No data in this range."
     const val NO_NUTRITION_DATA = "Nutrition: No data in this range."
@@ -180,6 +181,15 @@ data class PdfMuscleRegionRow(
     val bandLabel: String
 )
 
+data class PdfNutrientObsData(
+    val sumAmount: Double = 0.0,
+    val completeDays: Int = 0,
+    val daysOverMax: Int = 0,
+    val supplementSumAmount: Double = 0.0,
+    val supplementReportedDays: Int = 0,
+    val supplementDaysOverMax: Int = 0
+)
+
 data class PdfReportSnapshot(
     val range: ExportDateRange,
     val loggedNutritionDays: Int,
@@ -196,7 +206,8 @@ data class PdfReportSnapshot(
     val muscleWindow: WeeklyVolumeWindow,
     val figureGender: FigureGender,
     val muscleVolumeSummary: WeeklyMuscleVolumeSummary,
-    val muscleRegionRows: List<PdfMuscleRegionRow>
+    val muscleRegionRows: List<PdfMuscleRegionRow>,
+    val observations: PdfObservationsSection? = null
 ) {
     val hasNutritionData: Boolean get() = loggedNutritionDays > 0
     val hasWorkoutData: Boolean get() = workoutSessionCount > 0

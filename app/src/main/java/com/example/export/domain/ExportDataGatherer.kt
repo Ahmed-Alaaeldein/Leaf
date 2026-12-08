@@ -24,6 +24,11 @@ import com.example.progress.domain.LoggedExerciseSets
 import com.example.progress.domain.WeeklyMuscleVolumeCalculator
 import com.example.progress.domain.WeeklyVolumeWindow
 import com.example.workoutlog.data.WorkoutLogRepository
+import com.example.customfoods.data.CustomFoodsRepository
+import com.example.energy.data.TrackerEnergyRepository
+import com.example.healthconnect.domain.HealthConnectGateway
+import com.example.recipes.data.RecipeRepository
+import com.example.weight.data.WeightEntryRepository
 import com.example.workoutlog.domain.calculateWorkoutSummary
 import com.example.workoutlog.domain.formatWeightDisplay
 import com.example.workouts.data.ExerciseRecordEntity
@@ -55,7 +60,14 @@ class ExportDataGatherer(
     private val referenceValuesRepository: ReferenceValuesRepository,
     private val nutrientTargetsRepository: NutrientTargetsRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val weightEntryRepository: WeightEntryRepository? = null,
+    private val trackerEnergyRepository: TrackerEnergyRepository? = null,
+    private val healthConnectGateway: HealthConnectGateway? = null,
+    private val customFoodsRepository: CustomFoodsRepository? = null,
+    private val recipeRepository: RecipeRepository? = null,
+    private val foodSuggestionSource: FoodSuggestionSource? = null,
+    private val observationTextResolver: PdfObservationTextResolver? = null
 ) {
 
     fun today(): LocalDate = LocalDate.now(clock)
@@ -270,6 +282,7 @@ class ExportDataGatherer(
             hasConfiguredMacroTargets = hasConfiguredMacroTargets
         )
 
+        val loggedNutritionEpochDays = ArrayList<Long>()
         forEachDayChunk(range.startEpochDay, range.endEpochDay) { chunkStart, chunkEnd ->
             currentCoroutineContext().ensureActive()
             val chunkEntries = diaryRepository.getEntriesInRange(chunkStart, chunkEnd)
@@ -284,8 +297,10 @@ class ExportDataGatherer(
             val entriesByDay = chunkEntries.groupBy { it.date }
             for (epochDay in entriesByDay.keys.sorted()) {
                 currentCoroutineContext().ensureActive()
+                val dayEntries = entriesByDay[epochDay].orEmpty()
+                if (dayEntries.any { existingFoods.containsKey(it.foodId) }) loggedNutritionEpochDays.add(epochDay)
                 nutritionAccum.acceptDay(
-                    dayEntries = entriesByDay[epochDay].orEmpty(),
+                    dayEntries = dayEntries,
                     existingFoods = existingFoods,
                     macroMap = macroMap,
                     amountsByFood = amountsByFood,
@@ -295,19 +310,23 @@ class ExportDataGatherer(
             }
         }
 
+        val currentToday = today()
+        val windowEndEpochDay = PdfReportBuilder.resolveClampedMuscleWindowEnd(range, currentToday)
+        var rangeWorkoutSessionsCount = 0
+        val rangeSetTotals = LinkedHashMap<String, LoggedExerciseSets>()
         val workoutAccum = PdfWorkoutAccumulator(weightUnit = profileSettings.weightUnit)
         forEachDayChunk(range.startEpochDay, range.endEpochDay) { chunkStart, chunkEnd ->
             currentCoroutineContext().ensureActive()
             val sessions = workoutLogRepository.getSessionsWithExercisesInRange(chunkStart, chunkEnd)
             if (sessions.isNotEmpty()) {
                 workoutAccum.acceptSessions(sessions)
+                rangeWorkoutSessionsCount += PdfObservationsGatherer.accumulateRangeWorkoutSets(sessions, windowEndEpochDay, rangeSetTotals)
             }
         }
         val exerciseNamesByKey = fetchExercisesChunked(workoutAccum.exerciseKeys())
             .mapValues { (_, record) -> record.name }
 
         // F3: 7-day muscle figure window ends at min(range end, today), never in the future.
-        val windowEndEpochDay = PdfReportBuilder.resolveClampedMuscleWindowEnd(range, today())
         val muscleWindow = WeeklyVolumeWindow.last7Days(windowEndEpochDay)
         currentCoroutineContext().ensureActive()
         val muscleSessions = workoutLogRepository.getSessionsWithExercisesInRange(
@@ -346,13 +365,25 @@ class ExportDataGatherer(
             musclesByExerciseKey = musclesByKey
         )
 
-        PdfReportBuilder.assembleSnapshot(
-            range = range,
-            nutrition = nutritionAccum.build(),
-            workouts = workoutAccum.build(exerciseNamesByKey),
-            profileSex = profileSettings.sex,
-            muscleVolumeSummary = muscleSummary
-        )
+        val nutritionResult = nutritionAccum.build()
+        val workoutResult = workoutAccum.build(exerciseNamesByKey)
+        val observations = observationTextResolver?.let { resolver ->
+            PdfObservationsGatherer.gatherOrNull(
+                isCompletelyEmpty = nutritionResult.loggedNutritionDays == 0 && workoutResult.workoutSessionCount == 0 && nutritionResult.totalNutritionEntries == 0,
+                range = range, today = currentToday, loggedNutritionDays = nutritionResult.loggedNutritionDays,
+                loggedNutritionEpochDays = loggedNutritionEpochDays, avgDailyCalories = nutritionResult.avgDailyCalories,
+                hasConfiguredCalorieTarget = customCalorieTarget != null, baseCalorieTargetKcal = customCalorieTarget,
+                effectiveProfile = effectiveProfile, referenceData = refData, storedTargets = targetData,
+                macroResult = macroResult, nutrientsForAggregation = nutrientsForAggregation,
+                nutrientObsStatsByKey = nutritionResult.nutrientObsStatsByKey, workoutSessionCountInRange = rangeWorkoutSessionsCount,
+                rangeSetTotals = rangeSetTotals, musclesByKey = musclesByKey, weightUnit = profileSettings.weightUnit,
+                trackerEnergyEnabled = appSettings.trackerEnergyEnabled.value, workoutLogRepository = workoutLogRepository,
+                weightEntryRepository = weightEntryRepository, trackerEnergyRepository = trackerEnergyRepository,
+                healthConnectGateway = healthConnectGateway, textResolver = resolver,
+                foodSuggestionSource = foodSuggestionSource ?: RoomFoodSuggestionSource(diaryRepository, foodsRepository, customFoodsRepository, recipeRepository, windowEndEpochDay, ioDispatcher)
+            )
+        }
+        PdfReportBuilder.assembleSnapshot(range, nutritionResult, workoutResult, profileSettings.sex, muscleSummary, observations)
     }
 
     private suspend fun exportPdfReport(

@@ -102,6 +102,7 @@ interface RecipeRepository {
     suspend fun deleteRecipe(foodId: String): Boolean
     fun observeRecipeFoodIds(): Flow<Set<String>>
     fun observeEstimateFoodIds(): Flow<Set<String>> = flowOf(emptySet())
+    suspend fun getAllRecipeFoodIdsSync(): Set<String> = emptySet()
 }
 
 private class RecipeRollbackSignal(
@@ -383,6 +384,10 @@ class DefaultRecipeRepository(
 
     override fun observeEstimateFoodIds(): Flow<Set<String>> =
         recipeDao.observeEstimateFoodIds().map { it.toSet() }
+
+    override suspend fun getAllRecipeFoodIdsSync(): Set<String> = withContext(ioDispatcher) {
+        recipeDao.getAllRecipeFoodIdsSync().toSet()
+    }
 
     private suspend fun fetchFoodsChunked(foodIds: List<String>): Map<String, FoodEntity> =
         fetchRecipeFoodsChunked(foodIds, foodsRepository)

@@ -27,6 +27,12 @@ interface DiaryRepository {
         limit: Int = 100
     ): Flow<List<com.example.diary.domain.FoodCountTuple>> = kotlinx.coroutines.flow.flowOf(emptyList())
 
+    suspend fun getFrequentFoodCountsSync(
+        minEpochDay: Long,
+        maxEpochDay: Long,
+        limit: Int = 60
+    ): List<com.example.diary.domain.FoodCountTuple> = emptyList()
+
     suspend fun getLatestEntryForFood(foodId: String, maxEpochDay: Long): DiaryEntryEntity? = null
     suspend fun insertEntries(entries: List<DiaryEntryEntity>): List<Long> = emptyList()
     suspend fun deleteEntriesByIds(ids: List<Long>) {}
@@ -104,6 +110,14 @@ class DefaultDiaryRepository(
         limit: Int
     ): Flow<List<com.example.diary.domain.FoodCountTuple>> {
         return diaryDao.observeFrequentFoodCounts(minEpochDay, maxEpochDay, limit)
+    }
+
+    override suspend fun getFrequentFoodCountsSync(
+        minEpochDay: Long,
+        maxEpochDay: Long,
+        limit: Int
+    ): List<com.example.diary.domain.FoodCountTuple> {
+        return diaryDao.getFrequentFoodCountsSync(minEpochDay, maxEpochDay, limit)
     }
 
     override suspend fun getLatestEntryForFood(foodId: String, maxEpochDay: Long): DiaryEntryEntity? {

@@ -22,6 +22,7 @@ import com.example.foods.data.FoodPortionEntity
 import com.example.foods.data.FoodsRepository
 import com.example.foods.data.ImportState
 import com.example.foods.data.NutrientEntity
+import com.example.foods.data.UsdaNutrientSuggestionRow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -201,6 +202,12 @@ class CustomFoodSupplementEditTest {
         override fun getNutrientsForFood(foodId: String): Flow<List<FoodNutrientDetail>> = flowOf(emptyList())
         override suspend fun getMacrosForFoodIds(foodIds: List<String>): List<com.example.foods.data.FoodNutrientEntity> = emptyList()
         override suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<com.example.foods.data.FoodNutrientAmount> = emptyList()
+        override suspend fun getPortionsForFoodIds(foodIds: List<String>): List<FoodPortionEntity> = emptyList()
+        override suspend fun getTopUsdaSuggestionRows(
+            nutrientKey: String,
+            eligibleCategories: List<String>,
+            limit: Int
+        ): List<UsdaNutrientSuggestionRow> = emptyList()
         override suspend fun getAllReportableNutrients(): List<NutrientEntity> = catalog
         override suspend fun getAllCatalogNutrients(): List<NutrientEntity> = catalog
         override suspend fun insertFoods(foods: List<FoodEntity>) {}
