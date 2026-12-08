@@ -42,6 +42,9 @@ import com.example.muscle3d.domain.Muscle3dPanMath
 import com.example.muscle3d.domain.Muscle3dSessionCoordinator
 import com.example.muscle3d.domain.Muscle3dSessionResetController
 import com.example.muscle3d.domain.PanHalfExtents
+import com.example.settings.ui.StackSampleAggregator
+import com.example.settings.ui.StackSampleFrame
+import com.example.settings.ui.TabSwitchDiagnosticsTracker
 import com.google.android.filament.Camera
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
@@ -281,6 +284,19 @@ object Muscle3dEngineHolder {
         Log.i(PERF_TAG, "Muscle3dPerf event=RELEASED($reason) ms=$releaseMs screen=${bundle.lastScreenName}")
     }
 
+    internal inline fun perfFromSuffix(): String {
+        if (!TabSwitchDiagnosticsTracker.isDeveloperOptionsUnlocked) return ""
+        val trace = Throwable().stackTrace
+        val frames = trace.map { element ->
+            StackSampleFrame(
+                className = element.className.orEmpty(),
+                methodName = element.methodName.orEmpty(),
+                lineNumber = element.lineNumber
+            )
+        }
+        return " from=${StackSampleAggregator.formatCallChain(frames, maxFrames = 3)}"
+    }
+
     private fun ensureFilamentInitialized() {
         if (!filamentInitialized) {
             synchronized(this) {
@@ -336,9 +352,10 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
             val view = surfaceView ?: return@LaunchedEffect
             val initial = latestState
             val isHit = Muscle3dEngineHolder.isHitFor(initial)
+            val fromSuffix = Muscle3dEngineHolder.perfFromSuffix()
             Log.i(
                 Muscle3dEngineHolder.PERF_TAG,
-                "Muscle3dPerf event=${if (isHit) "HIT" else "MISS"} ms=0 screen=${initial.screenName}"
+                "Muscle3dPerf event=${if (isHit) "HIT" else "MISS"} ms=0 screen=${initial.screenName}$fromSuffix"
             )
 
             val localBuffer: ByteBuffer? = if (isHit) {
@@ -662,9 +679,10 @@ internal class FilamentMuscleSession(
             Trace.endSection()
         }
         val sessionInitMs = (SystemClock.elapsedRealtime() - initT0).coerceAtLeast(0L)
+        val fromSuffix = Muscle3dEngineHolder.perfFromSuffix()
         Log.i(
             Muscle3dEngineHolder.PERF_TAG,
-            "Muscle3dPerf event=session_init ms=$sessionInitMs screen=$screenName"
+            "Muscle3dPerf event=session_init ms=$sessionInitMs screen=$screenName$fromSuffix"
         )
     }
 

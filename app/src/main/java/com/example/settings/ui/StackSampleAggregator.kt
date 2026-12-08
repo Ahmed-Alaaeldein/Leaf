@@ -116,6 +116,16 @@ object StackSampleAggregator {
         return "$keyPart$suffix"
     }
 
+    fun formatCallChain(frames: List<StackSampleFrame>, maxFrames: Int = 3): String {
+        val selected = frames
+            .asSequence()
+            .filter { it.className.startsWith(APP_PACKAGE_PREFIX) }
+            .take(maxFrames)
+            .map { "${simpleClassName(it.className)}.${it.methodName}:${it.lineNumber}" }
+            .toList()
+        return if (selected.isEmpty()) "none" else selected.joinToString(" < ")
+    }
+
     fun aggregate(samples: List<List<StackSampleFrame>>): StackSampleSummary {
         val nonEmptySamples = samples.filter { it.isNotEmpty() }
         if (nonEmptySamples.isEmpty()) {

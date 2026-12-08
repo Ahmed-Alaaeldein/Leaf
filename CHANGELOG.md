@@ -7,6 +7,7 @@ Added
 - `StackSampleAggregator.kt` (`com.example.settings.ui`): pure-Kotlin (zero Android imports) stack aggregator formatting `<leaf>.<method> <- <above>.<method> <- <appFrame>.<method>:<line>` (or `"(no app frame)"`), top-5 counts (~`n x 10 ms`), leaf-package category summary (`compose`, `room/sqlite`, `classload`, `view/graphics`, `coroutines`, `filament`, `other`), and 160-char line capping
 - `DiagnosticsScreen.kt`, `SettingsViewModel.kt`, `WorkoutFitnessApplication.kt`, `strings.xml`: added `@Volatile currentMessageStartUptimeMs` to `AndroidMainLooperMessageSource` (zero per-message allocations), in-memory `Stack sampler` toggle with `"Slows the app while on. Use only for measuring."` helper text, resets OFF at app start and on dev-options lock, per-switch `(sampled)` badge + summary/top-5 UI & Copy output (byte-for-byte unchanged when OFF)
 - Pure-JVM tests `StackSampleAggregatorTest` (7 tests) and extended `DevOptionsLockTest` (`lockingResetsStackSamplerOff`, `samplerRequiresAllThreeConditions`)
+- Part B (`FilamentMuscleRenderer.kt`, `StackSampleAggregator.kt`): appended `from=<x>` (first 3 `com.example.` frames `Class.method:line` joined with `" < "`) to `Muscle3dPerf` `HIT`, `MISS`, and `session_init` logs, gated on `TabSwitchDiagnosticsTracker.isDeveloperOptionsUnlocked` (zero `Throwable` allocation when locked, zero per-frame additions), plus `StackSampleAggregator.formatCallChain` and pure-JVM test `StackSampleAggregatorTest.formatsCallChainFirst3ExampleFrames` (now 8 tests)
 
 ## Phase 38 — Test repair and 3D attach instrumentation
 Fixed

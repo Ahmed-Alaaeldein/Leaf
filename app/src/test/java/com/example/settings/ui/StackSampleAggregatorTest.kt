@@ -134,4 +134,26 @@ class StackSampleAggregatorTest {
         assertTrue(StackSampleAggregator.isIdleStack(idle))
         assertFalse(StackSampleAggregator.isIdleStack(busy))
     }
+
+    @Test
+    fun formatsCallChainFirst3ExampleFrames() {
+        val frames = listOf(
+            StackSampleFrame("androidx.compose.runtime.ComposerImpl", "doCompose", 12),
+            StackSampleFrame("com.example.muscle3d.ui.FilamentMuscleSession", "<init>", 665),
+            StackSampleFrame("kotlin.coroutines.jvm.internal.BaseContinuationImpl", "resumeWith", 33),
+            StackSampleFrame("com.example.muscle3d.ui.FilamentMuscleViewportFactory\$Render\$2", "invokeSuspend", 362),
+            StackSampleFrame("com.example.workouts.ui.WorkoutsScreenKt", "MuscleMap3dSection", 1496),
+            StackSampleFrame("com.example.ui.MainScreenKt", "MainScreen", 843)
+        )
+        assertEquals(
+            "FilamentMuscleSession.<init>:665 < FilamentMuscleViewportFactory\$Render\$2.invokeSuspend:362 < WorkoutsScreenKt.MuscleMap3dSection:1496",
+            StackSampleAggregator.formatCallChain(frames, maxFrames = 3)
+        )
+        assertEquals(
+            "none",
+            StackSampleAggregator.formatCallChain(
+                listOf(StackSampleFrame("android.view.Choreographer", "doFrame", 10))
+            )
+        )
+    }
 }
