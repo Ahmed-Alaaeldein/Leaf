@@ -1,33 +1,16 @@
 package com.example.settings.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -37,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.settings.domain.AssetManagerLicenseReader
 import com.example.settings.domain.LicenseReader
+import com.example.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,12 +33,15 @@ fun LicensesScreen(
     val reader = licenseReader ?: remember { AssetManagerLicenseReader(context) }
     val bodyHighlighterLicense = remember { reader.readLicenseText("licenses/body-highlighter-LICENSE.txt") ?: "" }
     val apacheLicense = remember { reader.readLicenseText("licenses/apache-2.0-LICENSE.txt") ?: "" }
+    val spaceGroteskLicense = remember { reader.readLicenseText("licenses/OFL_SpaceGrotesk.txt") ?: "" }
+    val commissionerLicense = remember { reader.readLicenseText("licenses/OFL_Commissioner.txt") ?: "" }
+    val spaceMonoLicense = remember { reader.readLicenseText("licenses/OFL_SpaceMono.txt") ?: "" }
     val personalUseContact = stringResource(R.string.personal_use_contact_info)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_licenses)) },
+                title = { Text(stringResource(R.string.title_licenses), style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall }) },
                 navigationIcon = {
                     IconButton(
                         onClick = onNavigateBack,
@@ -62,16 +49,17 @@ fun LicensesScreen(
                             .size(48.dp)
                             .testTag("licenses_back_button")
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
+                        LeafNavIconBox {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                colors = leafPick(TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder()
             )
         },
         modifier = modifier.fillMaxSize()
@@ -86,8 +74,10 @@ fun LicensesScreen(
         ) {
             // Personal-Use Notice Card (Top)
             Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("license_card_personal_use")
@@ -119,8 +109,10 @@ fun LicensesScreen(
 
             // USDA FoodData Central Card
             Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("license_card_usda")
@@ -150,8 +142,10 @@ fun LicensesScreen(
 
             // free-exercise-db Card
             Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("license_card_free_exercise")
@@ -181,8 +175,10 @@ fun LicensesScreen(
 
             // Exercise Media (GIF/MP4 set) Card
             Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("license_card_gym_visual")
@@ -218,8 +214,10 @@ fun LicensesScreen(
 
             // Open-Source Libraries Card (Apache 2.0)
             Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("license_card_libraries")
@@ -252,8 +250,8 @@ fun LicensesScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                    RoundedCornerShape(8.dp)
+                                    leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) { MaterialTheme.colorScheme.surfaceContainerLow },
+                                    leafPick(RoundedCornerShape(8.dp)) { leafButtonShape() }
                                 )
                                 .padding(12.dp)
                                 .testTag("license_text_apache")
@@ -266,8 +264,10 @@ fun LicensesScreen(
 
             // Body Highlighter Card
             Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("license_card_body_highlighter")
@@ -293,8 +293,8 @@ fun LicensesScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                RoundedCornerShape(8.dp)
+                                leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) { MaterialTheme.colorScheme.surfaceContainerLow },
+                                leafPick(RoundedCornerShape(8.dp)) { leafButtonShape() }
                             )
                             .padding(12.dp)
                             .testTag("license_text_body_highlighter")
@@ -306,8 +306,10 @@ fun LicensesScreen(
 
             // Open Food Facts Card
             Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("license_card_open_food_facts")
@@ -332,8 +334,8 @@ fun LicensesScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                RoundedCornerShape(8.dp)
+                                leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) { MaterialTheme.colorScheme.surfaceContainerLow },
+                                leafPick(RoundedCornerShape(8.dp)) { leafButtonShape() }
                             )
                             .padding(12.dp)
                             .testTag("license_text_open_food_facts")
@@ -345,8 +347,10 @@ fun LicensesScreen(
 
             // Z-Anatomy Card
             Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("license_card_muscles_3d")
@@ -365,8 +369,8 @@ fun LicensesScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                RoundedCornerShape(8.dp)
+                                leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) { MaterialTheme.colorScheme.surfaceContainerLow },
+                                leafPick(RoundedCornerShape(8.dp)) { leafButtonShape() }
                             )
                             .padding(12.dp)
                             .testTag("license_text_muscles_3d")
@@ -381,6 +385,64 @@ fun LicensesScreen(
                             .testTag("license_text_muscles_info_attribution")
                     )
                 }
+            }
+
+            FontLicenseCard(
+                fontName = stringResource(R.string.license_font_space_grotesk_name),
+                licenseText = spaceGroteskLicense,
+                cardTag = "license_card_font_space_grotesk",
+                textTag = "license_text_font_space_grotesk"
+            )
+            FontLicenseCard(
+                fontName = stringResource(R.string.license_font_commissioner_name),
+                licenseText = commissionerLicense,
+                cardTag = "license_card_font_commissioner",
+                textTag = "license_text_font_commissioner"
+            )
+            FontLicenseCard(
+                fontName = stringResource(R.string.license_font_space_mono_name),
+                licenseText = spaceMonoLicense,
+                cardTag = "license_card_font_space_mono",
+                textTag = "license_text_font_space_mono"
+            )
+        }
+    }
+}
+
+@Composable
+private fun FontLicenseCard(fontName: String, licenseText: String, cardTag: String, textTag: String) {
+    Spacer(modifier = Modifier.height(16.dp))
+    Card(
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
+        modifier = Modifier.fillMaxWidth().testTag(cardTag)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = fontName, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.license_ofl_1_1),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (licenseText.isNotBlank()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = licenseText,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) { MaterialTheme.colorScheme.surfaceContainerLow },
+                            leafPick(RoundedCornerShape(8.dp)) { leafButtonShape() }
+                        )
+                        .padding(12.dp)
+                        .testTag(textTag)
+                )
             }
         }
     }

@@ -1,39 +1,14 @@
 package com.example.savedmeals.ui
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,11 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
 import com.example.di.AppViewModelProvider
 import com.example.savedmeals.data.SavedMealItemEntity
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,6 +49,8 @@ fun SavedMealsBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = leafPick(BottomSheetDefaults.ExpandedShape) { leafDialogShape() },
+        containerColor = leafPick(BottomSheetDefaults.ContainerColor) { leafDialogContainerColor() },
         modifier = Modifier.testTag("saved_meals_sheet")
     ) {
         Column(
@@ -290,6 +263,8 @@ private fun RenameSavedMealDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+        containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
         modifier = Modifier.testTag("rename_saved_meal_dialog"),
         title = {
             Text(
@@ -315,6 +290,8 @@ private fun RenameSavedMealDialog(
                     isError = errorResId != null,
                     enabled = !isRenaming,
                     singleLine = true,
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("rename_saved_meal_input")
@@ -334,6 +311,8 @@ private fun RenameSavedMealDialog(
             Button(
                 onClick = { onConfirm(nameInput) },
                 enabled = !isRenaming,
+                shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                 modifier = Modifier.testTag("rename_saved_meal_confirm")
             ) {
                 Text(text = stringResource(R.string.action_save))
@@ -359,6 +338,8 @@ private fun DeleteSavedMealDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+        containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
         modifier = Modifier.testTag("delete_saved_meal_dialog"),
         title = {
             Text(
@@ -381,6 +362,7 @@ private fun DeleteSavedMealDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
+                shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError

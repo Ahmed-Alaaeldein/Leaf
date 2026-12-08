@@ -14,11 +14,9 @@ import com.example.reminders.domain.ReminderConstants
 import com.example.reminders.domain.ReminderNavTarget
 import com.example.reminders.domain.ReminderNavTargetHolder
 import com.example.reminders.domain.ReminderNavTargetType
-import com.example.settings.data.ThemeMode
 import com.example.ui.MainScreen
-import com.example.ui.theme.DarkBackground
-import com.example.ui.theme.LightBackground
 import com.example.ui.theme.WorkoutFitnessTheme
+import com.example.ui.theme.resolveThemeBackgroundColor
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,28 +35,22 @@ class MainActivity : ComponentActivity() {
 
         // Synchronously set initial window background using theme tokens before setContent
         val initialTheme = app.container.appSettings.themeMode.value
-        val initialBgColor = if (initialTheme == ThemeMode.DARK) {
-            DarkBackground.toArgb()
-        } else {
-            LightBackground.toArgb()
-        }
+        val initialVisualTheme = app.container.appSettings.appVisualTheme.value
+        val initialBgColor = resolveThemeBackgroundColor(initialTheme, initialVisualTheme).toArgb()
         window.setBackgroundDrawable(ColorDrawable(initialBgColor))
 
         val isFirstRunDone = app.container.appSettings.isFirstRunDoneSync()
 
         setContent {
             val themeMode by app.container.appSettings.themeMode.collectAsStateWithLifecycle()
+            val visualTheme by app.container.appSettings.appVisualTheme.collectAsStateWithLifecycle()
 
-            LaunchedEffect(themeMode) {
-                val dynamicBgColor = if (themeMode == ThemeMode.DARK) {
-                    DarkBackground.toArgb()
-                } else {
-                    LightBackground.toArgb()
-                }
+            LaunchedEffect(themeMode, visualTheme) {
+                val dynamicBgColor = resolveThemeBackgroundColor(themeMode, visualTheme).toArgb()
                 window.setBackgroundDrawable(ColorDrawable(dynamicBgColor))
             }
 
-            WorkoutFitnessTheme(themeMode = themeMode) {
+            WorkoutFitnessTheme(themeMode = themeMode, visualTheme = visualTheme) {
                 MainScreen(isFirstRunDone = isFirstRunDone)
             }
         }

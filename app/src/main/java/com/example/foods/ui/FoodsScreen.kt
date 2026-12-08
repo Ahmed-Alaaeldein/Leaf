@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -41,6 +42,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +52,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -65,18 +69,7 @@ import com.example.foods.domain.FoodSourceFilterLogic
 import com.example.foods.domain.SourceMenuItem
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.isLandscapeCompactWindow
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing2
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing32
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -225,6 +218,8 @@ private fun FoodsPortraitContent(
 
                 Button(
                     onClick = onCreateFood,
+                    shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                     modifier = Modifier.testTag("custom_food_create_button")
                 ) {
                     Text(stringResource(R.string.action_create_food))
@@ -517,6 +512,8 @@ private fun FoodsLandscapeCompactContent(
 
                             Button(
                                 onClick = onCreateFood,
+                                shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                 modifier = Modifier
                                     .align(Alignment.CenterVertically)
                                     .heightIn(min = MinTouchTarget)
@@ -721,15 +718,17 @@ private fun FoodsSearchField(
         },
         enabled = enabled,
         singleLine = true,
-        shape = CardShape,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-            focusedContainerColor = MaterialTheme.colorScheme.surface,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-        ),
+        shape = leafPick(CardShape) { leafTextFieldShape() },
+        colors = leafPick(
+            OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+            )
+        ) { leafTextFieldColors() },
         modifier = modifier
             .fillMaxWidth()
             .testTag("foods_search_field")
@@ -748,9 +747,9 @@ private fun FoodsSourceFilterBox(
 ) {
     Box(modifier = Modifier.padding(bottom = Spacing8)) {
         Surface(
-            shape = RoundedCornerShape(Spacing8),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shape = leafPick(RoundedCornerShape(Spacing8)) { leafChipShape() },
+            color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)) { leafSurfaceChipColor() },
+            border = leafPick(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
             modifier = Modifier
                 .clickable(enabled = enabled) {
                     onExpandedChange(true)
@@ -826,9 +825,11 @@ private fun FoodsImportingContent(importState: ImportState.Importing) {
             LinearProgressIndicator(
                 progress = { progress },
                 color = MaterialTheme.colorScheme.primary,
+                trackColor = leafPick(ProgressIndicatorDefaults.linearTrackColor) { leafProgressTrackColor() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(Spacing8)
+                    .height(leafPick(Spacing8) { MacroProgressBarHeight })
+                    .clip(leafPick(RectangleShape) { leafProgressShape() })
                     .testTag("foods_import_progress_bar")
             )
             Spacer(modifier = Modifier.height(Spacing16))
@@ -841,9 +842,11 @@ private fun FoodsImportingContent(importState: ImportState.Importing) {
         } else {
             LinearProgressIndicator(
                 color = MaterialTheme.colorScheme.primary,
+                trackColor = leafPick(ProgressIndicatorDefaults.linearTrackColor) { leafProgressTrackColor() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(Spacing8)
+                    .height(leafPick(Spacing8) { MacroProgressBarHeight })
+                    .clip(leafPick(RectangleShape) { leafProgressShape() })
                     .testTag("foods_import_progress_bar")
             )
             Spacer(modifier = Modifier.height(Spacing16))
@@ -873,6 +876,8 @@ private fun FoodsImportErrorContent(onRetryImport: () -> Unit) {
         Spacer(modifier = Modifier.height(Spacing16))
         Button(
             onClick = onRetryImport,
+            shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+            colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
             modifier = Modifier.testTag("retry_import_button")
         ) {
             Text(text = stringResource(R.string.action_retry))
@@ -888,11 +893,10 @@ private fun FoodsMyFoodsSectionCard(
 ) {
     if (customFoodsCount > 0) {
         Card(
-            shape = CardShape,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            ),
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+            shape = leafPick(CardShape) { leafCardShape() },
+            colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+            elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onMyFoodsClick() }
@@ -920,11 +924,10 @@ private fun FoodsMyFoodsSectionCard(
         }
     } else {
         Card(
-            shape = CardShape,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            ),
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+            shape = leafPick(CardShape) { leafCardShape() },
+            colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+            elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("my_foods_empty_hint_card")
@@ -945,6 +948,8 @@ private fun FoodsMyFoodsSectionCard(
                 Spacer(modifier = Modifier.width(Spacing8))
                 Button(
                     onClick = onCreateFood,
+                    shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                     modifier = Modifier.testTag("custom_food_create_button_hint")
                 ) {
                     Text(stringResource(R.string.action_create_food))
@@ -961,11 +966,10 @@ private fun FoodsEmptySearchContent(
 ) {
     if (sourceFilter != FoodSourceFilterLogic.FILTER_ALL) {
         Card(
-            shape = CardShape,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+            shape = leafPick(CardShape) { leafCardShape() },
+            colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+            elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("empty_source_search_card")
@@ -985,6 +989,8 @@ private fun FoodsEmptySearchContent(
                 Spacer(modifier = Modifier.height(Spacing16))
                 Button(
                     onClick = onResetFilterToAll,
+                    shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                     modifier = Modifier.testTag("search_all_sources_button")
                 ) {
                     Text(text = stringResource(R.string.action_search_all_sources))
@@ -1009,12 +1015,10 @@ private fun FoodCardItem(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = modifier
             .fillMaxWidth()
             .clickable { onFoodSelected(food.id) }
@@ -1108,12 +1112,10 @@ private fun RecentFrequentFoodCardItem(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = modifier
             .fillMaxWidth()
             .clickable {

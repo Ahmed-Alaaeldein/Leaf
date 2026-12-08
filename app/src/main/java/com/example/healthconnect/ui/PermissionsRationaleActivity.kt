@@ -6,28 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,19 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.example.R
 import com.example.WorkoutFitnessApplication
-import com.example.settings.data.ThemeMode
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.DarkBackground
-import com.example.ui.theme.LightBackground
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing8
-import com.example.ui.theme.WorkoutFitnessTheme
+import com.example.ui.theme.*
 import kotlinx.coroutines.launch
 
 class PermissionsRationaleActivity : ComponentActivity() {
@@ -59,7 +29,8 @@ class PermissionsRationaleActivity : ComponentActivity() {
         enableEdgeToEdge()
         val app = application as WorkoutFitnessApplication
         val themeMode = app.container.appSettings.themeMode.value
-        val bgColor = if (themeMode == ThemeMode.DARK) DarkBackground.toArgb() else LightBackground.toArgb()
+        val visualTheme = app.container.appSettings.appVisualTheme.value
+        val bgColor = resolveThemeBackgroundColor(themeMode, visualTheme).toArgb()
         window.setBackgroundDrawable(ColorDrawable(bgColor))
 
         val gateway = app.container.healthConnectGateway
@@ -67,10 +38,10 @@ class PermissionsRationaleActivity : ComponentActivity() {
         setContent {
             val snackbarHostState = remember { SnackbarHostState() }
             val coroutineScope = rememberCoroutineScope()
-            WorkoutFitnessTheme(themeMode = themeMode) {
+            WorkoutFitnessTheme(themeMode = themeMode, visualTheme = visualTheme) {
                 Scaffold(
                     contentWindowInsets = WindowInsets.safeDrawing,
-                    snackbarHost = { SnackbarHost(snackbarHostState) }
+                    snackbarHost = { LeafSnackbarHost(snackbarHostState) }
                 ) { innerPadding ->
                     PermissionsRationaleContent(
                         onOpenSettingsClick = {
@@ -117,10 +88,10 @@ fun PermissionsRationaleContent(
             )
 
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -143,9 +114,9 @@ fun PermissionsRationaleContent(
             }
 
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -171,7 +142,9 @@ fun PermissionsRationaleContent(
 
             OutlinedButton(
                 onClick = onOpenSettingsClick,
-                shape = CardShape,
+                shape = leafPick(CardShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                border = leafPick(ButtonDefaults.outlinedButtonBorder(true)) { leafOutlinedButtonBorder() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = MinTouchTarget)
@@ -182,7 +155,8 @@ fun PermissionsRationaleContent(
 
             Button(
                 onClick = onDoneClick,
-                shape = CardShape,
+                shape = leafPick(CardShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = MinTouchTarget)

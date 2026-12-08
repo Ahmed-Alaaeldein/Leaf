@@ -4,23 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -29,19 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import androidx.compose.material3.*
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -53,8 +25,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -83,28 +53,10 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
-import com.example.settings.data.MuscleMappingMode
-import com.example.settings.data.ThemeMode
-import com.example.settings.data.TrackerEnergyMode
-import com.example.settings.domain.ActivityLevel
-import com.example.settings.domain.BmrFormula
-import com.example.settings.domain.HeightUnit
-import com.example.settings.domain.Sex
-import com.example.settings.domain.UnitConverters
-import com.example.settings.domain.WeightGoal
-import com.example.settings.domain.WeightUnit
+import com.example.settings.data.*
+import com.example.settings.domain.*
 import com.example.settings.icon.LauncherIconOption
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing32
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -123,6 +75,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
+    val currentVisualTheme by viewModel.appVisualTheme.collectAsStateWithLifecycle()
     val profileSettings by viewModel.profileSettings.collectAsStateWithLifecycle()
     val isProfileSaved by viewModel.profileSaved.collectAsStateWithLifecycle()
     val calorieTarget by viewModel.calorieTargetKcal.collectAsStateWithLifecycle()
@@ -241,11 +194,13 @@ fun SettingsScreen(
                         .size(MinTouchTarget)
                         .testTag("settings_back_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+                    LeafNavIconBox {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(Spacing8))
@@ -261,10 +216,10 @@ fun SettingsScreen(
 
             // SECTION 1: Appearance
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_theme_card")
@@ -303,6 +258,40 @@ fun SettingsScreen(
                             testTag = "theme_option_dark"
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(Spacing12))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(modifier = Modifier.height(Spacing12))
+
+                    Text(
+                        text = stringResource(R.string.theme_style_section),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(Spacing8))
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectableGroup()
+                    ) {
+                        ThemeOptionRow(
+                            title = stringResource(R.string.theme_style_classic),
+                            selected = currentVisualTheme == AppVisualTheme.CLASSIC,
+                            onClick = { viewModel.setAppVisualTheme(AppVisualTheme.CLASSIC) },
+                            testTag = "theme_style_classic"
+                        )
+
+                        Spacer(modifier = Modifier.height(Spacing8))
+
+                        ThemeOptionRow(
+                            title = stringResource(R.string.theme_style_editorial),
+                            selected = currentVisualTheme == AppVisualTheme.EDITORIAL,
+                            onClick = { viewModel.setAppVisualTheme(AppVisualTheme.EDITORIAL) },
+                            testTag = "theme_style_editorial"
+                        )
+                    }
                 }
             }
 
@@ -320,10 +309,10 @@ fun SettingsScreen(
 
             // SECTION 2: Profile
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_profile_card")
@@ -399,10 +388,10 @@ fun SettingsScreen(
 
             // SECTION 3: Activity and Goal
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_activity_goal_card")
@@ -468,10 +457,10 @@ fun SettingsScreen(
 
             // SECTION 4: Daily Calorie Target
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_calorie_target_card")
@@ -500,7 +489,7 @@ fun SettingsScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.format_kcal, targetValueStr),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = leafPick(MaterialTheme.typography.titleLarge) { LocalLeafTokens.current.monoLg },
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.testTag("settings_target_value_text")
                             )
@@ -520,7 +509,8 @@ fun SettingsScreen(
                     ) {
                         Button(
                             onClick = onNavigateToProfile,
-                            shape = CardShape,
+                            shape = leafPick(CardShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("settings_recalculate_button")
@@ -529,7 +519,9 @@ fun SettingsScreen(
                         }
                         OutlinedButton(
                             onClick = viewModel::resetCalorieTarget,
-                            shape = CardShape,
+                            shape = leafPick(CardShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                            border = leafPick(ButtonDefaults.outlinedButtonBorder(true)) { leafOutlinedButtonBorder() },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("settings_reset_target_button")
@@ -544,10 +536,10 @@ fun SettingsScreen(
 
             // SECTION: Nutrient Targets
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_nutrient_targets_card")
@@ -575,10 +567,10 @@ fun SettingsScreen(
 
             // SECTION 5: Units
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_units_card")
@@ -604,16 +596,24 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing8)) {
+                            val kgSelected = profileSettings.weightUnit == WeightUnit.KG
                             FilterChip(
-                                selected = profileSettings.weightUnit == WeightUnit.KG,
+                                selected = kgSelected,
                                 onClick = { viewModel.setWeightUnit(WeightUnit.KG) },
                                 label = { Text(stringResource(R.string.unit_kg)) },
+                                shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = kgSelected)) { leafFilterChipBorder(selected = kgSelected) },
                                 modifier = Modifier.testTag("unit_kg_chip")
                             )
+                            val lbSelected = profileSettings.weightUnit == WeightUnit.LB
                             FilterChip(
-                                selected = profileSettings.weightUnit == WeightUnit.LB,
+                                selected = lbSelected,
                                 onClick = { viewModel.setWeightUnit(WeightUnit.LB) },
                                 label = { Text(stringResource(R.string.unit_lb)) },
+                                shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = lbSelected)) { leafFilterChipBorder(selected = lbSelected) },
                                 modifier = Modifier.testTag("unit_lb_chip")
                             )
                         }
@@ -633,16 +633,24 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing8)) {
+                            val cmSelected = profileSettings.heightUnit == HeightUnit.CM
                             FilterChip(
-                                selected = profileSettings.heightUnit == HeightUnit.CM,
+                                selected = cmSelected,
                                 onClick = { viewModel.setHeightUnit(HeightUnit.CM) },
                                 label = { Text(stringResource(R.string.unit_cm)) },
+                                shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = cmSelected)) { leafFilterChipBorder(selected = cmSelected) },
                                 modifier = Modifier.testTag("unit_cm_chip")
                             )
+                            val ftSelected = profileSettings.heightUnit == HeightUnit.FT_IN
                             FilterChip(
-                                selected = profileSettings.heightUnit == HeightUnit.FT_IN,
+                                selected = ftSelected,
                                 onClick = { viewModel.setHeightUnit(HeightUnit.FT_IN) },
                                 label = { Text(stringResource(R.string.unit_ft_in)) },
+                                shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = ftSelected)) { leafFilterChipBorder(selected = ftSelected) },
                                 modifier = Modifier.testTag("unit_ft_in_chip")
                             )
                         }
@@ -654,10 +662,10 @@ fun SettingsScreen(
 
             // SECTION: Barcode scanner
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_scanner_card")
@@ -711,10 +719,10 @@ fun SettingsScreen(
 
             // SECTION: Muscle mapping
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_muscle_mapping_card")
@@ -768,10 +776,10 @@ fun SettingsScreen(
 
             // SECTION: Rest timer
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_rest_timer_card")
@@ -840,13 +848,17 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(Spacing8),
                             modifier = Modifier.fillMaxWidth()
                         ) {
+                            val decEnabled = restTimerDefaultSeconds > com.example.settings.data.AppSettings.REST_TIMER_MIN_SECONDS
                             OutlinedButton(
                                 onClick = {
                                     viewModel.adjustRestTimerDefaultSeconds(
                                         -com.example.settings.data.AppSettings.REST_TIMER_STEP_SECONDS
                                     )
                                 },
-                                enabled = restTimerDefaultSeconds > com.example.settings.data.AppSettings.REST_TIMER_MIN_SECONDS,
+                                enabled = decEnabled,
+                                shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(decEnabled)) { leafOutlinedButtonBorder() },
                                 contentPadding = PaddingValues(horizontal = Spacing12, vertical = Spacing8),
                                 modifier = Modifier
                                     .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
@@ -863,20 +875,24 @@ fun SettingsScreen(
                                     R.string.rest_timer_setting_duration_seconds,
                                     restTimerDefaultSeconds
                                 ),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = leafPick(MaterialTheme.typography.titleMedium) { LocalLeafTokens.current.monoMd },
                                 color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("settings_rest_timer_duration_value")
                             )
+                            val incEnabled = restTimerDefaultSeconds < com.example.settings.data.AppSettings.REST_TIMER_MAX_SECONDS
                             OutlinedButton(
                                 onClick = {
                                     viewModel.adjustRestTimerDefaultSeconds(
                                         com.example.settings.data.AppSettings.REST_TIMER_STEP_SECONDS
                                     )
                                 },
-                                enabled = restTimerDefaultSeconds < com.example.settings.data.AppSettings.REST_TIMER_MAX_SECONDS,
+                                enabled = incEnabled,
+                                shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(incEnabled)) { leafOutlinedButtonBorder() },
                                 contentPadding = PaddingValues(horizontal = Spacing12, vertical = Spacing8),
                                 modifier = Modifier
                                     .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
@@ -934,10 +950,10 @@ fun SettingsScreen(
 
             // SECTION: Data / Export
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_data_card")
@@ -1123,10 +1139,10 @@ fun SettingsScreen(
             var lastTapTime by remember { mutableStateOf(0L) }
 
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_about_card")
@@ -1363,10 +1379,10 @@ private fun AppIconCard(
     onSelectOption: (LauncherIconOption) -> Unit
 ) {
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("settings_app_icon_card")
@@ -1435,18 +1451,18 @@ private fun LauncherIconTile(
         stringResource(R.string.app_icon_state_not_selected)
     }
     Surface(
-        shape = CardShape,
+        shape = leafPick(CardShape) { leafCardShape() },
         color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
         } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+            leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)) { LocalLeafTokens.current.cardContainerColor }
         },
         border = BorderStroke(
-            width = if (selected) 2.dp else CardBorderWidth,
+            width = if (selected) Spacing2 else leafPick(CardBorderWidth) { LocalLeafTokens.current.cardBorderWidth },
             color = if (selected) {
                 MaterialTheme.colorScheme.primary
             } else {
-                MaterialTheme.colorScheme.outline
+                leafPick(MaterialTheme.colorScheme.outline) { LocalLeafTokens.current.cardBorderColor }
             }
         ),
         modifier = Modifier
@@ -1525,10 +1541,10 @@ private fun TrackerActivityCard(
     onOpenHealthConnect: () -> Unit
 ) {
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("settings_tracker_activity_card")

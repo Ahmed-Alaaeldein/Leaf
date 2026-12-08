@@ -180,6 +180,7 @@ class BackupRoundTripTest {
         val appPrefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
         appPrefs.edit()
             .putString("theme_mode", "DARK")
+            .putString("app_visual_theme", "EDITORIAL")
             .putBoolean("profile_saved", true)
             .putBoolean("first_run_done", true)
             .putInt("profile_age", 31)
@@ -218,7 +219,7 @@ class BackupRoundTripTest {
         userDb.openHelper.writableDatabase.execSQL("DELETE FROM diary_entries")
         userDb.openHelper.writableDatabase.execSQL("DELETE FROM routines")
         customDb.openHelper.writableDatabase.execSQL("DELETE FROM custom_foods")
-        appPrefs.edit().putString("theme_mode", "LIGHT").putInt("profile_age", 99).commit()
+        appPrefs.edit().putString("theme_mode", "LIGHT").putString("app_visual_theme", "CLASSIC").putInt("profile_age", 99).commit()
         targetsPrefs.edit().putString("targets_data", """{"proteinPct":10}""").commit()
 
         val summary = validateBackupOrFail(engine, uri, "roundtrip.fitbak")
@@ -250,6 +251,7 @@ class BackupRoundTripTest {
 
         val restoredAppPrefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
         assertEquals("DARK", restoredAppPrefs.getString("theme_mode", null))
+        assertEquals("EDITORIAL", restoredAppPrefs.getString("app_visual_theme", null))
         assertEquals(31, restoredAppPrefs.getInt("profile_age", -1))
         assertEquals(2400f, restoredAppPrefs.getFloat("calorie_target_kcal", -1f))
         assertNull("Transient workouts_tab_mode must not travel", restoredAppPrefs.getString("workouts_tab_mode", null))

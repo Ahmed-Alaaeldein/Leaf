@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,13 +40,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,17 +77,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.recipes.domain.MAX_RECIPE_INGREDIENTS
 import com.example.ui.components.EmptyStateCard
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing6
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -154,11 +148,14 @@ fun RecipeEditorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = leafPick(TopAppBarDefaults.topAppBarColors()) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder(),
                 title = {
                     Text(
                         stringResource(
                             if (uiState.isEditMode) R.string.recipe_title_edit else R.string.recipe_title_new
-                        )
+                        ),
+                        style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall }
                     )
                 },
                 navigationIcon = {
@@ -167,16 +164,20 @@ fun RecipeEditorScreen(
                         enabled = !uiState.isSaving,
                         modifier = Modifier.testTag("recipe_back_button")
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
-                        )
+                        LeafNavIconBox {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back)
+                            )
+                        }
                     }
                 },
                 actions = {
                     Button(
                         onClick = viewModel::onSaveClicked,
                         enabled = uiState.isSaveButtonEnabled,
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .padding(end = Spacing8)
                             .testTag("recipe_save_button")
@@ -331,6 +332,8 @@ private fun RecipeEditorContent(
                 label = { Text(stringResource(R.string.recipe_label_name)) },
                 enabled = !uiState.isSaving,
                 singleLine = true,
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("recipe_name_input")
@@ -349,6 +352,9 @@ private fun RecipeEditorContent(
                     placeholder = { Text(stringResource(R.string.recipe_hint_servings)) },
                     enabled = !uiState.isSaving,
                     singleLine = true,
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier
                         .weight(1f)
@@ -361,6 +367,9 @@ private fun RecipeEditorContent(
                     placeholder = { Text(stringResource(R.string.recipe_hint_cooked_weight)) },
                     enabled = !uiState.isSaving,
                     singleLine = true,
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier
                         .weight(1f)
@@ -388,6 +397,8 @@ private fun RecipeEditorContent(
                 FilledTonalButton(
                     onClick = onOpenPicker,
                     enabled = !uiState.isSaving && !uiState.isIngredientLimitReached,
+                    shape = leafPick(ButtonDefaults.filledTonalShape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.filledTonalButtonColors()) { leafSecondaryButtonColors() },
                     modifier = Modifier.testTag("recipe_add_ingredient_button")
                 ) {
                     Icon(
@@ -414,10 +425,10 @@ private fun RecipeEditorContent(
         if (uiState.ingredients.isEmpty()) {
             item(key = "recipe_empty_ingredients") {
                 Card(
-                    shape = CardShape,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                    ),
+                    shape = leafPick(CardShape) { leafCardShape() },
+                    colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))) { leafCardColors() },
+                    border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                    elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -448,10 +459,10 @@ private fun RecipeEditorContent(
 private fun RecipePreviewCard(uiState: RecipeEditorUiState) {
     val preview = uiState.preview
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("recipe_preview_card")
@@ -496,7 +507,7 @@ private fun RecipePreviewCard(uiState: RecipeEditorUiState) {
                         R.string.recipe_preview_per_serving_kcal,
                         formatPreviewNumber(preview.energyKcalPerServing, decimals = 0)
                     ),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = leafPick(MaterialTheme.typography.titleLarge) { LocalLeafTokens.current.monoLg },
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -507,7 +518,7 @@ private fun RecipePreviewCard(uiState: RecipeEditorUiState) {
                         formatPreviewNumber(preview.carbsGPerServing, decimals = 1),
                         formatPreviewNumber(preview.fatGPerServing, decimals = 1)
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoMd },
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 preview.energyKcalPer100g?.let { per100 ->
@@ -516,7 +527,7 @@ private fun RecipePreviewCard(uiState: RecipeEditorUiState) {
                             R.string.recipe_preview_per_100g,
                             formatPreviewNumber(per100, decimals = 0)
                         ),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = leafPick(MaterialTheme.typography.bodySmall) { LocalLeafTokens.current.monoSm },
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -592,19 +603,19 @@ private fun RecipeIngredientRow(
     }
 
     Card(
-        shape = CardShape,
+        shape = leafPick(CardShape) { leafCardShape() },
         colors = CardDefaults.cardColors(
             containerColor = if (ingredient.isUnavailable) {
                 MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
             } else {
-                MaterialTheme.colorScheme.surface
+                leafPick(MaterialTheme.colorScheme.surface) { LocalLeafTokens.current.cardContainerColor }
             }
         ),
         border = BorderStroke(
             CardBorderWidth,
-            if (ingredient.isUnavailable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
+            if (ingredient.isUnavailable) MaterialTheme.colorScheme.error else leafPick(MaterialTheme.colorScheme.outlineVariant) { LocalLeafTokens.current.cardBorderColor }
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = Modifier
             .fillMaxWidth()
             .bringIntoViewRequester(bringIntoViewRequester)
@@ -645,6 +656,9 @@ private fun RecipeIngredientRow(
                     label = { Text(stringResource(R.string.recipe_label_ingredient_grams)) },
                     enabled = enabled,
                     singleLine = true,
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -733,10 +747,10 @@ private fun RecipeScrollableConfirmDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = CardShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = Spacing6,
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+            shape = leafPick(CardShape) { leafDialogShape() },
+            color = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
+            tonalElevation = leafPick(Spacing6) { Spacing0 },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
             modifier = Modifier
                 .padding(Spacing16)
                 .fillMaxWidth()
@@ -776,13 +790,14 @@ private fun RecipeScrollableConfirmDialog(
                     Spacer(modifier = Modifier.width(Spacing8))
                     Button(
                         onClick = onConfirm,
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
                         colors = if (isDestructiveConfirm) {
-                            androidx.compose.material3.ButtonDefaults.buttonColors(
+                            ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
                                 contentColor = MaterialTheme.colorScheme.onError
                             )
                         } else {
-                            androidx.compose.material3.ButtonDefaults.buttonColors()
+                            leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() }
                         },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)

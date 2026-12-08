@@ -65,6 +65,7 @@ import com.example.settings.ui.SettingsScreen
 import com.example.settings.ui.SettingsViewModel
 import com.example.ui.navigation.FoodDiaryNavArgs
 import com.example.ui.navigation.Screen
+import com.example.ui.theme.LeafSnackbarHost
 import com.example.workouts.ui.ExerciseDetailScreen
 import com.example.workouts.ui.ExerciseDetailViewModel
 import com.example.workouts.ui.WorkoutsScreen
@@ -1182,7 +1183,7 @@ fun MainShell(
                     .weight(1f)
                     .fillMaxHeight(),
                 contentWindowInsets = contentWindowInsets,
-                snackbarHost = { SnackbarHost(snackbarHostState) },
+                snackbarHost = { LeafSnackbarHost(snackbarHostState) },
                 bottomBar = {
                     if (!isLandscapeCompact && !hideNavChrome) {
                         MainBottomBar(

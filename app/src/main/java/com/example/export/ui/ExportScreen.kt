@@ -5,20 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,24 +14,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import androidx.compose.material3.*
 import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -61,22 +34,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.export.domain.ExportDatasetType
-import com.example.export.domain.ExportDatePreset
-import com.example.export.domain.ExportOutcome
-import com.example.export.domain.localDateToUtcMillis
-import com.example.export.domain.utcMillisToLocalDate
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing32
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing6
-import com.example.ui.theme.Spacing8
+import com.example.export.domain.*
+import com.example.ui.theme.*
 import java.time.LocalDate
 
 private enum class ExportDatePickerTarget {
@@ -253,30 +212,32 @@ fun ExportScreenContent(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                IconButton(
-                    onClick = {
-                        if (uiState.isExporting) {
-                            showExitConfirmDialog = true
-                        } else {
-                            onNavigateBack()
-                        }
-                    },
-                    modifier = Modifier
-                        .size(MinTouchTarget)
-                        .testTag("export_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+                LeafNavIconBox {
+                    IconButton(
+                        onClick = {
+                            if (uiState.isExporting) {
+                                showExitConfirmDialog = true
+                            } else {
+                                onNavigateBack()
+                            }
+                        },
+                        modifier = Modifier
+                            .size(MinTouchTarget)
+                            .testTag("export_back_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(Spacing8))
 
                 Text(
                     text = stringResource(R.string.title_export_data),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = leafPick(MaterialTheme.typography.headlineMedium) { MaterialTheme.typography.headlineSmall },
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
@@ -285,10 +246,10 @@ fun ExportScreenContent(
 
             // Date range selection card
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("export_date_range_card")
@@ -370,7 +331,9 @@ fun ExportScreenContent(
                         ) {
                             OutlinedButton(
                                 onClick = { pickerTarget = ExportDatePickerTarget.START },
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                                 modifier = Modifier
                                     .heightIn(min = MinTouchTarget)
                                     .testTag("export_custom_start_button")
@@ -391,7 +354,9 @@ fun ExportScreenContent(
 
                             OutlinedButton(
                                 onClick = { pickerTarget = ExportDatePickerTarget.END },
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                                 modifier = Modifier
                                     .heightIn(min = MinTouchTarget)
                                     .testTag("export_custom_end_button")
@@ -428,10 +393,10 @@ fun ExportScreenContent(
             uiState.activeProgress?.let { progress ->
                 Spacer(modifier = Modifier.height(Spacing16))
                 Card(
-                    shape = CardShape,
+                    shape = leafPick(CardShape) { leafCardShape() },
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                    border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                    elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                    border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                    elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("export_progress_card")
@@ -445,8 +410,11 @@ fun ExportScreenContent(
                         Spacer(modifier = Modifier.height(Spacing8))
                         LinearProgressIndicator(
                             progress = { progress.fraction },
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = leafPick(ProgressIndicatorDefaults.linearTrackColor) { leafProgressTrackColor() },
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .let { m -> if (LocalLeafTokens.current.isEditorial) m.clip(leafProgressShape()) else m }
                                 .testTag("export_progress_bar")
                         )
                         Spacer(modifier = Modifier.height(Spacing8))
@@ -478,7 +446,9 @@ fun ExportScreenContent(
                             Spacer(modifier = Modifier.width(Spacing8))
                             OutlinedButton(
                                 onClick = onCancelExport,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                                 modifier = Modifier
                                     .heightIn(min = MinTouchTarget)
                                     .testTag("export_cancel_button")
@@ -504,10 +474,10 @@ fun ExportScreenContent(
             if (!uiState.availability.isLoading && !uiState.isCustomRangeInvalid && !hasAnyData) {
                 Spacer(modifier = Modifier.height(Spacing16))
                 Card(
-                    shape = CardShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-                    elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                    shape = leafPick(CardShape) { leafCardShape() },
+                    colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+                    border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+                    elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("export_empty_range_notice")
@@ -543,10 +513,10 @@ fun ExportScreenContent(
 
             // Nutrition export card
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("export_nutrition_card")
@@ -580,7 +550,8 @@ fun ExportScreenContent(
                     Button(
                         onClick = { onExportClick(ExportDatasetType.NUTRITION_ENTRIES) },
                         enabled = uiState.canExport(ExportDatasetType.NUTRITION_ENTRIES),
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = MinTouchTarget)
@@ -594,7 +565,9 @@ fun ExportScreenContent(
                     OutlinedButton(
                         onClick = { onExportClick(ExportDatasetType.NUTRITION_DAILY_TOTALS) },
                         enabled = uiState.canExport(ExportDatasetType.NUTRITION_DAILY_TOTALS),
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                        border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = uiState.canExport(ExportDatasetType.NUTRITION_DAILY_TOTALS))) { leafOutlinedButtonBorder() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = MinTouchTarget)
@@ -654,10 +627,10 @@ fun ExportScreenContent(
 
             // Workouts export card
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("export_workouts_card")
@@ -692,7 +665,8 @@ fun ExportScreenContent(
                     Button(
                         onClick = { onExportClick(ExportDatasetType.WORKOUT_SESSIONS) },
                         enabled = uiState.canExport(ExportDatasetType.WORKOUT_SESSIONS),
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = MinTouchTarget)
@@ -706,7 +680,9 @@ fun ExportScreenContent(
                     OutlinedButton(
                         onClick = { onExportClick(ExportDatasetType.WORKOUT_SETS) },
                         enabled = uiState.canExport(ExportDatasetType.WORKOUT_SETS),
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                        border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = uiState.canExport(ExportDatasetType.WORKOUT_SETS))) { leafOutlinedButtonBorder() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = MinTouchTarget)
@@ -721,10 +697,10 @@ fun ExportScreenContent(
 
             // Printable PDF report card
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("export_pdf_card")
@@ -755,7 +731,8 @@ fun ExportScreenContent(
                     Button(
                         onClick = { onExportClick(ExportDatasetType.PRINTABLE_PDF_REPORT) },
                         enabled = uiState.canExport(ExportDatasetType.PRINTABLE_PDF_REPORT),
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = MinTouchTarget)
@@ -782,6 +759,9 @@ private fun PresetChip(
         selected = selected,
         onClick = onClick,
         label = { Text(text = label) },
+        shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+        colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+        border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = selected)) { leafFilterChipBorder(selected) },
         modifier = Modifier
             .heightIn(min = MinTouchTarget)
             .testTag(testTag)
@@ -806,10 +786,10 @@ private fun ExportOutcomeCard(
     }
 
     Card(
-        shape = CardShape,
+        shape = leafPick(CardShape) { leafCardShape() },
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+        elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("export_outcome_banner")
@@ -926,10 +906,10 @@ private fun ExportUtcDatePickerDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = CardShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = Spacing6,
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+            shape = leafPick(CardShape) { leafDialogShape() },
+            color = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
+            tonalElevation = leafPick(Spacing6) { Spacing0 },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
             modifier = Modifier
                 .padding(Spacing16)
                 .fillMaxWidth()
@@ -974,6 +954,8 @@ private fun ExportUtcDatePickerDialog(
                             }
                         },
                         enabled = datePickerState.selectedDateMillis != null,
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)
                             .testTag("export_date_picker_confirm")
@@ -996,10 +978,10 @@ private fun ExportExitConfirmDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = CardShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = Spacing6,
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+            shape = leafPick(CardShape) { leafDialogShape() },
+            color = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
+            tonalElevation = leafPick(Spacing6) { Spacing0 },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
             modifier = Modifier
                 .padding(Spacing16)
                 .fillMaxWidth()
@@ -1039,7 +1021,8 @@ private fun ExportExitConfirmDialog(
                     Spacer(modifier = Modifier.width(Spacing8))
                     Button(
                         onClick = onConfirmStop,
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                        colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.error,
                             contentColor = MaterialTheme.colorScheme.onError
                         ),

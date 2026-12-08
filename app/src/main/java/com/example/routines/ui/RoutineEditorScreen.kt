@@ -1,6 +1,7 @@
 package com.example.routines.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,15 +31,19 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -65,10 +70,7 @@ import com.example.routines.data.RoutineExerciseEntity
 import com.example.routines.domain.RoutinePlanFormatter
 import com.example.routines.domain.routineNameErrorMessageRes
 import com.example.settings.domain.WeightUnit
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.workoutlog.domain.POUNDS_TO_KG
 import com.example.workoutlog.domain.formatWeightDisplay
 
@@ -95,24 +97,15 @@ fun RoutineEditorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(routine?.name ?: stringResource(R.string.title_workouts)) },
+                title = { Text(routine?.name ?: stringResource(R.string.title_workouts), style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall }) },
                 navigationIcon = {
                     IconButton(
-                        onClick = {
-                            viewModel.onLeave()
-                            onNavigateBack()
-                        },
+                        onClick = { viewModel.onLeave(); onNavigateBack() },
                         modifier = Modifier.testTag("routine_editor_back")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
-                        )
-                    }
+                    ) { LeafNavIconBox { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                colors = leafPick(TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder()
             )
         },
         modifier = modifier.fillMaxSize()
@@ -139,6 +132,8 @@ fun RoutineEditorScreen(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { viewModel.trySaveName() }),
+                            shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                            colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("routine_editor_name")
@@ -157,6 +152,8 @@ fun RoutineEditorScreen(
                             onValueChange = viewModel::onNoteTextChanged,
                             label = { Text(stringResource(R.string.label_routine_note)) },
                             maxLines = 3,
+                            shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                            colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("routine_editor_note")
@@ -168,6 +165,8 @@ fun RoutineEditorScreen(
                 item {
                     Button(
                         onClick = { onAddExercise(uiState.routineId) },
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("routine_editor_add_exercise")
@@ -224,6 +223,8 @@ fun RoutineEditorScreen(
             val ex = uiState.exercisePendingRemove!!
             AlertDialog(
                 onDismissRequest = viewModel::cancelRemoveExercise,
+                shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+                containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
                 title = { Text(stringResource(R.string.dialog_delete_exercise_title)) },
                 text = {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -267,8 +268,9 @@ private fun RoutineExerciseCard(
     onRemoveClick: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("routine_exercise_card_${exercise.id}")
@@ -350,7 +352,7 @@ private fun RoutineExerciseCard(
                 if (planText != null) {
                     Text(
                         text = stringResource(R.string.label_plan_prefix, planText),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .weight(1f)
@@ -362,6 +364,9 @@ private fun RoutineExerciseCard(
 
                 OutlinedButton(
                     onClick = onPlanClick,
+                    shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                     modifier = Modifier.testTag("routine_exercise_plan_${exercise.id}")
                 ) {
                     Text(stringResource(R.string.action_plan))
@@ -404,6 +409,8 @@ private fun RoutinePlanDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+        containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
         title = { Text(stringResource(R.string.dialog_plan_title)) },
         text = {
             Column(
@@ -419,14 +426,14 @@ private fun RoutinePlanDialog(
                 // Sets
                 OutlinedTextField(
                     value = setsText,
-                    onValueChange = {
-                        setsText = it
-                        setsError = null
-                    },
+                    onValueChange = { setsText = it; setsError = null },
                     label = { Text(stringResource(R.string.label_planned_sets)) },
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = setsError != null,
                     singleLine = true,
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier.fillMaxWidth().testTag("dialog_plan_sets")
                 )
                 if (setsError != null) {
@@ -436,14 +443,14 @@ private fun RoutinePlanDialog(
                 // Reps
                 OutlinedTextField(
                     value = repsText,
-                    onValueChange = {
-                        repsText = it
-                        repsError = null
-                    },
+                    onValueChange = { repsText = it; repsError = null },
                     label = { Text(stringResource(R.string.label_planned_reps)) },
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = repsError != null,
                     singleLine = true,
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier.fillMaxWidth().testTag("dialog_plan_reps")
                 )
                 if (repsError != null) {
@@ -453,15 +460,14 @@ private fun RoutinePlanDialog(
                 // Weight
                 OutlinedTextField(
                     value = weightText,
-                    onValueChange = {
-                        weightText = it
-                        isWeightTouched = true
-                        weightError = null
-                    },
+                    onValueChange = { weightText = it; isWeightTouched = true; weightError = null },
                     label = { Text(stringResource(R.string.label_planned_weight, unitLabel)) },
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     isError = weightError != null,
                     singleLine = true,
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier.fillMaxWidth().testTag("dialog_plan_weight")
                 )
                 if (weightError != null) {
@@ -471,14 +477,14 @@ private fun RoutinePlanDialog(
                 // Duration
                 OutlinedTextField(
                     value = durationText,
-                    onValueChange = {
-                        durationText = it
-                        durationError = null
-                    },
+                    onValueChange = { durationText = it; durationError = null },
                     label = { Text(stringResource(R.string.label_planned_duration)) },
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = durationError != null,
                     singleLine = true,
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier.fillMaxWidth().testTag("dialog_plan_duration")
                 )
                 if (durationError != null) {

@@ -29,38 +29,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.*
 import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -87,16 +58,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.targets.domain.MacroMode
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -143,7 +105,7 @@ fun TargetsScreen(
                 title = {
                     Text(
                         text = stringResource(R.string.title_nutrient_targets),
-                        style = MaterialTheme.typography.titleLarge
+                        style = leafPick(MaterialTheme.typography.titleLarge) { MaterialTheme.typography.headlineSmall }
                     )
                 },
                 navigationIcon = {
@@ -156,10 +118,12 @@ fun TargetsScreen(
                             .size(MinTouchTarget)
                             .testTag("targets_back_button")
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
-                        )
+                        LeafNavIconBox {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back)
+                            )
+                        }
                     }
                 },
                 actions = {
@@ -176,12 +140,13 @@ fun TargetsScreen(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                colors = leafPick(
+                    TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder()
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { LeafSnackbarHost(snackbarHostState) },
         modifier = modifier.testTag("targets_screen")
     ) { innerPadding ->
         Column(
@@ -201,7 +166,7 @@ fun TargetsScreen(
                 if (!uiState.isProfileComplete) {
                     item {
                         Card(
-                            shape = CardShape,
+                            shape = leafPick(CardShape) { leafCardShape() },
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer
                             ),
@@ -219,7 +184,8 @@ fun TargetsScreen(
                                 Spacer(modifier = Modifier.height(Spacing8))
                                 Button(
                                     onClick = onNavigateToProfile,
-                                    shape = CardShape,
+                                    shape = leafPick(CardShape) { leafButtonShape() },
+                                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                     modifier = Modifier.testTag("targets_profile_banner_button")
                                 ) {
                                     Text(text = stringResource(R.string.action_profile_and_energy))
@@ -233,7 +199,7 @@ fun TargetsScreen(
                 if (!uiState.isReferenceAvailable) {
                     item {
                         Card(
-                            shape = CardShape,
+                            shape = leafPick(CardShape) { leafCardShape() },
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer
                             ),
@@ -262,10 +228,10 @@ fun TargetsScreen(
                 // Card: Macro Targets
                 item {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier.fillMaxWidth().testTag("macro_targets_card")
                     ) {
                         Column(modifier = Modifier.padding(Spacing16)) {
@@ -326,7 +292,7 @@ fun TargetsScreen(
                                 }
                                 Text(
                                     text = totalText,
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.testTag("macro_total_kcal_text")
@@ -431,10 +397,10 @@ fun TargetsScreen(
                 // Card: Highlighted Nutrients
                 item {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier.fillMaxWidth().testTag("highlighted_nutrients_card")
                     ) {
                         Column(modifier = Modifier.padding(Spacing16)) {
@@ -477,6 +443,11 @@ fun TargetsScreen(
                                     AssistChip(
                                         onClick = { viewModel.openHelpSheet(hl) },
                                         label = { Text(stringResource(R.string.targets_highlighted_chip_format, hl.item.name, targetStr)) },
+                                        shape = leafPick(AssistChipDefaults.shape) { leafChipShape() },
+                                        colors = leafPick(AssistChipDefaults.assistChipColors()) {
+                                            AssistChipDefaults.assistChipColors(containerColor = leafSurfaceChipColor())
+                                        },
+                                        border = leafPick(AssistChipDefaults.assistChipBorder(enabled = true)) { leafCardBorder() },
                                         leadingIcon = {
                                             Icon(
                                                 imageVector = Icons.Default.Info,
@@ -554,6 +525,8 @@ fun TargetsScreen(
         ModalBottomSheet(
             onDismissRequest = viewModel::closeHelpSheet,
             sheetState = sheetState,
+            shape = leafPick(BottomSheetDefaults.ExpandedShape) { leafDialogShape() },
+            containerColor = leafPick(BottomSheetDefaults.ContainerColor) { leafDialogContainerColor() },
             modifier = Modifier.testTag("nutrient_help_bottom_sheet")
         ) {
             NutrientHelpSheetContent(
@@ -577,6 +550,8 @@ fun TargetsScreen(
     if (uiState.showResetDialog) {
         AlertDialog(
             onDismissRequest = { viewModel.showResetDialog(false) },
+            shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+            containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
             title = { Text(stringResource(R.string.reset_targets_confirm_title)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -640,7 +615,7 @@ fun MacroRowsSection(
                             String.format(Locale.US, "%.1f", macroResult.proteinGrams),
                             String.format(Locale.US, "%.0f", macroResult.proteinPercent)
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -689,6 +664,9 @@ fun MacroRowsSection(
                         onProteinChanged(it)
                     },
                     label = { Text(if (mode == MacroMode.PERCENT) stringResource(R.string.unit_percent) else stringResource(R.string.unit_grams)) },
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                         imeAction = ImeAction.Done
@@ -733,7 +711,7 @@ fun MacroRowsSection(
                         String.format(Locale.US, "%.1f", macroResult.carbsGrams),
                         String.format(Locale.US, "%.0f", macroResult.carbsPercent)
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (mode == MacroMode.PERCENT) {
@@ -766,6 +744,9 @@ fun MacroRowsSection(
                         onCarbsChanged(it)
                     },
                     label = { Text(stringResource(R.string.unit_grams)) },
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                         imeAction = ImeAction.Done
@@ -810,8 +791,8 @@ fun MacroRowsSection(
                         String.format(Locale.US, "%.1f", macroResult.fatGrams),
                         String.format(Locale.US, "%.0f", macroResult.fatPercent)
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFC5AB79) // Fat token
+                    style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
+                    color = leafPick(Color(0xFFC5AB79)) { LocalMacroColors.current.fat }
                 )
             }
 
@@ -845,6 +826,9 @@ fun MacroRowsSection(
                     onFatChanged(it)
                 },
                 label = { Text(if (mode == MacroMode.PERCENT) stringResource(R.string.unit_percent) else stringResource(R.string.unit_grams)) },
+                textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Done
@@ -887,10 +871,10 @@ fun NutrientRowCard(
     val alphaModifier = if (isDimmed) Modifier.alpha(0.6f) else Modifier
 
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = modifier
             .fillMaxWidth()
             .then(alphaModifier)
@@ -954,7 +938,7 @@ fun NutrientRowCard(
                                 R.string.targets_daily_target_kcal,
                                 row.effectiveTarget?.roundToInt() ?: 2000
                             ),
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = leafPick(MaterialTheme.typography.bodyLarge) { LocalLeafTokens.current.monoMd },
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
@@ -986,7 +970,7 @@ fun NutrientRowCard(
                         } ?: stringResource(R.string.placeholder_em_dash)
                         Text(
                             text = stringResource(R.string.targets_daily_target_value, gStr),
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = leafPick(MaterialTheme.typography.bodyLarge) { LocalLeafTokens.current.monoMd },
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
@@ -1045,6 +1029,9 @@ fun NutrientRowCard(
                             Text(stringResource(R.string.nutrient_no_published_reference), style = MaterialTheme.typography.bodySmall)
                         }
                     },
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                         imeAction = ImeAction.Done
@@ -1097,6 +1084,9 @@ fun NutrientRowCard(
                         onMaxChanged(it)
                     },
                     label = { Text(maxLabel) },
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                         imeAction = ImeAction.Done
@@ -1244,6 +1234,8 @@ fun NutrientHelpSheetContent(
 
         Button(
             onClick = onDismiss,
+            shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+            colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
             modifier = Modifier.fillMaxWidth().testTag("help_sheet_close_button")
         ) {
             Text(stringResource(R.string.action_close))

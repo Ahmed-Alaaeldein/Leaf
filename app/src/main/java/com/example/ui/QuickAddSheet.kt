@@ -2,35 +2,13 @@ package com.example.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,15 +23,7 @@ import com.example.scanner.ui.BarcodeScanMode
 import com.example.settings.data.WorkoutsTabMode
 import com.example.ui.navigation.FoodDiaryNavArgs
 import com.example.ui.navigation.Screen
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing40
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -206,7 +176,8 @@ fun QuickAddSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        shape = leafPick(BottomSheetDefaults.ExpandedShape) { leafDialogShape() },
+        containerColor = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.testTag("quick_add_sheet")
     ) {
@@ -306,8 +277,9 @@ fun QuickAddSheetContent(
 
             options.forEach { option ->
                 Surface(
-                    shape = CardShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    shape = leafPick(CardShape) { leafCardShape() },
+                    color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) { LocalLeafTokens.current.cardContainerColor },
+                    border = leafPick<BorderStroke?>(null) { leafCardBorder() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = MinTouchTarget)

@@ -1,5 +1,6 @@
 package com.example.routines.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +25,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -35,6 +38,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,10 +62,7 @@ import com.example.routines.data.RoutineSummary
 import com.example.routines.data.StartRoutineMode
 import com.example.routines.domain.routineNameErrorMessageRes
 import com.example.settings.data.WorkoutsTabMode
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.workouts.ui.WorkoutsTabSwitch
 
 @Composable
@@ -156,6 +157,8 @@ fun RoutinesScreen(
             if (routine != null) {
                 AlertDialog(
                     onDismissRequest = viewModel::cancelDeleteRoutine,
+                    shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+                    containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
                     title = { Text(stringResource(R.string.dialog_delete_routine_title)) },
                     text = {
                         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -197,6 +200,8 @@ fun RoutinesScreen(
             val conflict = uiState.pendingStartConflict!!
             AlertDialog(
                 onDismissRequest = viewModel::cancelStartConflict,
+                shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+                containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
                 title = { Text(stringResource(R.string.dialog_start_routine_conflict_title)) },
                 text = {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -279,6 +284,8 @@ private fun EmptyRoutinesState(
             )
             Button(
                 onClick = onCreateRoutine,
+                shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                 modifier = Modifier.testTag("routines_empty_create_button")
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
@@ -331,8 +338,9 @@ private fun RoutineCard(
     var menuExpanded by remember { mutableStateOf(false) }
 
     Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("routine_card_${routine.id}")
@@ -367,6 +375,9 @@ private fun RoutineCard(
             // Start Routine Button
             OutlinedButton(
                 onClick = onStart,
+                shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                 modifier = Modifier.testTag("routine_start_button_${routine.id}")
             ) {
                 Text(stringResource(R.string.action_start_routine))
@@ -433,6 +444,8 @@ private fun CreateRoutineDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+        containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
         title = { Text(stringResource(R.string.dialog_create_routine_title)) },
         text = {
             Column(
@@ -445,6 +458,8 @@ private fun CreateRoutineDialog(
                     label = { Text(stringResource(R.string.label_routine_name)) },
                     isError = errorMessage != null,
                     singleLine = true,
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("dialog_create_routine_name")
@@ -488,6 +503,8 @@ private fun RenameRoutineDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+        containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
         title = { Text(stringResource(R.string.dialog_rename_routine_title)) },
         text = {
             Column(
@@ -500,6 +517,8 @@ private fun RenameRoutineDialog(
                     label = { Text(stringResource(R.string.label_routine_name)) },
                     isError = errorMessage != null,
                     singleLine = true,
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("dialog_rename_routine_name")

@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.theme.LocalLeafTokens
 import com.example.workouts.domain.BodyFigureParseResult
 import com.example.workouts.domain.FigureGender
 import com.example.workouts.domain.FigureSide
@@ -57,7 +58,8 @@ fun BodyMapFigure(
     modifier: Modifier = Modifier,
     regionFillOverrides: Map<MuscleRegion, Color> = emptyMap(),
     preserveOverrideFillWhenSelected: Boolean = false,
-    emphasizeSelection: Boolean = false
+    emphasizeSelection: Boolean = false,
+    isEditorial: Boolean = LocalLeafTokens.current.isEditorial
 ) {
     val context = LocalContext.current
 
@@ -95,8 +97,11 @@ fun BodyMapFigure(
 
     val viewBox = preparedFigure.figure.viewBox
     val aspect = viewBox.aspectRatio
-    val palette = computeBodyMapPalette(MaterialTheme.colorScheme)
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val colorScheme = MaterialTheme.colorScheme
+    val palette = remember(colorScheme, isEditorial) {
+        computeBodyMapPalette(colorScheme, isEditorial = isEditorial)
+    }
+    val isDark = colorScheme.background.luminance() < 0.5f
     val drawSteps = remember(preparedFigure, selectedRegion, emphasizeSelection) {
         val regionIsSelected = preparedFigure.preparedRegions.map {
             it.muscleRegion != null && it.muscleRegion == selectedRegion

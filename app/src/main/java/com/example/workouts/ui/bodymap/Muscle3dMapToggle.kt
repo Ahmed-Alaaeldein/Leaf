@@ -72,6 +72,7 @@ import com.example.ui.theme.Muscle3dVolumeBand3Color
 import com.example.ui.theme.Muscle3dVolumeBand4Color
 import com.example.ui.theme.Spacing12
 import com.example.ui.theme.Spacing8
+import com.example.ui.theme.buildEditorialMuscle3dStylePalette
 import com.example.workouts.domain.MuscleRegion
 
 val MUSCLE_3D_VIEWPORT_MAX_HEIGHT_DP: Dp = 360.dp
@@ -105,8 +106,12 @@ fun computeMuscle3dViewportHeight(availableHeight: Dp): Dp {
  */
 fun computeMuscle3dStylePalette(
     isDark: Boolean,
-    confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
+    confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH,
+    isEditorial: Boolean = false
 ): Muscle3dStylePalette {
+    if (isEditorial) {
+        return buildEditorialMuscle3dStylePalette(isDark = isDark, confidence = confidence)
+    }
     val background = if (isDark) DarkMuscle3dBackground else LightMuscle3dBackground
     val fraction = estimateBlendFraction(confidence)
     val neutralArgb = ModelBodyBaseColor.toArgb()
@@ -133,17 +138,21 @@ fun computeMuscle3dStylePalette(
         volumeBand1SelectedEmissiveScale = MUSCLE_3D_VOLUME_BAND_1_SELECTED_EMISSIVE_SCALE,
         volumeBand2SelectedEmissiveScale = MUSCLE_3D_VOLUME_BAND_2_SELECTED_EMISSIVE_SCALE,
         volumeBand3SelectedEmissiveScale = MUSCLE_3D_VOLUME_BAND_3_SELECTED_EMISSIVE_SCALE,
-        volumeBand4SelectedEmissiveScale = MUSCLE_3D_VOLUME_BAND_4_SELECTED_EMISSIVE_SCALE
+        volumeBand4SelectedEmissiveScale = MUSCLE_3D_VOLUME_BAND_4_SELECTED_EMISSIVE_SCALE,
+        isEditorial = false,
+        isDark = isDark
     )
 }
 
 fun computeMuscle3dStylePalette(
     colorScheme: ColorScheme,
-    confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
+    confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH,
+    isEditorial: Boolean = false
 ): Muscle3dStylePalette {
     return computeMuscle3dStylePalette(
         isDark = colorScheme.background.luminance() < 0.5f,
-        confidence = confidence
+        confidence = confidence,
+        isEditorial = isEditorial
     )
 }
 

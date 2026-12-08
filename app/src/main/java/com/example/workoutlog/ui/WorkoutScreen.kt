@@ -1,5 +1,6 @@
 package com.example.workoutlog.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,22 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,11 +55,7 @@ import com.example.R
 import com.example.routines.data.StartRoutineMode
 import com.example.routines.domain.routineNameErrorMessageRes
 import com.example.settings.domain.WeightUnit
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.workoutlog.data.WorkoutSetEntity
 import com.example.workoutlog.domain.LastTimeData
 import com.example.workoutlog.domain.formatWeightDisplay
@@ -184,6 +166,8 @@ fun WorkoutScreen(
             val totalSets = uiState.workoutSummary.totalSets
             AlertDialog(
                 onDismissRequest = viewModel::cancelDeleteWorkout,
+                shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+                containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
                 title = { Text(stringResource(R.string.dialog_delete_workout_title)) },
                 text = {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -217,6 +201,8 @@ fun WorkoutScreen(
         if (uiState.exerciseToDelete != null) {
             AlertDialog(
                 onDismissRequest = viewModel::cancelDeleteExercise,
+                shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+                containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
                 title = { Text(stringResource(R.string.dialog_delete_exercise_title)) },
                 confirmButton = {
                     TextButton(
@@ -238,6 +224,8 @@ fun WorkoutScreen(
         if (uiState.showStartRoutineDialog) {
             AlertDialog(
                 onDismissRequest = viewModel::cancelStartRoutine,
+                shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+                containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
                 title = { Text(stringResource(R.string.dialog_select_routine_title)) },
                 text = {
                     if (uiState.availableRoutines.isEmpty()) {
@@ -246,6 +234,9 @@ fun WorkoutScreen(
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing8)) {
                             items(uiState.availableRoutines, key = { it.id }) { routine ->
                                 Card(
+                                    shape = leafPick(CardDefaults.shape) { leafCardShape() },
+                                    colors = leafPick(CardDefaults.cardColors()) { leafCardColors() },
+                                    border = leafPick<BorderStroke?>(null) { leafCardBorder() },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("routine_select_item_${routine.id}")
@@ -290,6 +281,8 @@ fun WorkoutScreen(
                 ?: if (uiState.saveRoutineIsEmptyWorkout) stringResource(R.string.error_routine_empty_workout) else null
             AlertDialog(
                 onDismissRequest = viewModel::cancelSaveRoutine,
+                shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+                containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
                 title = { Text(stringResource(R.string.dialog_save_workout_routine_title)) },
                 text = {
                     Column(
@@ -302,6 +295,8 @@ fun WorkoutScreen(
                             label = { Text(stringResource(R.string.label_routine_name)) },
                             isError = saveErrorMsg != null,
                             singleLine = true,
+                            shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                            colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("dialog_save_routine_name")
@@ -343,6 +338,8 @@ fun WorkoutScreen(
             val conflict = uiState.pendingStartConflict!!
             AlertDialog(
                 onDismissRequest = viewModel::cancelStartConflict,
+                shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+                containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
                 title = { Text(stringResource(R.string.dialog_start_routine_conflict_title)) },
                 text = {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -410,10 +407,12 @@ private fun WorkoutDateHeader(
             onClick = onPreviousDay,
             modifier = Modifier.testTag("workout_prev_day")
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.action_prev_day)
-            )
+            LeafNavIconBox {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.action_prev_day)
+                )
+            }
         }
 
         Column(
@@ -454,10 +453,12 @@ private fun WorkoutDateHeader(
             onClick = onNextDay,
             modifier = Modifier.testTag("workout_next_day")
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = stringResource(R.string.action_next_day)
-            )
+            LeafNavIconBox {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = stringResource(R.string.action_next_day)
+                )
+            }
         }
     }
 }
@@ -502,6 +503,8 @@ private fun EmptyWorkoutState(
             ) {
                 Button(
                     onClick = onAddExercise,
+                    shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                     modifier = Modifier.testTag("workout_empty_add_exercise")
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null)
@@ -510,6 +513,9 @@ private fun EmptyWorkoutState(
                 }
                 OutlinedButton(
                     onClick = onStartRoutine,
+                    shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                     modifier = Modifier.testTag("workout_empty_start_routine")
                 ) {
                     Text(stringResource(R.string.action_start_a_routine))
@@ -554,8 +560,9 @@ private fun WorkoutContentList(
         // Day Summary Banner
         item {
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) { LocalLeafTokens.current.cardContainerColor },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -567,7 +574,7 @@ private fun WorkoutContentList(
                 ) {
                     Text(
                         text = daySummaryLine,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f).testTag("workout_day_summary")
@@ -665,6 +672,8 @@ private fun WorkoutContentList(
                     onUpdateSessionNote(it)
                 },
                 label = { Text(stringResource(R.string.label_workout_note)) },
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("workout_session_note")
@@ -675,6 +684,8 @@ private fun WorkoutContentList(
         item {
             Button(
                 onClick = onAddExercise,
+                shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("workout_add_exercise_bottom")
@@ -704,8 +715,9 @@ private fun ExerciseBlockCard(
     var menuExpanded by remember { mutableStateOf(false) }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
+        shape = leafPick(RoundedCornerShape(16.dp)) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))) { leafCardColors() },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("workout_exercise_block_${block.exerciseId}")
@@ -874,6 +886,9 @@ private fun ExerciseBlockCard(
             // Add Set Button
             OutlinedButton(
                 onClick = onAddSet,
+                shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("exercise_add_set_${block.exerciseId}")
@@ -894,6 +909,8 @@ private fun ExerciseBlockCard(
                     onUpdateExerciseNote(it)
                 },
                 label = { Text(stringResource(R.string.label_exercise_note)) },
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("exercise_note_${block.exerciseId}")
@@ -912,7 +929,7 @@ private fun ExerciseBlockCard(
 
             Text(
                 text = exerciseSummaryText,
-                style = MaterialTheme.typography.labelSmall,
+                style = leafPick(MaterialTheme.typography.labelSmall) { LocalLeafTokens.current.monoSm },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .padding(top = Spacing8)
@@ -992,7 +1009,7 @@ private fun SetRowView(
         ) {
             Text(
                 text = stringResource(R.string.label_set_row_number, displayIndex),
-                style = MaterialTheme.typography.bodyMedium,
+                style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoMd },
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.width(36.dp)
@@ -1008,6 +1025,9 @@ private fun SetRowView(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
+                textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 modifier = Modifier
                     .weight(1f)
                     .testTag("set_weight_${set.id}")
@@ -1024,6 +1044,9 @@ private fun SetRowView(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
+                textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 modifier = Modifier
                     .weight(1f)
                     .testTag("set_reps_${set.id}")
@@ -1039,6 +1062,9 @@ private fun SetRowView(
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
+                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier
                         .weight(1f)
                         .testTag("set_duration_${set.id}")

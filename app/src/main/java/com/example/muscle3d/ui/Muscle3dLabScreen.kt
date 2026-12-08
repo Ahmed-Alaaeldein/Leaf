@@ -88,6 +88,7 @@ import com.example.ui.TWO_PANE_MIN_WIDTH
 import com.example.ui.computeTwoPaneSplitWidthsOrNull
 import com.example.ui.theme.CardBorderWidth
 import com.example.ui.theme.CardShape
+import com.example.ui.theme.LocalLeafTokens
 import com.example.ui.theme.MinTouchTarget
 import com.example.ui.theme.ScreenMaxWidth
 import com.example.ui.theme.Spacing12
@@ -384,9 +385,12 @@ private fun Muscle3dReadyContent(
 ) {
     var isMuscleInfoExpanded by rememberSaveable { mutableStateOf(false) }
     val colorScheme = MaterialTheme.colorScheme
-    val stylePalette = remember(colorScheme) { computeMuscle3dStylePalette(colorScheme) }
+    val isEditorial = LocalLeafTokens.current.isEditorial
+    val stylePalette = remember(colorScheme, isEditorial) {
+        computeMuscle3dStylePalette(colorScheme, isEditorial = isEditorial)
+    }
     val backgroundColor = Color(stylePalette.backgroundArgb)
-    val highlightColor = MaterialTheme.colorScheme.primary
+    val highlightColor = if (isEditorial) Color(stylePalette.selectedArgb) else colorScheme.primary
     val visibleNodes = remember(state.selection) { state.selection.visibleNodeIndices() }
 
     val viewportState = remember(
@@ -396,6 +400,7 @@ private fun Muscle3dReadyContent(
         visibleNodes,
         backgroundColor,
         highlightColor,
+        stylePalette,
         state.resetCameraTrigger
     ) {
         Muscle3dViewportState(
@@ -406,7 +411,8 @@ private fun Muscle3dReadyContent(
             backgroundColorArgb = backgroundColor.toArgb(),
             highlightColorArgb = highlightColor.toArgb(),
             resetCameraTrigger = state.resetCameraTrigger,
-            screenName = "Lab"
+            screenName = "Lab",
+            studioPalette = stylePalette
         )
     }
 

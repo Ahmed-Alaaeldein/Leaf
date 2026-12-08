@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,6 +56,7 @@ import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -118,10 +120,7 @@ import com.example.ui.WORKOUTS_TWO_PANE_LEFT_FRACTION
 import com.example.ui.WORKOUTS_TWO_PANE_RIGHT_FRACTION
 import com.example.ui.computeWorkoutsLandscapeViewportHeight
 import com.example.ui.isLandscapeCompactWindow
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.workouts.data.ExerciseListItem
 import com.example.workouts.domain.FilterKind
 import com.example.workouts.domain.buildFilterButtonState
@@ -360,6 +359,8 @@ private fun LazyListScope.workoutsLibraryListItems(
                 }
             },
             singleLine = true,
+            shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+            colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = itemHorizontalPadding)
@@ -490,6 +491,8 @@ private fun LazyListScope.workoutsLibraryListItems(
                         )
                         Button(
                             onClick = viewModel::retryImport,
+                            shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                             modifier = Modifier.testTag("exercise_retry_button")
                         ) {
                             Text(stringResource(R.string.action_retry))
@@ -573,9 +576,9 @@ private fun SourceFilterDropdown(
     Box(modifier = modifier) {
         Surface(
             onClick = { expanded = true },
-            shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = if (!state.isAll) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
+            shape = leafPick(RoundedCornerShape(8.dp)) { leafChipShape() },
+            border = leafPick(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+            color = leafPick(if (!state.isAll) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface) { if (!state.isAll) MaterialTheme.colorScheme.primaryContainer else leafSurfaceChipColor() },
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp)
@@ -692,9 +695,9 @@ private fun MuscleFilterDropdown(
     Box(modifier = modifier) {
         Surface(
             onClick = { expanded = true },
-            shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = if (isSelectedActive) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
+            shape = leafPick(RoundedCornerShape(8.dp)) { leafChipShape() },
+            border = leafPick(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+            color = leafPick(if (isSelectedActive) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface) { if (isSelectedActive) MaterialTheme.colorScheme.primaryContainer else leafSurfaceChipColor() },
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp)
@@ -841,9 +844,9 @@ private fun EquipmentFilterDropdown(
     Box(modifier = modifier) {
         Surface(
             onClick = { expanded = true },
-            shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = if (!state.isAll) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
+            shape = leafPick(RoundedCornerShape(8.dp)) { leafChipShape() },
+            border = leafPick(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+            color = leafPick(if (!state.isAll) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface) { if (!state.isAll) MaterialTheme.colorScheme.primaryContainer else leafSurfaceChipColor() },
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp)
@@ -908,8 +911,9 @@ private fun ExerciseRowItem(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) { leafCardColors() },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -1078,8 +1082,9 @@ internal fun MuscleMapSection(
                 .testTag("muscle_map_card")
         }
         Card(
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+            colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+            border = leafPick<BorderStroke?>(null) { leafCardBorder() },
             modifier = cardModifier
         ) {
             if (uiState.isMuscleMapCollapsed) {
@@ -1116,6 +1121,7 @@ internal fun MuscleMapSection(
                                 side = uiState.figureSide,
                                 selectedRegion = uiState.selectedRegion,
                                 onRegionSelected = onRegionSelected,
+                                isEditorial = com.example.ui.theme.LocalLeafTokens.current.isEditorial,
                                 modifier = Modifier.height(figureHeight)
                             )
                         }
@@ -1201,8 +1207,9 @@ internal fun MuscleMapSection(
     }
 
     Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
         modifier = modifier
             .fillMaxWidth()
             .testTag("muscle_map_card")
@@ -1247,6 +1254,7 @@ internal fun MuscleMapSection(
                             side = uiState.figureSide,
                             selectedRegion = uiState.selectedRegion,
                             onRegionSelected = onRegionSelected,
+                            isEditorial = com.example.ui.theme.LocalLeafTokens.current.isEditorial,
                             modifier = Modifier.height(figureHeight)
                         )
                     }
@@ -1385,8 +1393,9 @@ private fun MuscleMap3dViewportBox(
     on3dRendererError: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val stylePalette = remember(colorScheme) {
-        computeMuscle3dStylePalette(colorScheme)
+    val isEditorial = LocalLeafTokens.current.isEditorial
+    val stylePalette = remember(colorScheme, isEditorial) {
+        computeMuscle3dStylePalette(colorScheme, isEditorial = isEditorial)
     }
     when (val bundle = uiState.muscle3dBundleState) {
         is Muscle3dBundleState.Idle,

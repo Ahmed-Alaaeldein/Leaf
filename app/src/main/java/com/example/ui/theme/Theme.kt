@@ -1,14 +1,18 @@
 package com.example.ui.theme
 
 import android.app.Activity
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.ThemeMode
 
 internal val DarkColorScheme = darkColorScheme(
@@ -89,30 +93,83 @@ internal val LightColorScheme = lightColorScheme(
     surfaceContainerLowest = LightSurfaceContainerLowest
 )
 
+internal data class ResolvedThemePalette(
+    val isDark: Boolean,
+    val colorScheme: ColorScheme,
+    val macroColors: MacroColors,
+    val shapes: Shapes
+)
+
+internal fun resolveThemePalette(
+    themeMode: ThemeMode,
+    visualTheme: AppVisualTheme = AppVisualTheme.CLASSIC
+): ResolvedThemePalette {
+    val isDark = themeMode == ThemeMode.DARK
+    return when (visualTheme) {
+        AppVisualTheme.CLASSIC -> ResolvedThemePalette(
+            isDark = isDark,
+            colorScheme = if (isDark) DarkColorScheme else LightColorScheme,
+            macroColors = if (isDark) DarkMacroColors else LightMacroColors,
+            shapes = Shapes
+        )
+        AppVisualTheme.EDITORIAL -> ResolvedThemePalette(
+            isDark = isDark,
+            colorScheme = if (isDark) EditorialDarkColorScheme else EditorialLightColorScheme,
+            macroColors = if (isDark) EditorialDarkMacroColors else EditorialLightMacroColors,
+            shapes = EditorialShapes
+        )
+    }
+}
+
+fun resolveThemeBackgroundColor(
+    themeMode: ThemeMode,
+    visualTheme: AppVisualTheme = AppVisualTheme.CLASSIC
+): Color {
+    val isDark = themeMode == ThemeMode.DARK
+    return when (visualTheme) {
+        AppVisualTheme.CLASSIC -> if (isDark) DarkBackground else LightBackground
+        AppVisualTheme.EDITORIAL ->
+            if (isDark) EditorialDarkColorScheme.surface else EditorialLightColorScheme.surface
+    }
+}
+
 @Composable
 fun WorkoutFitnessTheme(
     themeMode: ThemeMode = ThemeMode.LIGHT,
+    visualTheme: AppVisualTheme = AppVisualTheme.CLASSIC,
     content: @Composable () -> Unit
 ) {
-    val isDark = themeMode == ThemeMode.DARK
-    val colorScheme = if (isDark) DarkColorScheme else LightColorScheme
-    val macroColors = if (isDark) DarkMacroColors else LightMacroColors
+    val resolved = resolveThemePalette(themeMode = themeMode, visualTheme = visualTheme)
+    val typography = if (visualTheme == AppVisualTheme.EDITORIAL) {
+        EditorialFontResources.typography
+    } else {
+        Typography
+    }
+    val leafTokens = when (visualTheme) {
+        AppVisualTheme.CLASSIC -> if (resolved.isDark) ClassicDarkLeafTokens else ClassicLightLeafTokens
+        AppVisualTheme.EDITORIAL -> {
+            if (resolved.isDark) EditorialFontResources.darkLeafTokens else EditorialFontResources.lightLeafTokens
+        }
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             val insetsController = WindowCompat.getInsetsController(window, view)
-            insetsController.isAppearanceLightStatusBars = !isDark
-            insetsController.isAppearanceLightNavigationBars = !isDark
+            insetsController.isAppearanceLightStatusBars = !resolved.isDark
+            insetsController.isAppearanceLightNavigationBars = !resolved.isDark
         }
     }
 
-    CompositionLocalProvider(LocalMacroColors provides macroColors) {
+    CompositionLocalProvider(
+        LocalMacroColors provides resolved.macroColors,
+        LocalLeafTokens provides leafTokens
+    ) {
         MaterialTheme(
-            colorScheme = colorScheme,
-            typography = Typography,
-            shapes = Shapes,
+            colorScheme = resolved.colorScheme,
+            typography = typography,
+            shapes = resolved.shapes,
             content = content
         )
     }

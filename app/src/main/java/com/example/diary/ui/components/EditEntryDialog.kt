@@ -1,22 +1,10 @@
 package com.example.diary.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,10 +17,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.example.R
 import com.example.diary.ui.DiaryEntryUiItem
 import com.example.foods.domain.ServingCalculator
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -48,8 +33,8 @@ fun EditEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = CardShape,
-        containerColor = MaterialTheme.colorScheme.surface,
+        shape = leafPick(CardShape) { leafDialogShape() },
+        containerColor = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
         title = {
             Text(
                 text = stringResource(R.string.title_edit_entry),
@@ -81,7 +66,8 @@ fun EditEntryDialog(
                     singleLine = true,
                     isError = !isValid,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = CardShape,
+                    shape = leafPick(CardShape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("edit_entry_amount_input")
@@ -105,7 +91,8 @@ fun EditEntryDialog(
                     }
                 },
                 enabled = isValid,
-                shape = CardShape,
+                shape = leafPick(CardShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                 modifier = Modifier.testTag("dialog_save_button")
             ) {
                 Text(stringResource(R.string.action_save))

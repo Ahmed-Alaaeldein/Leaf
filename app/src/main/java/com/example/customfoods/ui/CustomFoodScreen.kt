@@ -32,7 +32,9 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,16 +43,19 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,16 +74,7 @@ import com.example.R
 import com.example.customfoods.domain.CustomFoodValidationError
 import com.example.customfoods.domain.ServingBasis
 import com.example.foods.data.NutrientEntity
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,6 +105,8 @@ fun CustomFoodScreen(
     if (uiState.showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDiscardDialog() },
+            shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+            containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
             title = { Text(stringResource(R.string.dialog_discard_custom_food_title)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -136,11 +134,14 @@ fun CustomFoodScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = leafPick(TopAppBarDefaults.topAppBarColors()) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder(),
                 title = {
                     Text(
                         stringResource(
                             if (uiState.isEditMode) R.string.title_edit_custom_food else R.string.title_new_custom_food
-                        )
+                        ),
+                        style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall }
                     )
                 },
                 navigationIcon = {
@@ -153,16 +154,20 @@ fun CustomFoodScreen(
                             }
                         }
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
-                        )
+                        LeafNavIconBox {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back)
+                            )
+                        }
                     }
                 },
                 actions = {
                     Button(
                         onClick = { viewModel.onSave() },
                         enabled = uiState.isSaveEnabled,
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .padding(end = Spacing8)
                             .testTag("custom_food_save_button")
@@ -197,10 +202,10 @@ fun CustomFoodScreen(
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer
-                            ),
-                            shape = CardShape
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                            border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                            elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
+                            shape = leafPick(CardShape) { leafCardShape() }
                         ) {
                             Row(
                                 modifier = Modifier.padding(Spacing16),
@@ -220,12 +225,10 @@ fun CustomFoodScreen(
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-                        shape = CardShape
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+                        shape = leafPick(CardShape) { leafCardShape() }
                     ) {
                         Column(
                             modifier = Modifier.padding(Spacing16),
@@ -273,6 +276,8 @@ fun CustomFoodScreen(
                                     { Text(stringResource(R.string.custom_food_validation_empty_name)) }
                                 } else null,
                                 singleLine = true,
+                                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("custom_food_name_input")
@@ -284,6 +289,8 @@ fun CustomFoodScreen(
                                 onValueChange = { viewModel.onCategoryChange(it) },
                                 label = { Text(stringResource(R.string.label_custom_food_category)) },
                                 singleLine = true,
+                                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("custom_food_category_input")
@@ -297,6 +304,8 @@ fun CustomFoodScreen(
                                     label = { Text(stringResource(R.string.label_supplement_form)) },
                                     placeholder = { Text(stringResource(R.string.hint_supplement_form)) },
                                     singleLine = true,
+                                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("supplement_form_field")
@@ -309,6 +318,8 @@ fun CustomFoodScreen(
                                 onValueChange = { viewModel.onNoteChange(it) },
                                 label = { Text(stringResource(R.string.label_custom_food_note)) },
                                 maxLines = 3,
+                                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("custom_food_note_input")
@@ -353,6 +364,8 @@ fun CustomFoodScreen(
                                             }
                                         } else null,
                                         singleLine = true,
+                                        shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                        colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                         modifier = fieldModifier.testTag("custom_food_barcode_input")
                                     )
                                 }
@@ -366,6 +379,9 @@ fun CustomFoodScreen(
                                         if (onScanBarcodeClick != null) {
                                             OutlinedButton(
                                                 onClick = onScanBarcodeClick,
+                                                shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .heightIn(min = MinTouchTarget)
@@ -394,6 +410,9 @@ fun CustomFoodScreen(
                                         barcodeField(Modifier.weight(1f))
                                         OutlinedButton(
                                             onClick = onScanBarcodeClick,
+                                            shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                                            colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                            border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                                             modifier = Modifier
                                                 .padding(top = Spacing8)
                                                 .heightIn(min = MinTouchTarget)
@@ -427,20 +446,27 @@ fun CustomFoodScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(Spacing8)
                                 ) {
+                                    val chipEnabled = !uiState.isEditMode
+                                    val per100Selected = uiState.servingBasis == ServingBasis.PER_100G
                                     FilterChip(
-                                        selected = uiState.servingBasis == ServingBasis.PER_100G,
+                                        selected = per100Selected,
                                         onClick = { viewModel.onServingBasisChange(ServingBasis.PER_100G) },
                                         label = { Text(stringResource(R.string.label_serving_basis_100g)) },
-                                        enabled = !uiState.isEditMode,
-                                        colors = FilterChipDefaults.filterChipColors(),
+                                        enabled = chipEnabled,
+                                        shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                        colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                        border = leafPick(FilterChipDefaults.filterChipBorder(enabled = chipEnabled, selected = per100Selected)) { leafFilterChipBorder(per100Selected, chipEnabled) },
                                         modifier = Modifier.weight(1f)
                                     )
+                                    val perServingSelected = uiState.servingBasis == ServingBasis.PER_SERVING
                                     FilterChip(
-                                        selected = uiState.servingBasis == ServingBasis.PER_SERVING,
+                                        selected = perServingSelected,
                                         onClick = { viewModel.onServingBasisChange(ServingBasis.PER_SERVING) },
                                         label = { Text(stringResource(R.string.label_serving_basis_serving)) },
-                                        enabled = !uiState.isEditMode,
-                                        colors = FilterChipDefaults.filterChipColors(),
+                                        enabled = chipEnabled,
+                                        shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                        colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                        border = leafPick(FilterChipDefaults.filterChipBorder(enabled = chipEnabled, selected = perServingSelected)) { leafFilterChipBorder(perServingSelected, chipEnabled) },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -476,6 +502,9 @@ fun CustomFoodScreen(
                                     label = { Text(servingLabel) },
                                     isError = servingErrorText != null,
                                     supportingText = supportingTextContent,
+                                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
                                     modifier = Modifier
@@ -491,12 +520,10 @@ fun CustomFoodScreen(
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-                        shape = CardShape
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+                        shape = leafPick(CardShape) { leafCardShape() }
                     ) {
                         Column(
                             modifier = Modifier.padding(Spacing16),
@@ -530,6 +557,9 @@ fun CustomFoodScreen(
                                 label = { Text(stringResource(R.string.label_macro_energy_kcal)) },
                                 isError = energyErrorText != null,
                                 supportingText = energyErrorText?.let { { Text(it) } },
+                                textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -554,6 +584,9 @@ fun CustomFoodScreen(
                                     label = { Text(stringResource(R.string.label_macro_protein_g)) },
                                     isError = proteinErrorText != null,
                                     supportingText = proteinErrorText?.let { { Text(it) } },
+                                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
                                     modifier = Modifier
@@ -566,6 +599,9 @@ fun CustomFoodScreen(
                                     label = { Text(stringResource(R.string.label_macro_carbs_g)) },
                                     isError = carbsErrorText != null,
                                     supportingText = carbsErrorText?.let { { Text(it) } },
+                                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
                                     modifier = Modifier
@@ -589,6 +625,9 @@ fun CustomFoodScreen(
                                     label = { Text(stringResource(R.string.label_macro_fat_g)) },
                                     isError = fatErrorText != null,
                                     supportingText = fatErrorText?.let { { Text(it) } },
+                                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
                                     modifier = Modifier
@@ -599,6 +638,9 @@ fun CustomFoodScreen(
                                 OutlinedButton(
                                     onClick = { viewModel.calculateEnergyFromMacrosAction() },
                                     enabled = uiState.hasMacrosEntered,
+                                    shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = uiState.hasMacrosEntered)) { leafOutlinedButtonBorder() },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(56.dp)
@@ -627,10 +669,10 @@ fun CustomFoodScreen(
                                 val enteredE = uiState.parseFlexibleDouble(uiState.energyText) ?: 0.0
                                 val calcE = uiState.calculatedEnergyFromMacros ?: 0.0
                                 Card(
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                                    ),
-                                    shape = RoundedCornerShape(Spacing8),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                                    border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                                    elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
+                                    shape = leafPick(RoundedCornerShape(Spacing8)) { leafCardShape() },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
@@ -664,12 +706,10 @@ fun CustomFoodScreen(
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-                        shape = CardShape
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+                        shape = leafPick(CardShape) { leafCardShape() }
                     ) {
                         Column(
                             modifier = Modifier.padding(Spacing16),
@@ -712,6 +752,8 @@ fun CustomFoodScreen(
                                     }
                                 },
                                 singleLine = true,
+                                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("custom_food_micronutrient_filter")
@@ -721,10 +763,10 @@ fun CustomFoodScreen(
                                 val isExpanded = query.isNotEmpty() || uiState.expandedCategories.contains(groupName)
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                                    ),
-                                    shape = RoundedCornerShape(Spacing8)
+                                    colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+                                    border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                                    elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
+                                    shape = leafPick(RoundedCornerShape(Spacing8)) { leafCardShape() }
                                 ) {
                                     Column(modifier = Modifier.fillMaxWidth()) {
                                         Row(
@@ -773,6 +815,9 @@ fun CustomFoodScreen(
                                                             OutlinedTextField(
                                                                 value = currentValue,
                                                                 onValueChange = { viewModel.onMicronutrientChange(nutrient.key, it) },
+                                                                textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                                                                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                                                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                                 singleLine = true,
                                                                 isError = isMicroError,
@@ -827,6 +872,9 @@ fun CustomFoodScreen(
                                                                             modifier = Modifier.fillMaxWidth()
                                                                         )
                                                                     },
+                                                                    textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                                                                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                                                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                                     singleLine = true,
                                                                     modifier = Modifier
@@ -883,12 +931,10 @@ fun CustomFoodScreen(
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-                        shape = CardShape
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+                        shape = leafPick(CardShape) { leafCardShape() }
                     ) {
                         Column(
                             modifier = Modifier.padding(Spacing16),
@@ -938,6 +984,8 @@ fun CustomFoodScreen(
                                         onValueChange = { viewModel.updatePortion(portion.id, it, portion.gramsText) },
                                         label = { Text(stringResource(R.string.label_portion_name)) },
                                         singleLine = true,
+                                        shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                        colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                         modifier = Modifier
                                             .weight(1.5f)
                                             .testTag("custom_food_portion_label_$index")
@@ -952,6 +1000,9 @@ fun CustomFoodScreen(
                                         supportingText = if (showPortionGramError) {
                                             { Text(stringResource(R.string.error_enter_valid_number)) }
                                         } else null,
+                                        textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                                        shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                        colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                         singleLine = true,
                                         modifier = Modifier

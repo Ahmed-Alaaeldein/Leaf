@@ -1,6 +1,12 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Restyle port - Editorial UI theme + Studio 3D/2D muscle look (ported from the clone repo, phases 40A, 40B, 40D-1, 40D-2, 40C)
+- Adds the Classic/Editorial app theme (Settings > Appearance, backup key app_visual_theme), Leaf fonts and OFL licences, Editorial design tokens, shared Editorial controls and card/screen sweeps.
+- Adds the Editorial 3D look (clay material, studio lighting, palette), 2D figure and Progress volume-band palettes, off-thread GLB colour cache.
+- Merged by hand onto main a87fb89: FilamentMuscleRenderer.kt keeps main's Muscle3dPerf instrumentation (perfFromSuffix, Trace sections) plus the Editorial changes; the clone's own Phase 38 instrumentation and test repairs were NOT ported.
+- Not yet compiled or tested after the merge. Independent Original/Studio muscle-map switch comes in a later phase.
+
 ## Phase 41A — PDF Observations & Recommendations (Part 1: Engine, Models, Strings, Pure-JVM Tests)
 Added
 - `PdfObservationModels.kt`, `PdfFoodSuggestionsRanker.kt`, `PdfObservationsEngine.kt` (`com.example.export.domain`): pure-Kotlin observation models, `FoodSuggestionSource`, `PdfObservationTextResolver`, offline food suggestion allowlist/guard/ranker, and rules engine (zero `android.*` imports; no DAO/UI wiring in Part 1):

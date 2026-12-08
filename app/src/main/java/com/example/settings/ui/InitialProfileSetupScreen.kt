@@ -1,20 +1,9 @@
 package com.example.settings.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,12 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.R
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing32
+import com.example.ui.theme.*
 
 @Composable
 fun InitialProfileSetupScreen(
@@ -72,8 +56,8 @@ fun InitialProfileSetupScreen(
 
             Button(
                 onClick = onCalculateTarget,
-                shape = CardShape,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                shape = leafPick(CardShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { leafPrimaryButtonColors() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("initial_setup_calculate_button")
@@ -88,7 +72,9 @@ fun InitialProfileSetupScreen(
 
             OutlinedButton(
                 onClick = onSkip,
-                shape = CardShape,
+                shape = leafPick(CardShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("initial_setup_skip_button")

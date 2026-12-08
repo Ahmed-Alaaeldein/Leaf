@@ -23,16 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -62,22 +53,7 @@ import com.example.diary.domain.pluralQuantityForServing
 import com.example.energy.domain.DiaryEnergyStatus
 import com.example.foods.domain.SaltEquivalent
 import com.example.targets.domain.NutrientStatus
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.DividerThickness
-import com.example.ui.theme.LocalMacroColors
-import com.example.ui.theme.MacroColorDotSize
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing2
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing32
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing6
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -135,11 +111,13 @@ fun DayReportScreen(
                         .size(MinTouchTarget)
                         .testTag("day_report_back_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
+                    LeafNavIconBox {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(Spacing8))
@@ -174,9 +152,9 @@ fun DayReportScreen(
             } else if (uiState.isEmpty) {
                 // Empty day card
                 Card(
-                    shape = CardShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+                    shape = leafPick(CardShape) { leafCardShape() },
+                    colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                    border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = Spacing24)
@@ -206,10 +184,10 @@ fun DayReportScreen(
             } else {
                 // Top Card: Calories and Macros vs Targets
                 Card(
-                    shape = CardShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                    elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                    shape = leafPick(CardShape) { leafCardShape() },
+                    colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                    border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                    elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("day_report_summary_card")
@@ -230,7 +208,7 @@ fun DayReportScreen(
                             val calTargetStr = String.format(Locale.US, "%.0f", uiState.calorieTarget)
                             Text(
                                 text = stringResource(R.string.day_report_calories_ratio, calConsumedStr, calTargetStr),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                style = leafPick(MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) { LocalLeafTokens.current.monoMd },
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.testTag("day_report_calories_ratio")
                             )
@@ -245,10 +223,10 @@ fun DayReportScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(8.dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(leafPick(RoundedCornerShape(4.dp)) { leafProgressShape() })
                                 .testTag("day_report_calories_progress"),
                             color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            trackColor = leafPick(MaterialTheme.colorScheme.surfaceVariant) { leafProgressTrackColor() }
                         )
 
                         Spacer(modifier = Modifier.height(Spacing12))
@@ -302,6 +280,9 @@ fun DayReportScreen(
                         Spacer(modifier = Modifier.height(Spacing16))
                         OutlinedButton(
                             onClick = onNavigateToTargets,
+                            shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                            border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("day_report_edit_targets_button")
@@ -323,8 +304,9 @@ fun DayReportScreen(
                 if (uiState.orphanEntriesCount > 0) {
                     Spacer(modifier = Modifier.height(Spacing12))
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+                        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("day_report_orphan_notice_card")
@@ -349,10 +331,10 @@ fun DayReportScreen(
                 uiState.categories.forEach { category ->
                     val isExpanded = category.group in expandedCategories
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = Spacing12)
@@ -512,7 +494,7 @@ private fun NutrientRow(
 
             Text(
                 text = stringResource(R.string.format_nutrient_value, amountStr, nutrient.unit),
-                style = MaterialTheme.typography.titleSmall,
+                style = leafPick(MaterialTheme.typography.titleSmall) { LocalLeafTokens.current.monoSm },
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
@@ -621,14 +603,14 @@ private fun NutrientRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(leafPick(RoundedCornerShape(3.dp)) { leafProgressShape() })
                     .testTag("nutrient_bar_${nutrient.nutrientKey}"),
                 color = if (nutrient.evaluation.status == NutrientStatus.OVER_MAX) {
                     MaterialTheme.colorScheme.error
                 } else {
                     MaterialTheme.colorScheme.primary
                 },
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                trackColor = leafPick(MaterialTheme.colorScheme.surfaceVariant) { leafProgressTrackColor() }
             )
         }
 
@@ -846,7 +828,7 @@ private fun MacroSummaryItem(
                 String.format(Locale.US, "%.0f", consumedG),
                 String.format(Locale.US, "%.0f", targetG)
             ),
-            style = MaterialTheme.typography.titleSmall,
+            style = leafPick(MaterialTheme.typography.titleSmall) { LocalLeafTokens.current.monoSm },
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(Spacing4))
@@ -856,9 +838,9 @@ private fun MacroSummaryItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
+                .clip(leafPick(RoundedCornerShape(3.dp)) { leafProgressShape() }),
             color = color,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
+            trackColor = leafPick(MaterialTheme.colorScheme.surfaceVariant) { leafProgressTrackColor() }
         )
     }
 }

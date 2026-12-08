@@ -2,29 +2,10 @@ package com.example.settings.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,14 +17,7 @@ import com.example.settings.data.VitalsGlucoseUnit
 import com.example.settings.data.VitalsTempUnit
 import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 
 @Composable
 internal fun VitalsSettingsCard(
@@ -59,10 +33,10 @@ internal fun VitalsSettingsCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+        elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
         modifier = modifier
             .fillMaxWidth()
             .testTag("settings_vitals_card")
@@ -123,7 +97,9 @@ internal fun VitalsSettingsCard(
                         Spacer(modifier = Modifier.height(Spacing8))
                         OutlinedButton(
                             onClick = onOpenHealthConnect,
-                            shape = CardShape,
+                            shape = leafPick(CardShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                            border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = MinTouchTarget)
@@ -137,7 +113,8 @@ internal fun VitalsSettingsCard(
                         Spacer(modifier = Modifier.height(Spacing12))
                         Button(
                             onClick = onGrantPermissions,
-                            shape = CardShape,
+                            shape = leafPick(CardShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = MinTouchTarget)

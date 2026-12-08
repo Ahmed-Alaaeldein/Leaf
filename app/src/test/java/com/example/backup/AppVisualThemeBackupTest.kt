@@ -1,0 +1,41 @@
+package com.example.backup
+
+import com.example.backup.domain.BackupArchiveSpec
+import com.example.backup.domain.BackupPrefClassification
+import com.example.backup.domain.BackupPreferenceRegistry
+import com.example.backup.domain.PrefStore
+import com.example.backup.domain.PrefValueType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import java.io.File
+
+class AppVisualThemeBackupTest {
+
+    @Test
+    fun appVisualThemeRegisteredInBackup() {
+        val entry = BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "app_visual_theme")
+        assertTrue(entry is BackupPrefClassification.Included)
+        assertEquals(PrefValueType.STRING, (entry as BackupPrefClassification.Included).valueType)
+        assertEquals(1, BackupArchiveSpec.FORMAT_VERSION)
+    }
+
+    @Test
+    fun allAppSettingsKeysRegistered() {
+        var root: File? = File(System.getProperty("user.dir") ?: ".")
+        while (root != null && !File(root, "app/src/main/java").isDirectory) {
+            root = root.parentFile
+        }
+        val appSettingsFile = File(root ?: File("."), "app/src/main/java/com/example/settings/data/AppSettings.kt")
+        assertTrue(appSettingsFile.isFile)
+        val keyPattern = Regex("""const\s+val\s+KEY_[A-Z0-9_]+\s*=\s*"([^"]+)"""")
+        val appSettingsKeys = keyPattern.findAll(appSettingsFile.readText(Charsets.UTF_8))
+            .map { it.groupValues[1] }
+            .toSet()
+        val missing = appSettingsKeys - BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS)
+        if (missing.isNotEmpty()) {
+            fail("Missing AppSettings keys from BackupPreferenceRegistry: $missing")
+        }
+    }
+}

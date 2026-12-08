@@ -26,31 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,16 +47,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.settings.domain.WeightUnit
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing6
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.weight.data.WeightEntryEntity
 import com.example.weight.domain.ProfileWeightPrompt
 import com.example.weight.domain.WeightChartRange
@@ -184,6 +151,7 @@ fun WeightLogScreen(
                 title = {
                     Text(
                         text = stringResource(R.string.title_weight_log),
+                        style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall },
                         modifier = Modifier.testTag("weight_log_screen_title")
                     )
                 },
@@ -194,15 +162,19 @@ fun WeightLogScreen(
                             .minimumInteractiveComponentSize()
                             .testTag("weight_log_back_button")
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
-                        )
+                        LeafNavIconBox {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back)
+                            )
+                        }
                     }
-                }
+                },
+                colors = leafPick(TopAppBarDefaults.topAppBarColors()) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder()
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { LeafSnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Box(
             contentAlignment = Alignment.TopCenter,
@@ -251,11 +223,9 @@ fun WeightLogScreen(
                 if (uiState.historyEntries.isEmpty()) {
                     item(key = "history_empty") {
                         Card(
-                            shape = CardShape,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                            ),
-                            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+                            shape = leafPick(CardShape) { leafCardShape() },
+                            colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))) { leafCardColors() },
+                            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("weight_history_empty")
@@ -309,10 +279,10 @@ private fun WeightEntryFormCard(
     val selectedDateStr = LocalDate.ofEpochDay(uiState.selectedEpochDay).format(dateFormatter)
 
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("weight_entry_form_card")
@@ -348,6 +318,9 @@ private fun WeightEntryFormCard(
                 label = { Text(stringResource(R.string.weight_log_input_label, unitLabel)) },
                 placeholder = { Text(stringResource(R.string.weight_log_input_hint)) },
                 singleLine = true,
+                textStyle = leafPick(LocalTextStyle.current) { LocalLeafTokens.current.monoMd },
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 isError = uiState.weightError != null,
                 supportingText = uiState.weightError?.let { error ->
@@ -380,7 +353,9 @@ private fun WeightEntryFormCard(
                 OutlinedButton(
                     onClick = onOpenDatePicker,
                     enabled = !uiState.isEditing,
-                    shape = CardShape,
+                    shape = leafPick(CardShape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = !uiState.isEditing)) { leafOutlinedButtonBorder() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = MinTouchTarget)
@@ -414,6 +389,8 @@ private fun WeightEntryFormCard(
                 label = { Text(stringResource(R.string.weight_log_note_label)) },
                 placeholder = { Text(stringResource(R.string.weight_log_note_hint)) },
                 singleLine = true,
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 supportingText = {
                     Text(
                         text = stringResource(
@@ -435,6 +412,8 @@ private fun WeightEntryFormCard(
             ) {
                 Button(
                     onClick = onSave,
+                    shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                     modifier = Modifier
                         .heightIn(min = MinTouchTarget)
                         .testTag("weight_save_button")
@@ -449,6 +428,9 @@ private fun WeightEntryFormCard(
                 if (uiState.isEditing) {
                     OutlinedButton(
                         onClick = onCancelEdit,
+                        shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                        border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)
                             .testTag("weight_cancel_edit_button")
@@ -472,10 +454,10 @@ private fun WeightTrendCard(
     )
 
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("weight_trend_card")
@@ -507,10 +489,14 @@ private fun WeightTrendCard(
                             WeightChartRange.DAYS_90 -> R.string.weight_chart_range_90d
                             WeightChartRange.ALL -> R.string.weight_chart_range_all
                         }
+                        val isSelected = uiState.selectedRange == range
                         FilterChip(
-                            selected = uiState.selectedRange == range,
+                            selected = isSelected,
                             onClick = { onRangeSelected(range) },
                             label = { Text(text = stringResource(labelRes)) },
+                            shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                            colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                            border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected)) { leafFilterChipBorder(isSelected) },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
                                 .testTag("weight_range_${range.name.lowercase()}")
@@ -596,10 +582,10 @@ private fun WeightHistoryItemCard(
     val dateStr = formatRelativeWeightDate(entry.date, todayEpochDay, dateFormatter)
 
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("weight_history_item_${entry.id}")
@@ -617,7 +603,7 @@ private fun WeightHistoryItemCard(
             ) {
                 Text(
                     text = stringResource(R.string.progress_weight_latest_format, weightStr, unitLabel),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = leafPick(MaterialTheme.typography.titleMedium) { LocalLeafTokens.current.monoMd },
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -721,6 +707,8 @@ private fun ProfileWeightLinkDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+        containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
         modifier = Modifier.testTag("weight_profile_link_dialog"),
         title = {
             Text(
@@ -740,6 +728,8 @@ private fun ProfileWeightLinkDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
+                shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                 modifier = Modifier
                     .heightIn(min = MinTouchTarget)
                     .testTag("weight_profile_confirm_button")
@@ -786,10 +776,10 @@ private fun WeightUtcDatePickerDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = CardShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = Spacing6,
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+            shape = leafPick(CardShape) { leafDialogShape() },
+            color = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
+            tonalElevation = leafPick(Spacing6) { LocalLeafTokens.current.cardElevation },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
             modifier = Modifier
                 .padding(Spacing16)
                 .fillMaxWidth()
@@ -835,6 +825,8 @@ private fun WeightUtcDatePickerDialog(
                             }
                         },
                         enabled = datePickerState.selectedDateMillis != null,
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)
                             .testTag("weight_date_picker_confirm")

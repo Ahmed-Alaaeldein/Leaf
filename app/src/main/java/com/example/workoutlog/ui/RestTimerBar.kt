@@ -9,12 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.workoutlog.timer.RestTimerUiSnapshot
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -80,7 +72,7 @@ fun RestTimerBar(
                                     snapshot.remainingSeconds / 60,
                                     snapshot.remainingSeconds % 60
                                 ),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = leafPick(MaterialTheme.typography.titleLarge) { LocalLeafTokens.current.monoLg },
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.testTag("rest_timer_countdown")
@@ -88,6 +80,9 @@ fun RestTimerBar(
                         }
                         OutlinedButton(
                             onClick = { onAdjustSeconds(-15) },
+                            shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                            border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                             contentPadding = PaddingValues(horizontal = Spacing12, vertical = Spacing4),
                             modifier = Modifier
                                 .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
@@ -101,6 +96,9 @@ fun RestTimerBar(
                         }
                         OutlinedButton(
                             onClick = { onAdjustSeconds(15) },
+                            shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                            border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                             contentPadding = PaddingValues(horizontal = Spacing12, vertical = Spacing4),
                             modifier = Modifier
                                 .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)

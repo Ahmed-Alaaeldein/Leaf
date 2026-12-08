@@ -1,5 +1,6 @@
 package com.example.nutritiontrend.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,18 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -58,12 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -82,18 +67,27 @@ fun NutritionTrendScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.nutrition_trends_title)) },
+                title = {
+                    Text(
+                        stringResource(R.string.nutrition_trends_title),
+                        style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall }
+                    )
+                },
                 navigationIcon = {
                     IconButton(
                         onClick = onNavigateBack,
                         modifier = Modifier.testTag("nutrition_trend_back_button")
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.nutrition_trend_back)
-                        )
+                        LeafNavIconBox {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.nutrition_trend_back)
+                            )
+                        }
                     }
-                }
+                },
+                colors = leafPick(TopAppBarDefaults.topAppBarColors()) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder()
             )
         },
         modifier = modifier
@@ -164,6 +158,8 @@ private fun NutritionTrendErrorContent(
         Spacer(modifier = Modifier.height(Spacing16))
         Button(
             onClick = onRetry,
+            shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+            colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
             modifier = Modifier.testTag("retry_button")
         ) {
             Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
@@ -192,16 +188,24 @@ private fun NutritionTrendReadyContent(
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing8)
         ) {
+            val is7d = state.selectedWindow == TrendWindow.DAYS_7
             FilterChip(
-                selected = state.selectedWindow == TrendWindow.DAYS_7,
+                selected = is7d,
                 onClick = { onSelectWindow(TrendWindow.DAYS_7) },
                 label = { Text(stringResource(R.string.nutrition_trend_range_7d)) },
+                shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = is7d)) { leafFilterChipBorder(is7d) },
                 modifier = Modifier.testTag("range_chip_7")
             )
+            val is30d = state.selectedWindow == TrendWindow.DAYS_30
             FilterChip(
-                selected = state.selectedWindow == TrendWindow.DAYS_30,
+                selected = is30d,
                 onClick = { onSelectWindow(TrendWindow.DAYS_30) },
                 label = { Text(stringResource(R.string.nutrition_trend_range_30d)) },
+                shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = is30d)) { leafFilterChipBorder(is30d) },
                 modifier = Modifier.testTag("range_chip_30")
             )
         }
@@ -210,9 +214,10 @@ private fun NutritionTrendReadyContent(
         if (activeTrend.loggedDays == 0) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                )
+                shape = leafPick(CardDefaults.shape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) }
             ) {
                 Column(
                     modifier = Modifier.padding(Spacing16),
@@ -232,6 +237,10 @@ private fun NutritionTrendReadyContent(
         } else {
             // Summary Card
             Card(
+                shape = leafPick(CardDefaults.shape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors()) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -241,7 +250,7 @@ private fun NutritionTrendReadyContent(
                     val avgKcalFormatted = String.format(locale, "%,d", activeTrend.avgKcal?.roundToInt() ?: 0)
                     Text(
                         text = stringResource(R.string.nutrition_trend_summary_kcal, avgKcalFormatted),
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = leafPick(MaterialTheme.typography.headlineLarge) { LocalLeafTokens.current.monoLg },
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
@@ -287,6 +296,10 @@ private fun NutritionTrendReadyContent(
 
             // Bar Chart Card
             Card(
+                shape = leafPick(CardDefaults.shape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors()) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -312,6 +325,10 @@ private fun NutritionTrendReadyContent(
 
             // Macros Card
             Card(
+                shape = leafPick(CardDefaults.shape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors()) { leafCardColors() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -374,17 +391,17 @@ private fun NutritionTrendReadyContent(
 
                             Text(
                                 text = stringResource(R.string.nutrition_trend_protein_format, proStr, wholeSplit.proteinPct),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.nutrition_trend_carbs_format, carbStr, wholeSplit.carbsPct),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.nutrition_trend_fat_format, fatStr, wholeSplit.fatPct),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }

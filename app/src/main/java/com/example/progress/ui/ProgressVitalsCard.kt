@@ -16,15 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -44,13 +36,7 @@ import com.example.R
 import com.example.healthconnect.domain.HealthConnectAvailability
 import com.example.settings.data.VitalsGlucoseUnit
 import com.example.settings.data.VitalsTempUnit
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.vitals.domain.DurationParts
 import com.example.vitals.domain.ProgressVitalsUiState
 import com.example.vitals.domain.SleepBarSegment
@@ -74,10 +60,10 @@ fun ProgressVitalsCard(
     if (vitalsState is ProgressVitalsUiState.Hidden) return
 
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
         modifier = modifier
             .fillMaxWidth()
             .testTag("progress_vitals_card")
@@ -107,7 +93,9 @@ fun ProgressVitalsCard(
                     )
                     OutlinedButton(
                         onClick = onOpenSettings,
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                        border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)
                             .testTag("progress_vitals_open_settings_button")
@@ -131,7 +119,9 @@ fun ProgressVitalsCard(
                     if (vitalsState.reason == HealthConnectAvailability.UPDATE_REQUIRED) {
                         OutlinedButton(
                             onClick = onOpenSettings,
-                            shape = CardShape,
+                            shape = leafPick(CardShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                            border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
                                 .testTag("progress_vitals_open_settings_button")
@@ -175,7 +165,9 @@ fun ProgressVitalsCard(
                     )
                     OutlinedButton(
                         onClick = onRetry,
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                        border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)
                             .testTag("progress_vitals_retry_button")
@@ -288,10 +280,12 @@ private fun VitalsDayNavigationRow(
                 .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
                 .testTag("progress_vitals_prev_day_button")
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = stringResource(R.string.vitals_progress_prev_day_desc)
-            )
+            LeafNavIconBox {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.vitals_progress_prev_day_desc)
+                )
+            }
         }
         Text(
             text = dateLabel,
@@ -309,10 +303,12 @@ private fun VitalsDayNavigationRow(
                 .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
                 .testTag("progress_vitals_next_day_button")
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = stringResource(R.string.vitals_progress_next_day_desc)
-            )
+            LeafNavIconBox {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.vitals_progress_next_day_desc)
+                )
+            }
         }
     }
 }
@@ -587,7 +583,7 @@ private fun SleepMetricSection(sleep: SleepPresentation) {
             )
             Text(
                 text = totalStr,
-                style = MaterialTheme.typography.titleSmall,
+                style = leafPick(MaterialTheme.typography.titleSmall) { LocalLeafTokens.current.monoMd },
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )

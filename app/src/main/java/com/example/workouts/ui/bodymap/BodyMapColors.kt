@@ -11,9 +11,12 @@ import androidx.compose.ui.unit.dp
 import com.example.muscle3d.domain.SubmuscleConfidence
 import com.example.muscle3d.domain.blendArgb
 import com.example.muscle3d.domain.estimateBlendFraction
+import com.example.ui.theme.Editorial3dPaletteConstants
 import com.example.ui.theme.LightMuscle3dStabiliserColor
 import com.example.ui.theme.Muscle3dSecondaryColor
 import com.example.ui.theme.Muscle3dStretchedColor
+import com.example.ui.theme.buildEditorialMuscle3dStylePalette
+import com.example.ui.theme.editorialEstimateBlendFraction
 import com.example.ui.theme.muscle3dStabiliserColor
 import kotlin.math.abs
 import kotlin.math.max
@@ -54,9 +57,32 @@ data class BodyMapPalette(
  */
 fun computeBodyMapPalette(
     colorScheme: ColorScheme,
-    confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH
+    confidence: SubmuscleConfidence = SubmuscleConfidence.HIGH,
+    isEditorial: Boolean = false
 ): BodyMapPalette {
     val isDark = colorScheme.background.luminance() < 0.5f
+    if (isEditorial) {
+        val stylePalette = buildEditorialMuscle3dStylePalette(isDark = isDark, confidence = confidence)
+        val clayArgb = Editorial3dPaletteConstants.neutralClayArgb(isDark)
+        val neutralFill = Color(clayArgb)
+        val baseSurface = colorScheme.surfaceContainerLowest
+        val fraction = editorialEstimateBlendFraction(confidence)
+        val stretchSecondaryFill = Color(
+            blendArgb(Editorial3dPaletteConstants.stretchSecondaryArgb(isDark), clayArgb, fraction)
+        )
+        return BodyMapPalette(
+            selectedFill = Color(stylePalette.primaryArgb),
+            selectedOutline = colorScheme.onSurface,
+            secondaryFill = Color(stylePalette.secondaryArgb),
+            neutralFill = neutralFill,
+            nonMuscleFill = lerp(neutralFill, baseSurface, 0.45f),
+            outlineStroke = lerp(baseSurface, colorScheme.onSurfaceVariant, 0.85f),
+            nonMuscleOutline = lerp(baseSurface, colorScheme.onSurfaceVariant, 0.55f),
+            stretchedFill = Color(stylePalette.stretchedArgb),
+            stabiliserFill = Color(stylePalette.stabiliserArgb),
+            stretchSecondaryFill = stretchSecondaryFill
+        )
+    }
     val neutralFill = lerp(colorScheme.surface, colorScheme.onSurfaceVariant, 0.26f)
     val baseSelectedFill = colorScheme.primary
     val baseSecondaryFill = lerp(colorScheme.secondaryContainer, colorScheme.secondary, 0.45f)

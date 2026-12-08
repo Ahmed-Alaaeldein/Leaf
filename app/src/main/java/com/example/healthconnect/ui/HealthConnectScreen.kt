@@ -6,18 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,16 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -51,23 +32,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.healthconnect.domain.HEALTH_CONNECT_PLAY_STORE_URI
-import com.example.healthconnect.domain.HealthConnectMetric
-import com.example.healthconnect.domain.HealthConnectUiState
-import com.example.healthconnect.domain.formatActiveCaloriesNumber
-import com.example.healthconnect.domain.formatStepsCount
-import com.example.healthconnect.domain.formatUpdatedTime
-import com.example.healthconnect.domain.isLoadingState
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.healthconnect.domain.*
+import com.example.ui.theme.*
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 
@@ -162,11 +128,13 @@ fun HealthConnectScreenContent(
                         .size(MinTouchTarget)
                         .testTag("health_connect_back_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+                    LeafNavIconBox {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(Spacing8))
@@ -182,8 +150,11 @@ fun HealthConnectScreenContent(
                 Spacer(modifier = Modifier.height(Spacing8))
                 LinearProgressIndicator(
                     progress = { 0.5f },
+                    color = leafPick(ProgressIndicatorDefaults.linearColor) { MaterialTheme.colorScheme.primary },
+                    trackColor = leafPick(ProgressIndicatorDefaults.linearTrackColor) { leafProgressTrackColor() },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .let { if (LocalLeafTokens.current.isEditorial) it.clip(leafProgressShape()) else it }
                         .testTag("health_connect_loading_indicator")
                 )
             }
@@ -201,10 +172,10 @@ fun HealthConnectScreenContent(
 
                 HealthConnectUiState.UpdateRequired -> {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("health_connect_update_required_card")
@@ -227,7 +198,8 @@ fun HealthConnectScreenContent(
                             )
                             Button(
                                 onClick = onInstallOrUpdateClick,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -241,10 +213,10 @@ fun HealthConnectScreenContent(
 
                 is HealthConnectUiState.NeedsPermission -> {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("health_connect_needs_permission_card")
@@ -268,7 +240,8 @@ fun HealthConnectScreenContent(
                             Button(
                                 onClick = onConnectClick,
                                 enabled = !uiState.isLoading,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -291,10 +264,10 @@ fun HealthConnectScreenContent(
                     }.joinToString(", ")
 
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("health_connect_permission_denied_card")
@@ -339,7 +312,8 @@ fun HealthConnectScreenContent(
                             Button(
                                 onClick = onConnectClick,
                                 enabled = !uiState.isLoading,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -349,7 +323,9 @@ fun HealthConnectScreenContent(
                             }
                             OutlinedButton(
                                 onClick = onOpenSettingsClick,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(true)) { leafOutlinedButtonBorder() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -376,10 +352,10 @@ fun HealthConnectScreenContent(
                     )
 
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("health_connect_summary_card")
@@ -404,7 +380,7 @@ fun HealthConnectScreenContent(
                                 )
                                 Text(
                                     text = stepsDisplay,
-                                    style = MaterialTheme.typography.headlineMedium,
+                                    style = leafPick(MaterialTheme.typography.headlineMedium) { LocalLeafTokens.current.monoLg },
                                     color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.testTag("health_connect_steps_value")
                                 )
@@ -420,7 +396,7 @@ fun HealthConnectScreenContent(
                                 )
                                 Text(
                                     text = caloriesDisplay,
-                                    style = MaterialTheme.typography.headlineMedium,
+                                    style = leafPick(MaterialTheme.typography.headlineMedium) { LocalLeafTokens.current.monoLg },
                                     color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.testTag("health_connect_calories_value")
                                 )
@@ -448,7 +424,8 @@ fun HealthConnectScreenContent(
                             Button(
                                 onClick = onRefreshClick,
                                 enabled = !uiState.isLoading,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -465,7 +442,9 @@ fun HealthConnectScreenContent(
 
                             OutlinedButton(
                                 onClick = onOpenSettingsClick,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(true)) { leafOutlinedButtonBorder() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -479,10 +458,10 @@ fun HealthConnectScreenContent(
 
                 is HealthConnectUiState.NoDataToday -> {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("health_connect_no_data_card")
@@ -506,7 +485,8 @@ fun HealthConnectScreenContent(
                             Button(
                                 onClick = onRefreshClick,
                                 enabled = !uiState.isLoading,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -522,7 +502,9 @@ fun HealthConnectScreenContent(
                             }
                             OutlinedButton(
                                 onClick = onOpenSettingsClick,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(true)) { leafOutlinedButtonBorder() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -536,10 +518,10 @@ fun HealthConnectScreenContent(
 
                 is HealthConnectUiState.ReadError -> {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("health_connect_error_card")
@@ -573,7 +555,8 @@ fun HealthConnectScreenContent(
                             Button(
                                 onClick = onRefreshClick,
                                 enabled = !uiState.isLoading,
-                                shape = CardShape,
+                                shape = leafPick(CardShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = MinTouchTarget)
@@ -602,10 +585,10 @@ private fun StatusInfoCard(
     testTag: String
 ) {
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation) },
         modifier = Modifier
             .fillMaxWidth()
             .testTag(testTag)
@@ -633,9 +616,9 @@ private fun StatusInfoCard(
 @Composable
 private fun PrivacyNoticeCard() {
     Card(
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("health_connect_privacy_card")

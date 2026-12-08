@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.theme.LocalLeafTokens
 import com.example.ui.theme.LocalMacroColors
 import com.example.ui.theme.Spacing2
 import com.example.ui.theme.Spacing4
@@ -316,9 +317,11 @@ fun CalorieRingCanvas(
     trackColor: Color = LocalMacroColors.current.calorieTrack,
     extraRoomKcal: Double = 0.0
 ) {
+    val leafTokens = LocalLeafTokens.current
+    val isEditorial = leafTokens.isEditorial
     val macroColors = LocalMacroColors.current
     val primaryColor = MaterialTheme.colorScheme.primary
-    val errorColor = MaterialTheme.colorScheme.error
+    val overTargetColor = if (isEditorial) leafTokens.overTarget else MaterialTheme.colorScheme.error
 
     val outerArc = remember(consumedCalories, targetCalories) {
         calculateOuterCalorieArc(consumedCalories, targetCalories)
@@ -383,7 +386,7 @@ fun CalorieRingCanvas(
 
             // 2. Draw outer calorie progress arc
             if (outerArc.sweepAngle > 0f) {
-                val outerColor = if (isOverBudget) errorColor else primaryColor
+                val outerColor = if (isOverBudget) overTargetColor else primaryColor
                 drawArc(
                     color = outerColor,
                     startAngle = -90f,
@@ -444,7 +447,11 @@ fun CalorieRingCanvas(
         ) {
             Text(
                 text = consumedStr,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = if (isEditorial) {
+                    leafTokens.monoLg
+                } else {
+                    MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                },
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -469,7 +476,7 @@ fun CalorieRingCanvas(
                         String.format(Locale.US, "%.0f", overBudgetCpu)
                     ),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.error,
+                    color = if (isEditorial) overTargetColor else MaterialTheme.colorScheme.error,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,

@@ -20,6 +20,14 @@ enum class ThemeMode {
     DARK
 }
 
+enum class AppVisualTheme {
+    CLASSIC,
+    EDITORIAL
+}
+
+private val DEFAULT_APP_VISUAL_THEME_FLOW: StateFlow<AppVisualTheme> =
+    MutableStateFlow(AppVisualTheme.CLASSIC)
+
 enum class WorkoutsTabMode {
     LIBRARY,
     WORKOUT,
@@ -90,6 +98,10 @@ data class ProfileSettings(
 interface AppSettings {
     val themeMode: StateFlow<ThemeMode>
     fun setThemeMode(mode: ThemeMode)
+
+    val appVisualTheme: StateFlow<AppVisualTheme>
+        get() = DEFAULT_APP_VISUAL_THEME_FLOW
+    fun setAppVisualTheme(theme: AppVisualTheme) {}
 
     val profileSettings: StateFlow<ProfileSettings>
     fun updateProfileSettings(settings: ProfileSettings)
@@ -218,6 +230,17 @@ class DefaultAppSettings internal constructor(
 
     private val _themeMode = MutableStateFlow(initialTheme)
     override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    private val initialVisualTheme: AppVisualTheme = run {
+        val saved = prefs.getString(KEY_APP_VISUAL_THEME, AppVisualTheme.CLASSIC.name)
+        try {
+            AppVisualTheme.valueOf(saved ?: AppVisualTheme.CLASSIC.name)
+        } catch (_: Exception) {
+            AppVisualTheme.CLASSIC
+        }
+    }
+    private val _appVisualTheme = MutableStateFlow(initialVisualTheme)
+    override val appVisualTheme: StateFlow<AppVisualTheme> = _appVisualTheme.asStateFlow()
 
     private val _profileSettings = MutableStateFlow(loadProfileSettings())
     override val profileSettings: StateFlow<ProfileSettings> = _profileSettings.asStateFlow()
@@ -499,6 +522,12 @@ class DefaultAppSettings internal constructor(
         _themeMode.value = mode
     }
 
+    override fun setAppVisualTheme(theme: AppVisualTheme) {
+        if (_appVisualTheme.value == theme) return
+        prefs.edit().putString(KEY_APP_VISUAL_THEME, theme.name).apply()
+        _appVisualTheme.value = theme
+    }
+
     override fun updateProfileSettings(settings: ProfileSettings) {
         _profileSettings.value = settings
         prefs.edit()
@@ -613,6 +642,7 @@ class DefaultAppSettings internal constructor(
 
     companion object {
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_APP_VISUAL_THEME = "app_visual_theme"
         private const val KEY_PROFILE_SAVED = "profile_saved"
         private const val KEY_FIRST_RUN_DONE = "first_run_done"
         private const val KEY_CALORIE_TARGET = "calorie_target_kcal"

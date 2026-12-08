@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.ImageView
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,18 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -87,12 +77,7 @@ import com.example.ui.COMPACT_HEIGHT_BREAKPOINT
 import com.example.ui.PHOTO_PLACEHOLDER_ASPECT_RATIO
 import com.example.ui.TWO_PANE_MIN_WIDTH
 import com.example.ui.computeExerciseDetailMediaSizeOrNull
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.workoutlog.domain.formatWeightDisplay
 import com.example.workouts.data.ExerciseMediaEntity
 import com.example.workouts.domain.EXERCISE_MEDIA_LOG_TAG
@@ -160,6 +145,7 @@ fun ExerciseDetailScreen(
                     title = {
                         Text(
                             text = (uiState as? ExerciseDetailUiState.Success)?.exercise?.name?.let { toDisplayExerciseName(it) } ?: "",
+                            style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall },
                             maxLines = 1
                         )
                     },
@@ -168,15 +154,18 @@ fun ExerciseDetailScreen(
                             onClick = onNavigateBack,
                             modifier = Modifier.testTag("exercise_detail_back")
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back)
-                            )
+                            LeafNavIconBox {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.action_back)
+                                )
+                            }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background
-                    )
+                    colors = leafPick(
+                        TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                    ) { leafTopBarColors() },
+                    modifier = Modifier.leafTopBarBorder()
                 )
             },
             modifier = Modifier.fillMaxSize()
@@ -517,6 +506,8 @@ private fun ExerciseAddToWorkoutButton(
 ) {
     Button(
         onClick = { onAddToWorkout(state.exercise.key, state.exercise.name) },
+        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("exercise_detail_add_to_workout")
@@ -530,8 +521,9 @@ private fun ExerciseMetadataCard(
     state: ExerciseDetailUiState.Success
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        shape = leafPick(RoundedCornerShape(16.dp)) { leafCardShape() },
+        color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)) { LocalLeafTokens.current.cardContainerColor },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("exercise_detail_metadata_card")
@@ -669,8 +661,9 @@ private fun ExerciseRecordsCard(
     } ?: dash
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        shape = leafPick(RoundedCornerShape(16.dp)) { leafCardShape() },
+        color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)) { LocalLeafTokens.current.cardContainerColor },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("exercise_records_card")
@@ -737,7 +730,7 @@ private fun RecordMetricRow(
         )
         Text(
             text = valueText,
-            style = MaterialTheme.typography.bodyLarge,
+            style = leafPick(MaterialTheme.typography.bodyLarge) { LocalLeafTokens.current.monoMd },
             color = MaterialTheme.colorScheme.onSurface
         )
         if (dateText != null) {

@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,6 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -41,6 +43,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -59,16 +62,7 @@ import com.example.foods.domain.SaltEquivalent
 import com.example.foods.domain.ServingCalculator
 import com.example.scanner.data.MappedOpenFoodFactsProduct
 import com.example.scanner.data.OffNutritionBasisLabel
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -131,16 +125,19 @@ fun OnlineFoodPreviewScreen(
             .fillMaxSize()
             .testTag("off_preview_screen"),
         snackbarHost = {
-            SnackbarHost(
+            LeafSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.testTag("off_preview_snackbar_host")
             )
         },
         topBar = {
             TopAppBar(
+                colors = leafPick(TopAppBarDefaults.topAppBarColors()) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder(),
                 title = {
                     Text(
                         text = stringResource(R.string.title_off_preview),
+                        style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -152,10 +149,12 @@ fun OnlineFoodPreviewScreen(
                             .size(MinTouchTarget)
                             .testTag("off_preview_back_button")
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
-                        )
+                        LeafNavIconBox {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back)
+                            )
+                        }
                     }
                 }
             )
@@ -185,6 +184,8 @@ fun OnlineFoodPreviewScreen(
                                 Button(
                                     onClick = onSaveAndLog,
                                     enabled = !isSaving,
+                                    shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = MinTouchTarget)
@@ -195,6 +196,9 @@ fun OnlineFoodPreviewScreen(
                                 OutlinedButton(
                                     onClick = onScanAgain,
                                     enabled = !isSaving,
+                                    shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = !isSaving)) { leafOutlinedButtonBorder() },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = MinTouchTarget)
@@ -212,6 +216,9 @@ fun OnlineFoodPreviewScreen(
                                 OutlinedButton(
                                     onClick = onScanAgain,
                                     enabled = !isSaving,
+                                    shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = !isSaving)) { leafOutlinedButtonBorder() },
                                     modifier = Modifier
                                         .weight(1f)
                                         .heightIn(min = MinTouchTarget)
@@ -226,6 +233,8 @@ fun OnlineFoodPreviewScreen(
                                 Button(
                                     onClick = onSaveAndLog,
                                     enabled = !isSaving,
+                                    shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                                     modifier = Modifier
                                         .weight(1.4f)
                                         .heightIn(min = MinTouchTarget)
@@ -256,10 +265,10 @@ fun OnlineFoodPreviewScreen(
             ) {
                 if (product.showIncompleteBanner) {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer
-                        ),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("off_preview_incomplete_banner")
@@ -293,10 +302,10 @@ fun OnlineFoodPreviewScreen(
 
                 if (duplicateBarcodeError != null) {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer
-                        ),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation()) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("off_preview_duplicate_banner")
@@ -315,6 +324,9 @@ fun OnlineFoodPreviewScreen(
                             )
                             OutlinedButton(
                                 onClick = onOpenExistingDuplicate,
+                                shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                                 modifier = Modifier
                                     .heightIn(min = MinTouchTarget)
                                     .testTag("off_preview_open_existing_button")
@@ -327,10 +339,10 @@ fun OnlineFoodPreviewScreen(
 
                 // Header Card
                 Card(
-                    shape = CardShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                    elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                    shape = leafPick(CardShape) { leafCardShape() },
+                    colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                    border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                    elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("off_preview_header_card")
@@ -407,10 +419,10 @@ fun OnlineFoodPreviewScreen(
 
                 // Energy & Macronutrients Card
                 Card(
-                    shape = CardShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                    elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                    shape = leafPick(CardShape) { leafCardShape() },
+                    colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                    border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                    elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("off_preview_macros_card")
@@ -488,10 +500,10 @@ fun OnlineFoodPreviewScreen(
                 }
                 if (otherNutrients.isNotEmpty()) {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("off_preview_other_nutrients_card")
@@ -545,7 +557,7 @@ fun OnlineFoodPreviewScreen(
                                             )
                                             Text(
                                                 text = saltValue,
-                                                style = MaterialTheme.typography.bodySmall,
+                                                style = leafPick(MaterialTheme.typography.bodySmall) { LocalLeafTokens.current.monoSm },
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
@@ -559,10 +571,10 @@ fun OnlineFoodPreviewScreen(
                 // Portions Card
                 if (product.portions.isNotEmpty()) {
                     Card(
-                        shape = CardShape,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-                        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+                        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("off_preview_portions_card")
@@ -653,7 +665,7 @@ private fun PreviewNutrientRow(
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoMd },
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

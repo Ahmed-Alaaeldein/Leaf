@@ -1,33 +1,14 @@
 package com.example.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -44,12 +25,7 @@ import androidx.navigation.NavDestination
 import com.example.R
 import com.example.settings.data.WorkoutsTabMode
 import com.example.ui.navigation.Screen
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.NavigationBarElevation
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing48
-import com.example.ui.theme.Spacing56
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 
 private val RAIL_WIDTH = 80.dp
 
@@ -69,11 +45,22 @@ fun MainNavigationRail(
     onQuickAddClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val leafTokens = LocalLeafTokens.current
+    val isEditorial = leafTokens.isEditorial
+    val endBorderColor = MaterialTheme.colorScheme.outlineVariant
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = NavigationBarElevation,
+        color = leafPick(MaterialTheme.colorScheme.surface) { MaterialTheme.colorScheme.surfaceContainerLowest },
+        tonalElevation = leafPick(NavigationBarElevation) { Spacing0 },
         modifier = modifier
             .fillMaxHeight()
+            .let { base ->
+                if (!isEditorial) base else base.drawWithContent {
+                    drawContent()
+                    val strokePx = leafTokens.cardBorderWidth.toPx()
+                    val x = size.width - strokePx / 2f
+                    drawLine(color = endBorderColor, start = Offset(x, 0f), end = Offset(x, size.height), strokeWidth = strokePx)
+                }
+            }
             .testTag("landscape_navigation_rail")
     ) {
         Box(
@@ -204,6 +191,9 @@ private fun MainNavigationRailColumn(
 
         Spacer(modifier = Modifier.height(Spacing4))
 
+        val leafTokens = LocalLeafTokens.current
+        val isEditorial = leafTokens.isEditorial
+        val primaryColor = MaterialTheme.colorScheme.primary
         RailDestinations.forEach { screen ->
             val selected = isNavDestinationSelected(screen, currentDestination, navBackStackEntry)
             val labelText = stringResource(screen.tabLabelResId)
@@ -211,6 +201,22 @@ private fun MainNavigationRailColumn(
                 .fillMaxWidth()
                 .let { mod ->
                     if (showLabels) mod.heightIn(min = MinTouchTarget) else mod.height(MinTouchTarget)
+                }
+                .let { mod ->
+                    if (isEditorial && selected) {
+                        mod.drawWithContent {
+                            drawContent()
+                            val insetPx = leafTokens.spaceSm.toPx()
+                            val strokePx = Spacing2.toPx()
+                            val endY = (size.height - insetPx).coerceAtLeast(insetPx)
+                            drawLine(
+                                color = primaryColor,
+                                start = Offset(strokePx / 2f, insetPx),
+                                end = Offset(strokePx / 2f, endY),
+                                strokeWidth = strokePx
+                            )
+                        }
+                    } else mod
                 }
                 .then(
                     if (applySemanticsAndTags) {
@@ -257,13 +263,23 @@ private fun MainNavigationRailColumn(
                     null
                 },
                 alwaysShowLabel = showLabels,
-                colors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
+                colors = if (isEditorial) {
+                    NavigationRailItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = Color.Transparent,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    NavigationRailItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
                 modifier = itemModifier
             )
         }

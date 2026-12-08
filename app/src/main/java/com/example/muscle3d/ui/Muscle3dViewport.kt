@@ -63,7 +63,15 @@ data class Muscle3dStylePalette(
     val volumeBand1SelectedEmissiveScale: Float = com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_1_SELECTED_EMISSIVE_SCALE,
     val volumeBand2SelectedEmissiveScale: Float = com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_2_SELECTED_EMISSIVE_SCALE,
     val volumeBand3SelectedEmissiveScale: Float = com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_3_SELECTED_EMISSIVE_SCALE,
-    val volumeBand4SelectedEmissiveScale: Float = com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_4_SELECTED_EMISSIVE_SCALE
+    val volumeBand4SelectedEmissiveScale: Float = com.example.ui.theme.MUSCLE_3D_VOLUME_BAND_4_SELECTED_EMISSIVE_SCALE,
+    val isEditorial: Boolean = false,
+    val isDark: Boolean = false,
+    val neutralArgb: Int? = null,
+    val neutralRoughnessFactor: Float? = null,
+    val neutralMetallicFactor: Float? = null,
+    val neutralEmissiveScale: Float = 0f,
+    val highlightRoughnessFactor: Float? = null,
+    val highlightMetallicFactor: Float? = null
 )
 
 /**
@@ -97,8 +105,12 @@ data class Muscle3dViewportState(
     val glbAssetPath: String = AssetManagerGlbAssetSource.DEFAULT_ASSET_PATH,
     val renderMode: Muscle3dRenderMode = Muscle3dRenderMode.LabHighlight,
     val initialYawRad: Double = 0.0,
-    val screenName: String = "Lab"
-)
+    val screenName: String = "Lab",
+    val studioPalette: Muscle3dStylePalette? = null
+) {
+    fun effectivePalette(): Muscle3dStylePalette? =
+        (renderMode as? Muscle3dRenderMode.RegionStyled)?.palette ?: studioPalette
+}
 
 /**
  * Callbacks emitted by the 3D viewport back to the ViewModel.

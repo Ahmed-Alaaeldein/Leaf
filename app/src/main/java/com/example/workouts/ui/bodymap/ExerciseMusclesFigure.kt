@@ -63,6 +63,7 @@ import com.example.muscle3d.ui.Muscle3dViewportCallbacks
 import com.example.muscle3d.ui.Muscle3dViewportFactory
 import com.example.muscle3d.ui.Muscle3dViewportState
 import com.example.muscle3d.ui.ResumedOnly3dViewportHost
+import com.example.ui.theme.LocalLeafTokens
 import com.example.settings.data.MuscleMapDisplayMode
 import com.example.settings.data.MuscleMappingMode
 import com.example.ui.theme.Spacing12
@@ -155,9 +156,12 @@ fun ExerciseMusclesFigure(
     }
 
     val colorScheme = MaterialTheme.colorScheme
-    val palette = computeBodyMapPalette(colorScheme, confidence = muscleMapConfidence)
-    val stylePalette3d = remember(colorScheme, muscleMapConfidence) {
-        computeMuscle3dStylePalette(colorScheme, confidence = muscleMapConfidence)
+    val isEditorial = LocalLeafTokens.current.isEditorial
+    val palette = remember(colorScheme, muscleMapConfidence, isEditorial) {
+        computeBodyMapPalette(colorScheme, confidence = muscleMapConfidence, isEditorial = isEditorial)
+    }
+    val stylePalette3d = remember(colorScheme, muscleMapConfidence, isEditorial) {
+        computeMuscle3dStylePalette(colorScheme, confidence = muscleMapConfidence, isEditorial = isEditorial)
     }
 
     Card(

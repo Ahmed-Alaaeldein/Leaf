@@ -1,34 +1,12 @@
 package com.example.diary.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,14 +25,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.diary.data.MealType
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing6
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -119,10 +90,10 @@ fun CopyMealDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = CardShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = Spacing6,
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+            shape = leafPick(CardShape) { leafDialogShape() },
+            color = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
+            tonalElevation = leafPick(Spacing6) { Spacing0 },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
             modifier = Modifier
                 .padding(Spacing16)
                 .fillMaxWidth()
@@ -156,10 +127,14 @@ fun CopyMealDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     MealType.entries.forEach { meal ->
+                        val isSelected = selectedMeal == meal
                         FilterChip(
-                            selected = selectedMeal == meal,
+                            selected = isSelected,
                             onClick = { selectedMeal = meal },
                             label = { Text(text = stringResource(meal.labelRes)) },
+                            shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                            colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                            border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected)) { leafFilterChipBorder(isSelected) },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
                                 .testTag("copy_meal_dest_${meal.name.lowercase()}")
@@ -179,7 +154,9 @@ fun CopyMealDialog(
 
                 OutlinedButton(
                     onClick = { showDatePicker = true },
-                    shape = CardShape,
+                    shape = leafPick(CardShape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = MinTouchTarget)
@@ -202,7 +179,7 @@ fun CopyMealDialog(
 
                 if (isDuplicate) {
                     Surface(
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafCardShape() },
                         color = MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -270,13 +247,14 @@ fun CopyMealDialog(
                     Spacer(modifier = Modifier.width(Spacing8))
                     Button(
                         onClick = { onConfirm(selectedMeal, destDate) },
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
                         colors = if (isDuplicate) {
                             ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
                                 contentColor = MaterialTheme.colorScheme.onError
                             )
                         } else {
-                            ButtonDefaults.buttonColors()
+                            leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() }
                         },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)
@@ -339,10 +317,10 @@ fun CopyDayDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = CardShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = Spacing6,
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+            shape = leafPick(CardShape) { leafDialogShape() },
+            color = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
+            tonalElevation = leafPick(Spacing6) { Spacing0 },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
             modifier = Modifier
                 .padding(Spacing16)
                 .fillMaxWidth()
@@ -372,7 +350,9 @@ fun CopyDayDialog(
 
                 OutlinedButton(
                     onClick = { showDatePicker = true },
-                    shape = CardShape,
+                    shape = leafPick(CardShape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = MinTouchTarget)
@@ -395,7 +375,7 @@ fun CopyDayDialog(
 
                 if (isDuplicate) {
                     Surface(
-                        shape = CardShape,
+                        shape = leafPick(CardShape) { leafCardShape() },
                         color = MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -445,13 +425,14 @@ fun CopyDayDialog(
                     Spacer(modifier = Modifier.width(Spacing8))
                     Button(
                         onClick = { onConfirm(destDate) },
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
                         colors = if (isDuplicate) {
                             ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
                                 contentColor = MaterialTheme.colorScheme.onError
                             )
                         } else {
-                            ButtonDefaults.buttonColors()
+                            leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() }
                         },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)
@@ -485,10 +466,10 @@ private fun DiaryUtcDatePickerDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = CardShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = Spacing6,
-            border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
+            shape = leafPick(CardShape) { leafDialogShape() },
+            color = leafPick(MaterialTheme.colorScheme.surface) { leafDialogContainerColor() },
+            tonalElevation = leafPick(Spacing6) { Spacing0 },
+            border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
             modifier = Modifier
                 .padding(Spacing16)
                 .fillMaxWidth()
@@ -533,6 +514,8 @@ private fun DiaryUtcDatePickerDialog(
                             }
                         },
                         enabled = datePickerState.selectedDateMillis != null,
+                        shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .heightIn(min = MinTouchTarget)
                             .testTag("diary_date_picker_confirm")

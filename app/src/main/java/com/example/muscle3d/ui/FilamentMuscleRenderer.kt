@@ -116,7 +116,9 @@ object Muscle3dEngineHolder {
         var filamentAsset: FilamentAsset? = null,
         var loadedAssetKey: String? = null,
         var modelPanHalfExtents: PanHalfExtents = PanHalfExtents(),
-        var lastScreenName: String = "Lab"
+        var lastScreenName: String = "Lab",
+        var appliedLightingMode: FilamentEditorialStyleHelper.LightingMode? = null,
+        var nativeBaseColorsByNodePrim: Map<Long, Int>? = null
     )
 
     @Volatile
@@ -150,6 +152,13 @@ object Muscle3dEngineHolder {
     }
 
     fun hasRetainedBundle(): Boolean = retained != null
+
+    internal fun needsNativeBaseColors(state: Muscle3dViewportState): Boolean =
+        retained?.let { state.effectivePalette()?.isEditorial == true && it.nativeBaseColorsByNodePrim == null } == true
+
+    internal fun cacheNativeBaseColors(colors: Map<Long, Int>) {
+        retained?.nativeBaseColorsByNodePrim = colors
+    }
 
     fun isHitFor(state: Muscle3dViewportState): Boolean {
         val bundle = retained ?: return false
@@ -358,10 +367,14 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
                 "Muscle3dPerf event=${if (isHit) "HIT" else "MISS"} ms=0 screen=${initial.screenName}$fromSuffix"
             )
 
-            val localBuffer: ByteBuffer? = if (isHit) {
-                null
+            val localBuffer: ByteBuffer?
+            val localNativeColors: Map<Long, Int>?
+            if (isHit) {
+                localBuffer = null
+                localNativeColors = null
+                ensureNativeColorsCachedOffMain(view.context.applicationContext, initial)
             } else {
-                try {
+                val loaded = try {
                     loadGlbDirectBufferOffMain(view.context.applicationContext, initial)
                 } catch (ce: CancellationException) {
                     throw ce
@@ -369,6 +382,8 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
                     latestCallbacks.onRendererError()
                     return@LaunchedEffect
                 }
+                localBuffer = loaded?.first
+                localNativeColors = loaded?.second
             }
             if (!isHit && localBuffer == null) {
                 latestCallbacks.onRendererError()
@@ -380,6 +395,7 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
                 surfaceView = view,
                 initialState = latestState,
                 initialDirectBuffer = localBuffer,
+                initialNativeBaseColors = localNativeColors,
                 onMeshPicked = { nodeIndex -> latestCallbacks.onMeshPicked(nodeIndex) },
                 onFrameTimeAverageUpdated = { avgMs -> latestCallbacks.onFrameTimeAverageUpdated(avgMs) },
                 onGestureDebugUpdated = { debug -> latestCallbacks.onGestureDebugUpdated(debug) },
@@ -404,7 +420,7 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
             val activeSession = session ?: return@LaunchedEffect
             val view = surfaceView ?: return@LaunchedEffect
             if (activeSession.needsAssetReload(state)) {
-                val localReloadBuffer: ByteBuffer? = try {
+                val reloaded = try {
                     loadGlbDirectBufferOffMain(view.context.applicationContext, state)
                 } catch (ce: CancellationException) {
                     throw ce
@@ -412,49 +428,60 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
                     latestCallbacks.onRendererError()
                     return@LaunchedEffect
                 }
-                if (localReloadBuffer == null) {
+                if (reloaded == null) {
                     latestCallbacks.onRendererError()
                     return@LaunchedEffect
                 }
                 currentCoroutineContext().ensureActive()
-                activeSession.applyState(state, reloadDirectBuffer = localReloadBuffer)
+                activeSession.applyState(state, reloaded.first, reloaded.second)
             } else {
+                ensureNativeColorsCachedOffMain(view.context.applicationContext, state)
                 activeSession.applyState(state, reloadDirectBuffer = null)
             }
+        }
+    }
+
+    private suspend fun ensureNativeColorsCachedOffMain(appContext: Context, state: Muscle3dViewportState) {
+        if (!Muscle3dEngineHolder.needsNativeBaseColors(state)) return
+        try {
+            loadGlbDirectBufferOffMain(appContext, state)?.second?.let { Muscle3dEngineHolder.cacheNativeBaseColors(it) }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
         }
     }
 
     private suspend fun loadGlbDirectBufferOffMain(
         appContext: Context,
         state: Muscle3dViewportState
-    ): ByteBuffer? = withContext(Dispatchers.IO) {
+    ): Pair<ByteBuffer, Map<Long, Int>?>? = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
         val payloadBytes = state.glbPayload?.bytes
-        if (payloadBytes != null) {
-            val direct = ByteBuffer.allocateDirect(payloadBytes.size).order(ByteOrder.nativeOrder())
-            direct.put(payloadBytes)
-            direct.rewind()
-            return@withContext direct
-        }
-        val out = ByteArrayOutputStream(64 * 1024)
-        val chunk = ByteArray(64 * 1024)
-        appContext.assets.open(state.glbAssetPath).use { input ->
-            while (true) {
-                currentCoroutineContext().ensureActive()
-                val read = input.read(chunk)
-                if (read < 0) break
-                if (read > 0) {
-                    out.write(chunk, 0, read)
+        val direct = if (payloadBytes != null) {
+            ByteBuffer.allocateDirect(payloadBytes.size).order(ByteOrder.nativeOrder()).put(payloadBytes).apply { rewind() }
+        } else {
+            val out = ByteArrayOutputStream(64 * 1024)
+            val chunk = ByteArray(64 * 1024)
+            appContext.assets.open(state.glbAssetPath).use { input ->
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val read = input.read(chunk)
+                    if (read < 0) break
+                    if (read > 0) out.write(chunk, 0, read)
                 }
             }
+            currentCoroutineContext().ensureActive()
+            val bytes = out.toByteArray()
+            if (bytes.isEmpty()) return@withContext null
+            ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes).apply { rewind() }
         }
-        currentCoroutineContext().ensureActive()
-        val bytes = out.toByteArray()
-        if (bytes.isEmpty()) return@withContext null
-        val direct = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
-        direct.put(bytes)
+        val nativeColors = if (state.effectivePalette()?.isEditorial == true) {
+            com.example.muscle3d.domain.GlbMaterialColorReader.extractNodePrimBaseColors(direct)
+        } else {
+            null
+        }
         direct.rewind()
-        direct
+        Pair(direct, nativeColors)
     }
 }
 
@@ -468,6 +495,7 @@ internal class FilamentMuscleSession(
     private val surfaceView: SurfaceView,
     initialState: Muscle3dViewportState,
     initialDirectBuffer: ByteBuffer?,
+    initialNativeBaseColors: Map<Long, Int>? = null,
     private val onMeshPicked: (Int) -> Unit,
     private val onFrameTimeAverageUpdated: (Double) -> Unit,
     private val onGestureDebugUpdated: (Muscle3dGestureDebugState) -> Unit,
@@ -539,8 +567,8 @@ internal class FilamentMuscleSession(
     private val nodeIndexToEntity = LinkedHashMap<Int, Int>()
     private val entityToNodeIndex = LinkedHashMap<Int, Int>()
 
-    // Per-visit scene visibility, highlight duplicates, and RegionStyled material reset controller (C3)
     private val resetController = Muscle3dSessionResetController<MaterialInstance>()
+    private var loggedEditorialMaterialForSession: Boolean = false
 
     private val backendOps = object : Muscle3dBackendOps<MaterialInstance> {
         override fun getPrimitiveCount(entity: Int): Int {
@@ -569,14 +597,21 @@ internal class FilamentMuscleSession(
             highlightColorArgb: Int
         ): MaterialInstance {
             val copy = MaterialInstance.duplicate(original, name)
-            val (linR, linG, linB) = argbToLinearRgb(highlightColorArgb)
-            val material = copy.material
-            if (material.hasParameter("baseColorFactor")) {
-                copy.setParameter("baseColorFactor", linR, linG, linB, 1.0f)
+            val pal = currentState.effectivePalette()
+            val isEd = pal?.isEditorial == true
+            val emissiveScale = if (isEd) {
+                com.example.ui.theme.Editorial3dPaletteConstants.SELECTED_EMISSIVE_SCALE
+            } else {
+                0.25f
             }
-            if (material.hasParameter("emissiveFactor")) {
-                copy.setParameter("emissiveFactor", linR * 0.25f, linG * 0.25f, linB * 0.25f)
-            }
+            FilamentEditorialStyleHelper.applyMaterialParameters(
+                instance = copy,
+                argb = highlightColorArgb,
+                emissiveScale = emissiveScale,
+                roughnessFactor = if (isEd) pal?.highlightRoughnessFactor else null,
+                metallicFactor = if (isEd) pal?.highlightMetallicFactor else null,
+                tag = TAG
+            )
             return copy
         }
 
@@ -593,7 +628,51 @@ internal class FilamentMuscleSession(
             style: Muscle3dMeshStyle,
             palette: Any
         ) {
-            tintMaterialInstanceForStyle(instance, style, palette as Muscle3dStylePalette)
+            FilamentEditorialStyleHelper.applyStyleMaterial(
+                instance = instance,
+                style = style,
+                palette = palette as Muscle3dStylePalette,
+                tag = TAG
+            )
+        }
+
+        override fun createEditorialNeutralInstance(
+            template: MaterialInstance,
+            name: String
+        ): MaterialInstance = MaterialInstance.duplicate(template, name)
+
+        override fun updateEditorialNeutralInstance(
+            instance: MaterialInstance,
+            clampedColorArgb: Int,
+            palette: Any
+        ) {
+            val p = palette as Muscle3dStylePalette
+            FilamentEditorialStyleHelper.applyMaterialParameters(
+                instance = instance,
+                argb = clampedColorArgb,
+                emissiveScale = p.neutralEmissiveScale,
+                roughnessFactor = p.neutralRoughnessFactor,
+                metallicFactor = p.neutralMetallicFactor,
+                tag = TAG
+            )
+        }
+
+        override fun onEditorialNeutralSetup(
+            templateCount: Int,
+            mode: String,
+            neutralInstances: List<MaterialInstance>
+        ) {
+            if (!loggedEditorialMaterialForSession) {
+                loggedEditorialMaterialForSession = true
+                FilamentEditorialStyleHelper.emitEditorialMaterialLog(templateCount, mode, neutralInstances)
+            }
+        }
+
+        override fun getNativeBaseColorArgb(entity: Int, primitiveIndex: Int): Int? {
+            val nodeIdx = entityToNodeIndex[entity] ?: return null
+            return retainedBundle?.nativeBaseColorsByNodePrim?.get(
+                com.example.muscle3d.domain.GlbMaterialColorReader.packKey(nodeIdx, primitiveIndex)
+            )
         }
 
         override fun destroyMaterialInstance(material: MaterialInstance) {
@@ -666,8 +745,9 @@ internal class FilamentMuscleSession(
             acquireHeldEngineAndScene()
             setupSurfaceCallbacks()
             setupTouchGestures()
-            val loadedOk = attachOrLoadAsset(initialState, initialDirectBuffer)
+            val loadedOk = attachOrLoadAsset(initialState, initialDirectBuffer, initialNativeBaseColors)
             applyBackgroundColor(initialState.backgroundColorArgb)
+            applyEffectiveLighting(initialState)
             if (loadedOk) {
                 applyVisibility(initialState.visibleNodeIndices)
                 applyRenderMode(initialState)
@@ -690,7 +770,7 @@ internal class FilamentMuscleSession(
         return !destroyed && assetKeyFor(state) != loadedAssetKey
     }
 
-    fun applyState(state: Muscle3dViewportState, reloadDirectBuffer: ByteBuffer? = null) {
+    fun applyState(state: Muscle3dViewportState, reloadDirectBuffer: ByteBuffer? = null, reloadNativeBaseColors: Map<Long, Int>? = null) {
         if (destroyed) return
         val previous = currentState
         currentState = state
@@ -698,7 +778,7 @@ internal class FilamentMuscleSession(
         val desiredAssetKey = assetKeyFor(state)
         val reloadedAsset = desiredAssetKey != loadedAssetKey && reloadDirectBuffer != null
         if (reloadedAsset) {
-            val loadedOk = loadAssetFromBuffer(state, reloadDirectBuffer!!)
+            val loadedOk = loadAssetFromBuffer(state, reloadDirectBuffer!!, reloadNativeBaseColors)
             if (!loadedOk) {
                 publishGestureDebug(Muscle3dGesturePublishReason.ASSET_LOAD)
                 return
@@ -708,13 +788,17 @@ internal class FilamentMuscleSession(
         if (state.backgroundColorArgb != previous.backgroundColorArgb) {
             applyBackgroundColor(state.backgroundColorArgb)
         }
+        if (state.effectivePalette() != previous.effectivePalette()) {
+            applyEffectiveLighting(state)
+        }
         if (reloadedAsset || state.visibleNodeIndices != previous.visibleNodeIndices) {
             applyVisibility(state.visibleNodeIndices)
         }
         if (reloadedAsset ||
             state.renderMode != previous.renderMode ||
             state.selectedNodeIndex != previous.selectedNodeIndex ||
-            state.highlightColorArgb != previous.highlightColorArgb
+            state.highlightColorArgb != previous.highlightColorArgb ||
+            state.effectivePalette() != previous.effectivePalette()
         ) {
             applyRenderMode(state)
         }
@@ -729,6 +813,22 @@ internal class FilamentMuscleSession(
         if (state.resetCameraTrigger != lastResetCameraTrigger) {
             lastResetCameraTrigger = state.resetCameraTrigger
             resetCamera()
+        }
+    }
+
+    private fun applyEffectiveLighting(state: Muscle3dViewportState) {
+        val pal = state.effectivePalette()
+        val isEditorial = pal?.isEditorial == true
+        val isDark = pal?.isDark ?: (state.backgroundColorArgb == com.example.ui.theme.Editorial3dPaletteConstants.DARK_BACKGROUND_ARGB)
+        retainedBundle?.let { bundle ->
+            bundle.appliedLightingMode = FilamentEditorialStyleHelper.applyStudioLightingIfChanged(
+                engine = engine,
+                keyLightEntity = keyLightEntity,
+                indirectLight = indirectLight,
+                previousMode = bundle.appliedLightingMode,
+                isEditorial = isEditorial,
+                isDark = isDark
+            )
         }
     }
 
@@ -1017,7 +1117,8 @@ internal class FilamentMuscleSession(
 
     private fun attachOrLoadAsset(
         state: Muscle3dViewportState,
-        directBuffer: ByteBuffer?
+        directBuffer: ByteBuffer?,
+        nativeBaseColors: Map<Long, Int>?
     ): Boolean {
         val eng = engine ?: return false
         val bundle = retainedBundle ?: return false
@@ -1043,12 +1144,13 @@ internal class FilamentMuscleSession(
             return true
         }
         val buf = directBuffer ?: return false
-        return loadAssetFromBuffer(state, buf)
+        return loadAssetFromBuffer(state, buf, nativeBaseColors)
     }
 
     private fun loadAssetFromBuffer(
         state: Muscle3dViewportState,
-        directBuffer: ByteBuffer
+        directBuffer: ByteBuffer,
+        nativeBaseColors: Map<Long, Int>?
     ): Boolean {
         val eng = engine ?: return false
         val loader = assetLoader ?: return false
@@ -1084,7 +1186,9 @@ internal class FilamentMuscleSession(
             bundle.filamentAsset = asset
             bundle.loadedAssetKey = key
             bundle.modelPanHalfExtents = modelPanHalfExtents
+            bundle.nativeBaseColorsByNodePrim = nativeBaseColors
         }
+        loggedEditorialMaterialForSession = false
         val mappedOk = buildEntityNodeMapping(eng, asset, state.meshes)
         if (!mappedOk) {
             return false
@@ -1184,6 +1288,13 @@ internal class FilamentMuscleSession(
 
     private fun applyRenderMode(state: Muscle3dViewportState) {
         if (engine == null) return
+        val pal = state.effectivePalette()
+        val useEditorial = pal?.isEditorial == true
+        val clayArgb = pal?.neutralArgb
+        val roleArgbs = if (pal != null && useEditorial) com.example.ui.theme.highlightedRoleArgbsForContrastGuard(pal) else emptyList()
+        val clampTone: (Int, Int?, List<Int>) -> Int = { clay, native, roles ->
+            com.example.ui.theme.clampEditorialTemplateClayTone(clay, native, roles)
+        }
         when (val mode = state.renderMode) {
             is Muscle3dRenderMode.LabHighlight -> {
                 if (resetController.sharedStyleInstances.isNotEmpty() ||
@@ -1191,7 +1302,17 @@ internal class FilamentMuscleSession(
                 ) {
                     resetController.restoreRegionStylesAndDestroyShared(backendOps)
                 }
-                applyHighlight(state.selectedNodeIndex, state.highlightColorArgb)
+                resetController.applyLabHighlight(
+                    nodeIndexToEntity = nodeIndexToEntity,
+                    targetEntity = state.selectedNodeIndex?.let { nodeIndexToEntity[it] },
+                    highlightColorArgb = state.highlightColorArgb,
+                    ops = backendOps,
+                    useEditorialClay = useEditorial,
+                    clayArgb = clayArgb,
+                    highlightedRoleArgbs = roleArgbs,
+                    palette = pal,
+                    clampTone = clampTone
+                )
             }
             is Muscle3dRenderMode.RegionStyled -> {
                 if (resetController.highlightedEntity != null ||
@@ -1204,67 +1325,13 @@ internal class FilamentMuscleSession(
                     nodeStyles = mode.nodeStyles,
                     palette = mode.palette,
                     tintedStyles = TINTED_REGION_STYLES,
-                    ops = backendOps
+                    ops = backendOps,
+                    useEditorialClay = useEditorial,
+                    clayArgb = clayArgb,
+                    highlightedRoleArgbs = roleArgbs,
+                    clampTone = clampTone
                 )
             }
-        }
-    }
-
-    private fun tintMaterialInstanceForStyle(
-        instance: MaterialInstance,
-        style: Muscle3dMeshStyle,
-        palette: Muscle3dStylePalette
-    ) {
-        when (style) {
-            Muscle3dMeshStyle.NEUTRAL -> Unit
-            Muscle3dMeshStyle.STABILISER ->
-                tintMaterialInstance(instance, palette.stabiliserArgb, palette.stabiliserEmissiveScale)
-            Muscle3dMeshStyle.SECONDARY ->
-                tintMaterialInstance(instance, palette.secondaryArgb, palette.secondaryEmissiveScale)
-            Muscle3dMeshStyle.PRIMARY ->
-                tintMaterialInstance(instance, palette.primaryArgb, palette.primaryEmissiveScale)
-            Muscle3dMeshStyle.STRETCHED ->
-                tintMaterialInstance(instance, palette.stretchedArgb, palette.stretchedEmissiveScale)
-            Muscle3dMeshStyle.SELECTED ->
-                tintMaterialInstance(instance, palette.selectedArgb, palette.selectedEmissiveScale)
-            Muscle3dMeshStyle.VOLUME_BAND_1 ->
-                tintMaterialInstance(instance, palette.volumeBand1Argb, palette.volumeBand1EmissiveScale)
-            Muscle3dMeshStyle.VOLUME_BAND_2 ->
-                tintMaterialInstance(instance, palette.volumeBand2Argb, palette.volumeBand2EmissiveScale)
-            Muscle3dMeshStyle.VOLUME_BAND_3 ->
-                tintMaterialInstance(instance, palette.volumeBand3Argb, palette.volumeBand3EmissiveScale)
-            Muscle3dMeshStyle.VOLUME_BAND_4 ->
-                tintMaterialInstance(instance, palette.volumeBand4Argb, palette.volumeBand4EmissiveScale)
-            Muscle3dMeshStyle.VOLUME_BAND_1_SELECTED ->
-                tintMaterialInstance(instance, palette.volumeBand1Argb, palette.volumeBand1SelectedEmissiveScale)
-            Muscle3dMeshStyle.VOLUME_BAND_2_SELECTED ->
-                tintMaterialInstance(instance, palette.volumeBand2Argb, palette.volumeBand2SelectedEmissiveScale)
-            Muscle3dMeshStyle.VOLUME_BAND_3_SELECTED ->
-                tintMaterialInstance(instance, palette.volumeBand3Argb, palette.volumeBand3SelectedEmissiveScale)
-            Muscle3dMeshStyle.VOLUME_BAND_4_SELECTED ->
-                tintMaterialInstance(instance, palette.volumeBand4Argb, palette.volumeBand4SelectedEmissiveScale)
-        }
-    }
-
-    private fun tintMaterialInstance(instance: MaterialInstance?, argb: Int, emissiveScale: Float) {
-        if (instance == null) return
-        val (linR, linG, linB) = argbToLinearRgb(argb)
-        val material = instance.material
-        if (material.hasParameter("baseColorFactor")) {
-            instance.setParameter("baseColorFactor", linR, linG, linB, 1.0f)
-        }
-        if (material.hasParameter("emissiveFactor")) {
-            instance.setParameter(
-                "emissiveFactor",
-                linR * emissiveScale,
-                linG * emissiveScale,
-                linB * emissiveScale
-            )
-        } else {
-            Log.w(
-                TAG,
-                "Material '${material.name}' does not expose emissiveFactor; glow scale $emissiveScale not applied"
-            )
         }
     }
 

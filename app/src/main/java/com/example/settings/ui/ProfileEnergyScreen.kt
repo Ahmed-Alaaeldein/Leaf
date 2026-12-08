@@ -2,43 +2,13 @@ package com.example.settings.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,29 +18,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.settings.domain.ActivityLevel
-import com.example.settings.domain.ActivityLevelFormatter
-import com.example.settings.domain.BmrFormula
-import com.example.settings.domain.EnergyValidationConstants
-import com.example.settings.domain.HeightUnit
-import com.example.settings.domain.Sex
-import com.example.settings.domain.UnitConverters
-import com.example.settings.domain.WeightGoal
-import com.example.settings.domain.WeightUnit
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing32
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.settings.domain.*
+import com.example.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -119,22 +70,24 @@ fun ProfileEnergyScreen(
                     .fillMaxWidth()
                     .testTag("profile_energy_top_bar")
             ) {
-                IconButton(
-                    onClick = onNavigateBack,
-                    modifier = Modifier
-                        .size(MinTouchTarget)
-                        .testTag("profile_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
+                LeafNavIconBox {
+                    IconButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier
+                            .size(MinTouchTarget)
+                            .testTag("profile_back_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.width(Spacing8))
                 Text(
                     text = stringResource(R.string.title_profile_energy),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = leafPick(MaterialTheme.typography.headlineMedium) { MaterialTheme.typography.headlineSmall },
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
@@ -143,10 +96,10 @@ fun ProfileEnergyScreen(
 
             // CARD 1: About You
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("card_about_you")
@@ -180,6 +133,9 @@ fun ProfileEnergyScreen(
                             selected = uiState.sex == Sex.MALE,
                             onClick = { viewModel.onSexChanged(Sex.MALE) },
                             label = { Text(stringResource(R.string.label_male)) },
+                            shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                            colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                            border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = uiState.sex == Sex.MALE)) { leafFilterChipBorder(uiState.sex == Sex.MALE) },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("sex_male_chip")
@@ -188,6 +144,9 @@ fun ProfileEnergyScreen(
                             selected = uiState.sex == Sex.FEMALE,
                             onClick = { viewModel.onSexChanged(Sex.FEMALE) },
                             label = { Text(stringResource(R.string.label_female)) },
+                            shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                            colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                            border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = uiState.sex == Sex.FEMALE)) { leafFilterChipBorder(uiState.sex == Sex.FEMALE) },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("sex_female_chip")
@@ -205,6 +164,8 @@ fun ProfileEnergyScreen(
                         isError = uiState.ageErrorRes != null,
                         supportingText = uiState.ageErrorRes?.let { { Text(stringResource(it)) } },
                         singleLine = true,
+                        shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                        colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("age_input_field")
@@ -230,6 +191,8 @@ fun ProfileEnergyScreen(
                             isError = uiState.heightErrorRes != null,
                             supportingText = uiState.heightErrorRes?.let { { Text(stringResource(it)) } },
                             singleLine = true,
+                            shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                            colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("height_input_field")
@@ -246,6 +209,8 @@ fun ProfileEnergyScreen(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 isError = uiState.heightErrorRes != null,
                                 singleLine = true,
+                                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("height_feet_field")
@@ -257,6 +222,8 @@ fun ProfileEnergyScreen(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 isError = uiState.heightErrorRes != null,
                                 singleLine = true,
+                                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("height_inches_field")
@@ -296,6 +263,8 @@ fun ProfileEnergyScreen(
                         isError = uiState.weightErrorRes != null,
                         supportingText = uiState.weightErrorRes?.let { { Text(stringResource(it)) } },
                         singleLine = true,
+                        shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                        colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("weight_input_field")
@@ -318,6 +287,8 @@ fun ProfileEnergyScreen(
                             }
                         },
                         singleLine = true,
+                        shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                        colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("body_fat_input_field")
@@ -340,6 +311,9 @@ fun ProfileEnergyScreen(
                             selected = uiState.bmrFormula == BmrFormula.MIFFLIN_ST_JEOR,
                             onClick = { viewModel.onBmrFormulaChanged(BmrFormula.MIFFLIN_ST_JEOR) },
                             label = { Text(stringResource(R.string.formula_mifflin)) },
+                            shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                            colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                            border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = uiState.bmrFormula == BmrFormula.MIFFLIN_ST_JEOR)) { leafFilterChipBorder(uiState.bmrFormula == BmrFormula.MIFFLIN_ST_JEOR) },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("formula_mifflin_chip")
@@ -349,6 +323,9 @@ fun ProfileEnergyScreen(
                             onClick = { viewModel.onBmrFormulaChanged(BmrFormula.KATCH_MCARDLE) },
                             enabled = uiState.isBodyFatValid,
                             label = { Text(stringResource(R.string.formula_katch)) },
+                            shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                            colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                            border = leafPick(FilterChipDefaults.filterChipBorder(enabled = uiState.isBodyFatValid, selected = uiState.bmrFormula == BmrFormula.KATCH_MCARDLE)) { leafFilterChipBorder(uiState.bmrFormula == BmrFormula.KATCH_MCARDLE, enabled = uiState.isBodyFatValid) },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("formula_katch_chip")
@@ -361,10 +338,10 @@ fun ProfileEnergyScreen(
 
             // CARD 2: Activity Level
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("card_activity_level")
@@ -408,6 +385,8 @@ fun ProfileEnergyScreen(
                             isError = uiState.customActivityErrorRes != null,
                             supportingText = uiState.customActivityErrorRes?.let { { Text(stringResource(it)) } },
                             singleLine = true,
+                            shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                            colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("custom_activity_kcal_field")
@@ -420,10 +399,10 @@ fun ProfileEnergyScreen(
 
             // CARD 3: Weight Goal
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("card_weight_goal")
@@ -451,6 +430,9 @@ fun ProfileEnergyScreen(
                                 selected = uiState.goal == goal,
                                 onClick = { viewModel.onGoalChanged(goal) },
                                 label = { Text(stringResource(labelRes)) },
+                                shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = uiState.goal == goal)) { leafFilterChipBorder(uiState.goal == goal) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("goal_chip_${goal.name.lowercase()}")
@@ -485,6 +467,9 @@ fun ProfileEnergyScreen(
                                     selected = isSelected,
                                     onClick = { viewModel.onGoalRateChanged(rateKg) },
                                     label = { Text(labelText) },
+                                    shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                    colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                    border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected)) { leafFilterChipBorder(isSelected) },
                                     modifier = Modifier.testTag("rate_chip_${rateKg.toString().replace('.', '_')}")
                                 )
                             }
@@ -497,10 +482,10 @@ fun ProfileEnergyScreen(
 
             // CARD 4: How this is calculated
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("card_how_calculated")
@@ -612,9 +597,10 @@ fun ProfileEnergyScreen(
             if (uiState.isBelowBmr) {
                 Spacer(modifier = Modifier.height(Spacing16))
                 Card(
-                    shape = CardShape,
+                    shape = leafPick(CardShape) { leafCardShape() },
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.error),
+                    border = BorderStroke(LocalLeafTokens.current.cardBorderWidth, MaterialTheme.colorScheme.error),
+                    elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("warning_below_bmr_card")
@@ -652,8 +638,8 @@ fun ProfileEnergyScreen(
             Button(
                 onClick = viewModel::onSaveTargetClicked,
                 enabled = isButtonEnabled,
-                shape = CardShape,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                shape = leafPick(CardShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { leafPrimaryButtonColors() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("use_target_button")
@@ -668,7 +654,9 @@ fun ProfileEnergyScreen(
 
             OutlinedButton(
                 onClick = viewModel::onResetToDefaultClicked,
-                shape = CardShape,
+                shape = leafPick(CardShape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("reset_default_target_button")

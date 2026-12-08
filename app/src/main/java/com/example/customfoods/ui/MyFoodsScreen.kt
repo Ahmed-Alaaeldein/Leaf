@@ -29,7 +29,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,8 +40,10 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -47,6 +51,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,15 +69,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.isLandscapeCompactWindow
-import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing24
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -101,6 +98,8 @@ fun MyFoodsScreen(
     if (uiState.showDeleteDialog && uiState.foodToDelete != null) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDeleteDialog() },
+            shape = leafPick(AlertDialogDefaults.shape) { leafDialogShape() },
+            containerColor = leafPick(AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
             title = { Text(stringResource(R.string.dialog_delete_custom_food_title)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -134,18 +133,22 @@ fun MyFoodsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_my_foods)) },
+                colors = leafPick(TopAppBarDefaults.topAppBarColors()) { leafTopBarColors() },
+                modifier = Modifier.leafTopBarBorder(),
+                title = { Text(stringResource(R.string.title_my_foods), style = leafPick(LocalTextStyle.current) { MaterialTheme.typography.headlineSmall }) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
-                        )
+                        LeafNavIconBox {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back)
+                            )
+                        }
                     }
                 }
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { LeafSnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         BoxWithConstraints(
             modifier = Modifier
@@ -194,6 +197,8 @@ fun MyFoodsScreen(
                             }
                         },
                         singleLine = true,
+                        shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                        colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("my_foods_search_input")
@@ -206,18 +211,24 @@ fun MyFoodsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Spacing8)
                     ) {
+                        val allSelected = uiState.filter == MyFoodsFilter.ALL
                         FilterChip(
-                            selected = uiState.filter == MyFoodsFilter.ALL,
+                            selected = allSelected,
                             onClick = { viewModel.setFilter(MyFoodsFilter.ALL) },
                             label = { Text(stringResource(R.string.filter_all_foods)) },
-                            colors = FilterChipDefaults.filterChipColors(),
+                            shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                            colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                            border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = allSelected)) { leafFilterChipBorder(allSelected) },
                             modifier = Modifier.testTag("my_foods_filter_all")
                         )
+                        val suppSelected = uiState.filter == MyFoodsFilter.SUPPLEMENTS_ONLY
                         FilterChip(
-                            selected = uiState.filter == MyFoodsFilter.SUPPLEMENTS_ONLY,
+                            selected = suppSelected,
                             onClick = { viewModel.setFilter(MyFoodsFilter.SUPPLEMENTS_ONLY) },
                             label = { Text(stringResource(R.string.filter_supplements_only)) },
-                            colors = FilterChipDefaults.filterChipColors(),
+                            shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                            colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                            border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = suppSelected)) { leafFilterChipBorder(suppSelected) },
                             modifier = Modifier.testTag("my_foods_filter_supplements")
                         )
                     }
@@ -287,6 +298,8 @@ private fun MyFoodsCreateActionsRow(
     ) {
         Button(
             onClick = onCreateFood,
+            shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+            colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
             modifier = Modifier.testTag("custom_food_create_button_my_foods")
         ) {
             Icon(
@@ -298,6 +311,8 @@ private fun MyFoodsCreateActionsRow(
         }
         FilledTonalButton(
             onClick = onCreateRecipe,
+            shape = leafPick(ButtonDefaults.filledTonalShape) { leafButtonShape() },
+            colors = leafPick(ButtonDefaults.filledTonalButtonColors()) { leafSecondaryButtonColors() },
             modifier = Modifier.testTag("my_foods_create_recipe_button")
         ) {
             Icon(
@@ -360,6 +375,8 @@ private fun MyFoodsLandscapeCompactContent(
                     }
                 },
                 singleLine = true,
+                shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("my_foods_search_input")
@@ -372,18 +389,24 @@ private fun MyFoodsLandscapeCompactContent(
                 horizontalArrangement = Arrangement.spacedBy(Spacing8),
                 verticalArrangement = Arrangement.spacedBy(Spacing4)
             ) {
+                val allSelected = uiState.filter == MyFoodsFilter.ALL
                 FilterChip(
-                    selected = uiState.filter == MyFoodsFilter.ALL,
+                    selected = allSelected,
                     onClick = { onFilterSelected(MyFoodsFilter.ALL) },
                     label = { Text(stringResource(R.string.filter_all_foods)) },
-                    colors = FilterChipDefaults.filterChipColors(),
+                    shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                    colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                    border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = allSelected)) { leafFilterChipBorder(allSelected) },
                     modifier = Modifier.testTag("my_foods_filter_all")
                 )
+                val suppSelected = uiState.filter == MyFoodsFilter.SUPPLEMENTS_ONLY
                 FilterChip(
-                    selected = uiState.filter == MyFoodsFilter.SUPPLEMENTS_ONLY,
+                    selected = suppSelected,
                     onClick = { onFilterSelected(MyFoodsFilter.SUPPLEMENTS_ONLY) },
                     label = { Text(stringResource(R.string.filter_supplements_only)) },
-                    colors = FilterChipDefaults.filterChipColors(),
+                    shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                    colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                    border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = suppSelected)) { leafFilterChipBorder(suppSelected) },
                     modifier = Modifier.testTag("my_foods_filter_supplements")
                 )
             }
@@ -426,12 +449,10 @@ private fun MyFoodItemCard(
             .fillMaxWidth()
             .clickable { onFoodClick(item.id) }
             .testTag("my_food_item_${item.id}"),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
-        border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        shape = CardShape
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+        shape = leafPick(CardShape) { leafCardShape() }
     ) {
         Row(
             modifier = Modifier
@@ -528,7 +549,7 @@ private fun MyFoodItemCard(
 
                 Text(
                     text = stringResource(R.string.format_kcal_per_100g, String.format(Locale.US, "%.0f", item.caloriesKcal)),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoMd },
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.primary
                 )

@@ -1,6 +1,7 @@
 package com.example.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -31,8 +35,11 @@ import com.example.R
 import com.example.settings.data.WorkoutsTabMode
 import com.example.ui.navigation.FoodDiaryNavArgs
 import com.example.ui.navigation.Screen
+import com.example.ui.theme.LocalLeafTokens
 import com.example.ui.theme.NavigationBarElevation
+import com.example.ui.theme.Spacing0
 import com.example.ui.theme.Spacing16
+import com.example.ui.theme.Spacing2
 import com.example.ui.theme.Spacing4
 import com.example.ui.theme.Spacing56
 import java.time.LocalDate
@@ -196,6 +203,10 @@ fun MainBottomBar(
     fun isItemSelected(screen: Screen): Boolean =
         isNavDestinationSelected(screen, currentDestination, navBackStackEntry)
 
+    val leafTokens = LocalLeafTokens.current
+    val isEditorial = leafTokens.isEditorial
+    val topBorderColor = MaterialTheme.colorScheme.outlineVariant
+
     // The 16.dp top crown padding sits directly inside bottomBar's measured Box height
     // so Scaffold innerPadding clears the raised Add button on every screen automatically.
     Box(
@@ -204,18 +215,40 @@ fun MainBottomBar(
             .testTag("bottom_navigation_container")
     ) {
         NavigationBar(
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = NavigationBarElevation,
+            containerColor = if (isEditorial) {
+                MaterialTheme.colorScheme.surfaceContainerLowest
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
+            tonalElevation = if (isEditorial) Spacing0 else NavigationBarElevation,
             windowInsets = NavigationBarDefaults.windowInsets,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = Spacing16)
+                .let { base ->
+                    if (isEditorial) {
+                        base.drawWithContent {
+                            drawContent()
+                            val strokePx = leafTokens.cardBorderWidth.toPx()
+                            drawLine(
+                                color = topBorderColor,
+                                start = Offset(0f, strokePx / 2f),
+                                end = Offset(size.width, strokePx / 2f),
+                                strokeWidth = strokePx
+                            )
+                        }
+                    } else {
+                        base
+                    }
+                }
                 .testTag("bottom_navigation_bar")
         ) {
             leftItems.forEach { screen ->
                 val selected = isItemSelected(screen)
-                NavigationBarItem(
+                MainBottomNavItem(
+                    screen = screen,
                     selected = selected,
+                    isEditorial = isEditorial,
                     onClick = {
                         navigateOnBottomTabSelected(
                             navController = navController,
@@ -225,29 +258,7 @@ fun MainBottomBar(
                             navBackStackEntry = navBackStackEntry,
                             workoutsTabMode = workoutsTabModeProvider()
                         )
-                    },
-                    icon = {
-                        Icon(
-                            painter = painterResource(screen.iconResId),
-                            contentDescription = stringResource(screen.tabLabelResId)
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = stringResource(screen.tabLabelResId),
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    ),
-                    modifier = Modifier.testTag(screen.testTag)
+                    }
                 )
             }
 
@@ -256,8 +267,10 @@ fun MainBottomBar(
 
             rightItems.forEach { screen ->
                 val selected = isItemSelected(screen)
-                NavigationBarItem(
+                MainBottomNavItem(
+                    screen = screen,
                     selected = selected,
+                    isEditorial = isEditorial,
                     onClick = {
                         navigateOnBottomTabSelected(
                             navController = navController,
@@ -267,29 +280,7 @@ fun MainBottomBar(
                             navBackStackEntry = navBackStackEntry,
                             workoutsTabMode = workoutsTabModeProvider()
                         )
-                    },
-                    icon = {
-                        Icon(
-                            painter = painterResource(screen.iconResId),
-                            contentDescription = stringResource(screen.tabLabelResId)
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = stringResource(screen.tabLabelResId),
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    ),
-                    modifier = Modifier.testTag(screen.testTag)
+                    }
                 )
             }
         }
@@ -314,4 +305,70 @@ fun MainBottomBar(
             )
         }
     }
+}
+
+@Composable
+private fun RowScope.MainBottomNavItem(
+    screen: Screen,
+    selected: Boolean,
+    isEditorial: Boolean,
+    onClick: () -> Unit
+) {
+    val leafTokens = LocalLeafTokens.current
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val itemModifier = if (isEditorial && selected) {
+        Modifier
+            .drawWithContent {
+                drawContent()
+                val insetPx = leafTokens.spaceLg.toPx()
+                val strokePx = Spacing2.toPx()
+                val endX = (size.width - insetPx).coerceAtLeast(insetPx)
+                drawLine(
+                    color = primaryColor,
+                    start = Offset(insetPx, strokePx / 2f),
+                    end = Offset(endX, strokePx / 2f),
+                    strokeWidth = strokePx
+                )
+            }
+            .testTag(screen.testTag)
+    } else {
+        Modifier.testTag(screen.testTag)
+    }
+
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        icon = {
+            Icon(
+                painter = painterResource(screen.iconResId),
+                contentDescription = stringResource(screen.tabLabelResId)
+            )
+        },
+        label = {
+            Text(
+                text = stringResource(screen.tabLabelResId),
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        colors = if (isEditorial) {
+            NavigationBarItemDefaults.colors(
+                selectedIconColor = MaterialTheme.colorScheme.primary,
+                selectedTextColor = MaterialTheme.colorScheme.primary,
+                indicatorColor = Color.Transparent,
+                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            NavigationBarItemDefaults.colors(
+                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedTextColor = MaterialTheme.colorScheme.primary,
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        modifier = itemModifier
+    )
 }

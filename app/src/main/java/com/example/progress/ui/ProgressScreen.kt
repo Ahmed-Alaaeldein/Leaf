@@ -17,10 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -38,11 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.muscle3d.ui.FilamentMuscleViewportFactory
 import com.example.muscle3d.ui.Muscle3dViewportFactory
-import com.example.ui.theme.ScreenMaxWidth
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.vitals.domain.ProgressVitalsUiState
 import com.example.workouts.ui.bodymap.MUSCLE_3D_VIEWPORT_MAX_HEIGHT_DP
 import com.example.workouts.ui.bodymap.computeMuscle3dViewportHeight
@@ -265,8 +258,9 @@ private fun ProgressHeader() {
                 modifier = Modifier.align(Alignment.CenterVertically)
             )
             Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = leafPick(RoundedCornerShape(8.dp)) { leafChipShape() },
+                color = leafPick(MaterialTheme.colorScheme.secondaryContainer) { leafSurfaceChipColor() },
+                border = leafPick<BorderStroke?>(null) { leafCardBorder() },
                 modifier = Modifier.testTag("progress_window_label")
             ) {
                 Text(
@@ -287,9 +281,9 @@ private fun ProgressStatusBanners(
     when {
         uiState.isExerciseDataLoading -> {
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)) { LocalLeafTokens.current.cardContainerColor },
+                border = leafPick(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("progress_exercise_data_loading_card")
@@ -323,9 +317,9 @@ private fun ProgressStatusBanners(
 
         !uiState.isLoading && uiState.summary.isEmpty -> {
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+                color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)) { LocalLeafTokens.current.cardContainerColor },
+                border = leafPick(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("progress_empty_week_card")

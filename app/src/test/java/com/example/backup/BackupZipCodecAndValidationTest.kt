@@ -266,6 +266,7 @@ class BackupZipCodecAndValidationTest {
     fun `typed prefs codec filters transient keys`() {
         val raw = mapOf<String, Any?>(
             "theme_mode" to "DARK",
+            "app_visual_theme" to "EDITORIAL",
             "profile_saved" to true,
             "profile_age" to 29,
             "calorie_target_kcal" to 2350.5f,
@@ -275,6 +276,7 @@ class BackupZipCodecAndValidationTest {
         )
         val (json, exportedKeys) = BackupZipCodec.serializePreferences(PrefStore.APP_SETTINGS, raw)
         assertTrue("theme_mode" in exportedKeys)
+        assertTrue("app_visual_theme" in exportedKeys)
         assertTrue("profile_saved" in exportedKeys)
         assertTrue("profile_age" in exportedKeys)
         assertTrue("calorie_target_kcal" in exportedKeys)
@@ -284,6 +286,7 @@ class BackupZipCodecAndValidationTest {
 
         val parsed = BackupZipCodec.parseValidatedPreferences(PrefStore.APP_SETTINGS, json)
         assertEquals("DARK", parsed["theme_mode"])
+        assertEquals("EDITORIAL", parsed["app_visual_theme"])
         assertEquals(true, parsed["profile_saved"])
         assertEquals(29, parsed["profile_age"])
         assertEquals(2350.5f, parsed["calorie_target_kcal"])

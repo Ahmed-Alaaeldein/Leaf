@@ -3,6 +3,7 @@ package com.example.diary.ui
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -93,12 +95,13 @@ import com.example.foods.data.ImportState
 import com.example.foods.domain.ServingCalculator
 import com.example.settings.data.TrackerEnergyMode
 import com.example.ui.theme.CardBorderWidth
-import com.example.ui.theme.CardElevation
-import com.example.ui.theme.CardShape
 import com.example.ui.theme.CardStackBreakpoint
+import com.example.ui.theme.DividerThickness
+import com.example.ui.theme.LocalLeafTokens
 import com.example.ui.theme.LocalMacroColors
 import com.example.ui.theme.MacroBarHeight
 import com.example.ui.theme.MacroColorDotSize
+import com.example.ui.theme.MacroProgressBarHeight
 import com.example.ui.theme.MinTouchTarget
 import com.example.ui.theme.ScreenMaxWidth
 import com.example.ui.theme.Spacing12
@@ -107,6 +110,15 @@ import com.example.ui.theme.Spacing24
 import com.example.ui.theme.Spacing32
 import com.example.ui.theme.Spacing4
 import com.example.ui.theme.Spacing8
+import com.example.ui.theme.LeafSnackbarHost
+import com.example.ui.theme.leafCardBorder
+import com.example.ui.theme.leafCardColors
+import com.example.ui.theme.leafCardShape
+import com.example.ui.theme.leafDialogContainerColor
+import com.example.ui.theme.leafDialogShape
+import com.example.ui.theme.leafButtonShape
+import com.example.ui.theme.leafPick
+import com.example.ui.theme.leafPrimaryButtonColors
 import androidx.compose.runtime.rememberCoroutineScope
 import com.example.savedmeals.ui.SaveMealDialog
 import com.example.savedmeals.ui.SavedMealsBottomSheet
@@ -130,6 +142,8 @@ fun DiaryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val importState by viewModel.importState.collectAsStateWithLifecycle()
+    val leafTokens = LocalLeafTokens.current
+    val isEditorial = leafTokens.isEditorial
     val context = LocalContext.current
     var editingEntry by remember { mutableStateOf<DiaryEntryUiItem?>(null) }
     var showDayMenu by remember { mutableStateOf(false) }
@@ -320,6 +334,8 @@ fun DiaryScreen(
         val targetStr = target.roundToInt().toString()
         AlertDialog(
             onDismissRequest = { viewModel.onConfirmEnergyMigration(false) },
+            shape = leafPick(androidx.compose.material3.AlertDialogDefaults.shape) { leafDialogShape() },
+            containerColor = leafPick(androidx.compose.material3.AlertDialogDefaults.containerColor) { leafDialogContainerColor() },
             title = {
                 Text(
                     text = stringResource(R.string.dialog_update_target_title),
@@ -337,6 +353,8 @@ fun DiaryScreen(
             confirmButton = {
                 Button(
                     onClick = { viewModel.onConfirmEnergyMigration(true) },
+                    shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                     modifier = Modifier.testTag("dialog_update_button")
                 ) {
                     Text(text = stringResource(R.string.action_update))
@@ -580,18 +598,13 @@ fun DiaryScreen(
                     .fillMaxWidth()
                     .testTag("date_navigation_header")
             ) {
-                IconButton(
+                DiaryDateStepButton(
                     onClick = viewModel::previousDay,
-                    modifier = Modifier
-                        .size(MinTouchTarget)
-                        .testTag("previous_day_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_prev_day),
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                    isNext = false,
+                    contentDesc = stringResource(R.string.action_prev_day),
+                    isEditorial = isEditorial,
+                    testTag = "previous_day_button"
+                )
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -601,7 +614,11 @@ fun DiaryScreen(
                 ) {
                     Text(
                         text = uiState.formattedDate,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = if (isEditorial) {
+                            MaterialTheme.typography.headlineMedium
+                        } else {
+                            MaterialTheme.typography.titleLarge
+                        },
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     if (uiState.isToday) {
@@ -613,18 +630,13 @@ fun DiaryScreen(
                     }
                 }
 
-                IconButton(
+                DiaryDateStepButton(
                     onClick = viewModel::nextDay,
-                    modifier = Modifier
-                        .size(MinTouchTarget)
-                        .testTag("next_day_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = stringResource(R.string.action_next_day),
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                    isNext = true,
+                    contentDesc = stringResource(R.string.action_next_day),
+                    isEditorial = isEditorial,
+                    testTag = "next_day_button"
+                )
             }
 
             Spacer(modifier = Modifier.height(Spacing16))
@@ -632,7 +644,7 @@ fun DiaryScreen(
             // Profile prompt card (when !profileSaved and not dismissed this session)
             if (uiState.showProfilePromptCard) {
                 Card(
-                    shape = CardShape,
+                    shape = leafCardShape(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                     border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.primary),
                     modifier = Modifier
@@ -696,12 +708,10 @@ fun DiaryScreen(
 
             // Daily Nutrition Summary Card (Click target for Day Report)
             Card(
-                shape = CardShape,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                shape = leafCardShape(),
+                colors = leafCardColors(),
+                border = leafCardBorder(),
+                elevation = CardDefaults.cardElevation(defaultElevation = leafTokens.cardElevation),
                 modifier = Modifier
                     .fillMaxWidth()
                     .let { baseModifier ->
@@ -866,12 +876,10 @@ fun DiaryScreen(
             uiState.meals.forEach { mealSection ->
                 val mealTitle = stringResource(mealSection.mealType.labelRes)
                 Card(
-                    shape = CardShape,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    border = BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline),
-                    elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+                    shape = leafCardShape(),
+                    colors = leafCardColors(),
+                    border = leafCardBorder(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = leafTokens.cardElevation),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = Spacing16)
@@ -888,7 +896,11 @@ fun DiaryScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = mealTitle,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = if (isEditorial) {
+                                        MaterialTheme.typography.headlineSmall
+                                    } else {
+                                        MaterialTheme.typography.titleMedium
+                                    },
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 if (mealHasEntries) {
@@ -899,7 +911,11 @@ fun DiaryScreen(
                                             String.format(Locale.US, "%.0f", mealSection.totalCarbsG),
                                             String.format(Locale.US, "%.0f", mealSection.totalFatG)
                                         ),
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = if (isEditorial) {
+                                            MaterialTheme.typography.bodySmall
+                                        } else {
+                                            MaterialTheme.typography.labelSmall
+                                        },
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -910,7 +926,7 @@ fun DiaryScreen(
                             Spacer(modifier = Modifier.width(Spacing8))
                             Text(
                                 text = stringResource(R.string.format_meal_calories, String.format(Locale.US, "%.0f", mealSection.totalCaloriesKcal)),
-                                style = MaterialTheme.typography.titleSmall,
+                                style = if (isEditorial) leafTokens.monoMd else MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1
                             )
@@ -997,6 +1013,12 @@ fun DiaryScreen(
                                 modifier = Modifier.padding(vertical = Spacing8)
                             )
                         } else {
+                            if (isEditorial) {
+                                HorizontalDivider(
+                                    thickness = DividerThickness,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                                )
+                            }
                             mealSection.entries.forEach { entry ->
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -1014,7 +1036,11 @@ fun DiaryScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = entry.foodName,
-                                            style = MaterialTheme.typography.bodyLarge,
+                                            style = if (isEditorial) {
+                                                MaterialTheme.typography.bodyMedium
+                                            } else {
+                                                MaterialTheme.typography.bodyLarge
+                                            },
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         val servingSubtitle = formatBreakdownPortion(
@@ -1048,7 +1074,7 @@ fun DiaryScreen(
                                     }
                                     Text(
                                         text = caloriesText,
-                                        style = MaterialTheme.typography.titleSmall,
+                                        style = if (isEditorial) leafTokens.monoSm else MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
@@ -1057,16 +1083,36 @@ fun DiaryScreen(
 
                         Spacer(modifier = Modifier.height(Spacing4))
 
-                        TextButton(
-                            onClick = { onAddFoodToMeal(mealSection.mealType, uiState.epochDay) },
-                            modifier = Modifier
-                                .heightIn(min = MinTouchTarget)
-                                .testTag("add_food_${mealSection.mealType.name.lowercase()}")
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_add_food_meal),
-                                style = MaterialTheme.typography.labelLarge
-                            )
+                        if (isEditorial) {
+                            OutlinedButton(
+                                onClick = { onAddFoodToMeal(mealSection.mealType, uiState.epochDay) },
+                                shape = MaterialTheme.shapes.small,
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    contentColor = MaterialTheme.colorScheme.primary
+                                ),
+                                border = BorderStroke(leafTokens.cardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier
+                                    .heightIn(min = MinTouchTarget)
+                                    .testTag("add_food_${mealSection.mealType.name.lowercase()}")
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_add_food_meal),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        } else {
+                            TextButton(
+                                onClick = { onAddFoodToMeal(mealSection.mealType, uiState.epochDay) },
+                                modifier = Modifier
+                                    .heightIn(min = MinTouchTarget)
+                                    .testTag("add_food_${mealSection.mealType.name.lowercase()}")
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_add_food_meal),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
                         }
                     }
                 }
@@ -1077,11 +1123,58 @@ fun DiaryScreen(
     }
 
         if (snackbarHostState == null) {
-            SnackbarHost(
+            LeafSnackbarHost(
                 hostState = activeSnackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .testTag("diary_snackbar_host")
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiaryDateStepButton(
+    onClick: () -> Unit,
+    isNext: Boolean,
+    contentDesc: String,
+    isEditorial: Boolean,
+    testTag: String
+) {
+    val leafTokens = LocalLeafTokens.current
+    val icon = if (isNext) Icons.AutoMirrored.Filled.ArrowForward else Icons.AutoMirrored.Filled.ArrowBack
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(MinTouchTarget)
+            .testTag(testTag)
+    ) {
+        if (isEditorial) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(leafTokens.compactIconButtonSize)
+                    .background(
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        shape = MaterialTheme.shapes.small
+                    )
+                    .border(
+                        width = leafTokens.cardBorderWidth,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        shape = MaterialTheme.shapes.small
+                    )
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDesc,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        } else {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDesc,
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -1095,6 +1188,10 @@ private fun MacroBlockItem(
     color: Color,
     testTag: String
 ) {
+    val leafTokens = LocalLeafTokens.current
+    val isEditorial = leafTokens.isEditorial
+    val barHeight = if (isEditorial) MacroProgressBarHeight else MacroBarHeight
+    val barShape = if (isEditorial) MaterialTheme.shapes.extraSmall else CircleShape
     val fraction = if (targetG > 0.0) (currentG / targetG).coerceIn(0.0, 1.0).toFloat() else 0f
     Column(
         modifier = Modifier
@@ -1115,7 +1212,11 @@ private fun MacroBlockItem(
                 Spacer(modifier = Modifier.width(Spacing8))
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = if (isEditorial) {
+                        MaterialTheme.typography.labelSmall
+                    } else {
+                        MaterialTheme.typography.bodySmall
+                    },
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -1125,19 +1226,19 @@ private fun MacroBlockItem(
                     String.format(Locale.US, "%.0f", currentG),
                     String.format(Locale.US, "%.0f", targetG)
                 ),
-                style = MaterialTheme.typography.labelSmall,
+                style = if (isEditorial) leafTokens.monoSm else MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(modifier = Modifier.height(Spacing4))
-        // Rounded track (calorieTrack color, 8 dp high) and rounded fill without end-of-track dots
+        // Rounded track (calorieTrack color) and fill without end-of-track dots
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(MacroBarHeight)
+                .height(barHeight)
                 .background(
                     color = LocalMacroColors.current.calorieTrack,
-                    shape = CircleShape
+                    shape = barShape
                 )
         ) {
             if (fraction > 0f) {
@@ -1147,7 +1248,7 @@ private fun MacroBlockItem(
                         .fillMaxHeight()
                         .background(
                             color = color,
-                            shape = CircleShape
+                            shape = barShape
                         )
                 )
             }

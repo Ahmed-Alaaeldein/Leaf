@@ -1,5 +1,6 @@
 package com.example.diary.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,14 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -54,6 +48,7 @@ import com.example.targets.domain.RadarChartData
 import com.example.targets.domain.axisAngleDegrees
 import com.example.targets.domain.radiusFraction
 import com.example.targets.domain.vertexCoordinates
+import com.example.ui.theme.*
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -99,10 +94,9 @@ fun RadarFallbackCard(
         modifier = modifier
             .fillMaxWidth()
             .testTag("radar_fallback_card"),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
-        shape = RoundedCornerShape(16.dp)
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) { leafCardColors() },
+        shape = leafPick(RoundedCornerShape(16.dp)) { leafCardShape() },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() }
     ) {
         Column(
             modifier = Modifier
@@ -125,6 +119,8 @@ fun RadarFallbackCard(
             )
             Button(
                 onClick = onNavigateToTargets,
+                shape = leafPick(ButtonDefaults.shape) { leafButtonShape() },
+                colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                 modifier = Modifier
                     .testTag("radar_choose_nutrients_button")
                     .height(48.dp)
@@ -149,11 +145,10 @@ fun RadarChartCard(
             .fillMaxWidth()
             .testTag("radar_chart_card")
             .semantics { this.contentDescription = contentDesc },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        shape = leafPick(RoundedCornerShape(16.dp)) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = 1.dp)) { CardDefaults.cardElevation(LocalLeafTokens.current.cardElevation) }
     ) {
         Column(
             modifier = Modifier

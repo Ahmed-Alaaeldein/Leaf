@@ -20,18 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -59,16 +49,7 @@ import com.example.muscle3d.ui.ResumedOnly3dViewportHost
 import com.example.progress.domain.RegionVolumeSummary
 import com.example.progress.domain.VolumeBand
 import com.example.progress.domain.WeeklyMuscleVolumeSummary
-import com.example.ui.theme.MinTouchTarget
-import com.example.ui.theme.ModelBodyBaseColor
-import com.example.ui.theme.Muscle3dVolumeBand1Color
-import com.example.ui.theme.Muscle3dVolumeBand2Color
-import com.example.ui.theme.Muscle3dVolumeBand3Color
-import com.example.ui.theme.Muscle3dVolumeBand4Color
-import com.example.ui.theme.Spacing12
-import com.example.ui.theme.Spacing16
-import com.example.ui.theme.Spacing4
-import com.example.ui.theme.Spacing8
+import com.example.ui.theme.*
 import com.example.workouts.domain.FigureGender
 import com.example.workouts.domain.FigureSide
 import com.example.workouts.domain.MuscleRegion
@@ -80,15 +61,34 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Resolves the single-source Color.kt swatch for an active [VolumeBand], or `null` for [VolumeBand.NONE].
+ * Resolves the swatch color for an active [VolumeBand], or `null` for [VolumeBand.NONE].
  */
-fun volumeBandColor(band: VolumeBand): Color? = when (band) {
-    VolumeBand.NONE -> null
-    VolumeBand.BAND_1 -> Muscle3dVolumeBand1Color
-    VolumeBand.BAND_2 -> Muscle3dVolumeBand2Color
-    VolumeBand.BAND_3 -> Muscle3dVolumeBand3Color
-    VolumeBand.BAND_4 -> Muscle3dVolumeBand4Color
+fun volumeBandColor(
+    band: VolumeBand,
+    isEditorial: Boolean = false,
+    isDark: Boolean = false
+): Color? {
+    if (isEditorial) {
+        val bandIndex = when (band) {
+            VolumeBand.NONE -> return null
+            VolumeBand.BAND_1 -> 1
+            VolumeBand.BAND_2 -> 2
+            VolumeBand.BAND_3 -> 3
+            VolumeBand.BAND_4 -> 4
+        }
+        return Editorial3dPaletteConstants.volumeBandArgb(bandIndex, isDark)?.let(::Color)
+    }
+    return when (band) {
+        VolumeBand.NONE -> null
+        VolumeBand.BAND_1 -> Muscle3dVolumeBand1Color
+        VolumeBand.BAND_2 -> Muscle3dVolumeBand2Color
+        VolumeBand.BAND_3 -> Muscle3dVolumeBand3Color
+        VolumeBand.BAND_4 -> Muscle3dVolumeBand4Color
+    }
 }
+
+private fun volumeNeutralSwatchColor(isEditorial: Boolean, isDark: Boolean): Color =
+    if (isEditorial) Color(Editorial3dPaletteConstants.neutralClayArgb(isDark)) else ModelBodyBaseColor
 
 /**
  * Formats weighted sets cleanly as an integer when whole (e.g., `12`) or one decimal (e.g., `12.5`).
@@ -119,9 +119,9 @@ fun ProgressVolumeModelCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+        color = leafPick(MaterialTheme.colorScheme.surface) { LocalLeafTokens.current.cardContainerColor },
+        border = leafPick(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
         modifier = modifier
             .fillMaxWidth()
             .testTag("progress_volume_model_card")
@@ -159,7 +159,11 @@ fun ProgressVolumeModelCard(
                 }
 
                 is Muscle3dBundleState.Ready -> {
-                    val palette = computeMuscle3dStylePalette(MaterialTheme.colorScheme)
+                    val colorScheme = MaterialTheme.colorScheme
+                    val isEditorial = LocalLeafTokens.current.isEditorial
+                    val palette = remember(colorScheme, isEditorial) {
+                        computeMuscle3dStylePalette(colorScheme, isEditorial = isEditorial)
+                    }
                     val regionStyles = remember(summary) { summary.regionMeshStyles() }
                     // Phase 14B: keep each region's volume-band colour with a boosted emissive glow when
                     // tapped (or SELECTED when the region has 0 sets / NEUTRAL).
@@ -245,6 +249,9 @@ fun ProgressVolumeModelCard(
                         )
                         OutlinedButton(
                             onClick = { resetTrigger += 1 },
+                            shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                            colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                            border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
                                 .testTag("progress_3d_reset_camera")
@@ -294,9 +301,12 @@ fun ProgressVolumeModelCard(
                         )
                     }
 
-                    val regionFillOverrides = remember(summary) {
+                    val isEditorial = LocalLeafTokens.current.isEditorial
+                    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                    val regionFillOverrides = remember(summary, isEditorial, isDark) {
                         summary.regionVolumes.mapNotNull { rv ->
-                            volumeBandColor(rv.band)?.let { color -> rv.region to color }
+                            volumeBandColor(rv.band, isEditorial = isEditorial, isDark = isDark)
+                                ?.let { color -> rv.region to color }
                         }.toMap()
                     }
 
@@ -315,6 +325,7 @@ fun ProgressVolumeModelCard(
                             regionFillOverrides = regionFillOverrides,
                             preserveOverrideFillWhenSelected = true,
                             emphasizeSelection = true,
+                            isEditorial = isEditorial,
                             modifier = Modifier.height(viewportHeight)
                         )
                     }
@@ -329,17 +340,32 @@ fun ProgressVolumeModelCard(
 fun ProgressVolumeLegend(
     modifier: Modifier = Modifier
 ) {
+    val isEditorial = LocalLeafTokens.current.isEditorial
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val entries = listOf(
-        Pair(ModelBodyBaseColor, R.string.progress_band_none_label),
-        Pair(Muscle3dVolumeBand1Color, R.string.progress_band_1_label),
-        Pair(Muscle3dVolumeBand2Color, R.string.progress_band_2_label),
-        Pair(Muscle3dVolumeBand3Color, R.string.progress_band_3_label),
-        Pair(Muscle3dVolumeBand4Color, R.string.progress_band_4_label)
+        Pair(volumeNeutralSwatchColor(isEditorial, isDark), R.string.progress_band_none_label),
+        Pair(
+            volumeBandColor(VolumeBand.BAND_1, isEditorial, isDark) ?: Muscle3dVolumeBand1Color,
+            R.string.progress_band_1_label
+        ),
+        Pair(
+            volumeBandColor(VolumeBand.BAND_2, isEditorial, isDark) ?: Muscle3dVolumeBand2Color,
+            R.string.progress_band_2_label
+        ),
+        Pair(
+            volumeBandColor(VolumeBand.BAND_3, isEditorial, isDark) ?: Muscle3dVolumeBand3Color,
+            R.string.progress_band_3_label
+        ),
+        Pair(
+            volumeBandColor(VolumeBand.BAND_4, isEditorial, isDark) ?: Muscle3dVolumeBand4Color,
+            R.string.progress_band_4_label
+        )
     )
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+        color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)) { LocalLeafTokens.current.cardContainerColor },
+        border = leafPick<BorderStroke?>(null) { leafCardBorder() },
         modifier = modifier
             .fillMaxWidth()
             .testTag("progress_volume_legend")
@@ -400,9 +426,9 @@ fun ProgressUnattributedSetsBanner(
     if (unattributedSets <= 0) return
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = leafPick(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
         modifier = modifier
             .fillMaxWidth()
             .testTag("progress_unattributed_sets_banner")
@@ -438,8 +464,9 @@ fun ProgressSelectedRegionCard(
 ) {
     if (selectedRegion == null) {
         Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+            color = leafPick(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)) { LocalLeafTokens.current.cardContainerColor },
+            border = leafPick<BorderStroke?>(null) { leafCardBorder() },
             modifier = modifier
                 .fillMaxWidth()
                 .testTag("progress_tap_hint_card")
@@ -462,12 +489,15 @@ fun ProgressSelectedRegionCard(
             topExercises = emptyList()
         )
     val regionName = stringResource(selectedRegion.titleRes)
-    val swatchColor = volumeBandColor(regionSummary.band) ?: ModelBodyBaseColor
+    val isEditorial = LocalLeafTokens.current.isEditorial
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val swatchColor = volumeBandColor(regionSummary.band, isEditorial, isDark)
+        ?: volumeNeutralSwatchColor(isEditorial, isDark)
     val swatchDesc = stringResource(R.string.progress_content_desc_volume_swatch, regionName)
 
     Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = leafPick(RoundedCornerShape(12.dp)) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
         modifier = modifier
             .fillMaxWidth()
@@ -566,7 +596,7 @@ fun ProgressSelectedRegionCard(
                                     R.string.progress_region_sets_value,
                                     formatWeightedSets(contrib.weightedSets)
                                 ),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -597,21 +627,25 @@ fun ProgressRegionVolumeList(
             color = MaterialTheme.colorScheme.onBackground
         )
 
+        val isEditorial = LocalLeafTokens.current.isEditorial
+        val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
         summary.regionVolumes.forEach { item ->
             val isSelected = item.region == selectedRegion
             val regionName = stringResource(item.region.titleRes)
-            val swatchColor = volumeBandColor(item.band) ?: ModelBodyBaseColor
+            val swatchColor = volumeBandColor(item.band, isEditorial, isDark)
+                ?: volumeNeutralSwatchColor(isEditorial, isDark)
             val swatchDesc = stringResource(R.string.progress_content_desc_volume_swatch, regionName)
 
+            val rowShape = leafPick(RoundedCornerShape(10.dp)) { leafCardShape() }
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = rowShape,
                 color = if (isSelected) {
                     MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
                 } else {
-                    MaterialTheme.colorScheme.surface
+                    leafPick(MaterialTheme.colorScheme.surface) { LocalLeafTokens.current.cardContainerColor }
                 },
                 border = BorderStroke(
-                    width = if (isSelected) 2.dp else 1.dp,
+                    width = if (isSelected) 2.dp else leafPick(1.dp) { LocalLeafTokens.current.cardBorderWidth },
                     color = if (isSelected) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -621,7 +655,7 @@ fun ProgressRegionVolumeList(
                 modifier = Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = MinTouchTarget)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(rowShape)
                     .clickable { onRegionSelected(item.region) }
                     .testTag("progress_region_row_${item.region.name.lowercase(Locale.US)}")
             ) {
@@ -657,7 +691,7 @@ fun ProgressRegionVolumeList(
                             R.string.progress_region_sets_value,
                             formatWeightedSets(item.weightedSets)
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = leafPick(MaterialTheme.typography.bodyMedium) { LocalLeafTokens.current.monoSm },
                         fontWeight = if (item.weightedSets > 0.0) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (item.weightedSets > 0.0) {
                             MaterialTheme.colorScheme.onSurface
