@@ -111,6 +111,10 @@ class SettingsViewModel(
     private var activityDeniedWithoutNewGrant = false
     private var activityCheckJob: Job? = null
 
+    init {
+        TabSwitchDiagnosticsTracker.setDeveloperOptionsUnlocked(appSettings.developerOptionsUnlocked.value)
+    }
+
     fun vitalsPermissions(): Set<String> = healthConnectGateway?.vitalsPermissions() ?: emptySet()
 
     fun activityExtrasPermissions(): Set<String> =
@@ -150,8 +154,10 @@ class SettingsViewModel(
 
     fun setDeveloperOptionsUnlocked(unlocked: Boolean) {
         appSettings.setDeveloperOptionsUnlocked(unlocked)
+        TabSwitchDiagnosticsTracker.setDeveloperOptionsUnlocked(unlocked)
         if (!unlocked) {
             TabSwitchDiagnosticsTracker.setEnabled(false)
+            TabSwitchDiagnosticsTracker.setStackSamplerEnabled(false)
         }
     }
 

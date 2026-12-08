@@ -1029,6 +1029,10 @@
     <string name="diagnostics_tap_comp_start">Tap-&gt;CompStart: %1$d ms</string>
     <string name="diagnostics_breakdown_line">Breakdown (ms): input=%1$d anim=%2$d layout=%3$d draw=%4$d sync=%5$d cmd=%6$d swap=%7$d unknown=%8$d</string>
     <string name="diagnostics_slow_main_line">Slow main (&gt;16ms): %1$s</string>
+    <string name="diagnostics_stack_sampler_label">Stack sampler</string>
+    <string name="diagnostics_stack_sampler_description">Slows the app while on. Use only for measuring.</string>
+    <string name="diagnostics_sampled_badge">(sampled)</string>
+    <string name="diagnostics_sampled_summary">Sampled (%1$d samples, ~%2$d ms; sampler inflates timings): %3$s</string>
 
     <!-- Phase 15A: Backup & Restore -->
     <string name="title_backup_restore">Backup &amp; restore</string>

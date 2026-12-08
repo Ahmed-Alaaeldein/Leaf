@@ -1,6 +1,13 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 38B — Main-thread stack sampler (diagnostics only)
+Added
+- `MainThreadStackSampler.kt` (`com.example.settings.ui`): opt-in 10 ms daemon sampler capturing `Looper.getMainLooper().thread.stackTrace` only when an in-flight main-thread message is >= 15 ms, skipping idle `MessageQueue.nativePollOnce` stacks, guarded by all three conditions (`developerOptionsUnlocked`, Diagnostics recording ON, and in-memory `Stack sampler` switch ON)
+- `StackSampleAggregator.kt` (`com.example.settings.ui`): pure-Kotlin (zero Android imports) stack aggregator formatting `<leaf>.<method> <- <above>.<method> <- <appFrame>.<method>:<line>` (or `"(no app frame)"`), top-5 counts (~`n x 10 ms`), leaf-package category summary (`compose`, `room/sqlite`, `classload`, `view/graphics`, `coroutines`, `filament`, `other`), and 160-char line capping
+- `DiagnosticsScreen.kt`, `SettingsViewModel.kt`, `WorkoutFitnessApplication.kt`, `strings.xml`: added `@Volatile currentMessageStartUptimeMs` to `AndroidMainLooperMessageSource` (zero per-message allocations), in-memory `Stack sampler` toggle with `"Slows the app while on. Use only for measuring."` helper text, resets OFF at app start and on dev-options lock, per-switch `(sampled)` badge + summary/top-5 UI & Copy output (byte-for-byte unchanged when OFF)
+- Pure-JVM tests `StackSampleAggregatorTest` (7 tests) and extended `DevOptionsLockTest` (`lockingResetsStackSamplerOff`, `samplerRequiresAllThreeConditions`)
+
 ## Phase 38 — Test repair and 3D attach instrumentation
 Fixed
 - `Muscle3dLabViewModelAndUiTest` (`Check G`): cleared `"app_settings"` prefs before rendering locked Settings, verified `settings_row_muscle_3d_lab` and `settings_row_diagnostics` absent while locked, then unlocked via `appSettings.setDeveloperOptionsUnlocked(true)` instead of 10-tap workaround

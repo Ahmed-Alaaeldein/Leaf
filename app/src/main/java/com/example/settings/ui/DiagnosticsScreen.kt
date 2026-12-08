@@ -133,6 +133,7 @@ interface FrameMetricsBreakdownSource : FrameMetricsSource {
  * Interface abstracting main-thread Looper slow-message monitoring for testability.
  */
 interface MainLooperMessageSource {
+    val currentMessageStartUptimeMs: Long get() = -1L
     fun start(onSlowMessage: (label: String, durationMs: Long, startUptimeMs: Long, finishUptimeMs: Long) -> Unit)
     fun stop()
 }
@@ -156,9 +157,14 @@ class AndroidMainLooperMessageSource(
     private var isStarted: Boolean = false
     private var activePrinter: Printer? = null
 
+    @Volatile
+    override var currentMessageStartUptimeMs: Long = -1L
+        private set
+
     override fun start(onSlowMessage: (label: String, durationMs: Long, startUptimeMs: Long, finishUptimeMs: Long) -> Unit) {
         if (isStarted) return
         isStarted = true
+        currentMessageStartUptimeMs = -1L
 
         var pendingStartMs = -1L
         var pendingDispatchLine: String? = null
@@ -166,11 +172,18 @@ class AndroidMainLooperMessageSource(
         val printer = Printer { x ->
             if (x == null) return@Printer
             if (x.startsWith(">>>>>")) {
-                pendingStartMs = uptimeProvider()
+                val nowMs = uptimeProvider()
+                pendingStartMs = nowMs
+                if (x.startsWith(">>>>> Dispatching")) {
+                    currentMessageStartUptimeMs = nowMs
+                }
                 pendingDispatchLine = x
                 return@Printer
             }
             if (x.startsWith("<<<<<")) {
+                if (x.startsWith("<<<<< Finished")) {
+                    currentMessageStartUptimeMs = -1L
+                }
                 val startMs = pendingStartMs
                 val dispatchLine = pendingDispatchLine
                 pendingStartMs = -1L
@@ -190,6 +203,7 @@ class AndroidMainLooperMessageSource(
     }
 
     override fun stop() {
+        currentMessageStartUptimeMs = -1L
         if (!isStarted && activePrinter == null) return
         isStarted = false
         activePrinter = null
@@ -357,7 +371,9 @@ data class TabSwitchTimingRecord(
     val tapToNavigateReturnMs: Long? = null,
     val tapToFirstCompStartMs: Long? = null,
     val worstFrameBreakdownMs: FrameBreakdownMs? = null,
-    val slowMainMessages: List<SlowMainMessage> = emptyList()
+    val slowMainMessages: List<SlowMainMessage> = emptyList(),
+    val wasSampled: Boolean = false,
+    val stackSampleSummary: StackSampleSummary? = null
 )
 
 /**
@@ -372,10 +388,20 @@ object TabSwitchDiagnosticsTracker {
     var isEnabled: Boolean = false
         private set
 
+    @Volatile
+    var isDeveloperOptionsUnlocked: Boolean = false
+        private set
+
+    @Volatile
+    var isStackSamplerEnabled: Boolean = false
+        private set
+
     private var activeSource: FrameMetricsSource? = null
     private var customSourceForTesting: FrameMetricsSource? = null
     private var activeLooperSource: MainLooperMessageSource? = null
     private var customLooperSourceForTesting: MainLooperMessageSource? = null
+    private var activeStackSampler: StackSamplerControl? = null
+    private var customStackSamplerForTesting: StackSamplerControl? = null
     private var windowRef: WeakReference<Window>? = null
 
     private val records = ArrayDeque<TabSwitchTimingRecord>()
@@ -384,6 +410,9 @@ object TabSwitchDiagnosticsTracker {
 
     private val _enabledStateFlow = MutableStateFlow(false)
     val enabledFlow: StateFlow<Boolean> = _enabledStateFlow.asStateFlow()
+
+    private val _stackSamplerEnabledFlow = MutableStateFlow(false)
+    val stackSamplerEnabledFlow: StateFlow<Boolean> = _stackSamplerEnabledFlow.asStateFlow()
 
     private var idSequence = 0L
 
@@ -403,7 +432,9 @@ object TabSwitchDiagnosticsTracker {
         var framesOver100ms: Int = 0,
         val slowMainMessages: MutableList<SlowMainMessage> = mutableListOf(),
         val frameWindowEndUptimeMs: Long = tapUptimeMs + 1000L,
-        var slowMessageWindowEndUptimeMs: Long = tapUptimeMs + 1000L
+        var slowMessageWindowEndUptimeMs: Long = tapUptimeMs + 1000L,
+        var wasSampled: Boolean = false,
+        val sampledStacks: MutableList<List<StackSampleFrame>> = mutableListOf()
     )
 
     private var currentPending: PendingSwitch? = null
@@ -422,6 +453,38 @@ object TabSwitchDiagnosticsTracker {
             route == "workouts" -> "Workouts"
             route == "progress" -> "Progress"
             else -> null
+        }
+    }
+
+    fun canRunStackSampler(): Boolean =
+        isDeveloperOptionsUnlocked && isEnabled && isStackSamplerEnabled
+
+    private fun canRunStackSamplerLocked(): Boolean =
+        isDeveloperOptionsUnlocked && isEnabled && isStackSamplerEnabled
+
+    fun setDeveloperOptionsUnlocked(unlocked: Boolean) {
+        synchronized(lock) {
+            if (isDeveloperOptionsUnlocked == unlocked) return
+            isDeveloperOptionsUnlocked = unlocked
+            updateStackSamplerStateLocked()
+        }
+    }
+
+    fun setStackSamplerEnabled(enabled: Boolean) {
+        synchronized(lock) {
+            if (isStackSamplerEnabled == enabled) return
+            isStackSamplerEnabled = enabled
+            _stackSamplerEnabledFlow.value = enabled
+            updateStackSamplerStateLocked()
+        }
+    }
+
+    fun setStackSamplerForTesting(sampler: StackSamplerControl?) {
+        synchronized(lock) {
+            activeStackSampler?.stop()
+            activeStackSampler = null
+            customStackSamplerForTesting = sampler
+            updateStackSamplerStateLocked()
         }
     }
 
@@ -493,14 +556,42 @@ object TabSwitchDiagnosticsTracker {
         looperSource?.start { label, durationMs, startUptimeMs, finishUptimeMs ->
             onSlowMainMessage(label, durationMs, startUptimeMs, finishUptimeMs)
         }
+        updateStackSamplerStateLocked()
     }
 
     private fun stopSourceLocked() {
+        activeStackSampler?.stop()
+        activeStackSampler = null
         activeSource?.stop()
         activeSource = null
         activeLooperSource?.stop()
         activeLooperSource = null
         cancelTimeoutTimerLocked()
+    }
+
+    private fun updateStackSamplerStateLocked() {
+        if (!(isDeveloperOptionsUnlocked && isEnabled && isStackSamplerEnabled)) {
+            activeStackSampler?.stop()
+            activeStackSampler = null
+            return
+        }
+        if (activeStackSampler != null) return
+        val looperSource = activeLooperSource
+        val sampler = customStackSamplerForTesting ?: if (looperSource != null) {
+            MainThreadStackSampler(
+                currentMessageStartUptimeMsProvider = { looperSource.currentMessageStartUptimeMs },
+                canContinueSampling = { isDeveloperOptionsUnlocked && isEnabled && isStackSamplerEnabled },
+                onSampleCaptured = { frames, sampleUptimeMs ->
+                    onStackSample(frames, sampleUptimeMs)
+                }
+            )
+        } else {
+            null
+        }
+        if (sampler != null) {
+            activeStackSampler = sampler
+            sampler.start()
+        }
     }
 
     fun onTabTap(fromTab: String, toTab: String) {
@@ -517,7 +608,8 @@ object TabSwitchDiagnosticsTracker {
                 id = ++idSequence,
                 fromTab = fromTab,
                 toTab = toTab,
-                tapUptimeMs = nowMs
+                tapUptimeMs = nowMs,
+                wasSampled = canRunStackSamplerLocked()
             )
             currentPending = pending
             scheduleTimeoutTimerLocked(pending, 1000L)
@@ -664,6 +756,18 @@ object TabSwitchDiagnosticsTracker {
         }
     }
 
+    fun onStackSample(frames: List<StackSampleFrame>, sampleUptimeMs: Long) {
+        if (!canRunStackSampler() || frames.isEmpty()) return
+        synchronized(lock) {
+            if (!canRunStackSamplerLocked()) return
+            val pending = currentPending ?: return
+            if (sampleUptimeMs in pending.tapUptimeMs..pending.frameWindowEndUptimeMs) {
+                pending.wasSampled = true
+                pending.sampledStacks.add(frames)
+            }
+        }
+    }
+
     private fun scheduleTimeoutTimerLocked(pending: PendingSwitch, delayMs: Long) {
         cancelTimeoutTimerLocked()
         val handler = Handler(Looper.getMainLooper())
@@ -688,6 +792,11 @@ object TabSwitchDiagnosticsTracker {
         cancelTimeoutTimerLocked()
 
         val worstMs = pending.worstFrameDurationNs / 1_000_000L
+        val sampleSummary = if (pending.wasSampled) {
+            StackSampleAggregator.aggregate(pending.sampledStacks)
+        } else {
+            null
+        }
         val record = TabSwitchTimingRecord(
             id = pending.id,
             timestampMillis = System.currentTimeMillis(),
@@ -703,7 +812,9 @@ object TabSwitchDiagnosticsTracker {
             tapToNavigateReturnMs = pending.tapToNavigateReturnMs,
             tapToFirstCompStartMs = pending.tapToFirstCompStartMs,
             worstFrameBreakdownMs = pending.worstFrameBreakdownMs,
-            slowMainMessages = pending.slowMainMessages.toList()
+            slowMainMessages = pending.slowMainMessages.toList(),
+            wasSampled = pending.wasSampled,
+            stackSampleSummary = sampleSummary
         )
         if (records.size >= 10) {
             records.removeFirst()
@@ -727,9 +838,13 @@ object TabSwitchDiagnosticsTracker {
         stopSourceLocked()
         customSourceForTesting = null
         customLooperSourceForTesting = null
+        customStackSamplerForTesting = null
         windowRef = null
+        isDeveloperOptionsUnlocked = false
         isEnabled = false
         _enabledStateFlow.value = false
+        isStackSamplerEnabled = false
+        _stackSamplerEnabledFlow.value = false
         records.clear()
         currentPending = null
         idSequence = 0L
@@ -764,6 +879,7 @@ object TabSwitchDiagnosticsTracker {
 
         items.reversed().forEachIndexed { index, record ->
             sb.append(index + 1).append(". ").append(record.fromTab).append(" -> ").append(record.toTab)
+            if (record.wasSampled) sb.append(" (sampled)")
             if (record.isWindowTruncated) sb.append(" (truncated)")
             sb.append("\n")
             sb.append("   Tap->Frame: ").append(record.tapToFirstFrameMs).append(" ms")
@@ -797,6 +913,19 @@ object TabSwitchDiagnosticsTracker {
                     )
                     .append("\n")
             }
+            val summary = if (record.wasSampled) record.stackSampleSummary else null
+            if (summary != null) {
+                sb.append("   Sampled (")
+                    .append(summary.sampleCount)
+                    .append(" samples, ~")
+                    .append(summary.sampleCount * StackSampleKeyCount.SAMPLE_INTERVAL_MS)
+                    .append(" ms; sampler inflates timings): ")
+                    .append(summary.categorySummary)
+                    .append("\n")
+                for (entry in summary.topKeys) {
+                    sb.append("     ").append(StackSampleAggregator.formatKeyLine(entry)).append("\n")
+                }
+            }
         }
         sb.toString()
     }
@@ -814,6 +943,7 @@ fun DiagnosticsScreen(
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     val isEnabled by TabSwitchDiagnosticsTracker.enabledFlow.collectAsState()
+    val isStackSamplerEnabled by TabSwitchDiagnosticsTracker.stackSamplerEnabledFlow.collectAsState()
     val records by TabSwitchDiagnosticsTracker.recordsFlow.collectAsState()
 
     Scaffold(
@@ -847,7 +977,7 @@ fun DiagnosticsScreen(
         ) {
             item {
                 Spacer(modifier = Modifier.height(Spacing8))
-                // Card 1: Toggle Switch
+                // Card 1: Toggle Switches
                 Card(
                     shape = CardShape,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -857,32 +987,66 @@ fun DiagnosticsScreen(
                         .fillMaxWidth()
                         .testTag("diagnostics_switch_card")
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(Spacing16),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .padding(Spacing16)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.diagnostics_switch_label),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(Spacing4))
-                            Text(
-                                text = stringResource(R.string.diagnostics_switch_description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.diagnostics_switch_label),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(Spacing4))
+                                Text(
+                                    text = stringResource(R.string.diagnostics_switch_description),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(Spacing16))
+                            Switch(
+                                checked = isEnabled,
+                                onCheckedChange = { TabSwitchDiagnosticsTracker.setEnabled(it) },
+                                modifier = Modifier.testTag("diagnostics_record_switch")
                             )
                         }
-                        Spacer(modifier = Modifier.width(Spacing16))
-                        Switch(
-                            checked = isEnabled,
-                            onCheckedChange = { TabSwitchDiagnosticsTracker.setEnabled(it) },
-                            modifier = Modifier.testTag("diagnostics_record_switch")
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            modifier = Modifier.padding(vertical = Spacing12)
                         )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.diagnostics_stack_sampler_label),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(Spacing4))
+                                Text(
+                                    text = stringResource(R.string.diagnostics_stack_sampler_description),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("diagnostics_stack_sampler_helper")
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(Spacing16))
+                            Switch(
+                                checked = isStackSamplerEnabled,
+                                onCheckedChange = { TabSwitchDiagnosticsTracker.setStackSamplerEnabled(it) },
+                                modifier = Modifier.testTag("diagnostics_stack_sampler_switch")
+                            )
+                        }
                     }
                 }
             }
@@ -1025,7 +1189,8 @@ fun DiagnosticsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = stringResource(R.string.diagnostics_tab_transition, record.fromTab, record.toTab),
+                                    text = stringResource(R.string.diagnostics_tab_transition, record.fromTab, record.toTab) +
+                                        if (record.wasSampled) " " + stringResource(R.string.diagnostics_sampled_badge) else "",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -1088,6 +1253,29 @@ fun DiagnosticsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.testTag("diagnostics_record_slow_main_${record.id}")
                                 )
+                            }
+                            val sampleSummary = if (record.wasSampled) record.stackSampleSummary else null
+                            if (sampleSummary != null) {
+                                Spacer(modifier = Modifier.height(Spacing4))
+                                Text(
+                                    text = stringResource(
+                                        R.string.diagnostics_sampled_summary,
+                                        sampleSummary.sampleCount,
+                                        sampleSummary.sampleCount * StackSampleKeyCount.SAMPLE_INTERVAL_MS,
+                                        sampleSummary.categorySummary
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("diagnostics_record_samples_${record.id}")
+                                )
+                                sampleSummary.topKeys.forEachIndexed { idx, entry ->
+                                    Text(
+                                        text = StackSampleAggregator.formatKeyLine(entry),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.testTag("diagnostics_record_sample_key_${record.id}_$idx")
+                                    )
+                                }
                             }
                         }
                     }
