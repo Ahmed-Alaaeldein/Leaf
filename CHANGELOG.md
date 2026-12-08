@@ -1,6 +1,10 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 38C — Release-like build type for measuring (build config only)
+Added
+- `app/build.gradle.kts`: added `releaseLike` build type (`initWith(getByName("release"))`, `isDebuggable = false`, `isMinifyEnabled = false`, `isShrinkResources = false` — R8 stays deferred — `signingConfig = signingConfigs.getByName("debugConfig")` matching `buildTypes.debug` and `${rootDir}/debug.keystore`, no `applicationIdSuffix`/`versionNameSuffix`, `matchingFallbacks += listOf("release")`); existing `debug`, `release`, and `signingConfigs` left unchanged
+
 ## Phase 38B — Main-thread stack sampler (diagnostics only)
 Added
 - `MainThreadStackSampler.kt` (`com.example.settings.ui`): opt-in 10 ms daemon sampler capturing `Looper.getMainLooper().thread.stackTrace` only when an in-flight main-thread message is >= 15 ms, skipping idle `MessageQueue.nativePollOnce` stacks, guarded by all three conditions (`developerOptionsUnlocked`, Diagnostics recording ON, and in-memory `Stack sampler` switch ON)
