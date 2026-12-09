@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.settings.data.AppSettings
 import com.example.settings.data.ProfileSettings
+import com.example.util.NumberInputNormalizer
 import com.example.settings.domain.ActivityLevel
 import com.example.settings.domain.BmrFormula
 import com.example.settings.domain.EnergyValidationConstants
@@ -195,7 +196,7 @@ class ProfileEnergyViewModel(
     fun onWeightUnitChanged(unit: WeightUnit) {
         val currentUnit = _uiState.value.weightUnit
         if (currentUnit == unit) return
-        val currentWeight = _uiState.value.weightText.toDoubleOrNull()
+        val currentWeight = NumberInputNormalizer.parseDoubleOrNull(_uiState.value.weightText)
         val newWeightStr = if (currentWeight != null) {
             if (unit == WeightUnit.LB) {
                 String.format(Locale.US, "%.1f", UnitConverters.kgToLb(currentWeight))
@@ -211,7 +212,7 @@ class ProfileEnergyViewModel(
         val currentUnit = _uiState.value.heightUnit
         if (currentUnit == unit) return
         if (unit == HeightUnit.FT_IN) {
-            val cm = _uiState.value.heightText.toDoubleOrNull()
+            val cm = NumberInputNormalizer.parseDoubleOrNull(_uiState.value.heightText)
             if (cm != null) {
                 val (f, i) = UnitConverters.cmToFtIn(cm)
                 _uiState.update {
@@ -226,7 +227,7 @@ class ProfileEnergyViewModel(
             }
         } else {
             val f = _uiState.value.heightFeetText.toIntOrNull() ?: 0
-            val i = _uiState.value.heightInchesText.toDoubleOrNull() ?: 0.0
+            val i = NumberInputNormalizer.parseDoubleOrNull(_uiState.value.heightInchesText) ?: 0.0
             val cm = if (f > 0 || i > 0.0) UnitConverters.ftInToCm(f, i) else null
             _uiState.update {
                 it.copy(
@@ -255,10 +256,10 @@ class ProfileEnergyViewModel(
 
         // Validate Height (convert to cm)
         val heightCm: Double? = if (state.heightUnit == HeightUnit.CM) {
-            state.heightText.toDoubleOrNull()
+            NumberInputNormalizer.parseDoubleOrNull(state.heightText)
         } else {
             val f = state.heightFeetText.toIntOrNull()
-            val i = state.heightInchesText.toDoubleOrNull()
+            val i = NumberInputNormalizer.parseDoubleOrNull(state.heightInchesText)
             if (f != null && i != null) UnitConverters.ftInToCm(f, i) else null
         }
         val heightError = if (heightCm != null) {
@@ -271,9 +272,9 @@ class ProfileEnergyViewModel(
 
         // Validate Weight (convert to kg)
         val weightKg: Double? = if (state.weightUnit == WeightUnit.KG) {
-            state.weightText.toDoubleOrNull()
+            NumberInputNormalizer.parseDoubleOrNull(state.weightText)
         } else {
-            state.weightText.toDoubleOrNull()?.let { UnitConverters.lbToKg(it) }
+            NumberInputNormalizer.parseDoubleOrNull(state.weightText)?.let { UnitConverters.lbToKg(it) }
         }
         val weightError = if (weightKg != null) {
             if (weightKg < EnergyValidationConstants.WEIGHT_KG_MIN || weightKg > EnergyValidationConstants.WEIGHT_KG_MAX) {
@@ -284,7 +285,7 @@ class ProfileEnergyViewModel(
         } else null
 
         // Validate Body Fat (optional)
-        val bodyFat = state.bodyFatText.toDoubleOrNull()
+        val bodyFat = NumberInputNormalizer.parseDoubleOrNull(state.bodyFatText)
         val isBodyFatValid = bodyFat != null &&
             bodyFat >= EnergyValidationConstants.BODY_FAT_MIN &&
             bodyFat <= EnergyValidationConstants.BODY_FAT_MAX
@@ -299,7 +300,7 @@ class ProfileEnergyViewModel(
         } else null
 
         // Validate Custom Activity
-        val customKcal = state.customActivityKcalText.toDoubleOrNull()
+        val customKcal = NumberInputNormalizer.parseDoubleOrNull(state.customActivityKcalText)
         val customError = if (state.activityLevel == ActivityLevel.CUSTOM) {
             if (customKcal == null || customKcal < EnergyValidationConstants.CUSTOM_ACTIVITY_MIN || customKcal > EnergyValidationConstants.CUSTOM_ACTIVITY_MAX) {
                 R.string.error_custom_activity_range
@@ -417,19 +418,19 @@ class ProfileEnergyViewModel(
         val state = _uiState.value
         val age = state.ageText.toIntOrNull()
         val heightCm: Double? = if (state.heightUnit == HeightUnit.CM) {
-            state.heightText.toDoubleOrNull()
+            NumberInputNormalizer.parseDoubleOrNull(state.heightText)
         } else {
             val f = state.heightFeetText.toIntOrNull()
-            val i = state.heightInchesText.toDoubleOrNull()
+            val i = NumberInputNormalizer.parseDoubleOrNull(state.heightInchesText)
             if (f != null && i != null) UnitConverters.ftInToCm(f, i) else null
         }
         val weightKg: Double? = if (state.weightUnit == WeightUnit.KG) {
-            state.weightText.toDoubleOrNull()
+            NumberInputNormalizer.parseDoubleOrNull(state.weightText)
         } else {
-            state.weightText.toDoubleOrNull()?.let { UnitConverters.lbToKg(it) }
+            NumberInputNormalizer.parseDoubleOrNull(state.weightText)?.let { UnitConverters.lbToKg(it) }
         }
-        val bodyFat = state.bodyFatText.toDoubleOrNull()
-        val customKcal = state.customActivityKcalText.toDoubleOrNull()
+        val bodyFat = NumberInputNormalizer.parseDoubleOrNull(state.bodyFatText)
+        val customKcal = NumberInputNormalizer.parseDoubleOrNull(state.customActivityKcalText)
 
         val settings = ProfileSettings(
             sex = state.sex,

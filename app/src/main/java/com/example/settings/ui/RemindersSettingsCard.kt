@@ -1,5 +1,6 @@
 package com.example.settings.ui
 
+import com.example.util.PinnedLocaleFormatters
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
@@ -429,5 +430,5 @@ private fun WeekdaySelector(
 fun formatLocalTime(context: Context, time: LocalTime): String {
     val is24Hour = DateFormat.is24HourFormat(context)
     val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-    return time.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
+    return time.format(PinnedLocaleFormatters.dateOfPattern(pattern))
 }

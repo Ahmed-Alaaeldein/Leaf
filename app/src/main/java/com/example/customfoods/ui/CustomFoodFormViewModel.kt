@@ -30,6 +30,7 @@ import com.example.customfoods.domain.DEFAULT_CATEGORY_CUSTOM
 import com.example.customfoods.domain.DEFAULT_CATEGORY_SUPPLEMENT
 import com.example.customfoods.domain.PORTION_LABEL_ONE_SERVING
 import com.example.customfoods.domain.ServingBasis
+import com.example.util.NumberInputNormalizer
 import java.net.URLDecoder
 import java.util.Locale
 import java.util.UUID
@@ -49,10 +50,11 @@ sealed interface SaltLabelError {
 private val PLAIN_DECIMAL_REGEX = Regex("""^(\d+(\.\d*)?|\.\d+)$""")
 
 fun parseFlexibleDouble(text: String): Double? {
-    val clean = text.trim().replace(',', '.')
+    val clean = NumberInputNormalizer.normalize(text, preserveCommaAsDecimal = true)
+        .replace(',', '.')
     if (clean.isEmpty()) return null
     if (!PLAIN_DECIMAL_REGEX.matches(clean)) return null
-    val num = clean.toDoubleOrNull() ?: return null
+    val num = NumberInputNormalizer.parseDoubleOrNull(clean) ?: return null
     if (!num.isFinite() || num < 0.0) return null
     return num
 }

@@ -1,5 +1,6 @@
 package com.example.savedmeals.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -175,7 +176,7 @@ private fun SavedMealRow(
     onClickDelete: () -> Unit
 ) {
     val countText = pluralStringResource(R.plurals.saved_meal_item_count, meal.itemCount, meal.itemCount)
-    val kcalText = String.format(Locale.getDefault(), "%.0f", meal.totalCaloriesKcal)
+    val kcalText = PinnedLocaleFormatters.formatNumber("%.0f", meal.totalCaloriesKcal)
     val baseSummary = stringResource(R.string.saved_meal_summary, countText, kcalText)
     val summaryText = if (meal.unavailableCount > 0) {
         stringResource(R.string.saved_meal_summary_unavailable, baseSummary, meal.unavailableCount)

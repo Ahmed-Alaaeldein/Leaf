@@ -1,6 +1,7 @@
 package com.example.workoutlog.domain
 
 import com.example.settings.domain.WeightUnit
+import com.example.util.NumberInputNormalizer
 
 sealed class ValidationError {
     object WeightOutOfRange : ValidationError()
@@ -21,12 +22,13 @@ data class SetValidationResult(
 )
 
 /**
- * Parses decimal string with tolerance for comma or period.
+ * Parses decimal string with tolerance for comma, period, and Arabic-Indic/fullwidth digits.
  */
 fun parseTolerantDecimal(input: String?): Double? {
     if (input.isNullOrBlank()) return null
-    val sanitized = input.trim().replace(',', '.')
-    return sanitized.toDoubleOrNull()
+    val sanitized = NumberInputNormalizer.normalize(input, preserveCommaAsDecimal = true)
+        .replace(',', '.')
+    return NumberInputNormalizer.parseDoubleOrNull(sanitized)
 }
 
 /**

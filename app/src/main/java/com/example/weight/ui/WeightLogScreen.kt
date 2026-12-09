@@ -1,5 +1,6 @@
 package com.example.weight.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,11 +74,11 @@ fun WeightLogScreen(
     val context = LocalContext.current
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
-    val dateFormatter = remember(Locale.getDefault()) {
-        DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.getDefault())
+    val dateFormatter = remember {
+        PinnedLocaleFormatters.dateOfPattern("EEE, MMM d, yyyy")
     }
-    val historyDateFormatter = remember(Locale.getDefault()) {
-        DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault())
+    val historyDateFormatter = remember {
+        PinnedLocaleFormatters.dateOfPattern("MMM d, yyyy")
     }
 
     LaunchedEffect(viewModel) {

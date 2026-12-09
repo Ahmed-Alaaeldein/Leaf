@@ -1,5 +1,6 @@
 package com.example.diary.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -75,10 +76,10 @@ fun CopyMealDialog(
     }
 
     val fullDateFormatter = remember {
-        DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.getDefault())
+        PinnedLocaleFormatters.dateOfPattern("EEE, MMM d, yyyy")
     }
     val shortDateFormatter = remember {
-        DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+        PinnedLocaleFormatters.dateOfPattern("EEE, MMM d")
     }
     val sourceMealLabel = stringResource(sourceMeal.labelRes)
     val destMealLabel = stringResource(selectedMeal.labelRes)
@@ -304,10 +305,10 @@ fun CopyDayDialog(
     }
 
     val fullDateFormatter = remember {
-        DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.getDefault())
+        PinnedLocaleFormatters.dateOfPattern("EEE, MMM d, yyyy")
     }
     val shortDateFormatter = remember {
-        DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+        PinnedLocaleFormatters.dateOfPattern("EEE, MMM d")
     }
     val formattedDestDateShort = destDate.format(shortDateFormatter)
     val formattedDestDateFull = destDate.format(fullDateFormatter)

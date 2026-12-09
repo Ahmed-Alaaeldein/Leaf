@@ -1,5 +1,6 @@
 package com.example.diary.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -187,7 +188,8 @@ class DiaryViewModel(
     private val _eventChannel = Channel<DiaryUiEvent>(Channel.BUFFERED)
     val events = _eventChannel.receiveAsFlow()
 
-    private val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+    private fun formatDate(date: LocalDate): String =
+        date.format(PinnedLocaleFormatters.dateOfPattern("EEE, MMM d"))
 
     val uiState: StateFlow<DiaryUiState> = combine(
         _selectedEpochDay.flatMapLatest { epochDay -> diaryRepository.getEntriesForDate(epochDay) },
@@ -216,7 +218,7 @@ class DiaryViewModel(
         val trackerEnabled = args[10] as Boolean
         val date = LocalDate.ofEpochDay(epochDay)
         val isToday = date == LocalDate.now(clock)
-        val formattedDate = date.format(dateFormatter)
+        val formattedDate = formatDate(date)
 
         val foodIds = entries.map { it.foodId }.distinct()
         val existingFoodsMap = foodsRepository.getFoodsByIds(foodIds)

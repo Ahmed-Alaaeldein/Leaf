@@ -3,17 +3,14 @@ package com.example.activityextras.domain
 import com.example.activityextras.data.ActivityExtrasDayResult
 import com.example.healthconnect.domain.HealthConnectAvailability
 import com.example.settings.data.DistanceUnit
+import com.example.util.PinnedLocaleFormatters
 import com.example.vitals.domain.DurationParts
 import com.example.vitals.domain.canNavigateVitalsNext
 import com.example.vitals.domain.canNavigateVitalsPrevious
 import com.example.vitals.domain.friendlyVitalsSourceLabel
 import com.example.vitals.domain.splitDurationMinutes
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -93,19 +90,19 @@ sealed interface ProgressActivityExtrasUiState {
 fun formatDistanceValue(
     meters: Double,
     unit: DistanceUnit,
-    locale: Locale = Locale.getDefault()
+    @Suppress("UNUSED_PARAMETER") locale: Locale = PinnedLocaleFormatters.NUMBER_LOCALE
 ): String {
     val converted = when (unit) {
         DistanceUnit.KILOMETERS -> metersToKilometers(meters)
         DistanceUnit.MILES -> metersToMiles(meters)
     }
-    return DecimalFormat("0.00", DecimalFormatSymbols(locale)).format(converted)
+    return PinnedLocaleFormatters.formatDecimalFixed(converted, "0.00")
 }
 
 fun formatTotalCaloriesValue(
     kcal: Double,
-    locale: Locale = Locale.getDefault()
-): String = NumberFormat.getIntegerInstance(locale).format(kcal.roundToLong())
+    @Suppress("UNUSED_PARAMETER") locale: Locale = PinnedLocaleFormatters.NUMBER_LOCALE
+): String = PinnedLocaleFormatters.formatInteger(kcal.roundToLong())
 
 fun formatActivitySessionTime(
     instant: Instant,
@@ -114,7 +111,7 @@ fun formatActivitySessionTime(
     locale: Locale = Locale.getDefault()
 ): String {
     val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-    return DateTimeFormatter.ofPattern(pattern, locale).format(instant.atZone(zoneId))
+    return PinnedLocaleFormatters.dateOfPattern(pattern, locale).format(instant.atZone(zoneId))
 }
 
 fun resolveActivitySourceLabel(

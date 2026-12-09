@@ -2,6 +2,7 @@ package com.example.routines.domain
 
 import com.example.R
 import com.example.settings.domain.WeightUnit
+import com.example.util.NumberInputNormalizer
 import com.example.workoutlog.domain.POUNDS_TO_KG
 import com.example.workoutlog.domain.displayToKg
 
@@ -120,14 +121,15 @@ object RoutineValidation {
         }
 
         var parsedWeightKg: Double? = null
-        val trimmedWeight = weightText?.trim()?.replace(',', '.').orEmpty()
+        val trimmedWeight = NumberInputNormalizer.normalize(weightText.orEmpty(), preserveCommaAsDecimal = true)
+            .replace(',', '.')
         if (trimmedWeight.isEmpty()) {
             parsedWeightKg = null
         } else if (!isWeightTouched && originalWeightKg != null) {
             // Untouched weight keeps exact stored kg
             parsedWeightKg = originalWeightKg
         } else {
-            val w = trimmedWeight.toDoubleOrNull()
+            val w = NumberInputNormalizer.parseDoubleOrNull(trimmedWeight)
             val maxAllowedInUnit = if (unit == WeightUnit.KG) 1000.0 else 1000.0 / POUNDS_TO_KG
             if (w == null || w < 0.0 || w > maxAllowedInUnit) {
                 weightError = "Weight must be between 0 and 1000 kg"

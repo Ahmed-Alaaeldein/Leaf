@@ -1,5 +1,6 @@
 package com.example.workouts.ui
 
+import com.example.util.PinnedLocaleFormatters
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -627,9 +628,8 @@ private fun ExerciseRecordsCard(
 ) {
     val unitLabel = stringResource(if (weightUnit == WeightUnit.KG) R.string.unit_kg else R.string.unit_lb)
     val dash = stringResource(R.string.exercise_records_empty_value)
-    val locale = Locale.getDefault()
-    val dateFormatter = remember(locale) {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
+    val dateFormatter = remember {
+        PinnedLocaleFormatters.localizedDate(FormatStyle.SHORT)
     }
     val formatRecordDate: (PersonalRecordEntry?) -> String? = { entry ->
         entry?.let { dateFormatter.format(LocalDate.ofEpochDay(it.date)) }

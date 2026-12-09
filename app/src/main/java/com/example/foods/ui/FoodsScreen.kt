@@ -1,5 +1,6 @@
 package com.example.foods.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -659,7 +660,7 @@ private fun FoodsAddModeBanner(
     val mealLabel = stringResource(addToMeal.labelRes)
     val bannerText = if (addToEpochDay != null) {
         val formattedDate = LocalDate.ofEpochDay(addToEpochDay)
-            .format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()))
+            .format(PinnedLocaleFormatters.dateOfPattern("EEE, MMM d"))
         stringResource(R.string.foods_add_mode_banner, mealLabel, formattedDate)
     } else {
         stringResource(R.string.foods_add_mode_meal_only, mealLabel)

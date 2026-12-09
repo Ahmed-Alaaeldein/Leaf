@@ -1,5 +1,6 @@
 package com.example.workoutlog.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -598,7 +599,7 @@ class WorkoutViewModel(
 
     private fun formatDateHeader(epochDay: Long): String {
         val localDate = LocalDate.ofEpochDay(epochDay)
-        val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
+        val formatter = PinnedLocaleFormatters.localizedDate(FormatStyle.FULL)
         return localDate.format(formatter)
     }
 }

@@ -1,10 +1,9 @@
 package com.example.healthconnect.domain
 
-import java.text.NumberFormat
+import com.example.util.PinnedLocaleFormatters
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -88,17 +87,22 @@ fun computeTodayTimeWindow(clock: Clock, zoneId: ZoneId): TodayTimeWindow {
     return TodayTimeWindow(startTime = startInstant, endTime = safeEnd)
 }
 
-fun formatStepsCount(steps: Long, locale: Locale = Locale.getDefault()): String =
-    NumberFormat.getIntegerInstance(locale).format(steps)
+fun formatStepsCount(
+    steps: Long,
+    @Suppress("UNUSED_PARAMETER") locale: Locale = PinnedLocaleFormatters.NUMBER_LOCALE
+): String = PinnedLocaleFormatters.formatInteger(steps)
 
-fun formatActiveCaloriesNumber(kcal: Double, locale: Locale = Locale.getDefault()): String =
-    NumberFormat.getIntegerInstance(locale).format(kcal.roundToLong())
+fun formatActiveCaloriesNumber(
+    kcal: Double,
+    @Suppress("UNUSED_PARAMETER") locale: Locale = PinnedLocaleFormatters.NUMBER_LOCALE
+): String = PinnedLocaleFormatters.formatInteger(kcal.roundToLong())
 
 fun formatUpdatedTime(
     instant: Instant,
     zoneId: ZoneId = ZoneId.systemDefault(),
-    locale: Locale = Locale.getDefault()
-): String = DateTimeFormatter.ofPattern("HH:mm", locale).format(instant.atZone(zoneId))
+    @Suppress("UNUSED_PARAMETER") locale: Locale = PinnedLocaleFormatters.NUMBER_LOCALE
+): String = PinnedLocaleFormatters.dateOfPattern("HH:mm", PinnedLocaleFormatters.NUMBER_LOCALE)
+    .format(instant.atZone(zoneId))
 
 const val HEALTH_CONNECT_PLAY_STORE_URI =
     "market://details?id=com.google.android.apps.healthdata&url=healthconnect%3A%2F%2Fonboarding"

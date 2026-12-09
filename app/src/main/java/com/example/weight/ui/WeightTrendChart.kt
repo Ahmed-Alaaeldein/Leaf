@@ -1,5 +1,6 @@
 package com.example.weight.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -143,8 +144,8 @@ fun WeightTrendChart(
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val fontScale = LocalDensity.current.fontScale
             val availableWidth = maxWidth
-            val dateFormatter = remember(Locale.getDefault()) {
-                DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+            val dateFormatter = remember {
+                PinnedLocaleFormatters.dateOfPattern("MMM d")
             }
             val xAxisIndices = remember(points.size, availableWidth, fontScale) {
                 computeXAxisLabelIndices(

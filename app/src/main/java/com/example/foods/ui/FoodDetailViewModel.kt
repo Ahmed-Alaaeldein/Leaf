@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.diary.data.DiaryEntryEntity
+import com.example.util.NumberInputNormalizer
 import com.example.diary.data.DiaryRepository
 import com.example.diary.data.MealType
 import com.example.foods.data.FoodEntity
@@ -220,7 +221,7 @@ class FoodDetailViewModel(
         foodReferenceFlow,
         servingInputFlow
     ) { ref, input ->
-        val parsedAmount = input.amountStr.toDoubleOrNull()
+        val parsedAmount = NumberInputNormalizer.parseDoubleOrNull(input.amountStr)
         val isValid = ServingCalculator.isValidAmount(parsedAmount)
         val validAmount = if (isValid && parsedAmount != null) parsedAmount else 0.0
 
@@ -312,7 +313,7 @@ class FoodDetailViewModel(
     fun addToDiary() {
         val currentState = uiState.value
         val food = currentState.food ?: return
-        val parsedAmount = currentState.amountInput.toDoubleOrNull()
+        val parsedAmount = NumberInputNormalizer.parseDoubleOrNull(currentState.amountInput)
 
         if (!ServingCalculator.isValidAmount(parsedAmount) || parsedAmount == null) {
             viewModelScope.launch {

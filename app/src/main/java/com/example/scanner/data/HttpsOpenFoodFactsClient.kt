@@ -1,5 +1,6 @@
 package com.example.scanner.data
 
+import com.example.util.NumberInputNormalizer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -183,7 +184,7 @@ object OpenFoodFactsJsonParser {
         val raw = obj.opt(key) ?: return null
         val value = when (raw) {
             is Number -> raw.toDouble()
-            is String -> raw.trim().toDoubleOrNull() ?: return null
+            is String -> NumberInputNormalizer.parseDoubleOrNull(raw) ?: return null
             else -> return null
         }
         return value.takeIf { it.isFinite() }

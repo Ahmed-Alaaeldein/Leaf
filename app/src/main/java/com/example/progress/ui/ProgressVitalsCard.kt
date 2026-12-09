@@ -1,5 +1,6 @@
 package com.example.progress.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -260,8 +261,8 @@ private fun VitalsDayNavigationRow(
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit
 ) {
-    val dateFormatter = remember(Locale.getDefault()) {
-        DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+    val dateFormatter = remember {
+        PinnedLocaleFormatters.dateOfPattern("EEE, MMM d")
     }
     val dateLabel = formatRelativeWeightDate(
         epochDay = selectedEpochDay,

@@ -1,5 +1,6 @@
 package com.example.diary.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -445,7 +446,7 @@ class DayReportViewModel(
     )
 
     private fun formatDate(date: LocalDate): String {
-        val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.getDefault())
+        val formatter = PinnedLocaleFormatters.dateOfPattern("EEEE, MMMM d, yyyy")
         return date.format(formatter)
     }
 }

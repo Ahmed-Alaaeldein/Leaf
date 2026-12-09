@@ -1,5 +1,6 @@
 package com.example.backup.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -643,8 +644,7 @@ private fun errorMessageRes(reason: BackupErrorReason): Int {
 internal fun formatTimestampForDisplay(epochMs: Long): String? {
     if (epochMs <= 0L) return null
     return runCatching {
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-            .withLocale(Locale.getDefault())
+        PinnedLocaleFormatters.localizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
             .withZone(ZoneId.systemDefault())
             .format(Instant.ofEpochMilli(epochMs))
     }.getOrNull()
@@ -653,8 +653,7 @@ internal fun formatTimestampForDisplay(epochMs: Long): String? {
 private fun formatIsoInstantForDisplay(isoUtc: String): String {
     return runCatching {
         val instant = Instant.parse(isoUtc)
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-            .withLocale(Locale.getDefault())
+        PinnedLocaleFormatters.localizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
             .withZone(ZoneId.systemDefault())
             .format(instant)
     }.getOrDefault(isoUtc)

@@ -9,7 +9,7 @@ import com.example.foods.domain.ServingCalculator
 import com.example.settings.data.ProfileSettings
 import com.example.settings.data.TrackerEnergyMode
 import com.example.diary.data.NutritionTargets
-import java.text.NumberFormat
+import com.example.util.PinnedLocaleFormatters
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -49,7 +49,7 @@ object TodayWidgetBuilder {
         trackerEnergyMode: TrackerEnergyMode,
         storedTrackerEnergy: StoredTrackerEnergy?,
         todayEpochDay: Long,
-        locale: Locale = Locale.getDefault()
+        locale: Locale = PinnedLocaleFormatters.NUMBER_LOCALE
     ): TodayWidgetState {
         if (!profileSaved && customCalorieTarget == null) {
             return TodayWidgetState.SetupRequired
@@ -124,8 +124,10 @@ object TodayWidgetBuilder {
         )
     }
 
-    fun formatInt(value: Int, locale: Locale = Locale.getDefault()): String =
-        NumberFormat.getIntegerInstance(locale).format(value)
+    fun formatInt(
+        value: Int,
+        @Suppress("UNUSED_PARAMETER") locale: Locale = PinnedLocaleFormatters.NUMBER_LOCALE
+    ): String = PinnedLocaleFormatters.formatInteger(value)
 
     fun nextMidnightTriggerMillis(
         now: Instant = Instant.now(),

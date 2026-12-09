@@ -1,6 +1,15 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 1 — Arabic + RTL Preparation: Numeral Safety
+Added
+- `NumberInputNormalizer.kt` & `PinnedLocaleFormatters.kt` (`com.example.util`): pure input normalizer (`Arabic-Indic U+0660..0669`, `Extended Arabic-Indic U+06F0..06F9`, `Fullwidth U+FF10..FF19`, `U+066B '٫'` -> `'.'`, comma grouping removal vs `preserveCommaAsDecimal`, trimmed spaces) and shared Latin-digit output formatters (`Locale.US` / `DecimalStyle.STANDARD` preserving localized month/weekday/AM-PM names).
+- `NumeralSafetyTest.kt`: pure-JVM test suite covering normalizer edge cases, comma-tolerant vs standard input parsers under `Locale("ar", "EG")`, Latin-digit output pinning under `Locale("ar")` / `Locale("ar", "EG")`, and English byte-identity.
+
+Changed
+- Pinned all `Locale.getDefault()` number/date formatters, unpinned `String.format` (`NutrientRadarChart`, `DiagnosticsScreen`, `SavedMealsBottomSheet`, `NutritionTrendScreen`), `NumberFormat`/`DecimalFormat` (`VitalsPresentation`, `ActivityExtrasPresentation`, `HealthConnectModels`, `TodayWidgetDomain`, `WeightFormatter`), and `DateTimeFormatter` call sites to Latin digits (`0-9`) and `.` decimals via `PinnedLocaleFormatters`.
+- Routed all 35 `toDoubleOrNull` / `toFloatOrNull` parse sites across 13 files through `NumberInputNormalizer` (preserving existing comma-as-decimal tolerance in `WeightValidation`, `CustomFoodFormViewModel`, `RoutineValidation`, `RoutineEditorScreen`, and `WorkoutValidation`).
+
 ## Phase 42C — Test fix + 4 small UI/data fixes
 Fixed
 - `SubmuscleSettingsAndUiTest.kt`: added `performScrollTo()` before `assertIsDisplayed()` on `muscle_3d_submuscle_coverage_table` after expanding the coverage card at 320 dp / 2.0x font scale.

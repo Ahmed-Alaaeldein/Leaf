@@ -1,5 +1,6 @@
 package com.example.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -197,7 +198,7 @@ fun QuickAddSheetContent(
     val defaultMeal = MealTimeMapper.mealForTime(context.currentTime)
     val mealLabel = stringResource(defaultMeal.labelRes)
     val today = LocalDate.now()
-    val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+    val dateFormatter = PinnedLocaleFormatters.dateOfPattern("EEE, MMM d")
 
     val diaryDateLabel = LocalDate.ofEpochDay(context.diaryEpochDay).let { date ->
         if (date == today) stringResource(R.string.label_quick_add_today) else date.format(dateFormatter)

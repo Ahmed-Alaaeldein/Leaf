@@ -1,5 +1,6 @@
 package com.example.workouts.domain
 
+import com.example.util.NumberInputNormalizer
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -78,10 +79,10 @@ fun parseBodyFigure(json: String): BodyFigureParseResult {
         return BodyFigureParseResult.MissingViewBox("Invalid viewBox format: expected 4 space-separated numbers, got '$viewBoxStr'")
     }
 
-    val minX = viewBoxTokens[0].toFloatOrNull()
-    val minY = viewBoxTokens[1].toFloatOrNull()
-    val width = viewBoxTokens[2].toFloatOrNull()
-    val height = viewBoxTokens[3].toFloatOrNull()
+    val minX = NumberInputNormalizer.parseFloatOrNull(viewBoxTokens[0])
+    val minY = NumberInputNormalizer.parseFloatOrNull(viewBoxTokens[1])
+    val width = NumberInputNormalizer.parseFloatOrNull(viewBoxTokens[2])
+    val height = NumberInputNormalizer.parseFloatOrNull(viewBoxTokens[3])
 
     if (minX == null || minY == null || width == null || height == null || width <= 0f || height <= 0f) {
         return BodyFigureParseResult.MissingViewBox("Invalid viewBox numeric values: '$viewBoxStr'")

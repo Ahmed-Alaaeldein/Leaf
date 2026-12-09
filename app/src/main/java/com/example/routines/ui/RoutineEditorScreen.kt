@@ -1,5 +1,6 @@
 package com.example.routines.ui
 
+import com.example.util.NumberInputNormalizer
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -520,9 +521,10 @@ private fun RoutinePlanDialog(
                             val d = trimmedDuration.toIntOrNull()
                             if (d == null || d < 1 || d > 86400) durationError = durationRangeErrorMsg
                         }
-                        val trimmedWeight = weightText.trim().replace(',', '.')
+                        val trimmedWeight = NumberInputNormalizer.normalize(weightText, preserveCommaAsDecimal = true)
+                            .replace(',', '.')
                         if (trimmedWeight.isNotEmpty()) {
-                            val w = trimmedWeight.toDoubleOrNull()
+                            val w = NumberInputNormalizer.parseDoubleOrNull(trimmedWeight)
                             val maxW = if (weightUnit == WeightUnit.KG) 1000.0 else 1000.0 / POUNDS_TO_KG
                             if (w == null || w < 0.0 || w > maxW) weightError = weightRangeErrorMsg
                         }

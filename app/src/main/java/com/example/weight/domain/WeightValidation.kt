@@ -3,6 +3,7 @@ package com.example.weight.domain
 import com.example.settings.domain.EnergyValidationConstants
 import com.example.settings.domain.UnitConverters
 import com.example.settings.domain.WeightUnit
+import com.example.util.NumberInputNormalizer
 
 sealed class WeightValidationResult {
     data class Valid(val weightKg: Double) : WeightValidationResult()
@@ -21,14 +22,15 @@ object WeightValidator {
     private val MAX_TWO_DECIMALS_REGEX = Regex("""^\d+(?:\.\d{1,2})?$""")
 
     fun validateWeightInput(rawInput: String, unit: WeightUnit): WeightValidationResult {
-        val clean = rawInput.trim().replace(',', '.')
+        val clean = NumberInputNormalizer.normalize(rawInput, preserveCommaAsDecimal = true)
+            .replace(',', '.')
         if (clean.isEmpty()) {
             return WeightValidationResult.Invalid(WeightInputError.EMPTY)
         }
         if (!MAX_TWO_DECIMALS_REGEX.matches(clean)) {
             return WeightValidationResult.Invalid(WeightInputError.INVALID_NUMBER)
         }
-        val parsed = clean.toDoubleOrNull()
+        val parsed = NumberInputNormalizer.parseDoubleOrNull(clean)
         if (parsed == null || !parsed.isFinite()) {
             return WeightValidationResult.Invalid(WeightInputError.INVALID_NUMBER)
         }

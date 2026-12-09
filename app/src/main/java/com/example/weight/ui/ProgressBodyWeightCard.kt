@@ -1,5 +1,6 @@
 package com.example.weight.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -85,8 +86,8 @@ fun ProgressBodyWeightCardContent(
         if (uiState.weightUnit == WeightUnit.KG) R.string.unit_kg else R.string.unit_lb
     )
     val cardDescription = stringResource(R.string.progress_weight_card_content_desc)
-    val dateFormatter = remember(Locale.getDefault()) {
-        DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+    val dateFormatter = remember {
+        PinnedLocaleFormatters.dateOfPattern("MMM d")
     }
 
     Card(

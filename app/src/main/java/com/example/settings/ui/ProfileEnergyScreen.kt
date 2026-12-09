@@ -1,5 +1,6 @@
 package com.example.settings.ui
 
+import com.example.util.NumberInputNormalizer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -364,7 +365,7 @@ fun ProfileEnergyScreen(
                         ActivityLevel.CUSTOM
                     )
 
-                    val customActivityKcal = uiState.customActivityKcalText.toDoubleOrNull()
+                    val customActivityKcal = NumberInputNormalizer.parseDoubleOrNull(uiState.customActivityKcalText)
                     activeLevels.forEach { level ->
                         ActivityLevelRow(
                             level = level,

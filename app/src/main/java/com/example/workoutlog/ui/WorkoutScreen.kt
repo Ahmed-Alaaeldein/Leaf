@@ -1,5 +1,6 @@
 package com.example.workoutlog.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -945,8 +946,7 @@ private fun LastTimeHintView(
     weightUnit: WeightUnit,
     unitLabel: String
 ) {
-    val dateStr = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
-        .withLocale(Locale.getDefault())
+    val dateStr = PinnedLocaleFormatters.localizedDate(FormatStyle.SHORT)
         .format(LocalDate.ofEpochDay(lastTime.previousDateEpochDay))
     val setsStr = pluralStringResource(R.plurals.workout_set_count, lastTime.setsCount, lastTime.setsCount)
 

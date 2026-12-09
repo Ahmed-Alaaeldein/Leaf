@@ -24,9 +24,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.example.util.PinnedLocaleFormatters
 import java.time.Clock
 import java.time.LocalDate
-import java.util.Locale
 
 object TodayWidgetUpdater {
 
@@ -91,7 +91,7 @@ object TodayWidgetUpdater {
                 trackerEnergyMode = settings.trackerEnergyMode.value,
                 storedTrackerEnergy = storedTracker,
                 todayEpochDay = todayEpochDay,
-                locale = Locale.getDefault()
+                locale = PinnedLocaleFormatters.NUMBER_LOCALE
             )
         }
 

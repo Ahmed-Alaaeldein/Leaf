@@ -1,5 +1,6 @@
 package com.example.settings.ui
 
+import com.example.util.PinnedLocaleFormatters
 import android.app.Activity
 import android.os.Handler
 import android.os.HandlerThread
@@ -1236,7 +1237,7 @@ fun DiagnosticsScreen(
                                 Spacer(modifier = Modifier.height(Spacing4))
                                 val slowPattern = stringResource(R.string.diagnostics_slow_msg_item)
                                 val slowSummary = record.slowMainMessages.joinToString("; ") { msg ->
-                                    String.format(slowPattern, msg.label, msg.durationMs)
+                                    PinnedLocaleFormatters.formatNumber(slowPattern, msg.label, msg.durationMs)
                                 }
                                 Text(
                                     text = stringResource(R.string.diagnostics_slow_main_line, slowSummary),

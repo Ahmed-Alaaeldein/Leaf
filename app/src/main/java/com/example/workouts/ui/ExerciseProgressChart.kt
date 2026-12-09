@@ -1,5 +1,6 @@
 package com.example.workouts.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,9 +83,8 @@ fun ExerciseProgressChartCard(
         }
     }
 
-    val locale = Locale.getDefault()
-    val dateFormatter = remember(locale) {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
+    val dateFormatter = remember {
+        PinnedLocaleFormatters.localizedDate(FormatStyle.SHORT)
     }
     val points = chartData.points
     val startDateLabel = remember(points.first().epochDay, dateFormatter) {

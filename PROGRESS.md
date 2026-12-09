@@ -1,6 +1,7 @@
-Phase 42C — Test fix + 4 small UI/data fixes (Parts A-D)
-- [x] Part A: Scroll to muscle_3d_submuscle_coverage_table before assertIsDisplayed in SubmuscleSettingsAndUiTest
-- [x] Part B1: FlowRow + maxLines=1/softWrap=false badges in FoodsScreen (FoodCardItem & RecentFrequentFoodCardItem)
-- [x] Part B2: formatLastServing reusing formatBreakdownPortion + strings + LastServingFormatTest (pure-JVM)
-- [x] Part C: SourceFilterDropdown arrow tint = LocalContentColor.current in WorkoutsScreen
-- [x] Part D: Egypt bundled recipe typo fixed to Shorbat adas, manifest dataVersion 2 -> 3, RealBundledPacksTest updated
+Phase 44A — Arabic + RTL support (Part 1 done; Parts 2-7 pending go)
+- [x] Part 1: Numeral safety (PinnedLocaleFormatters + NumberInputNormalizer across all 46/4/35 sites + NumeralSafetyTest)
+- [ ] Part 2: Locale plumbing + AppSettings app_language + BackupPreferenceRegistry + Settings selector
+- [ ] Part 3: Noto Sans Arabic 3 weights (563 KB) + OFL licence + Editorial typography
+- [ ] Part 4: Nutrient + group name display layer (98 catalog strings)
+- [ ] Part 5: RTL layout fixes (MainNavigationRail, LTR-pinned anatomy/charts/progress)
+- [ ] Part 6-7: values-ar parity test + developer-options Arabic PDF switch

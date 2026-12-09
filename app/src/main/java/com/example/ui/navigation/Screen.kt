@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.NavBackStackEntry
 import com.example.R
 import com.example.diary.data.MealType
+import com.example.util.NumberInputNormalizer
 import java.time.LocalDate
 
 object FoodDiaryNavArgs {
@@ -43,7 +44,7 @@ object FoodDiaryNavArgs {
         if (raw.isNullOrBlank()) return null
         val trimmed = raw.trim()
         if (trimmed.startsWith("{") && trimmed.endsWith("}")) return null
-        return trimmed.toDoubleOrNull()
+        return NumberInputNormalizer.parseDoubleOrNull(trimmed)
     }
 
     fun parseUnit(raw: String?): String? {

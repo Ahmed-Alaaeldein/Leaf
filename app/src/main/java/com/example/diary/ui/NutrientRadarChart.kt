@@ -1,5 +1,6 @@
 package com.example.diary.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -239,8 +240,8 @@ fun RadarCanvasView(
                 axis.name
             }
             when (axis.state) {
-                RadarAxisState.NOT_REPORTED -> String.format(notReportedPattern, baseName)
-                RadarAxisState.NO_TARGET -> String.format(noTargetPattern, baseName)
+                RadarAxisState.NOT_REPORTED -> PinnedLocaleFormatters.formatNumber(notReportedPattern, baseName)
+                RadarAxisState.NO_TARGET -> PinnedLocaleFormatters.formatNumber(noTargetPattern, baseName)
                 else -> baseName
             }
         }
@@ -528,18 +529,18 @@ fun RadarNutrientsList(
                         stringResource(R.string.format_nutrient_value, "0", axis.unit)
                     } else {
                         val roundedVal = if (axis.rawAmount >= 10.0) {
-                            String.format("%.0f", axis.rawAmount)
+                            PinnedLocaleFormatters.formatNumber("%.0f", axis.rawAmount)
                         } else {
-                            String.format("%.1f", axis.rawAmount)
+                            PinnedLocaleFormatters.formatNumber("%.1f", axis.rawAmount)
                         }
                         stringResource(R.string.format_nutrient_value, roundedVal, axis.unit)
                     }
 
                     val targetText = if (axis.targetAmount != null && axis.targetAmount > 0.0) {
                         val roundedTarget = if (axis.targetAmount >= 10.0) {
-                            String.format("%.0f", axis.targetAmount)
+                            PinnedLocaleFormatters.formatNumber("%.0f", axis.targetAmount)
                         } else {
-                            String.format("%.1f", axis.targetAmount)
+                            PinnedLocaleFormatters.formatNumber("%.1f", axis.targetAmount)
                         }
                         stringResource(R.string.radar_target_amount_format, roundedTarget, axis.unit)
                     } else {

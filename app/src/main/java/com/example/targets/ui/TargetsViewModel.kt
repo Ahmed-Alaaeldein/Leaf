@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.settings.data.AppSettings
+import com.example.util.NumberInputNormalizer
 import com.example.targets.data.NutrientTargetsRepository
 import com.example.targets.data.ReferenceValuesRepository
 import com.example.targets.domain.GramsMacros
@@ -242,7 +243,7 @@ class TargetsViewModel(
     }
 
     fun onTargetValueChanged(key: String, text: String) {
-        val num = text.toDoubleOrNull()
+        val num = NumberInputNormalizer.parseDoubleOrNull(text)
         _draftState.update { draft ->
             val current = draft.pendingNutrients[key]
                 ?: nutrientTargetsRepository.targetStorageData.value.nutrients[key]
@@ -256,7 +257,7 @@ class TargetsViewModel(
     }
 
     fun onMaxValueChanged(key: String, text: String) {
-        val num = text.toDoubleOrNull()
+        val num = NumberInputNormalizer.parseDoubleOrNull(text)
         _draftState.update { draft ->
             val current = draft.pendingNutrients[key]
                 ?: nutrientTargetsRepository.targetStorageData.value.nutrients[key]
@@ -349,7 +350,7 @@ class TargetsViewModel(
     }
 
     fun onProteinValueChanged(valueStr: String) {
-        val num = valueStr.toDoubleOrNull()
+        val num = NumberInputNormalizer.parseDoubleOrNull(valueStr)
         _draftState.update { draft ->
             val currentMacro = draft.pendingMacro
                 ?: nutrientTargetsRepository.targetStorageData.value.macro
@@ -366,7 +367,7 @@ class TargetsViewModel(
     }
 
     fun onFatValueChanged(valueStr: String) {
-        val num = valueStr.toDoubleOrNull() ?: 0.0
+        val num = NumberInputNormalizer.parseDoubleOrNull(valueStr) ?: 0.0
         _draftState.update { draft ->
             val currentMacro = draft.pendingMacro
                 ?: nutrientTargetsRepository.targetStorageData.value.macro
@@ -383,7 +384,7 @@ class TargetsViewModel(
     }
 
     fun onCarbsValueChanged(valueStr: String) {
-        val num = valueStr.toDoubleOrNull() ?: 0.0
+        val num = NumberInputNormalizer.parseDoubleOrNull(valueStr) ?: 0.0
         _draftState.update { draft ->
             val currentMacro = draft.pendingMacro
                 ?: nutrientTargetsRepository.targetStorageData.value.macro

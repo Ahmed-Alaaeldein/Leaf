@@ -18,6 +18,7 @@ import com.example.R
 import com.example.diary.ui.DiaryEntryUiItem
 import com.example.foods.domain.ServingCalculator
 import com.example.ui.theme.*
+import com.example.util.NumberInputNormalizer
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -28,7 +29,7 @@ fun EditEntryDialog(
     onDelete: () -> Unit
 ) {
     var amountInput by remember { mutableStateOf(entry.servingAmount.toString()) }
-    val parsedAmount = amountInput.toDoubleOrNull()
+    val parsedAmount = NumberInputNormalizer.parseDoubleOrNull(amountInput)
     val isValid = ServingCalculator.isValidAmount(parsedAmount)
 
     AlertDialog(

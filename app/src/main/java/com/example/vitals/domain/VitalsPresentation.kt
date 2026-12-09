@@ -4,10 +4,8 @@ import com.example.healthconnect.domain.HealthConnectAvailability
 import com.example.healthconnect.domain.formatUpdatedTime
 import com.example.settings.data.VitalsGlucoseUnit
 import com.example.settings.data.VitalsTempUnit
+import com.example.util.PinnedLocaleFormatters
 import com.example.vitals.data.VitalsDayResult
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -330,7 +328,7 @@ fun buildProgressVitalsUiState(
     tempUnit: VitalsTempUnit,
     glucoseUnit: VitalsGlucoseUnit,
     zoneId: ZoneId = ZoneId.systemDefault(),
-    locale: Locale = Locale.getDefault()
+    locale: Locale = PinnedLocaleFormatters.NUMBER_LOCALE
 ): ProgressVitalsUiState {
     val canPrev = canNavigateVitalsPrevious(selectedEpochDay, todayEpochDay)
     val canNext = canNavigateVitalsNext(selectedEpochDay, todayEpochDay)
@@ -554,7 +552,7 @@ private fun mapGlucose(
             }
             if (!converted.isFinite()) return@mapNotNull null
             val formatted = when (unit) {
-                VitalsGlucoseUnit.MG_DL -> NumberFormat.getIntegerInstance(locale).format(converted.roundToLong())
+                VitalsGlucoseUnit.MG_DL -> PinnedLocaleFormatters.formatInteger(converted.roundToLong())
                 VitalsGlucoseUnit.MMOL_L -> formatDecimalValue(converted, decimals = 1, trimTrailingZero = false, locale = locale)
             }
             GlucoseReadingItem(
@@ -576,13 +574,5 @@ private fun formatDecimalValue(
     value: Double,
     decimals: Int,
     trimTrailingZero: Boolean,
-    locale: Locale
-): String {
-    val pattern = if (decimals <= 0) {
-        "0"
-    } else {
-        val frac = if (trimTrailingZero) "#".repeat(decimals) else "0".repeat(decimals)
-        "0.$frac"
-    }
-    return DecimalFormat(pattern, DecimalFormatSymbols(locale)).format(value)
-}
+    @Suppress("UNUSED_PARAMETER") locale: Locale
+): String = PinnedLocaleFormatters.formatDecimal(value, decimals, trimTrailingZero)

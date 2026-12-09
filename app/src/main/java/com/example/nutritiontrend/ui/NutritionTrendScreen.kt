@@ -1,5 +1,6 @@
 package com.example.nutritiontrend.ui
 
+import com.example.util.PinnedLocaleFormatters
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -177,7 +178,6 @@ private fun NutritionTrendReadyContent(
 ) {
     val scrollState = rememberScrollState()
     val activeTrend = state.activeTrend
-    val locale = Locale.getDefault()
 
     Column(
         modifier = modifier
@@ -247,7 +247,7 @@ private fun NutritionTrendReadyContent(
                     modifier = Modifier.padding(Spacing16),
                     verticalArrangement = Arrangement.spacedBy(Spacing4)
                 ) {
-                    val avgKcalFormatted = String.format(locale, "%,d", activeTrend.avgKcal?.roundToInt() ?: 0)
+                    val avgKcalFormatted = PinnedLocaleFormatters.formatNumber("%,d", activeTrend.avgKcal?.roundToInt() ?: 0)
                     Text(
                         text = stringResource(R.string.nutrition_trend_summary_kcal, avgKcalFormatted),
                         style = leafPick(MaterialTheme.typography.headlineLarge) { LocalLeafTokens.current.monoLg },
@@ -385,9 +385,9 @@ private fun NutritionTrendReadyContent(
                         Column(
                             verticalArrangement = Arrangement.spacedBy(Spacing4)
                         ) {
-                            val proStr = String.format(locale, "%.1f", activeTrend.avgProteinG ?: 0.0)
-                            val carbStr = String.format(locale, "%.1f", activeTrend.avgCarbsG ?: 0.0)
-                            val fatStr = String.format(locale, "%.1f", activeTrend.avgFatG ?: 0.0)
+                            val proStr = PinnedLocaleFormatters.formatNumber("%.1f", activeTrend.avgProteinG ?: 0.0)
+                            val carbStr = PinnedLocaleFormatters.formatNumber("%.1f", activeTrend.avgCarbsG ?: 0.0)
+                            val fatStr = PinnedLocaleFormatters.formatNumber("%.1f", activeTrend.avgFatG ?: 0.0)
 
                             Text(
                                 text = stringResource(R.string.nutrition_trend_protein_format, proStr, wholeSplit.proteinPct),
@@ -410,7 +410,7 @@ private fun NutritionTrendReadyContent(
                     // Fiber Row
                     Spacer(modifier = Modifier.height(Spacing4))
                     if (activeTrend.fiberDaysWithData > 0) {
-                        val fiberStr = String.format(locale, "%.1f", activeTrend.avgFiberG ?: 0.0)
+                        val fiberStr = PinnedLocaleFormatters.formatNumber("%.1f", activeTrend.avgFiberG ?: 0.0)
                         Text(
                             text = stringResource(
                                 R.string.nutrition_trend_fiber_coverage,
@@ -463,8 +463,7 @@ private fun NutritionTrendBarChart(
 ) {
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val locale = Locale.getDefault()
-    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
+    val dateFormatter = remember { PinnedLocaleFormatters.dateOfPattern("d MMM") }
 
     val barColor = MaterialTheme.colorScheme.primary
     val tickColor = MaterialTheme.colorScheme.outlineVariant
@@ -474,7 +473,7 @@ private fun NutritionTrendBarChart(
     val targetLabelText = targetKcal?.let { stringResource(R.string.nutrition_trend_target_line_label, it) }
 
     val accessibilityText = if (trend.loggedDays > 0) {
-        val avgStr = String.format(locale, "%,d", trend.avgKcal?.roundToInt() ?: 0)
+        val avgStr = PinnedLocaleFormatters.formatNumber("%,d", trend.avgKcal?.roundToInt() ?: 0)
         stringResource(
             R.string.nutrition_trend_chart_accessibility,
             trend.windowDays,
@@ -530,7 +529,7 @@ private fun NutritionTrendBarChart(
                             end = Offset(layout.plotRight, tick.y),
                             strokeWidth = 1f
                         )
-                        val tickText = String.format(locale, "%.0f", tick.value)
+                        val tickText = PinnedLocaleFormatters.formatNumber("%.0f", tick.value)
                         val textLayoutResult = textMeasurer.measure(tickText, tickLabelStyle)
                         drawText(
                             textLayoutResult = textLayoutResult,
