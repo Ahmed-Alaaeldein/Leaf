@@ -43,7 +43,13 @@ class LicenseReaderTest {
         assertTrue(realLoaded!!.contains("ELABBASSI Hicham"))
         assertTrue(realLoaded.contains("Permission is hereby granted"))
 
-        // 3. Non-existent path returns null, no exception thrown
+        // 3. Noto Sans Arabic OFL license exists in assets
+        val notoArabicLicense = realReader.readLicenseText("licenses/OFL_NotoSansArabic.txt")
+        assertNotNull("Noto Sans Arabic OFL license must exist in assets", notoArabicLicense)
+        assertTrue(notoArabicLicense!!.contains("Copyright 2022 The Noto Project Authors"))
+        assertTrue(notoArabicLicense.contains("SIL Open Font License"))
+
+        // 4. Non-existent path returns null, no exception thrown
         val nonExistent = realReader.readLicenseText("licenses/does_not_exist.txt")
         assertNull(nonExistent)
     }

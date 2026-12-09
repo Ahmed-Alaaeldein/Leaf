@@ -82,4 +82,21 @@ class LocaleHelperTest {
         assertEquals("5 2.5", formattedArLatin)
         assertFalse(formattedArLatin.any { it in '\u0660'..'\u0669' || it == '\u066B' })
     }
+
+    @Test
+    fun selectSystemLocalePicksFirstArOrEn() {
+        val ar = Locale("ar")
+        val enGb = Locale.forLanguageTag("en-GB")
+
+        assertEquals("ar", LocaleHelper.selectPreferredSystemLocale(listOf(Locale.FRENCH, ar)).language)
+        assertEquals("en", LocaleHelper.selectPreferredSystemLocale(listOf(Locale.FRENCH, Locale.ENGLISH)).language)
+        assertEquals(Locale.ENGLISH, LocaleHelper.selectPreferredSystemLocale(listOf(Locale.FRENCH)))
+        assertEquals("ar", LocaleHelper.selectPreferredSystemLocale(listOf(ar, Locale.ENGLISH)).language)
+
+        val pickedGb = LocaleHelper.selectPreferredSystemLocale(listOf(enGb))
+        assertEquals(enGb, pickedGb)
+        val resolvedGb = LocaleHelper.resolveLocale(AppLanguage.SYSTEM, pickedGb)
+        assertFalse(resolvedGb.shouldWrap)
+        assertEquals(enGb, resolvedGb.effectiveLocale)
+    }
 }

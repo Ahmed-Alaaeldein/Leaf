@@ -75,12 +75,23 @@ object LocaleHelper {
         }.getOrDefault(AppLanguage.SYSTEM)
     }
 
+    fun selectPreferredSystemLocale(locales: List<Locale>): Locale {
+        for (locale in locales) {
+            if (locale.language.equals("ar", ignoreCase = true) ||
+                locale.language.equals("en", ignoreCase = true)
+            ) {
+                return locale
+            }
+        }
+        return Locale.ENGLISH
+    }
+
     fun resolveSystemLocale(context: Context): Locale {
         val sysConfig = runCatching { Resources.getSystem()?.configuration }.getOrNull()
         if (sysConfig != null) {
-            return readConfigLocale(sysConfig)
+            return readConfigPreferredLocale(sysConfig)
         }
-        return readConfigLocale(context.resources.configuration)
+        return readConfigPreferredLocale(context.resources.configuration)
     }
 
     fun localized(
@@ -115,6 +126,20 @@ object LocaleHelper {
         config.setLocale(resolution.effectiveLocale)
         config.setLayoutDirection(resolution.effectiveLocale)
         return context.createConfigurationContext(config)
+    }
+
+    private fun readConfigPreferredLocale(configuration: Configuration): Locale {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val localeList = configuration.locales
+            val locales = ArrayList<Locale>(localeList.size())
+            for (i in 0 until localeList.size()) {
+                localeList[i]?.let { locales.add(it) }
+            }
+            return selectPreferredSystemLocale(locales)
+        }
+        @Suppress("DEPRECATION")
+        val legacy = configuration.locale
+        return if (legacy != null) selectPreferredSystemLocale(listOf(legacy)) else Locale.ENGLISH
     }
 
     private fun readConfigLocale(configuration: Configuration): Locale {

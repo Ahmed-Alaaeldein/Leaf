@@ -635,6 +635,7 @@
     <string name="license_font_space_grotesk_name">Space Grotesk</string>
     <string name="license_font_commissioner_name">Commissioner</string>
     <string name="license_font_space_mono_name">Space Mono</string>
+    <string name="license_font_noto_sans_arabic_name">Noto Sans Arabic</string>
 
     <!-- Phase 10A Item 1 & Item 2 Strings -->
     <string name="format_label_with_unit">%1$s (%2$s)</string>

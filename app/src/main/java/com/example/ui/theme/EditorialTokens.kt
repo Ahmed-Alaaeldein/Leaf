@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.MuscleMapLook
+import kotlinx.coroutines.CancellationException
 
 internal val EditorialLightColorScheme: ColorScheme = lightColorScheme(
     primary = Color(0xFF6D1523), onPrimary = Color(0xFFFFFFFF),
@@ -157,39 +159,113 @@ fun leafCardColors(): CardColors =
 fun leafCardBorder(): BorderStroke =
     BorderStroke(LocalLeafTokens.current.cardBorderWidth, LocalLeafTokens.current.cardBorderColor)
 
+internal enum class EditorialTypeRole {
+    HEADLINE,
+    BODY,
+    MONO
+}
+
 internal object EditorialFontResources {
-    private val spaceGrotesk = FontFamily(
+    internal val spaceGrotesk = FontFamily(
         Font(R.font.space_grotesk_medium, FontWeight.Medium),
         Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
         Font(R.font.space_grotesk_bold, FontWeight.Bold)
     )
-    private val commissioner = FontFamily(
+    internal val commissioner = FontFamily(
         Font(R.font.commissioner_regular, FontWeight.Normal),
         Font(R.font.commissioner_medium, FontWeight.Medium),
         Font(R.font.commissioner_semibold, FontWeight.SemiBold),
         Font(R.font.commissioner_bold, FontWeight.Bold)
     )
-    private val spaceMono = FontFamily(
+    internal val spaceMono = FontFamily(
         Font(R.font.space_mono_regular, FontWeight.Normal),
         Font(R.font.space_mono_bold, FontWeight.Bold)
     )
-    val typography = Typography(
-        displayLarge = EditorialTypeSpecs.displayLg.toTextStyle(spaceGrotesk),
-        displayMedium = EditorialTypeSpecs.displayLgMobile.toTextStyle(spaceGrotesk),
-        displaySmall = EditorialTypeSpecs.headlineLg.toTextStyle(spaceGrotesk),
-        headlineLarge = EditorialTypeSpecs.headlineLg.toTextStyle(spaceGrotesk),
-        headlineMedium = EditorialTypeSpecs.headlineMd.toTextStyle(spaceGrotesk),
-        headlineSmall = EditorialTypeSpecs.headlineSm.toTextStyle(spaceGrotesk),
-        titleLarge = EditorialTypeSpecs.headlineMd.toTextStyle(spaceGrotesk),
-        titleMedium = EditorialTypeSpecs.headlineSm.toTextStyle(spaceGrotesk),
-        titleSmall = EditorialTypeSpecs.labelLg.toTextStyle(commissioner),
-        bodyLarge = EditorialTypeSpecs.bodyLg.toTextStyle(commissioner),
-        bodyMedium = EditorialTypeSpecs.bodyMd.toTextStyle(commissioner),
-        bodySmall = EditorialTypeSpecs.bodySm.toTextStyle(commissioner),
-        labelLarge = EditorialTypeSpecs.labelLg.toTextStyle(commissioner),
-        labelMedium = EditorialTypeSpecs.labelMd.toTextStyle(commissioner),
-        labelSmall = EditorialTypeSpecs.labelSm.toTextStyle(commissioner)
+    internal val notoSansArabic = FontFamily(
+        Font(R.font.noto_sans_arabic_regular, FontWeight.Normal),
+        Font(R.font.noto_sans_arabic_regular, FontWeight.Medium),
+        Font(R.font.noto_sans_arabic_semibold, FontWeight.SemiBold),
+        Font(R.font.noto_sans_arabic_bold, FontWeight.Bold)
     )
+
+    private fun buildTypography(displayFamily: FontFamily, bodyFamily: FontFamily): Typography = Typography(
+        displayLarge = EditorialTypeSpecs.displayLg.toTextStyle(displayFamily),
+        displayMedium = EditorialTypeSpecs.displayLgMobile.toTextStyle(displayFamily),
+        displaySmall = EditorialTypeSpecs.headlineLg.toTextStyle(displayFamily),
+        headlineLarge = EditorialTypeSpecs.headlineLg.toTextStyle(displayFamily),
+        headlineMedium = EditorialTypeSpecs.headlineMd.toTextStyle(displayFamily),
+        headlineSmall = EditorialTypeSpecs.headlineSm.toTextStyle(displayFamily),
+        titleLarge = EditorialTypeSpecs.headlineMd.toTextStyle(displayFamily),
+        titleMedium = EditorialTypeSpecs.headlineSm.toTextStyle(displayFamily),
+        titleSmall = EditorialTypeSpecs.labelLg.toTextStyle(bodyFamily),
+        bodyLarge = EditorialTypeSpecs.bodyLg.toTextStyle(bodyFamily),
+        bodyMedium = EditorialTypeSpecs.bodyMd.toTextStyle(bodyFamily),
+        bodySmall = EditorialTypeSpecs.bodySm.toTextStyle(bodyFamily),
+        labelLarge = EditorialTypeSpecs.labelLg.toTextStyle(bodyFamily),
+        labelMedium = EditorialTypeSpecs.labelMd.toTextStyle(bodyFamily),
+        labelSmall = EditorialTypeSpecs.labelSm.toTextStyle(bodyFamily)
+    )
+
+    val typography = buildTypography(displayFamily = spaceGrotesk, bodyFamily = commissioner)
+
+    private val arabicTypographyCache: Typography by lazy {
+        val family = arabicFamilyOrNull() ?: FontFamily.SansSerif
+        buildTypography(displayFamily = family, bodyFamily = family)
+    }
+
+    fun arabicFamilyOrNull(loader: () -> FontFamily = { notoSansArabic }): FontFamily? = try {
+        loader()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        null
+    }
+
+    internal fun selectFontFamily(
+        visualTheme: AppVisualTheme,
+        languageTag: String,
+        role: EditorialTypeRole,
+        arabicLoader: () -> FontFamily = { notoSansArabic }
+    ): FontFamily {
+        if (visualTheme == AppVisualTheme.CLASSIC) {
+            return FontFamily.Default
+        }
+        if (role == EditorialTypeRole.MONO) {
+            return spaceMono
+        }
+        if (isArabicLanguageTag(languageTag)) {
+            return arabicFamilyOrNull(arabicLoader) ?: FontFamily.SansSerif
+        }
+        return when (role) {
+            EditorialTypeRole.HEADLINE -> spaceGrotesk
+            EditorialTypeRole.BODY -> commissioner
+            EditorialTypeRole.MONO -> spaceMono
+        }
+    }
+
+    fun typographyFor(
+        visualTheme: AppVisualTheme,
+        languageTag: String,
+        arabicLoader: (() -> FontFamily)? = null
+    ): Typography {
+        if (visualTheme == AppVisualTheme.CLASSIC) {
+            return Typography
+        }
+        if (!isArabicLanguageTag(languageTag)) {
+            return typography
+        }
+        if (arabicLoader == null) {
+            return arabicTypographyCache
+        }
+        val family = arabicFamilyOrNull(arabicLoader) ?: FontFamily.SansSerif
+        return buildTypography(displayFamily = family, bodyFamily = family)
+    }
+
+    private fun isArabicLanguageTag(languageTag: String): Boolean =
+        languageTag.equals("ar", ignoreCase = true) ||
+            languageTag.startsWith("ar-", ignoreCase = true) ||
+            languageTag.startsWith("ar_", ignoreCase = true)
+
     private fun editorialLeafTokens(scheme: ColorScheme, overTarget: Color): LeafTokens = LeafTokens(
         isEditorial = true,
         monoLg = EditorialTypeSpecs.monoLg.toTextStyle(spaceMono),

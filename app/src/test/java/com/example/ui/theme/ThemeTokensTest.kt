@@ -3,9 +3,12 @@ package com.example.ui.theme
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontListFontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.ResourceFont
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.settings.data.AppSettings
 import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.MuscleMapLook
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -309,5 +313,103 @@ class ThemeTokensTest {
         stub.setMuscleMapLook(MuscleMapLook.STUDIO)
         assertEquals(MuscleMapLook.ORIGINAL, stub.muscleMapLook.value)
         assertTrue(MuscleMapLook.STUDIO.isStudio)
+    }
+
+    @Test
+    fun arabicEditorialFontMatrixAndMono() {
+        for (lang in listOf("en", "ar", "ar-u-nu-latn")) {
+            for (role in EditorialTypeRole.entries) {
+                assertSame(
+                    FontFamily.Default,
+                    EditorialFontResources.selectFontFamily(AppVisualTheme.CLASSIC, lang, role)
+                )
+            }
+            assertSame(Typography, EditorialFontResources.typographyFor(AppVisualTheme.CLASSIC, lang))
+        }
+
+        assertSame(
+            EditorialFontResources.spaceGrotesk,
+            EditorialFontResources.selectFontFamily(AppVisualTheme.EDITORIAL, "en", EditorialTypeRole.HEADLINE)
+        )
+        assertSame(
+            EditorialFontResources.commissioner,
+            EditorialFontResources.selectFontFamily(AppVisualTheme.EDITORIAL, "en", EditorialTypeRole.BODY)
+        )
+        assertSame(
+            EditorialFontResources.spaceMono,
+            EditorialFontResources.selectFontFamily(AppVisualTheme.EDITORIAL, "en", EditorialTypeRole.MONO)
+        )
+        assertSame(
+            EditorialFontResources.typography,
+            EditorialFontResources.typographyFor(AppVisualTheme.EDITORIAL, "en")
+        )
+
+        for (arLang in listOf("ar", "ar-u-nu-latn")) {
+            assertSame(
+                EditorialFontResources.notoSansArabic,
+                EditorialFontResources.selectFontFamily(AppVisualTheme.EDITORIAL, arLang, EditorialTypeRole.HEADLINE)
+            )
+            assertSame(
+                EditorialFontResources.notoSansArabic,
+                EditorialFontResources.selectFontFamily(AppVisualTheme.EDITORIAL, arLang, EditorialTypeRole.BODY)
+            )
+            assertSame(
+                EditorialFontResources.spaceMono,
+                EditorialFontResources.selectFontFamily(AppVisualTheme.EDITORIAL, arLang, EditorialTypeRole.MONO)
+            )
+            val arType = EditorialFontResources.typographyFor(AppVisualTheme.EDITORIAL, arLang)
+            assertSame(EditorialFontResources.notoSansArabic, arType.displayLarge.fontFamily)
+            assertSame(EditorialFontResources.notoSansArabic, arType.headlineMedium.fontFamily)
+            assertSame(EditorialFontResources.notoSansArabic, arType.titleSmall.fontFamily)
+            assertSame(EditorialFontResources.notoSansArabic, arType.bodyLarge.fontFamily)
+            assertSame(EditorialFontResources.notoSansArabic, arType.labelSmall.fontFamily)
+            assertEquals(44.sp, arType.displayLarge.lineHeight)
+        }
+
+        assertSame(EditorialFontResources.spaceMono, EditorialFontResources.lightLeafTokens.monoLg.fontFamily)
+        assertSame(EditorialFontResources.spaceMono, EditorialFontResources.darkLeafTokens.monoSm.fontFamily)
+    }
+
+    @Test
+    fun arabicFontFallbackOnLoaderError() {
+        assertNull(EditorialFontResources.arabicFamilyOrNull { error("font load failed") })
+        assertSame(
+            FontFamily.SansSerif,
+            EditorialFontResources.selectFontFamily(
+                visualTheme = AppVisualTheme.EDITORIAL,
+                languageTag = "ar",
+                role = EditorialTypeRole.BODY,
+                arabicLoader = { error("font load failed") }
+            )
+        )
+        assertSame(
+            EditorialFontResources.spaceMono,
+            EditorialFontResources.selectFontFamily(
+                visualTheme = AppVisualTheme.EDITORIAL,
+                languageTag = "ar",
+                role = EditorialTypeRole.MONO,
+                arabicLoader = { error("font load failed") }
+            )
+        )
+        val fallbackType = EditorialFontResources.typographyFor(
+            visualTheme = AppVisualTheme.EDITORIAL,
+            languageTag = "ar",
+            arabicLoader = { error("font load failed") }
+        )
+        assertSame(FontFamily.SansSerif, fallbackType.displayLarge.fontFamily)
+        assertSame(FontFamily.SansSerif, fallbackType.bodyMedium.fontFamily)
+    }
+
+    @Test
+    fun notoSansArabicMapsMediumToRegular() {
+        val family = EditorialFontResources.notoSansArabic as FontListFontFamily
+        val resourceFonts = family.fonts.filterIsInstance<ResourceFont>()
+        assertEquals(4, resourceFonts.size)
+        val byWeight = resourceFonts.associateBy { it.weight }
+        assertEquals(R.font.noto_sans_arabic_regular, byWeight.getValue(FontWeight.Normal).resId)
+        assertEquals(R.font.noto_sans_arabic_regular, byWeight.getValue(FontWeight.Medium).resId)
+        assertEquals(R.font.noto_sans_arabic_semibold, byWeight.getValue(FontWeight.SemiBold).resId)
+        assertEquals(R.font.noto_sans_arabic_bold, byWeight.getValue(FontWeight.Bold).resId)
+        assertEquals(3, resourceFonts.map { it.resId }.toSet().size)
     }
 }

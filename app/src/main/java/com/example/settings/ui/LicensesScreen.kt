@@ -36,6 +36,7 @@ fun LicensesScreen(
     val spaceGroteskLicense = remember { reader.readLicenseText("licenses/OFL_SpaceGrotesk.txt") ?: "" }
     val commissionerLicense = remember { reader.readLicenseText("licenses/OFL_Commissioner.txt") ?: "" }
     val spaceMonoLicense = remember { reader.readLicenseText("licenses/OFL_SpaceMono.txt") ?: "" }
+    val notoSansArabicLicense = remember { reader.readLicenseText("licenses/OFL_NotoSansArabic.txt") ?: "" }
     val personalUseContact = stringResource(R.string.personal_use_contact_info)
 
     Scaffold(
@@ -404,6 +405,12 @@ fun LicensesScreen(
                 licenseText = spaceMonoLicense,
                 cardTag = "license_card_font_space_mono",
                 textTag = "license_text_font_space_mono"
+            )
+            FontLicenseCard(
+                fontName = stringResource(R.string.license_font_noto_sans_arabic_name),
+                licenseText = notoSansArabicLicense,
+                cardTag = "license_card_font_noto_sans_arabic",
+                textTag = "license_text_font_noto_sans_arabic"
             )
         }
     }

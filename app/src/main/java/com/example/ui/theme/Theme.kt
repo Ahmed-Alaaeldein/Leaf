@@ -1,6 +1,7 @@
 package com.example.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -10,12 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.MuscleMapLook
 import com.example.settings.data.ThemeMode
 import com.example.util.findActivity
+import java.util.Locale
 
 internal val DarkColorScheme = darkColorScheme(
     primary = DarkPrimaryAccent,
@@ -143,11 +146,17 @@ fun WorkoutFitnessTheme(
     content: @Composable () -> Unit
 ) {
     val resolved = resolveThemePalette(themeMode = themeMode, visualTheme = visualTheme)
-    val typography = if (visualTheme == AppVisualTheme.EDITORIAL) {
-        EditorialFontResources.typography
+    val configuration = LocalConfiguration.current
+    val uiLanguage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        configuration.locales[0]?.language
     } else {
-        Typography
-    }
+        @Suppress("DEPRECATION")
+        configuration.locale?.language
+    } ?: Locale.getDefault().language
+    val typography = EditorialFontResources.typographyFor(
+        visualTheme = visualTheme,
+        languageTag = uiLanguage
+    )
     val leafTokens = when (visualTheme) {
         AppVisualTheme.CLASSIC -> if (resolved.isDark) ClassicDarkLeafTokens else ClassicLightLeafTokens
         AppVisualTheme.EDITORIAL -> {

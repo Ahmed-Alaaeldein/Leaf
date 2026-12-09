@@ -1,6 +1,16 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 2.1 & Part 3 — System Locale List & Noto Sans Arabic
+Added
+- Bundled static `Noto Sans Arabic` TTFs in `app/src/main/res/font/` (`noto_sans_arabic_regular.ttf` 400, `noto_sans_arabic_semibold.ttf` 600, `noto_sans_arabic_bold.ttf` 700; total 576,944 B / 563.4 KiB; no 500 weight file).
+- `app/src/main/assets/licenses/OFL_NotoSansArabic.txt`: official `notofonts/arabic` SIL OFL 1.1 text verbatim, plus `license_font_noto_sans_arabic_name` in `strings.xml`, a 4th `FontLicenseCard` in `LicensesScreen.kt`, and asset check in `LicenseReaderTest.kt`.
+- Pure-JVM tests: `selectSystemLocalePicksFirstArOrEn` in `LocaleHelperTest.kt`, and `arabicEditorialFontMatrixAndMono`, `arabicFontFallbackOnLoaderError`, `notoSansArabicMapsMediumToRegular` in `ThemeTokensTest.kt`.
+
+Changed
+- `LocaleHelper.kt`: `resolveSystemLocale` now scans the full `configuration.locales` list via `selectPreferredSystemLocale(locales)` and picks the first `"ar"` or `"en"` locale (with `Locale.ENGLISH` fallback and preserved signature/region such as `en-GB`).
+- `EditorialTokens.kt` & `Theme.kt`: added `EditorialFontResources.notoSansArabic` (with `FontWeight.Medium` mapped to Regular), `arabicFamilyOrNull`, `selectFontFamily`, and `typographyFor(visualTheme, languageTag)` driven by `LocalConfiguration.current.locales[0]?.language`; Editorial Arabic uses Noto Sans Arabic while keeping `spaceMono` on `monoLg`/`monoMd`/`monoSm`, English Editorial typography byte-identical, and Classic unchanged, falling back to `FontFamily.SansSerif` if font loading throws.
+
 ## Phase 44A Part 2 — Step 0 Fixes + Locale Plumbing & Language Setting
 Added
 - `LocaleHelper.kt` (`com.example.util`): single `createConfigurationContext` mechanism on all API levels resolving `(AppLanguage, systemLocale)` (`ARABIC` / `"ar"` OS always resolves to `ar-u-nu-latn` with RTL layout direction and Latin `0-9` `%d` digits; `ENGLISH` on `"en"` OS leaves context unwrapped; unsupported OS languages fall back to English), plus `Context.findActivity()`.
