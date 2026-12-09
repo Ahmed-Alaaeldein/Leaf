@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.targets.domain.MacroMode
 import com.example.ui.theme.*
+import com.example.util.NutrientDisplayNames
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -440,9 +441,10 @@ fun TargetsScreen(
                             ) {
                                 hlItems.forEach { hl ->
                                     val targetStr = hl.effectiveTarget?.let { String.format(Locale.US, "%.1f %s", it, hl.item.unit) } ?: stringResource(R.string.targets_no_target)
+                                    val hlDisplayName = NutrientDisplayNames.nutrientName(hl.item.key, hl.item.name)
                                     AssistChip(
                                         onClick = { viewModel.openHelpSheet(hl) },
-                                        label = { Text(stringResource(R.string.targets_highlighted_chip_format, hl.item.name, targetStr)) },
+                                        label = { Text(stringResource(R.string.targets_highlighted_chip_format, hlDisplayName, targetStr)) },
                                         shape = leafPick(AssistChipDefaults.shape) { leafChipShape() },
                                         colors = leafPick(AssistChipDefaults.assistChipColors()) {
                                             AssistChipDefaults.assistChipColors(containerColor = leafSurfaceChipColor())
@@ -471,15 +473,7 @@ fun TargetsScreen(
                         modifier = Modifier.fillMaxWidth().testTag("targets_category_tabs")
                     ) {
                         categories.forEachIndexed { index, cat ->
-                            val catTitle = when (cat) {
-                                "General" -> stringResource(R.string.category_general)
-                                "Vitamins" -> stringResource(R.string.category_vitamins)
-                                "Minerals" -> stringResource(R.string.category_minerals)
-                                "Carbohydrates" -> stringResource(R.string.category_carbohydrates)
-                                "Lipids" -> stringResource(R.string.category_lipids)
-                                "Protein" -> stringResource(R.string.category_protein)
-                                else -> cat
-                            }
+                            val catTitle = NutrientDisplayNames.groupName(cat)
                             Tab(
                                 selected = uiState.selectedTab == index,
                                 onClick = { viewModel.setSelectedTab(index) },
@@ -887,12 +881,13 @@ fun NutrientRowCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
+                val displayName = NutrientDisplayNames.nutrientName(row.item.key, row.item.name)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = row.item.name,
+                        text = displayName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -910,7 +905,7 @@ fun NutrientRowCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Info,
-                        contentDescription = stringResource(R.string.targets_help_for_nutrient, row.item.name),
+                        contentDescription = stringResource(R.string.targets_help_for_nutrient, displayName),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -1169,12 +1164,16 @@ fun NutrientHelpSheetContent(
             .testTag("help_sheet_content")
     ) {
         Text(
-            text = row.item.name,
+            text = NutrientDisplayNames.nutrientName(row.item.key, row.item.name),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = stringResource(R.string.help_unit_and_group, row.item.unit, row.item.group),
+            text = stringResource(
+                R.string.help_unit_and_group,
+                row.item.unit,
+                NutrientDisplayNames.groupName(row.item.group)
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

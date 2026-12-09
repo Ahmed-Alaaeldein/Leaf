@@ -68,6 +68,7 @@ import com.example.foods.domain.SaltEquivalent
 import com.example.foods.domain.ServingCalculator
 import com.example.ui.COMPACT_HEIGHT_BREAKPOINT
 import com.example.ui.theme.*
+import com.example.util.NutrientDisplayNames
 import kotlinx.coroutines.flow.collectLatest
 
 private val CATEGORY_ORDER = listOf(
@@ -78,19 +79,6 @@ private val CATEGORY_ORDER = listOf(
     "Lipids",
     "Protein"
 )
-
-@StringRes
-private fun getCategoryStringRes(category: String): Int {
-    return when (category) {
-        "General" -> R.string.category_general
-        "Vitamins" -> R.string.category_vitamins
-        "Minerals" -> R.string.category_minerals
-        "Carbohydrates" -> R.string.category_carbohydrates
-        "Lipids" -> R.string.category_lipids
-        "Protein" -> R.string.category_protein
-        else -> R.string.category_general
-    }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -559,7 +547,7 @@ fun FoodDetailScreen(
                                     horizontalArrangement = Arrangement.spacedBy(Spacing8)
                                 ) {
                                     Text(
-                                        text = stringResource(getCategoryStringRes(category)),
+                                        text = NutrientDisplayNames.groupName(category),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -605,7 +593,7 @@ fun FoodDetailScreen(
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Text(
-                                                text = nutrient.name,
+                                                text = NutrientDisplayNames.nutrientName(nutrient.key, nutrient.name),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier

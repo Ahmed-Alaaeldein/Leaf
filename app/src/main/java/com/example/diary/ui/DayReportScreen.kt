@@ -54,6 +54,7 @@ import com.example.energy.domain.DiaryEnergyStatus
 import com.example.foods.domain.SaltEquivalent
 import com.example.targets.domain.NutrientStatus
 import com.example.ui.theme.*
+import com.example.util.NutrientDisplayNames
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -362,7 +363,7 @@ fun DayReportScreen(
                                     horizontalArrangement = Arrangement.spacedBy(Spacing8)
                                 ) {
                                     Text(
-                                        text = category.group,
+                                        text = NutrientDisplayNames.groupName(category.group),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -478,7 +479,7 @@ private fun NutrientRow(
                     Spacer(modifier = Modifier.width(Spacing6))
                 }
                 Text(
-                    text = nutrient.name,
+                    text = NutrientDisplayNames.nutrientName(nutrient.nutrientKey, nutrient.name),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurface
                 )

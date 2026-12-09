@@ -61,6 +61,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -75,6 +76,7 @@ import com.example.customfoods.domain.CustomFoodValidationError
 import com.example.customfoods.domain.ServingBasis
 import com.example.foods.data.NutrientEntity
 import com.example.ui.theme.*
+import com.example.util.NutrientDisplayNames
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,6 +88,7 @@ fun CustomFoodScreen(
     onScanBarcodeClick: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val resources = LocalContext.current.resources
 
     LaunchedEffect(uiState.saveSuccessFoodId) {
         val savedId = uiState.saveSuccessFoodId
@@ -694,11 +697,19 @@ fun CustomFoodScreen(
                 // Section 3: Micronutrients (optional)
                 val primaryMacroKeys = setOf("energy_kcal", "protein_g", "carbs_g", "fat_g")
                 val micronutrients = uiState.catalogNutrients.filterNot { primaryMacroKeys.contains(it.key) }
-                val query = uiState.micronutrientSearchQuery.trim().lowercase()
+                val query = uiState.micronutrientSearchQuery.trim()
                 val filteredMicros = if (query.isEmpty()) {
                     micronutrients
                 } else {
-                    micronutrients.filter { it.name.lowercase().contains(query) || it.group.lowercase().contains(query) }
+                    micronutrients.filter {
+                        NutrientDisplayNames.matchesSearch(
+                            query = query,
+                            nutrientKey = it.key,
+                            englishName = it.name,
+                            englishGroup = it.group,
+                            resources = resources
+                        )
+                    }
                 }
 
                 val groupedMicros = filteredMicros.groupBy { it.group }
@@ -778,7 +789,7 @@ fun CustomFoodScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = groupName,
+                                                text = NutrientDisplayNames.groupName(groupName),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -808,7 +819,11 @@ fun CustomFoodScreen(
                                                             verticalAlignment = Alignment.CenterVertically
                                                         ) {
                                                             Text(
-                                                                text = stringResource(R.string.format_label_with_unit, nutrient.name, nutrient.unit),
+                                                                text = stringResource(
+                                                                    R.string.format_label_with_unit,
+                                                                    NutrientDisplayNames.nutrientName(nutrient.key, nutrient.name),
+                                                                    nutrient.unit
+                                                                ),
                                                                 style = MaterialTheme.typography.bodyMedium,
                                                                 modifier = Modifier.weight(1f)
                                                             )

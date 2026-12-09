@@ -1,6 +1,15 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 4 — Nutrient & Group Display-Name Layer
+Added
+- `app/src/main/res/values/strings.xml`: generated all 98 translatable `nutrient_name_<key>` strings from `app/src/main/assets/foodsdata/nutrients.json` matching the exact English catalog names.
+- `app/src/main/java/com/example/util/NutrientDisplayNames.kt` (`com.example.util`): single UI-layer resolver mapping all 98 nutrient keys (`nutrientStringResByKey`) and the 6 canonical groups (`groupStringResByName` -> existing `category_general`/`vitamins`/`minerals`/`carbohydrates`/`lipids`/`protein`), unknown-key/group fallback, Compose helpers backed by `LocalContext.current.resources`, and bilingual `matchesSearch` matching both English and localized names/groups.
+- `app/src/test/java/com/example/util/NutrientDisplayNamesTest.kt`: pure-JVM tests T1–T5 verifying all 98 catalog entries and XML values, map integrity, unknown fallback, bilingual search matching, and English byte-identity across all changed screens.
+
+Changed
+- Switched UI nutrient/group display sites to `NutrientDisplayNames`: `DayReportScreen.kt`, `NutrientRadarChart.kt`, `TargetsScreen.kt` (unifying category tab mapping), `HighlightedNutrientsDialog.kt` (bilingual search + localized item/group), `FoodDetailScreen.kt` (replacing private `getCategoryStringRes`), and `CustomFoodScreen.kt` (bilingual micronutrient search + group header + field label); ViewModels, domain aggregators, database, JSON catalogs, CSV export, and all `Pdf*` files remain canonical English.
+
 ## Phase 44A Part 2.1 & Part 3 — System Locale List & Noto Sans Arabic
 Added
 - Bundled static `Noto Sans Arabic` TTFs in `app/src/main/res/font/` (`noto_sans_arabic_regular.ttf` 400, `noto_sans_arabic_semibold.ttf` 600, `noto_sans_arabic_bold.ttf` 700; total 576,944 B / 563.4 KiB; no 500 weight file).

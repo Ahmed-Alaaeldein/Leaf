@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.targets.domain.NutrientCatalogItem
 import com.example.ui.theme.*
+import com.example.util.NutrientDisplayNames
 
 @Composable
 fun HighlightedNutrientsDialog(
@@ -32,11 +35,21 @@ fun HighlightedNutrientsDialog(
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    val filteredCatalog = remember(searchQuery, catalog) {
+    val resources = LocalContext.current.resources
+    val configuration = LocalConfiguration.current
+    val filteredCatalog = remember(searchQuery, catalog, configuration) {
         if (searchQuery.isBlank()) {
             catalog
         } else {
-            catalog.filter { it.name.contains(searchQuery, ignoreCase = true) || it.group.contains(searchQuery, ignoreCase = true) }
+            catalog.filter { item ->
+                NutrientDisplayNames.matchesSearch(
+                    query = searchQuery,
+                    nutrientKey = item.key,
+                    englishName = item.name,
+                    englishGroup = item.group,
+                    resources = resources
+                )
+            }
         }
     }
 
@@ -121,13 +134,17 @@ fun HighlightedNutrientsDialog(
                             Spacer(modifier = Modifier.width(Spacing8))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = item.name,
+                                    text = NutrientDisplayNames.nutrientName(item.key, item.name),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (isSelected || canSelectMore) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                                 )
                                 Text(
-                                    text = stringResource(R.string.format_bullet_pair, item.group, item.unit),
+                                    text = stringResource(
+                                        R.string.format_bullet_pair,
+                                        NutrientDisplayNames.groupName(item.group),
+                                        item.unit
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

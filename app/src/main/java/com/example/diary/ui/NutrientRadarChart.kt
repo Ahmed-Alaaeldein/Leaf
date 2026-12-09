@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +52,7 @@ import com.example.targets.domain.axisAngleDegrees
 import com.example.targets.domain.radiusFraction
 import com.example.targets.domain.vertexCoordinates
 import com.example.ui.theme.*
+import com.example.util.NutrientDisplayNames
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -232,12 +235,15 @@ fun RadarCanvasView(
     val emptyMessage = stringResource(R.string.radar_empty_day_message)
     val notReportedPattern = stringResource(R.string.radar_axis_not_reported_label)
     val noTargetPattern = stringResource(R.string.radar_axis_no_target_label)
-    val axisLabels = remember(axes, notReportedPattern, noTargetPattern) {
+    val resources = LocalContext.current.resources
+    val configuration = LocalConfiguration.current
+    val axisLabels = remember(axes, notReportedPattern, noTargetPattern, configuration) {
         axes.map { axis ->
-            val baseName = if (axis.name.length > 12) {
-                axis.name.take(11) + "…"
+            val resolvedName = NutrientDisplayNames.nutrientName(resources, axis.key, axis.name)
+            val baseName = if (resolvedName.length > 12) {
+                resolvedName.take(11) + "…"
             } else {
-                axis.name
+                resolvedName
             }
             when (axis.state) {
                 RadarAxisState.NOT_REPORTED -> PinnedLocaleFormatters.formatNumber(notReportedPattern, baseName)
@@ -466,7 +472,7 @@ fun RadarNutrientsList(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = axis.name,
+                            text = NutrientDisplayNames.nutrientName(axis.key, axis.name),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurface,
