@@ -703,7 +703,9 @@ class SubmuscleSettingsAndUiTest {
 
         composeRule.onNodeWithTag("muscle_3d_submuscle_coverage_toggle").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("muscle_3d_submuscle_coverage_table").assertIsDisplayed()
+        composeRule.onNodeWithTag("muscle_3d_submuscle_coverage_table")
+            .performScrollTo()
+            .assertIsDisplayed()
         composeRule.onNodeWithTag("muscle_3d_submuscle_unmatched_line")
             .performScrollTo()
             .assertIsDisplayed()

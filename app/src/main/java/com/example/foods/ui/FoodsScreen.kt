@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.diary.data.MealType
 import com.example.diary.domain.RecentFrequentFoodUiItem
+import com.example.diary.domain.formatLastServing
+import com.example.diary.domain.formatServingQuantity
+import com.example.diary.domain.pluralQuantityForServing
 import com.example.foods.data.FoodEntity
 import com.example.foods.data.ImportState
 import com.example.foods.domain.FoodSourceFilterLogic
@@ -1007,6 +1011,7 @@ private fun FoodsEmptySearchContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FoodCardItem(
     food: FoodEntity,
@@ -1038,9 +1043,9 @@ private fun FoodCardItem(
                 )
                 Spacer(modifier = Modifier.height(Spacing4))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing8)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing8),
+                    verticalArrangement = Arrangement.spacedBy(Spacing4)
                 ) {
                     val sourceLabel = when (food.source) {
                         "USDA_SR_LEGACY" -> stringResource(R.string.source_sr_legacy)
@@ -1059,12 +1064,14 @@ private fun FoodCardItem(
                     Text(
                         text = subtitleText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.CenterVertically)
                     )
 
                     if (food.source == "SAMPLE") {
                         Box(
                             modifier = Modifier
+                                .align(Alignment.CenterVertically)
                                 .background(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
                                     shape = RoundedCornerShape(Spacing4)
@@ -1075,7 +1082,9 @@ private fun FoodCardItem(
                             Text(
                                 text = stringResource(R.string.badge_sample),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1083,6 +1092,7 @@ private fun FoodCardItem(
                     if (isSupplement) {
                         Box(
                             modifier = Modifier
+                                .align(Alignment.CenterVertically)
                                 .background(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
                                     shape = RoundedCornerShape(Spacing4)
@@ -1093,7 +1103,9 @@ private fun FoodCardItem(
                             Text(
                                 text = stringResource(R.string.badge_supplement),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1103,6 +1115,7 @@ private fun FoodCardItem(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecentFrequentFoodCardItem(
     item: RecentFrequentFoodUiItem,
@@ -1141,9 +1154,9 @@ private fun RecentFrequentFoodCardItem(
                 )
                 Spacer(modifier = Modifier.height(Spacing4))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing8)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing8),
+                    verticalArrangement = Arrangement.spacedBy(Spacing4)
                 ) {
                     val sourceLabel = when (item.food.source) {
                         "USDA_SR_LEGACY" -> stringResource(R.string.source_sr_legacy)
@@ -1153,15 +1166,17 @@ private fun RecentFrequentFoodCardItem(
                         else -> item.food.source
                     }
 
-                    val formattedAmount = if (item.lastServingAmount % 1.0 == 0.0) {
-                        item.lastServingAmount.toLong().toString()
-                    } else {
-                        String.format(Locale.ROOT, "%.1f", item.lastServingAmount)
-                    }
-                    val lastServingText = stringResource(
-                        R.string.foods_last_serving_format,
-                        formattedAmount,
-                        item.lastServingLabel
+                    val lastServingText = formatLastServing(
+                        quantity = item.lastServingAmount,
+                        label = item.lastServingLabel,
+                        lastValueFormat = stringResource(R.string.foods_last_value_format),
+                        multiplierNoGramsFormat = stringResource(R.string.format_serving_multiplier_no_grams),
+                        standardNoGramsFormat = stringResource(R.string.format_serving_standard_no_grams),
+                        oneServingFormatted = pluralStringResource(
+                            R.plurals.format_serving_count,
+                            pluralQuantityForServing(item.lastServingAmount),
+                            formatServingQuantity(item.lastServingAmount)
+                        )
                     )
 
                     val subtitleText = if (item.food.category.isNotBlank()) {
@@ -1173,12 +1188,14 @@ private fun RecentFrequentFoodCardItem(
                     Text(
                         text = subtitleText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.CenterVertically)
                     )
 
                     if (item.food.source == "SAMPLE") {
                         Box(
                             modifier = Modifier
+                                .align(Alignment.CenterVertically)
                                 .background(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
                                     shape = RoundedCornerShape(Spacing4)
@@ -1189,7 +1206,9 @@ private fun RecentFrequentFoodCardItem(
                             Text(
                                 text = stringResource(R.string.badge_sample),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1197,6 +1216,7 @@ private fun RecentFrequentFoodCardItem(
                     if (isSupplement || item.isSupplement) {
                         Box(
                             modifier = Modifier
+                                .align(Alignment.CenterVertically)
                                 .background(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
                                     shape = RoundedCornerShape(Spacing4)
@@ -1207,7 +1227,9 @@ private fun RecentFrequentFoodCardItem(
                             Text(
                                 text = stringResource(R.string.badge_supplement),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }

@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 42C — Test fix + 4 small UI/data fixes
+Fixed
+- `SubmuscleSettingsAndUiTest.kt`: added `performScrollTo()` before `assertIsDisplayed()` on `muscle_3d_submuscle_coverage_table` after expanding the coverage card at 320 dp / 2.0x font scale.
+- `FoodsScreen.kt` (Part B1): replaced the subtitle + badge `Row` with `FlowRow` (centered item alignment) and added `maxLines = 1, softWrap = false` to `sample_badge_*` and `supplement_badge_*` in both `FoodCardItem` and `RecentFrequentFoodCardItem`.
+- `DayNutrientAggregator.kt`, `FoodsScreen.kt`, `strings.xml`, `LastServingFormatTest.kt` (Part B2): added `formatLastServing` reusing `formatBreakdownPortion` (`formatServingQuantity`, `isOneServingLabel`, `pluralQuantityForServing`, `R.plurals.format_serving_count`, `format_serving_multiplier_no_grams`) with `foods_last_value_format`, fixing `"Last: 11 serving"` -> `"Last: 1 serving"` while preserving `"Last: 200 g"`.
+- `WorkoutsScreen.kt` (Part C): changed `SourceFilterDropdown` arrow `Icon` tint from `MaterialTheme.colorScheme.onSurfaceVariant` to `LocalContentColor.current` so the dropdown arrow inherits `Surface` content color (`onPrimaryContainer` `#FFFFFF` on `#8C2D38` in Editorial active state, matching the pill label across Classic and Editorial Light/Dark).
+- `app/src/main/assets/recipes/egypt/recipes.jsonl`, `manifest.json`, `RealBundledPacksTest.kt` (Part D): fixed `"Shorbet ads (red lentil soup)"` -> `"Shorbat adas (red lentil soup)"` (`eg_lentil_soup`), bumped `egypt` `dataVersion` from `2` to `3` (`BundledImporter` / `decideBundledImportAction` updates `"BUNDLED"` rows and skips `SKIP_USER_OWNED`), and updated `RealBundledPacksTest`.
+
 ## Phase 42A — Independent "Muscle Map Look" switch (Phase 42B: Original / Studio)
 Added
 - `AppSettings.kt` & `BackupModels.kt`: added `enum class MuscleMapLook { ORIGINAL, STUDIO }` (default `ORIGINAL`), `muscleMapLook: StateFlow<MuscleMapLook>`, `setMuscleMapLook(...)`, SharedPreferences key `"muscle_map_look"` (invalid stored value falls back to `ORIGINAL`), and registered `"muscle_map_look"` as `Included(PrefStore.APP_SETTINGS, ..., PrefValueType.STRING)` in `BackupPreferenceRegistry`.

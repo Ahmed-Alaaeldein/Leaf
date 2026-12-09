@@ -66,7 +66,7 @@ class RealBundledPacksTest {
             assertEquals("manifest.packId mismatch for ${dir.name}", dir.name, parsed!!.packId)
             manifests[dir.name] = parsed
         }
-        assertEquals("Expected egypt dataVersion == 2", 2, manifests["egypt"]?.dataVersion)
+        assertEquals("Expected egypt dataVersion == 3", 3, manifests["egypt"]?.dataVersion)
         assertEquals("Expected algeria dataVersion == 1", 1, manifests["algeria"]?.dataVersion)
     }
 

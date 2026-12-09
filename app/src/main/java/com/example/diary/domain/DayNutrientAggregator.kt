@@ -110,6 +110,28 @@ fun formatBreakdownPortion(
     return String.format(Locale.US, pattern, quantityStr, label, gramsStr)
 }
 
+fun formatLastServing(
+    quantity: Double,
+    label: String,
+    lastValueFormat: String,
+    multiplierNoGramsFormat: String,
+    standardNoGramsFormat: String,
+    oneServingFormatted: String
+): String {
+    val portion = formatBreakdownPortion(
+        quantity = quantity,
+        label = label,
+        grams = 0.0,
+        multiplierFormat = multiplierNoGramsFormat,
+        standardFormat = standardNoGramsFormat,
+        isSupplement = true,
+        multiplierNoGramsFormat = multiplierNoGramsFormat,
+        standardNoGramsFormat = standardNoGramsFormat,
+        supplementOneServingFormatted = oneServingFormatted
+    )
+    return String.format(Locale.US, lastValueFormat, portion)
+}
+
 val SUPPLEMENT_UL_EXEMPT_KEYS = setOf("folate_ug")
 
 enum class SupplementUlStatus {

@@ -1106,6 +1106,7 @@
     <!-- Phase 15B: Recent & Frequent Foods, Copy Meal, Copy Day -->
     <string name="foods_frequent_header">Frequent</string>
     <string name="foods_last_serving_format">Last: %1$s %2$s</string>
+    <string name="foods_last_value_format">Last: %1$s</string>
     <string name="action_copy_meal">Copy meal&#8230;</string>
     <string name="action_copy_day">Copy day to&#8230;</string>
     <string name="meal_actions_content_description">Meal actions</string>

@@ -1,6 +1,6 @@
-Phase 42B — Independent Muscle Map Look Switch (Original / Studio)
-- [x] AppSettings & Backup: MuscleMapLook (ORIGINAL default, key "muscle_map_look"), BackupPreferenceRegistry Included STRING
-- [x] Theme & Activities: LocalMuscleMapLook + isStudio in EditorialTokens/Theme; wired in MainActivity & PermissionsRationaleActivity
-- [x] Muscle-map wiring: ProgressVolumeComponents (5), WorkoutsScreen (3), BodyMapFigure, ExerciseMusclesFigure, Muscle3dLabScreen
-- [x] Settings & 3D runtime: Segmented Original/Studio + helper in Settings Appearance; LaunchedEffect + SessionResetter fix
-- [x] Pure-JVM tests: AppVisualThemeSettingsTest (+5), AppVisualThemeBackupTest (+2), ThemeTokensTest (+1), MuscleMapLookPaletteTest (5), Editorial3dSessionResetTest (+1)
+Phase 42C — Test fix + 4 small UI/data fixes (Parts A-D)
+- [x] Part A: Scroll to muscle_3d_submuscle_coverage_table before assertIsDisplayed in SubmuscleSettingsAndUiTest
+- [x] Part B1: FlowRow + maxLines=1/softWrap=false badges in FoodsScreen (FoodCardItem & RecentFrequentFoodCardItem)
+- [x] Part B2: formatLastServing reusing formatBreakdownPortion + strings + LastServingFormatTest (pure-JVM)
+- [x] Part C: SourceFilterDropdown arrow tint = LocalContentColor.current in WorkoutsScreen
+- [x] Part D: Egypt bundled recipe typo fixed to Shorbat adas, manifest dataVersion 2 -> 3, RealBundledPacksTest updated
