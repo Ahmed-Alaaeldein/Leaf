@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.healthconnect.domain.HealthConnectAvailability
 import com.example.healthconnect.domain.HealthConnectGateway
+import com.example.settings.data.AppLanguage
 import com.example.settings.data.AppSettings
 import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.DistanceUnit
@@ -54,12 +55,14 @@ class SettingsViewModel(
     val lastBackupTimestampMs: StateFlow<Long> = MutableStateFlow(0L),
     private val launcherIconManager: LauncherIconManager = NoOpLauncherIconManager,
     private val healthConnectGateway: HealthConnectGateway? = null,
-    private val reminderScheduler: ReminderScheduler = NoOpReminderScheduler
+    private val reminderScheduler: ReminderScheduler = NoOpReminderScheduler,
+    private val onLanguageChanged: (AppLanguage) -> Unit = {}
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> = appSettings.themeMode
     val appVisualTheme: StateFlow<AppVisualTheme> = appSettings.appVisualTheme
     val muscleMapLook: StateFlow<MuscleMapLook> = appSettings.muscleMapLook
+    val appLanguage: StateFlow<AppLanguage> = appSettings.appLanguage
     val profileSettings: StateFlow<ProfileSettings> = appSettings.profileSettings
     val profileSaved: StateFlow<Boolean> = appSettings.profileSaved
     val calorieTargetKcal: StateFlow<Double?> = appSettings.calorieTargetKcal
@@ -154,6 +157,12 @@ class SettingsViewModel(
 
     fun setMuscleMapLook(look: MuscleMapLook) {
         appSettings.setMuscleMapLook(look)
+    }
+
+    fun setAppLanguage(language: AppLanguage) {
+        if (appSettings.appLanguage.value == language) return
+        appSettings.setAppLanguage(language)
+        onLanguageChanged(language)
     }
 
     fun setMuscleMappingMode(mode: MuscleMappingMode) {

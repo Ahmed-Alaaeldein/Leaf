@@ -77,10 +77,11 @@ sealed class BackupPrefClassification {
  */
 object BackupPreferenceRegistry {
     val entries: List<BackupPrefClassification> = listOf(
-        // app_settings — INCLUDED user settings & profile values (33 keys)
+        // app_settings — INCLUDED user settings & profile values (39 keys)
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "theme_mode", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "app_visual_theme", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "muscle_map_look", PrefValueType.STRING),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "app_language", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_saved", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "first_run_done", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "calorie_target_kcal", PrefValueType.FLOAT),

@@ -15,6 +15,7 @@ import androidx.core.view.WindowCompat
 import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.MuscleMapLook
 import com.example.settings.data.ThemeMode
+import com.example.util.findActivity
 
 internal val DarkColorScheme = darkColorScheme(
     primary = DarkPrimaryAccent,
@@ -157,7 +158,7 @@ fun WorkoutFitnessTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val window = view.context.findActivity()?.window ?: return@SideEffect
             val insetsController = WindowCompat.getInsetsController(window, view)
             insetsController.isAppearanceLightStatusBars = !resolved.isDark
             insetsController.isAppearanceLightNavigationBars = !resolved.isDark

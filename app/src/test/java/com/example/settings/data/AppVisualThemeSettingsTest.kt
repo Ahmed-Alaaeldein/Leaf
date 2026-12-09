@@ -136,4 +136,52 @@ class AppVisualThemeSettingsTest {
         assertEquals(AppVisualTheme.EDITORIAL, reloadedAgain.appVisualTheme.value)
         assertEquals(MuscleMapLook.ORIGINAL, reloadedAgain.muscleMapLook.value)
     }
+
+    @Test
+    fun defaultAppLanguageIsSystem() {
+        val settings = DefaultAppSettings(InMemoryPrefs())
+        assertEquals(AppLanguage.SYSTEM, settings.appLanguage.value)
+    }
+
+    @Test
+    fun appLanguagePersistsAndReloads() {
+        val prefs = InMemoryPrefs()
+        val first = DefaultAppSettings(prefs)
+        first.setAppLanguage(AppLanguage.ARABIC)
+        assertEquals(AppLanguage.ARABIC, first.appLanguage.value)
+
+        val reloaded = DefaultAppSettings(prefs)
+        assertEquals(AppLanguage.ARABIC, reloaded.appLanguage.value)
+    }
+
+    @Test
+    fun unknownAppLanguageFallsToSystem() {
+        val prefs = InMemoryPrefs()
+        prefs.edit().putString("app_language", "FUTURE_LANG").commit()
+        val settings = DefaultAppSettings(prefs)
+        assertEquals(AppLanguage.SYSTEM, settings.appLanguage.value)
+    }
+
+    @Test
+    fun olderBackupDefaultsToSystemLang() {
+        val prefs = InMemoryPrefs()
+        prefs.edit().putString("muscle_map_look", MuscleMapLook.STUDIO.name).commit()
+        val settings = DefaultAppSettings(prefs)
+        assertEquals(MuscleMapLook.STUDIO, settings.muscleMapLook.value)
+        assertEquals(AppLanguage.SYSTEM, settings.appLanguage.value)
+    }
+
+    @Test
+    fun languageIndependentFromThemeLook() {
+        val prefs = InMemoryPrefs()
+        val first = DefaultAppSettings(prefs)
+        first.setAppVisualTheme(AppVisualTheme.EDITORIAL)
+        first.setMuscleMapLook(MuscleMapLook.STUDIO)
+        first.setAppLanguage(AppLanguage.ARABIC)
+
+        val reloaded = DefaultAppSettings(prefs)
+        assertEquals(AppVisualTheme.EDITORIAL, reloaded.appVisualTheme.value)
+        assertEquals(MuscleMapLook.STUDIO, reloaded.muscleMapLook.value)
+        assertEquals(AppLanguage.ARABIC, reloaded.appLanguage.value)
+    }
 }

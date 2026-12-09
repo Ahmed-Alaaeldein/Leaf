@@ -2,11 +2,13 @@ package com.example
 
 import android.app.Application
 import android.content.ComponentCallbacks2
+import android.content.Context
 import android.util.Log
 import com.example.di.AppContainer
 import com.example.di.DefaultAppContainer
 import com.example.foods.data.ImportState
 import com.example.muscle3d.ui.Muscle3dEngineHolder
+import com.example.util.LocaleHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +20,10 @@ class WorkoutFitnessApplication : Application() {
 
     lateinit var container: AppContainer
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.localized(base))
+    }
 
     override fun onCreate() {
         super.onCreate()

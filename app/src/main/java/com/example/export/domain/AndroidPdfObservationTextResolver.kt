@@ -3,38 +3,41 @@ package com.example.export.domain
 import android.content.Context
 import com.example.R
 import com.example.settings.domain.WeightUnit
+import com.example.util.LocaleHelper
 import com.example.workouts.domain.MuscleRegion
 
 class AndroidPdfObservationTextResolver(
     private val context: Context
 ) : PdfObservationTextResolver {
 
+    private fun localized(): Context = LocaleHelper.localized(context)
+
     override fun sectionTitle(): String =
-        context.getString(R.string.export_pdf_section_observations)
+        localized().getString(R.string.export_pdf_section_observations)
 
     override fun nutritionHeading(): String =
-        context.getString(R.string.export_pdf_obs_nutrition_heading)
+        localized().getString(R.string.export_pdf_obs_nutrition_heading)
 
     override fun workoutsHeading(): String =
-        context.getString(R.string.export_pdf_obs_workouts_heading)
+        localized().getString(R.string.export_pdf_obs_workouts_heading)
 
     override fun energyWeightHeading(): String =
-        context.getString(R.string.export_pdf_obs_energy_weight_heading)
+        localized().getString(R.string.export_pdf_obs_energy_weight_heading)
 
     override fun disclaimer(): String =
-        context.getString(R.string.export_pdf_obs_disclaimer)
+        localized().getString(R.string.export_pdf_obs_disclaimer)
 
     override fun nutritionNotEnough(minDays: Int): String =
-        context.getString(R.string.export_pdf_obs_nutrition_not_enough, minDays)
+        localized().getString(R.string.export_pdf_obs_nutrition_not_enough, minDays)
 
     override fun nutritionNoGaps(thresholdPercent: Int, dayCountText: String): String =
-        context.getString(R.string.export_pdf_obs_nutrition_no_gaps, thresholdPercent, dayCountText)
+        localized().getString(R.string.export_pdf_obs_nutrition_no_gaps, thresholdPercent, dayCountText)
 
     override fun nutritionAllIncomplete(completePercent: Int): String =
-        context.getString(R.string.export_pdf_obs_nutrition_all_incomplete, completePercent)
+        localized().getString(R.string.export_pdf_obs_nutrition_all_incomplete, completePercent)
 
     override fun incompleteNutrientsLine(count: Int, completePercent: Int): String =
-        context.resources.getQuantityString(
+        localized().resources.getQuantityString(
             R.plurals.export_pdf_obs_incomplete_nutrients_line,
             count,
             count,
@@ -47,7 +50,7 @@ class AndroidPdfObservationTextResolver(
         percentOfTarget: Int,
         targetText: String,
         completeDaysText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_gap_item,
         nutrientName,
         avgText,
@@ -57,24 +60,24 @@ class AndroidPdfObservationTextResolver(
     )
 
     override fun suggestionsLine(nutrientName: String, formattedSuggestions: String): String =
-        context.getString(
+        localized().getString(
             R.string.export_pdf_obs_suggestions_line,
             nutrientName,
             formattedSuggestions
         )
 
     override fun suggestionEntry(foodName: String, portionText: String): String =
-        context.getString(R.string.export_pdf_obs_suggestion_entry, foodName, portionText)
+        localized().getString(R.string.export_pdf_obs_suggestion_entry, foodName, portionText)
 
     override fun fallback100gLabel(): String =
-        context.getString(R.string.export_pdf_obs_portion_100g)
+        localized().getString(R.string.export_pdf_obs_portion_100g)
 
     override fun ulOverallAlert(
         nutrientName: String,
         daysOverText: String,
         avgText: String,
         limitText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_ul_overall_alert,
         nutrientName,
         daysOverText,
@@ -87,7 +90,7 @@ class AndroidPdfObservationTextResolver(
         daysOverText: String,
         avgText: String,
         limitText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_ul_supplement_alert,
         nutrientName,
         daysOverText,
@@ -100,7 +103,7 @@ class AndroidPdfObservationTextResolver(
         daysOverText: String,
         avgText: String,
         levelText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_cdrr_alert,
         nutrientName,
         daysOverText,
@@ -109,27 +112,27 @@ class AndroidPdfObservationTextResolver(
     )
 
     override fun dayCount(days: Int): String =
-        context.resources.getQuantityString(R.plurals.export_pdf_obs_day_count, days, days)
+        localized().resources.getQuantityString(R.plurals.export_pdf_obs_day_count, days, days)
 
     override fun entryCount(entries: Int): String =
-        context.resources.getQuantityString(R.plurals.export_pdf_obs_entry_count, entries, entries)
+        localized().resources.getQuantityString(R.plurals.export_pdf_obs_entry_count, entries, entries)
 
     override fun sessionCount(sessions: Int): String =
-        context.resources.getQuantityString(
+        localized().resources.getQuantityString(
             R.plurals.export_pdf_obs_session_count,
             sessions,
             sessions
         )
 
     override fun workoutsNotEnough(minDays: Int, minSessions: Int): String =
-        context.getString(R.string.export_pdf_obs_workouts_not_enough, minDays, minSessions)
+        localized().getString(R.string.export_pdf_obs_workouts_not_enough, minDays, minSessions)
 
     override fun workoutsUnderThreshold(
         dayCountText: String,
         sessionCountText: String,
         thresholdSetsText: String,
         regionsList: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_workouts_under_threshold,
         dayCountText,
         sessionCountText,
@@ -141,7 +144,7 @@ class AndroidPdfObservationTextResolver(
         dayCountText: String,
         sessionCountText: String,
         thresholdSetsText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_workouts_balanced,
         dayCountText,
         sessionCountText,
@@ -152,7 +155,7 @@ class AndroidPdfObservationTextResolver(
         dayCountText: String,
         sessionCountText: String,
         thresholdSetsText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_workouts_all_under,
         dayCountText,
         sessionCountText,
@@ -160,25 +163,25 @@ class AndroidPdfObservationTextResolver(
     )
 
     override fun workoutRegionStat(regionLabel: String, weeklySetsText: String): String =
-        context.getString(R.string.export_pdf_obs_workouts_region_stat, regionLabel, weeklySetsText)
+        localized().getString(R.string.export_pdf_obs_workouts_region_stat, regionLabel, weeklySetsText)
 
     override fun regionLabel(region: MuscleRegion): String =
-        context.getString(region.titleRes)
+        localized().getString(region.titleRes)
 
     override fun weightUnitLabel(unit: WeightUnit): String = when (unit) {
-        WeightUnit.KG -> context.getString(R.string.unit_kg)
-        WeightUnit.LB -> context.getString(R.string.unit_lb)
+        WeightUnit.KG -> localized().getString(R.string.unit_kg)
+        WeightUnit.LB -> localized().getString(R.string.unit_lb)
     }
 
     override fun energyWeightNotEnough(): String =
-        context.getString(R.string.export_pdf_obs_energy_weight_not_enough)
+        localized().getString(R.string.export_pdf_obs_energy_weight_not_enough)
 
     override fun energyIntakeVsTarget(
         avgKcalText: String,
         dayCountText: String,
         targetKcalText: String,
         diffKcalText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_energy_intake_vs_target,
         avgKcalText,
         dayCountText,
@@ -187,7 +190,7 @@ class AndroidPdfObservationTextResolver(
     )
 
     override fun energyIntakeNoTarget(avgKcalText: String, dayCountText: String): String =
-        context.getString(
+        localized().getString(
             R.string.export_pdf_obs_energy_intake_no_target,
             avgKcalText,
             dayCountText
@@ -197,7 +200,7 @@ class AndroidPdfObservationTextResolver(
         avgKcalText: String,
         validDays: Int,
         totalCompletedLoggedDays: Int
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_tracker_energy,
         avgKcalText,
         validDays,
@@ -205,7 +208,7 @@ class AndroidPdfObservationTextResolver(
     )
 
     override fun trackerEnergyUnavailable(completedLoggedDays: Int): String =
-        context.getString(
+        localized().getString(
             R.string.export_pdf_obs_tracker_energy_unavailable,
             completedLoggedDays
         )
@@ -215,7 +218,7 @@ class AndroidPdfObservationTextResolver(
         unitText: String,
         entriesCountText: String,
         spanDaysText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_weight_trend_no_rate,
         deltaText,
         unitText,
@@ -229,7 +232,7 @@ class AndroidPdfObservationTextResolver(
         entriesCountText: String,
         spanDaysText: String,
         weeklyRateText: String
-    ): String = context.getString(
+    ): String = localized().getString(
         R.string.export_pdf_obs_weight_trend_with_rate,
         deltaText,
         unitText,

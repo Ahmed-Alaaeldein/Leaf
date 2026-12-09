@@ -15,6 +15,7 @@ import com.example.diary.data.MealType
 import com.example.reminders.domain.ReminderConstants
 import com.example.reminders.domain.ReminderId
 import com.example.reminders.domain.ReminderNavTargetType
+import com.example.util.LocaleHelper
 
 object ReminderNotificationPoster {
 
@@ -69,8 +70,9 @@ object ReminderNotificationPoster {
             )
         }
 
-        val title = context.getString(getTitleRes(reminderId))
-        val text = context.getString(getTextRes(reminderId))
+        val localizedContext = LocaleHelper.localized(context)
+        val title = localizedContext.getString(getTitleRes(reminderId))
+        val text = localizedContext.getString(getTextRes(reminderId))
 
         val tapIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

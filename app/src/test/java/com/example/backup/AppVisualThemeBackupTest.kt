@@ -50,4 +50,16 @@ class AppVisualThemeBackupTest {
         )
         assertTrue("muscle_map_look" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
     }
+
+    @Test
+    fun appLanguageRegisteredInBackup() {
+        val entry = BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "app_language")
+        assertTrue(entry is BackupPrefClassification.Included)
+        assertEquals(PrefValueType.STRING, (entry as BackupPrefClassification.Included).valueType)
+        assertEquals(
+            PrefValueType.STRING,
+            BackupPreferenceRegistry.expectedType(PrefStore.APP_SETTINGS, "app_language")
+        )
+        assertTrue("app_language" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
+    }
 }

@@ -509,7 +509,10 @@ fun ProfileEnergyScreen(
                     Spacer(modifier = Modifier.height(Spacing12))
 
                     val breakdownText = uiState.breakdownModel?.let { model ->
-                        ActivityLevelFormatter.formatBreakdown(context.resources, model)
+                        ActivityLevelFormatter.formatBreakdown(
+                            com.example.util.LocaleHelper.localized(context).resources,
+                            model
+                        )
                     }.orEmpty()
                     if (breakdownText.isNotBlank()) {
                         Text(
@@ -692,7 +695,9 @@ fun ActivityLevelRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = com.example.util.LocaleHelper.localized(
+        androidx.compose.ui.platform.LocalContext.current
+    ).resources
     val titleRes = when (level) {
         ActivityLevel.NO_ACTIVITY -> R.string.activity_no_activity
         ActivityLevel.SEDENTARY -> R.string.activity_sedentary

@@ -58,6 +58,7 @@ import com.example.settings.data.*
 import com.example.settings.domain.*
 import com.example.settings.icon.LauncherIconOption
 import com.example.ui.theme.*
+import com.example.util.findActivity
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -79,6 +80,7 @@ fun SettingsScreen(
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
     val currentVisualTheme by viewModel.appVisualTheme.collectAsStateWithLifecycle()
     val currentMuscleMapLook by viewModel.muscleMapLook.collectAsStateWithLifecycle()
+    val currentAppLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
     val profileSettings by viewModel.profileSettings.collectAsStateWithLifecycle()
     val isProfileSaved by viewModel.profileSaved.collectAsStateWithLifecycle()
     val calorieTarget by viewModel.calorieTargetKcal.collectAsStateWithLifecycle()
@@ -118,7 +120,7 @@ fun SettingsScreen(
 
     val notificationPermissionLauncher = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) { granted ->
-            val activity = context as? Activity
+            val activity = context.findActivity()
             val shouldShowRationale = activity?.let {
                 ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.POST_NOTIFICATIONS)
             } ?: false
@@ -365,6 +367,62 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("muscle_map_look_helper")
                     )
+
+                    Spacer(modifier = Modifier.height(Spacing12))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(modifier = Modifier.height(Spacing12))
+
+                    Text(
+                        text = stringResource(R.string.app_language_section),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(Spacing8))
+
+                    val languageOptions = listOf(
+                        AppLanguage.SYSTEM to stringResource(R.string.app_language_system),
+                        AppLanguage.ENGLISH to stringResource(R.string.app_language_english),
+                        AppLanguage.ARABIC to stringResource(R.string.app_language_arabic)
+                    )
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("app_language_switch")
+                    ) {
+                        languageOptions.forEachIndexed { index, (language, label) ->
+                            val tag = when (language) {
+                                AppLanguage.SYSTEM -> "app_language_system"
+                                AppLanguage.ENGLISH -> "app_language_english"
+                                AppLanguage.ARABIC -> "app_language_arabic"
+                            }
+                            SegmentedButton(
+                                selected = currentAppLanguage == language,
+                                onClick = {
+                                    if (currentAppLanguage != language) {
+                                        viewModel.setAppLanguage(language)
+                                        context.findActivity()?.recreate()
+                                    }
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = languageOptions.size
+                                ),
+                                colors = lookSegmentedColors,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = MinTouchTarget)
+                                    .testTag(tag),
+                                label = {
+                                    Text(
+                                        text = label,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            )
+                        }
+                    }
                 }
             }
 

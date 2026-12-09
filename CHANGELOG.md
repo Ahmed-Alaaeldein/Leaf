@@ -1,6 +1,16 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 2 — Step 0 Fixes + Locale Plumbing & Language Setting
+Added
+- `LocaleHelper.kt` (`com.example.util`): single `createConfigurationContext` mechanism on all API levels resolving `(AppLanguage, systemLocale)` (`ARABIC` / `"ar"` OS always resolves to `ar-u-nu-latn` with RTL layout direction and Latin `0-9` `%d` digits; `ENGLISH` on `"en"` OS leaves context unwrapped; unsupported OS languages fall back to English), plus `Context.findActivity()`.
+- `AppLanguage { SYSTEM, ENGLISH, ARABIC }` in `AppSettings` (`"app_language"`, default `SYSTEM`, registered as `Included(PrefStore.APP_SETTINGS, "app_language", PrefValueType.STRING)` in `BackupPreferenceRegistry`), `SettingsViewModel` (`appLanguage`, `setAppLanguage`, channel/widget refresh hook), and Appearance `Language` segmented control (`System default`, `English`, `العربية` marked `translatable="false"`) in `SettingsScreen`. Note: Arabic mode renders English UI strings in RTL layout with Latin digits until `values-ar/strings.xml` is added in Part 6.
+- Tests: `LocaleHelperTest` (pure-JVM), 5 `AppLanguage` tests in `AppVisualThemeSettingsTest`, `appLanguageRegisteredInBackup` in `AppVisualThemeBackupTest`, `regexValidationFollowsNormalizer` in `NumeralSafetyTest`, and `LocaleWrapRobolectricTest` (compile-verified).
+
+Changed
+- Wrapped base contexts in `WorkoutFitnessApplication`, `MainActivity`, and `PermissionsRationaleActivity`; resolved non-Activity resource contexts via `LocaleHelper.localized` in `TodayWidgetUpdater`, `ReminderNotificationChannels`, `ReminderNotificationPoster`, `AndroidPdfObservationTextResolver`, `CustomFoodFormViewModel`, and `ProfileEnergyScreen`; updated `Theme.kt` and `SettingsScreen.kt` to use `findActivity()`.
+- Step 0a (`WorkoutsScreen.kt`): updated `MuscleFilterDropdown` and `EquipmentFilterDropdown` `ArrowDropDown` icon tint to `LocalContentColor.current`, matching `SourceFilterDropdown` contrast across Classic and Editorial Light/Dark themes.
+
 ## Phase 44A Part 1 — Arabic + RTL Preparation: Numeral Safety
 Added
 - `NumberInputNormalizer.kt` & `PinnedLocaleFormatters.kt` (`com.example.util`): pure input normalizer (`Arabic-Indic U+0660..0669`, `Extended Arabic-Indic U+06F0..06F9`, `Fullwidth U+FF10..FF19`, `U+066B '٫'` -> `'.'`, `U+060C '،'` -> `','` always, `U+066C '٬'` stripped always, trimmed spaces; `parseIntOrNull`, `parseLongOrNull`, `parseDoubleOrNull`, `parseFloatOrNull`) and shared Latin-digit output formatters (`Locale.US` / `DecimalStyle.STANDARD` preserving localized month/weekday/AM-PM names).

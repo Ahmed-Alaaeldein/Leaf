@@ -24,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.example.util.LocaleHelper
 import com.example.util.PinnedLocaleFormatters
 import java.time.Clock
 import java.time.LocalDate
@@ -105,6 +106,7 @@ object TodayWidgetUpdater {
     }
 
     fun buildRemoteViews(context: Context, state: TodayWidgetState): RemoteViews {
+        val localizedContext = LocaleHelper.localized(context)
         val views = RemoteViews(context.packageName, R.layout.widget_today_food_diary)
 
         val openDiaryIntent = createNavPendingIntent(
@@ -140,11 +142,11 @@ object TodayWidgetUpdater {
 
                 views.setTextViewText(
                     R.id.widget_today_eaten_value,
-                    context.getString(R.string.format_kcal, state.formattedConsumed)
+                    localizedContext.getString(R.string.format_kcal, state.formattedConsumed)
                 )
                 views.setTextViewText(
                     R.id.widget_today_target_value,
-                    context.getString(R.string.format_kcal, state.formattedTarget)
+                    localizedContext.getString(R.string.format_kcal, state.formattedTarget)
                 )
 
                 val remainingLabelRes = if (state.isOverBudget) {
@@ -159,11 +161,11 @@ object TodayWidgetUpdater {
                 }
                 views.setTextViewText(
                     R.id.widget_today_remaining_label,
-                    context.getString(remainingLabelRes)
+                    localizedContext.getString(remainingLabelRes)
                 )
                 views.setTextViewText(
                     R.id.widget_today_remaining_value,
-                    context.getString(R.string.format_kcal, state.formattedRemainingOrOver)
+                    localizedContext.getString(R.string.format_kcal, state.formattedRemainingOrOver)
                 )
                 views.setTextColor(
                     R.id.widget_today_remaining_value,
@@ -183,15 +185,15 @@ object TodayWidgetUpdater {
 
                 views.setTextViewText(
                     R.id.widget_today_protein_value,
-                    context.getString(R.string.widget_today_macro_p, state.formattedProteinG)
+                    localizedContext.getString(R.string.widget_today_macro_p, state.formattedProteinG)
                 )
                 views.setTextViewText(
                     R.id.widget_today_carbs_value,
-                    context.getString(R.string.widget_today_macro_c, state.formattedCarbsG)
+                    localizedContext.getString(R.string.widget_today_macro_c, state.formattedCarbsG)
                 )
                 views.setTextViewText(
                     R.id.widget_today_fat_value,
-                    context.getString(R.string.widget_today_macro_f, state.formattedFatG)
+                    localizedContext.getString(R.string.widget_today_macro_f, state.formattedFatG)
                 )
             }
         }

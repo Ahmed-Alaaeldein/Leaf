@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.Build
 import com.example.R
 import com.example.reminders.domain.ReminderConstants
+import com.example.util.LocaleHelper
 
 /**
  * Idempotently manages notification channels for reminders.
@@ -17,35 +18,36 @@ object ReminderNotificationChannels {
     fun ensureChannelsCreated(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
+        val localizedContext = LocaleHelper.localized(context)
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
 
         val mealsChannel = NotificationChannel(
             ReminderConstants.CHANNEL_ID_MEALS,
-            context.getString(R.string.reminder_channel_meals_name),
+            localizedContext.getString(R.string.reminder_channel_meals_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = context.getString(R.string.reminder_channel_meals_desc)
+            description = localizedContext.getString(R.string.reminder_channel_meals_desc)
             lockscreenVisibility = Notification.VISIBILITY_PRIVATE
             setShowBadge(true)
         }
 
         val weighInChannel = NotificationChannel(
             ReminderConstants.CHANNEL_ID_WEIGH_IN,
-            context.getString(R.string.reminder_channel_weigh_in_name),
+            localizedContext.getString(R.string.reminder_channel_weigh_in_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = context.getString(R.string.reminder_channel_weigh_in_desc)
+            description = localizedContext.getString(R.string.reminder_channel_weigh_in_desc)
             lockscreenVisibility = Notification.VISIBILITY_PRIVATE
             setShowBadge(true)
         }
 
         val workoutsChannel = NotificationChannel(
             ReminderConstants.CHANNEL_ID_WORKOUTS,
-            context.getString(R.string.reminder_channel_workouts_name),
+            localizedContext.getString(R.string.reminder_channel_workouts_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = context.getString(R.string.reminder_channel_workouts_desc)
+            description = localizedContext.getString(R.string.reminder_channel_workouts_desc)
             lockscreenVisibility = Notification.VISIBILITY_PRIVATE
             setShowBadge(true)
         }

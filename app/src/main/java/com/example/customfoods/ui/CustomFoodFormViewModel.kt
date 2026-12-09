@@ -30,6 +30,7 @@ import com.example.customfoods.domain.DEFAULT_CATEGORY_CUSTOM
 import com.example.customfoods.domain.DEFAULT_CATEGORY_SUPPLEMENT
 import com.example.customfoods.domain.PORTION_LABEL_ONE_SERVING
 import com.example.customfoods.domain.ServingBasis
+import com.example.util.LocaleHelper
 import com.example.util.NumberInputNormalizer
 import java.net.URLDecoder
 import java.util.Locale
@@ -408,7 +409,8 @@ class CustomFoodFormViewModel(
                 )
             }
 
-            val cloneName = application.getString(R.string.custom_food_clone_name_format, food.description)
+            val cloneName = LocaleHelper.localized(application)
+                .getString(R.string.custom_food_clone_name_format, food.description)
 
             _uiState.update {
                 it.copy(

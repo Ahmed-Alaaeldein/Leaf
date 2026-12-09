@@ -730,7 +730,7 @@ private fun MuscleFilterDropdown(
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = LocalContentColor.current
                 )
             }
         }
@@ -870,7 +870,7 @@ private fun EquipmentFilterDropdown(
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = LocalContentColor.current
                 )
             }
         }

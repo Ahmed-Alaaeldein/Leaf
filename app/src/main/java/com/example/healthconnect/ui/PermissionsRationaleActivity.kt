@@ -1,5 +1,6 @@
 package com.example.healthconnect.ui
 
+import android.content.Context
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -21,9 +22,14 @@ import androidx.compose.ui.res.stringResource
 import com.example.R
 import com.example.WorkoutFitnessApplication
 import com.example.ui.theme.*
+import com.example.util.LocaleHelper
 import kotlinx.coroutines.launch
 
 class PermissionsRationaleActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.localized(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

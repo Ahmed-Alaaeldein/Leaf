@@ -359,4 +359,14 @@ class NumeralSafetyTest {
         assertEquals("2,150", TodayWidgetBuilder.formatInt(2150, Locale.US))
         assertEquals("Wed, Dec 9, 2026", PinnedLocaleFormatters.dateOfPattern("EEE, MMM d, yyyy", Locale.US).format(sampleDate))
     }
+
+    @Test
+    fun regexValidationFollowsNormalizer() {
+        assertEquals(WeightValidationResult.Valid(70.5), WeightValidator.validateWeightInput("٧٠٫٥", WeightUnit.KG))
+        assertEquals(WeightValidationResult.Valid(70.55), WeightValidator.validateWeightInput("٧٠٫٥٥", WeightUnit.KG))
+        assertTrue(WeightValidator.validateWeightInput("٧٠٫٥٥٥", WeightUnit.KG) is WeightValidationResult.Invalid)
+        assertEquals(70.5, parseFlexibleDouble("٧٠٫٥")!!, 1e-9)
+        assertEquals(0.5, parseFlexibleDouble("٫٥")!!, 1e-9)
+        assertNull(parseFlexibleDouble("٧٠٫٥٫١"))
+    }
 }

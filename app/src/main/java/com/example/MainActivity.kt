@@ -1,5 +1,6 @@
 package com.example
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
@@ -17,8 +18,13 @@ import com.example.reminders.domain.ReminderNavTargetType
 import com.example.ui.MainScreen
 import com.example.ui.theme.WorkoutFitnessTheme
 import com.example.ui.theme.resolveThemeBackgroundColor
+import com.example.util.LocaleHelper
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.localized(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

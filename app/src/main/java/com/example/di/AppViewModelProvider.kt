@@ -25,7 +25,11 @@ object AppViewModelProvider {
                 lastBackupTimestampMs = app.container.backupRestoreRepository.lastBackupTimestampMs,
                 launcherIconManager = app.container.launcherIconManager,
                 healthConnectGateway = app.container.healthConnectGateway,
-                reminderScheduler = app.container.reminderScheduler
+                reminderScheduler = app.container.reminderScheduler,
+                onLanguageChanged = {
+                    com.example.reminders.data.ReminderNotificationChannels.ensureChannelsCreated(app)
+                    com.example.widget.data.TodayWidgetUpdater.updateAllAsync(app)
+                }
             )
         }
         initializer {

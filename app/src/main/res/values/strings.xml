@@ -24,6 +24,10 @@
     <string name="muscle_map_look_original">Original</string>
     <string name="muscle_map_look_studio">Studio</string>
     <string name="muscle_map_look_helper">Applies to the 3D model, body figure and Progress colours.</string>
+    <string name="app_language_section">Language</string>
+    <string name="app_language_system">System default</string>
+    <string name="app_language_english" translatable="false">English</string>
+    <string name="app_language_arabic" translatable="false">العربية</string>
     <string name="action_settings">Settings</string>
     <string name="section_nutrition_facts">Nutrition Facts</string>
     <string name="section_daily_summary">Daily Nutrition Summary</string>
