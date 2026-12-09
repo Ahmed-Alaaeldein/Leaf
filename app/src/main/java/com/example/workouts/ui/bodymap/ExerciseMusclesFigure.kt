@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -191,69 +194,71 @@ fun ExerciseMusclesFigure(
             }
 
             if (show2dFigures) {
-                // Two figures side-by-side: Front and Back
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (frontFigure != null) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_toggle_front),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(Spacing4))
-                            StaticMiniFigure(
-                                preparedFigure = frontFigure,
-                                primaryRegions = primaryRegions,
-                                secondaryRegions = secondaryRegions,
-                                palette = palette,
-                                isStretchExercise = isStretchExercise,
-                                stabiliserRegions = stabiliserRegions,
-                                modifier = Modifier
-                                    .weight(1f, fill = false)
-                                    .aspectRatio(
-                                        frontFigure.figure.viewBox.aspectRatio,
-                                        matchHeightConstraintsFirst = true
-                                    )
-                                    .testTag("exercise_muscles_front_figure")
-                            )
+                // Two figures side-by-side: Front and Back (pinned LTR for anatomical convention)
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (frontFigure != null) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_toggle_front),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(Spacing4))
+                                StaticMiniFigure(
+                                    preparedFigure = frontFigure,
+                                    primaryRegions = primaryRegions,
+                                    secondaryRegions = secondaryRegions,
+                                    palette = palette,
+                                    isStretchExercise = isStretchExercise,
+                                    stabiliserRegions = stabiliserRegions,
+                                    modifier = Modifier
+                                        .weight(1f, fill = false)
+                                        .aspectRatio(
+                                            frontFigure.figure.viewBox.aspectRatio,
+                                            matchHeightConstraintsFirst = true
+                                        )
+                                        .testTag("exercise_muscles_front_figure")
+                                )
+                            }
                         }
-                    }
 
-                    if (backFigure != null) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_toggle_back),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(Spacing4))
-                            StaticMiniFigure(
-                                preparedFigure = backFigure,
-                                primaryRegions = primaryRegions,
-                                secondaryRegions = secondaryRegions,
-                                palette = palette,
-                                isStretchExercise = isStretchExercise,
-                                stabiliserRegions = stabiliserRegions,
-                                modifier = Modifier
-                                    .weight(1f, fill = false)
-                                    .aspectRatio(
-                                        backFigure.figure.viewBox.aspectRatio,
-                                        matchHeightConstraintsFirst = true
-                                    )
-                                    .testTag("exercise_muscles_back_figure")
-                            )
+                        if (backFigure != null) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_toggle_back),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(Spacing4))
+                                StaticMiniFigure(
+                                    preparedFigure = backFigure,
+                                    primaryRegions = primaryRegions,
+                                    secondaryRegions = secondaryRegions,
+                                    palette = palette,
+                                    isStretchExercise = isStretchExercise,
+                                    stabiliserRegions = stabiliserRegions,
+                                    modifier = Modifier
+                                        .weight(1f, fill = false)
+                                        .aspectRatio(
+                                            backFigure.figure.viewBox.aspectRatio,
+                                            matchHeightConstraintsFirst = true
+                                        )
+                                        .testTag("exercise_muscles_back_figure")
+                                )
+                            }
                         }
                     }
                 }

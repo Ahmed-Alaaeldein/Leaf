@@ -363,11 +363,89 @@ class ThemeTokensTest {
             assertSame(EditorialFontResources.notoSansArabic, arType.titleSmall.fontFamily)
             assertSame(EditorialFontResources.notoSansArabic, arType.bodyLarge.fontFamily)
             assertSame(EditorialFontResources.notoSansArabic, arType.labelSmall.fontFamily)
-            assertEquals(44.sp, arType.displayLarge.lineHeight)
+            assertEquals(56.sp, arType.displayLarge.lineHeight)
+            assertEquals(0.sp, arType.displayLarge.letterSpacing)
         }
 
         assertSame(EditorialFontResources.spaceMono, EditorialFontResources.lightLeafTokens.monoLg.fontFamily)
         assertSame(EditorialFontResources.spaceMono, EditorialFontResources.darkLeafTokens.monoSm.fontFamily)
+    }
+
+    @Test
+    fun arabicEditorialTypographyRules() {
+        val arType = EditorialFontResources.typographyFor(AppVisualTheme.EDITORIAL, "ar")
+        val allArabicStyles = listOf(
+            arType.displayLarge, arType.displayMedium, arType.displaySmall,
+            arType.headlineLarge, arType.headlineMedium, arType.headlineSmall,
+            arType.titleLarge, arType.titleMedium, arType.titleSmall,
+            arType.bodyLarge, arType.bodyMedium, arType.bodySmall,
+            arType.labelLarge, arType.labelMedium, arType.labelSmall
+        )
+        for (style in allArabicStyles) {
+            assertEquals(0.sp, style.letterSpacing)
+            assertTrue(
+                "Line height ${style.lineHeight} must be >= 1.4 * fontSize ${style.fontSize}",
+                style.lineHeight.value >= style.fontSize.value * 1.4f - 0.001f
+            )
+        }
+
+        // English styles untouched
+        val enType = EditorialFontResources.typography
+        assertEquals(-0.75f.sp, enType.displayLarge.letterSpacing)
+        assertEquals(44.sp, enType.displayLarge.lineHeight)
+        assertEquals(40.sp, enType.displayLarge.fontSize)
+
+        assertEquals(-0.5f.sp, enType.displayMedium.letterSpacing)
+        assertEquals(36.sp, enType.displayMedium.lineHeight)
+        assertEquals(32.sp, enType.displayMedium.fontSize)
+
+        assertEquals(-0.5f.sp, enType.headlineLarge.letterSpacing)
+        assertEquals(34.sp, enType.headlineLarge.lineHeight)
+        assertEquals(28.sp, enType.headlineLarge.fontSize)
+
+        assertEquals(-0.25f.sp, enType.headlineMedium.letterSpacing)
+        assertEquals(28.sp, enType.headlineMedium.lineHeight)
+        assertEquals(22.sp, enType.headlineMedium.fontSize)
+
+        assertEquals(-0.15f.sp, enType.headlineSmall.letterSpacing)
+        assertEquals(24.sp, enType.headlineSmall.lineHeight)
+        assertEquals(18.sp, enType.headlineSmall.fontSize)
+
+        assertEquals(0.sp, enType.bodyLarge.letterSpacing)
+        assertEquals(24.sp, enType.bodyLarge.lineHeight)
+        assertEquals(16.sp, enType.bodyLarge.fontSize)
+
+        assertEquals(0.sp, enType.bodyMedium.letterSpacing)
+        assertEquals(20.sp, enType.bodyMedium.lineHeight)
+        assertEquals(14.sp, enType.bodyMedium.fontSize)
+
+        assertEquals(0.1f.sp, enType.bodySmall.letterSpacing)
+        assertEquals(16.sp, enType.bodySmall.lineHeight)
+        assertEquals(12.sp, enType.bodySmall.fontSize)
+
+        assertEquals(0.1f.sp, enType.labelLarge.letterSpacing)
+        assertEquals(20.sp, enType.labelLarge.lineHeight)
+        assertEquals(14.sp, enType.labelLarge.fontSize)
+
+        assertEquals(0.25f.sp, enType.labelMedium.letterSpacing)
+        assertEquals(16.sp, enType.labelMedium.lineHeight)
+        assertEquals(12.sp, enType.labelMedium.fontSize)
+
+        assertEquals(0.4f.sp, enType.labelSmall.letterSpacing)
+        assertEquals(14.sp, enType.labelSmall.lineHeight)
+        assertEquals(11.sp, enType.labelSmall.fontSize)
+
+        // Mono styles retain spec values
+        val lightLeaf = EditorialFontResources.lightLeafTokens
+        assertEquals(24.sp, lightLeaf.monoLg.fontSize)
+        assertEquals(30.sp, lightLeaf.monoLg.lineHeight)
+        assertEquals(-0.5f.sp, lightLeaf.monoLg.letterSpacing)
+        assertEquals(15.sp, lightLeaf.monoMd.fontSize)
+        assertEquals(20.sp, lightLeaf.monoMd.lineHeight)
+        assertEquals(-0.2f.sp, lightLeaf.monoMd.letterSpacing)
+        assertEquals(12.sp, lightLeaf.monoSm.fontSize)
+        assertEquals(16.sp, lightLeaf.monoSm.lineHeight)
+        assertEquals(0.sp, lightLeaf.monoSm.letterSpacing)
     }
 
     @Test

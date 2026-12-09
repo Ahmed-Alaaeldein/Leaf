@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -35,6 +36,33 @@ private val RailDestinations = listOf(
     Screen.Workouts,
     Screen.Progress
 )
+
+enum class RailEdge {
+    START,
+    END
+}
+
+/**
+ * Computes the X coordinate of a stroke centered on either the START (outer) or END (inner)
+ * edge of the navigation rail.
+ *
+ * In LTR:
+ * - START edge is at x = 0 (stroke center = strokeWidth / 2f)
+ * - END edge is at x = totalWidth (stroke center = totalWidth - strokeWidth / 2f)
+ *
+ * In RTL:
+ * - START edge is at x = totalWidth (stroke center = totalWidth - strokeWidth / 2f)
+ * - END edge is at x = 0 (stroke center = strokeWidth / 2f)
+ */
+fun railEdgeX(
+    isRtl: Boolean,
+    totalWidth: Float,
+    strokeWidth: Float,
+    edge: RailEdge = RailEdge.END
+): Float {
+    val atLeft = if (isRtl) edge == RailEdge.END else edge == RailEdge.START
+    return if (atLeft) strokeWidth / 2f else totalWidth - strokeWidth / 2f
+}
 
 @Composable
 fun MainNavigationRail(
@@ -57,7 +85,8 @@ fun MainNavigationRail(
                 if (!isEditorial) base else base.drawWithContent {
                     drawContent()
                     val strokePx = leafTokens.cardBorderWidth.toPx()
-                    val x = size.width - strokePx / 2f
+                    val isRtl = layoutDirection == LayoutDirection.Rtl
+                    val x = railEdgeX(isRtl = isRtl, totalWidth = size.width, strokeWidth = strokePx, edge = RailEdge.END)
                     drawLine(color = endBorderColor, start = Offset(x, 0f), end = Offset(x, size.height), strokeWidth = strokePx)
                 }
             }
@@ -209,10 +238,12 @@ private fun MainNavigationRailColumn(
                             val insetPx = leafTokens.spaceSm.toPx()
                             val strokePx = Spacing2.toPx()
                             val endY = (size.height - insetPx).coerceAtLeast(insetPx)
+                            val isRtl = layoutDirection == LayoutDirection.Rtl
+                            val x = railEdgeX(isRtl = isRtl, totalWidth = size.width, strokeWidth = strokePx, edge = RailEdge.START)
                             drawLine(
                                 color = primaryColor,
-                                start = Offset(strokePx / 2f, insetPx),
-                                end = Offset(strokePx / 2f, endY),
+                                start = Offset(x, insetPx),
+                                end = Offset(x, endY),
                                 strokeWidth = strokePx
                             )
                         }

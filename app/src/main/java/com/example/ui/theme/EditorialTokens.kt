@@ -122,6 +122,14 @@ private fun TypeScaleSpec.toTextStyle(family: FontFamily): TextStyle = TextStyle
     fontSize = sizeSp.sp, lineHeight = lineHeightSp.sp, letterSpacing = letterSpacingSp.sp
 )
 
+private fun TypeScaleSpec.toArabicTextStyle(family: FontFamily): TextStyle = TextStyle(
+    fontFamily = family,
+    fontWeight = FontWeight(weight),
+    fontSize = sizeSp.sp,
+    lineHeight = maxOf(lineHeightSp, sizeSp * 1.4f).sp,
+    letterSpacing = 0.sp
+)
+
 private fun classicLeafTokens(
     accent: Color, success: Color, warning: Color, overTarget: Color,
     cardContainerColor: Color, cardBorderColor: Color
@@ -206,11 +214,29 @@ internal object EditorialFontResources {
         labelSmall = EditorialTypeSpecs.labelSm.toTextStyle(bodyFamily)
     )
 
+    private fun buildArabicTypography(family: FontFamily): Typography = Typography(
+        displayLarge = EditorialTypeSpecs.displayLg.toArabicTextStyle(family),
+        displayMedium = EditorialTypeSpecs.displayLgMobile.toArabicTextStyle(family),
+        displaySmall = EditorialTypeSpecs.headlineLg.toArabicTextStyle(family),
+        headlineLarge = EditorialTypeSpecs.headlineLg.toArabicTextStyle(family),
+        headlineMedium = EditorialTypeSpecs.headlineMd.toArabicTextStyle(family),
+        headlineSmall = EditorialTypeSpecs.headlineSm.toArabicTextStyle(family),
+        titleLarge = EditorialTypeSpecs.headlineMd.toArabicTextStyle(family),
+        titleMedium = EditorialTypeSpecs.headlineSm.toArabicTextStyle(family),
+        titleSmall = EditorialTypeSpecs.labelLg.toArabicTextStyle(family),
+        bodyLarge = EditorialTypeSpecs.bodyLg.toArabicTextStyle(family),
+        bodyMedium = EditorialTypeSpecs.bodyMd.toArabicTextStyle(family),
+        bodySmall = EditorialTypeSpecs.bodySm.toArabicTextStyle(family),
+        labelLarge = EditorialTypeSpecs.labelLg.toArabicTextStyle(family),
+        labelMedium = EditorialTypeSpecs.labelMd.toArabicTextStyle(family),
+        labelSmall = EditorialTypeSpecs.labelSm.toArabicTextStyle(family)
+    )
+
     val typography = buildTypography(displayFamily = spaceGrotesk, bodyFamily = commissioner)
 
     private val arabicTypographyCache: Typography by lazy {
         val family = arabicFamilyOrNull() ?: FontFamily.SansSerif
-        buildTypography(displayFamily = family, bodyFamily = family)
+        buildArabicTypography(family = family)
     }
 
     fun arabicFamilyOrNull(loader: () -> FontFamily = { notoSansArabic }): FontFamily? = try {
@@ -258,7 +284,7 @@ internal object EditorialFontResources {
             return arabicTypographyCache
         }
         val family = arabicFamilyOrNull(arabicLoader) ?: FontFamily.SansSerif
-        return buildTypography(displayFamily = family, bodyFamily = family)
+        return buildArabicTypography(family = family)
     }
 
     private fun isArabicLanguageTag(languageTag: String): Boolean =

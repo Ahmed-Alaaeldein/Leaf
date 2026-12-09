@@ -27,12 +27,15 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -493,11 +496,12 @@ private fun NutritionTrendBarChart(
         color = targetLineColor
     )
 
-    Box(
-        modifier = modifier
-            .testTag("nutrition_trend_bar_chart")
-            .semantics { contentDescription = accessibilityText }
-    ) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier = modifier
+                .testTag("nutrition_trend_bar_chart")
+                .semantics { contentDescription = accessibilityText }
+        ) {
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
@@ -592,4 +596,5 @@ private fun NutritionTrendBarChart(
             }
         ) {}
     }
+}
 }
