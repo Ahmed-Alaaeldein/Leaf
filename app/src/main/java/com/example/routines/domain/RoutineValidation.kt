@@ -90,7 +90,7 @@ object RoutineValidation {
         var parsedSets: Int? = null
         val trimmedSets = setsText?.trim().orEmpty()
         if (trimmedSets.isNotEmpty()) {
-            val s = trimmedSets.toIntOrNull()
+            val s = NumberInputNormalizer.parseIntOrNull(trimmedSets)
             if (s == null || s < 1 || s > 20) {
                 setsError = "Sets must be between 1 and 20"
             } else {
@@ -101,7 +101,7 @@ object RoutineValidation {
         var parsedReps: Int? = null
         val trimmedReps = repsText?.trim().orEmpty()
         if (trimmedReps.isNotEmpty()) {
-            val r = trimmedReps.toIntOrNull()
+            val r = NumberInputNormalizer.parseIntOrNull(trimmedReps)
             if (r == null || r < 1 || r > 999) {
                 repsError = "Reps must be between 1 and 999"
             } else {
@@ -112,7 +112,7 @@ object RoutineValidation {
         var parsedDuration: Int? = null
         val trimmedDuration = durationText?.trim().orEmpty()
         if (trimmedDuration.isNotEmpty()) {
-            val d = trimmedDuration.toIntOrNull()
+            val d = NumberInputNormalizer.parseIntOrNull(trimmedDuration)
             if (d == null || d < 1 || d > 86400) {
                 durationError = "Duration must be between 1 and 86400 seconds"
             } else {
@@ -121,7 +121,7 @@ object RoutineValidation {
         }
 
         var parsedWeightKg: Double? = null
-        val trimmedWeight = NumberInputNormalizer.normalize(weightText.orEmpty(), preserveCommaAsDecimal = true)
+        val trimmedWeight = NumberInputNormalizer.normalize(weightText.orEmpty())
             .replace(',', '.')
         if (trimmedWeight.isEmpty()) {
             parsedWeightKg = null

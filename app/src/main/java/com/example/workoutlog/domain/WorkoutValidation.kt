@@ -26,7 +26,7 @@ data class SetValidationResult(
  */
 fun parseTolerantDecimal(input: String?): Double? {
     if (input.isNullOrBlank()) return null
-    val sanitized = NumberInputNormalizer.normalize(input, preserveCommaAsDecimal = true)
+    val sanitized = NumberInputNormalizer.normalize(input)
         .replace(',', '.')
     return NumberInputNormalizer.parseDoubleOrNull(sanitized)
 }
@@ -76,7 +76,7 @@ fun validateSetInput(
     val parsedReps: Int? = if (trimmedReps.isEmpty()) {
         null
     } else {
-        val repsVal = trimmedReps.toIntOrNull()
+        val repsVal = NumberInputNormalizer.parseIntOrNull(trimmedReps)
         if (repsVal == null || repsVal < 1 || repsVal > 999) {
             repsError = ValidationError.RepsOutOfRange
             null
@@ -90,7 +90,7 @@ fun validateSetInput(
     val parsedDuration: Int? = if (trimmedDuration.isEmpty()) {
         null
     } else {
-        val durVal = trimmedDuration.toIntOrNull()
+        val durVal = NumberInputNormalizer.parseIntOrNull(trimmedDuration)
         if (durVal == null || durVal < 1 || durVal > 86400) {
             durationError = ValidationError.DurationOutOfRange
             null

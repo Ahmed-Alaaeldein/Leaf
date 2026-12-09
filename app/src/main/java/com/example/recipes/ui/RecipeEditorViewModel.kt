@@ -28,6 +28,7 @@ import com.example.recipes.domain.calculateRecipeNutrients
 import com.example.recipes.domain.filterPickerFoods
 import com.example.recipes.domain.isRecipeIngredientLimitReached
 import com.example.recipes.domain.validateRecipeDraft
+import com.example.util.NumberInputNormalizer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -504,7 +505,7 @@ class RecipeEditorViewModel(
     }
 
     private fun executeSave(formSnapshot: RecipeFormState) {
-        val servings = formSnapshot.servingsText.toIntOrNull() ?: return
+        val servings = NumberInputNormalizer.parseIntOrNull(formSnapshot.servingsText) ?: return
         val cookedWeight = if (formSnapshot.cookedWeightText.isBlank()) {
             null
         } else {
@@ -570,7 +571,7 @@ class RecipeEditorViewModel(
             return RecipeErrorMessage(R.string.recipe_error_empty_ingredients)
         }
 
-        val servings = form.servingsText.toIntOrNull() ?: -1
+        val servings = NumberInputNormalizer.parseIntOrNull(form.servingsText) ?: -1
         val cookedWeight = if (form.cookedWeightText.isBlank()) {
             null
         } else {
@@ -631,7 +632,7 @@ class RecipeEditorViewModel(
         val isDirty = !form.isLoading && !form.isNotFound && currentSnapshot != form.initialSnapshot
 
         val hasUnavailable = form.ingredients.any { it.isUnavailable }
-        val servings = form.servingsText.toIntOrNull()?.takeIf { it > 0 } ?: 1
+        val servings = NumberInputNormalizer.parseIntOrNull(form.servingsText)?.takeIf { it > 0 } ?: 1
         val parsedCookedWeight = if (form.cookedWeightText.isBlank()) {
             null
         } else {

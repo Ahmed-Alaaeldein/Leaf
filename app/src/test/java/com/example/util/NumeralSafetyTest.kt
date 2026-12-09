@@ -9,9 +9,17 @@ import com.example.healthconnect.domain.formatStepsCount
 import com.example.healthconnect.domain.formatUpdatedTime
 import com.example.routines.domain.RoutineValidation
 import com.example.settings.data.DistanceUnit
+import com.example.settings.data.ProfileSettings
 import com.example.settings.data.VitalsGlucoseUnit
 import com.example.settings.data.VitalsTempUnit
+import com.example.settings.domain.ActivityLevel
+import com.example.settings.domain.BmrFormula
+import com.example.settings.domain.HeightUnit
+import com.example.settings.domain.Sex
+import com.example.settings.domain.WeightGoal
 import com.example.settings.domain.WeightUnit
+import com.example.settings.ui.ProfileEnergyViewModel
+import com.example.ui.navigation.FoodDiaryNavArgs
 import com.example.vitals.data.VitalsDayResult
 import com.example.vitals.domain.BloodGlucoseReading
 import com.example.vitals.domain.ProgressVitalsUiState
@@ -20,11 +28,13 @@ import com.example.vitals.domain.TemperatureReading
 import com.example.vitals.domain.VitalsDaySummary
 import com.example.vitals.domain.VitalsMetricType
 import com.example.vitals.domain.buildProgressVitalsUiState
+import com.example.weight.FakeWeightAppSettings
 import com.example.weight.domain.WeightFormatter
 import com.example.weight.domain.WeightValidationResult
 import com.example.weight.domain.WeightValidator
 import com.example.widget.domain.TodayWidgetBuilder
 import com.example.workoutlog.domain.parseTolerantDecimal
+import com.example.workoutlog.domain.validateSetInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -74,14 +84,122 @@ class NumeralSafetyTest {
         assertEquals("12.34", NumberInputNormalizer.normalize("1٢٫3٤"))
         assertEquals(12.34, NumberInputNormalizer.parseDoubleOrNull("1٢٫3٤")!!, 1e-9)
 
-        // Grouping separators stripped by default for non-comma parsers
-        assertEquals("1234.5", NumberInputNormalizer.normalize("١٬٢٣٤٫٥", preserveCommaAsDecimal = false))
-        assertEquals("1234.5", NumberInputNormalizer.normalize("١،٢٣٤٫٥", preserveCommaAsDecimal = false))
+        // U+066C Arabic thousands separator is ALWAYS stripped
+        assertEquals("1200", NumberInputNormalizer.normalize("١٬٢٠٠"))
+        assertEquals(1200, NumberInputNormalizer.parseIntOrNull("١٬٢٠٠"))
+        assertEquals(1200L, NumberInputNormalizer.parseLongOrNull("١٬٢٠٠"))
+        assertEquals(1200.0, NumberInputNormalizer.parseDoubleOrNull("١٬٢٠٠")!!, 1e-9)
+        assertEquals("1234.5", NumberInputNormalizer.normalize("١٬٢٣٤٫٥"))
         assertEquals(1234.5, NumberInputNormalizer.parseDoubleOrNull("١٬٢٣٤٫٥")!!, 1e-9)
 
-        // Converted to ',' when caller already handles ',' as decimal separator
-        assertEquals("70,5", NumberInputNormalizer.normalize("٧٠،٥", preserveCommaAsDecimal = true))
-        assertEquals("70,5", NumberInputNormalizer.normalize("٧٠٬٥", preserveCommaAsDecimal = true))
+        // U+060C Arabic comma ALWAYS maps to ASCII ',' ; ASCII ',' and '.' stay untouched
+        assertEquals("70,5", NumberInputNormalizer.normalize("٧٠،٥"))
+        assertEquals("1,200", NumberInputNormalizer.normalize("١،٢٠٠"))
+        assertEquals("70,5", NumberInputNormalizer.normalize("70,5"))
+        assertEquals("1,5", NumberInputNormalizer.normalize("1,5"))
+        assertEquals("70.5", NumberInputNormalizer.normalize("70.5"))
+    }
+
+    @Test
+    fun commaAcceptingAndRejectingSitesBehaveAsExpected() {
+        // "٧٠٫٥" -> 70.5 everywhere
+        assertEquals(70.5, NumberInputNormalizer.parseDoubleOrNull("٧٠٫٥")!!, 1e-9)
+        assertEquals(WeightValidationResult.Valid(70.5), WeightValidator.validateWeightInput("٧٠٫٥", WeightUnit.KG))
+        assertEquals(70.5, parseFlexibleDouble("٧٠٫٥")!!, 1e-9)
+        assertEquals(70.5, parseTolerantDecimal("٧٠٫٥")!!, 1e-9)
+
+        // Comma-accepting sites treat "٧٠،٥" and "70,5" identically as 70.5
+        assertEquals(WeightValidationResult.Valid(70.5), WeightValidator.validateWeightInput("٧٠،٥", WeightUnit.KG))
+        assertEquals(WeightValidationResult.Valid(70.5), WeightValidator.validateWeightInput("70,5", WeightUnit.KG))
+        assertEquals(70.5, parseFlexibleDouble("٧٠،٥")!!, 1e-9)
+        assertEquals(70.5, parseFlexibleDouble("70,5")!!, 1e-9)
+        assertEquals(70.5, parseTolerantDecimal("٧٠،٥")!!, 1e-9)
+        assertEquals(70.5, parseTolerantDecimal("70,5")!!, 1e-9)
+        val planArabicComma = RoutineValidation.validatePlanInput(null, null, "٧٠،٥", null, WeightUnit.KG, null, true)
+        val planAsciiComma = RoutineValidation.validatePlanInput(null, null, "70,5", null, WeightUnit.KG, null, true)
+        assertEquals(70.5, planArabicComma.parsedWeightKg!!, 1e-9)
+        assertEquals(planAsciiComma, planArabicComma)
+
+        // Comma-rejecting sites reject "٧٠،٥", "70,5", and "1,5" (must NOT become 15)
+        assertNull(NumberInputNormalizer.parseDoubleOrNull("٧٠،٥"))
+        assertNull(NumberInputNormalizer.parseDoubleOrNull("70,5"))
+        assertNull(NumberInputNormalizer.parseDoubleOrNull("1,5"))
+        assertNull(NumberInputNormalizer.parseIntOrNull("1,5"))
+        assertNull(NumberInputNormalizer.parseLongOrNull("1,5"))
+        assertNull(FoodDiaryNavArgs.parseAmount("٧٠،٥"))
+        assertNull(FoodDiaryNavArgs.parseAmount("70,5"))
+        assertNull(FoodDiaryNavArgs.parseAmount("1,5"))
+
+        val profileVm = ProfileEnergyViewModel(FakeWeightAppSettings())
+        profileVm.onWeightChanged("٧٠،٥")
+        assertNotNull(profileVm.uiState.value.weightErrorRes)
+        profileVm.onWeightChanged("70,5")
+        assertNotNull(profileVm.uiState.value.weightErrorRes)
+        profileVm.onWeightChanged("1,5")
+        assertNotNull(profileVm.uiState.value.weightErrorRes)
+        profileVm.onWeightChanged("٧٠٫٥")
+        assertNull(profileVm.uiState.value.weightErrorRes)
+    }
+
+    @Test
+    fun arabicDigitsValidateAgeSetsRepsDuration() {
+        val baseProfile = ProfileSettings(
+            sex = Sex.MALE,
+            ageYears = 30,
+            heightCm = 175.0,
+            weightKg = 75.0,
+            bmrFormula = BmrFormula.MIFFLIN_ST_JEOR,
+            activityLevel = ActivityLevel.MODERATELY_ACTIVE,
+            goal = WeightGoal.MAINTAIN,
+            weightUnit = WeightUnit.KG,
+            heightUnit = HeightUnit.CM
+        )
+
+        // Age + heightFeet in ProfileEnergyViewModel
+        val asciiProfileVm = ProfileEnergyViewModel(FakeWeightAppSettings(baseProfile))
+        val arabicProfileVm = ProfileEnergyViewModel(FakeWeightAppSettings(baseProfile))
+        asciiProfileVm.onAgeChanged("30")
+        arabicProfileVm.onAgeChanged("٣٠")
+        assertNull(arabicProfileVm.uiState.value.ageErrorRes)
+        assertTrue(arabicProfileVm.uiState.value.isValid)
+        assertEquals(asciiProfileVm.uiState.value.calculatedBmr!!, arabicProfileVm.uiState.value.calculatedBmr!!, 1e-6)
+        assertEquals(asciiProfileVm.uiState.value.calculatedTarget!!, arabicProfileVm.uiState.value.calculatedTarget!!, 1e-6)
+
+        asciiProfileVm.onAgeChanged("15")
+        arabicProfileVm.onAgeChanged("١٥")
+        assertEquals(asciiProfileVm.uiState.value.ageErrorRes, arabicProfileVm.uiState.value.ageErrorRes)
+        assertNotNull(arabicProfileVm.uiState.value.ageErrorRes)
+
+        // Comma-rejecting integer rejects both "30,5" and "٣٠،٥"
+        asciiProfileVm.onAgeChanged("30,5")
+        arabicProfileVm.onAgeChanged("٣٠،٥")
+        assertEquals(asciiProfileVm.uiState.value.ageErrorRes, arabicProfileVm.uiState.value.ageErrorRes)
+        assertNotNull(arabicProfileVm.uiState.value.ageErrorRes)
+
+        // Sets, reps, duration in RoutineValidation
+        val asciiPlan = RoutineValidation.validatePlanInput("3", "10", "60", "45", WeightUnit.KG, null, true)
+        val arabicPlan = RoutineValidation.validatePlanInput("٣", "١٠", "٦٠", "٤٥", WeightUnit.KG, null, true)
+        assertEquals(asciiPlan, arabicPlan)
+        assertEquals(3, arabicPlan.parsedSets)
+        assertEquals(10, arabicPlan.parsedReps)
+        assertEquals(45, arabicPlan.parsedDurationSec)
+
+        val asciiPlanErr = RoutineValidation.validatePlanInput("21", "1000", null, "86401", WeightUnit.KG, null, false)
+        val arabicPlanErr = RoutineValidation.validatePlanInput("٢١", "١٠٠٠", null, "٨٦٤٠١", WeightUnit.KG, null, false)
+        assertEquals(asciiPlanErr, arabicPlanErr)
+        assertFalse(arabicPlanErr.isValid)
+
+        // Reps, duration in WorkoutValidation
+        val asciiSet = validateSetInput("62.5", "12", "90", WeightUnit.KG)
+        val arabicSet = validateSetInput("٦٢٫٥", "١٢", "٩٠", WeightUnit.KG)
+        assertEquals(asciiSet, arabicSet)
+        assertEquals(12, arabicSet.parsedReps)
+        assertEquals(90, arabicSet.parsedDurationSec)
+
+        val asciiSetErr = validateSetInput(null, "1000", "86401", WeightUnit.KG)
+        val arabicSetErr = validateSetInput(null, "١٠٠٠", "٨٦٤٠١", WeightUnit.KG)
+        assertEquals(asciiSetErr, arabicSetErr)
+        assertFalse(arabicSetErr.isValid)
     }
 
     @Test
@@ -95,6 +213,10 @@ class NumeralSafetyTest {
         assertNull(NumberInputNormalizer.parseDoubleOrNull("   "))
         assertNull(NumberInputNormalizer.parseDoubleOrNull("abc"))
         assertNull(NumberInputNormalizer.parseFloatOrNull("abc"))
+        assertNull(NumberInputNormalizer.parseIntOrNull(""))
+        assertNull(NumberInputNormalizer.parseIntOrNull("abc"))
+        assertNull(NumberInputNormalizer.parseLongOrNull(""))
+        assertNull(NumberInputNormalizer.parseLongOrNull("abc"))
     }
 
     @Test

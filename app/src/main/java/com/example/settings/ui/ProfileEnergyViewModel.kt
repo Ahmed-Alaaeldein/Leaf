@@ -226,7 +226,7 @@ class ProfileEnergyViewModel(
                 _uiState.update { it.copy(heightUnit = unit) }
             }
         } else {
-            val f = _uiState.value.heightFeetText.toIntOrNull() ?: 0
+            val f = NumberInputNormalizer.parseIntOrNull(_uiState.value.heightFeetText) ?: 0
             val i = NumberInputNormalizer.parseDoubleOrNull(_uiState.value.heightInchesText) ?: 0.0
             val cm = if (f > 0 || i > 0.0) UnitConverters.ftInToCm(f, i) else null
             _uiState.update {
@@ -247,7 +247,7 @@ class ProfileEnergyViewModel(
         val state = _uiState.value
 
         // Validate Age
-        val age = state.ageText.toIntOrNull()
+        val age = NumberInputNormalizer.parseIntOrNull(state.ageText)
         val ageError = if (state.ageText.isNotBlank()) {
             if (age == null || age < EnergyValidationConstants.AGE_MIN || age > EnergyValidationConstants.AGE_MAX) {
                 R.string.error_age_range
@@ -258,7 +258,7 @@ class ProfileEnergyViewModel(
         val heightCm: Double? = if (state.heightUnit == HeightUnit.CM) {
             NumberInputNormalizer.parseDoubleOrNull(state.heightText)
         } else {
-            val f = state.heightFeetText.toIntOrNull()
+            val f = NumberInputNormalizer.parseIntOrNull(state.heightFeetText)
             val i = NumberInputNormalizer.parseDoubleOrNull(state.heightInchesText)
             if (f != null && i != null) UnitConverters.ftInToCm(f, i) else null
         }
@@ -416,11 +416,11 @@ class ProfileEnergyViewModel(
 
     private fun persistProfileOnly() {
         val state = _uiState.value
-        val age = state.ageText.toIntOrNull()
+        val age = NumberInputNormalizer.parseIntOrNull(state.ageText)
         val heightCm: Double? = if (state.heightUnit == HeightUnit.CM) {
             NumberInputNormalizer.parseDoubleOrNull(state.heightText)
         } else {
-            val f = state.heightFeetText.toIntOrNull()
+            val f = NumberInputNormalizer.parseIntOrNull(state.heightFeetText)
             val i = NumberInputNormalizer.parseDoubleOrNull(state.heightInchesText)
             if (f != null && i != null) UnitConverters.ftInToCm(f, i) else null
         }

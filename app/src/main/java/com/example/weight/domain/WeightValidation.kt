@@ -22,7 +22,7 @@ object WeightValidator {
     private val MAX_TWO_DECIMALS_REGEX = Regex("""^\d+(?:\.\d{1,2})?$""")
 
     fun validateWeightInput(rawInput: String, unit: WeightUnit): WeightValidationResult {
-        val clean = NumberInputNormalizer.normalize(rawInput, preserveCommaAsDecimal = true)
+        val clean = NumberInputNormalizer.normalize(rawInput)
             .replace(',', '.')
         if (clean.isEmpty()) {
             return WeightValidationResult.Invalid(WeightInputError.EMPTY)

@@ -586,4 +586,31 @@ class RecipeEditorViewModelTest {
         val (vmNew, _, _) = attachVm(foodId = null, foodsRepo = foodsRepo, recipeRepo = recipeRepo)
         assertFalse(vmNew.uiState.value.showBundledNotice)
     }
+
+    @Test
+    fun servingsArabicDigitsValidatesLikeAscii() = runTest(testDispatcher) {
+        val foodsRepo = FakeFoodsRepo().also(::seedOatsAndMilk)
+        val recipeRepo = FakeRecipeRepo()
+        val (vm, _, _) = attachVm(foodId = null, foodsRepo = foodsRepo, recipeRepo = recipeRepo)
+        vm.onNameChange("Test Oats")
+        vm.onIngredientPicked(foodsRepo.foods.getValue("usda_oats"))
+
+        vm.onServingsChange("4")
+        val asciiPerServingKcal = vm.uiState.value.preview.energyKcalPerServing
+        vm.onServingsChange("٤")
+        val arabicPerServingKcal = vm.uiState.value.preview.energyKcalPerServing
+        assertEquals(asciiPerServingKcal, arabicPerServingKcal, 1e-6)
+
+        vm.onServingsChange("101")
+        vm.onSaveClicked()
+        val asciiError = vm.uiState.value.saveErrorMessage
+        vm.onServingsChange("١٠١")
+        vm.onSaveClicked()
+        assertEquals(asciiError, vm.uiState.value.saveErrorMessage)
+        assertEquals(R.string.recipe_error_invalid_servings, vm.uiState.value.saveErrorMessage?.messageRes)
+
+        vm.onServingsChange("٤")
+        vm.onSaveClicked()
+        assertEquals(4, recipeRepo.lastSavedDraft?.servings)
+    }
 }

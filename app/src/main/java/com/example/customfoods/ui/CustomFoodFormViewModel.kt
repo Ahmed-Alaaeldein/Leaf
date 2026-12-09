@@ -50,7 +50,7 @@ sealed interface SaltLabelError {
 private val PLAIN_DECIMAL_REGEX = Regex("""^(\d+(\.\d*)?|\.\d+)$""")
 
 fun parseFlexibleDouble(text: String): Double? {
-    val clean = NumberInputNormalizer.normalize(text, preserveCommaAsDecimal = true)
+    val clean = NumberInputNormalizer.normalize(text)
         .replace(',', '.')
     if (clean.isEmpty()) return null
     if (!PLAIN_DECIMAL_REGEX.matches(clean)) return null

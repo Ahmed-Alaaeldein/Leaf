@@ -508,20 +508,20 @@ private fun RoutinePlanDialog(
                         // Check which fields are invalid
                         val trimmedSets = setsText.trim()
                         if (trimmedSets.isNotEmpty()) {
-                            val s = trimmedSets.toIntOrNull()
+                            val s = NumberInputNormalizer.parseIntOrNull(trimmedSets)
                             if (s == null || s < 1 || s > 20) setsError = setsRangeErrorMsg
                         }
                         val trimmedReps = repsText.trim()
                         if (trimmedReps.isNotEmpty()) {
-                            val r = trimmedReps.toIntOrNull()
+                            val r = NumberInputNormalizer.parseIntOrNull(trimmedReps)
                             if (r == null || r < 1 || r > 999) repsError = repsRangeErrorMsg
                         }
                         val trimmedDuration = durationText.trim()
                         if (trimmedDuration.isNotEmpty()) {
-                            val d = trimmedDuration.toIntOrNull()
+                            val d = NumberInputNormalizer.parseIntOrNull(trimmedDuration)
                             if (d == null || d < 1 || d > 86400) durationError = durationRangeErrorMsg
                         }
-                        val trimmedWeight = NumberInputNormalizer.normalize(weightText, preserveCommaAsDecimal = true)
+                        val trimmedWeight = NumberInputNormalizer.normalize(weightText)
                             .replace(',', '.')
                         if (trimmedWeight.isNotEmpty()) {
                             val w = NumberInputNormalizer.parseDoubleOrNull(trimmedWeight)
