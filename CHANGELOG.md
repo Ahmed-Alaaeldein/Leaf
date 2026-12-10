@@ -5,12 +5,13 @@ Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are n
 Added
 - `app/src/test/java/com/example/ui/MainNavigationRailEdgeTest.kt`: pure-JVM unit tests for `railEdgeX` computing navigation rail divider and accent bar positions under LTR and RTL.
 - `arabicEditorialTypographyRules` test in `ThemeTokensTest.kt`: verifies Arabic Editorial typography specs have `letterSpacing = 0.sp` and `lineHeight >= fontSize * 1.4f` across all 15 roles while English Editorial and Classic tokens remain strictly byte-identical.
+- Part 5.1 RTL Compose layout tests (compile-verified Robolectric tests at 320 dp / 2.0x with `LocalLayoutDirection = Rtl`): `LanguageSettingsRtlUiTest.kt` (`app_language_switch` and segmented options) and `MainNavigationRail fits cleanly at 320dp fontScale 2_0 in RTL Editorial theme` in `LandscapeNavigationAndShellTest.kt`.
 
 Changed
 - `EditorialTokens.kt`: added `toArabicTextStyle` and `buildArabicTypography` enforcing zero tracking (`letterSpacing = 0.sp`) and relaxed line height (`max(lineHeightSp, sizeSp * 1.4f)`) for Arabic Editorial styles.
 - `MainNavigationRail.kt`: extracted pure function `railEdgeX(isRtl, totalWidth, strokeWidth, edge)` and updated divider and active accent bar drawing to mirror correctly under RTL.
-- LTR-pinned figures and charts (`ExerciseMusclesFigure.kt`, `BodyMapFigure.kt`, `NutritionTrendScreen.kt`, `ExerciseProgressChart.kt`): wrapped plotting and anatomical figure areas in `CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr)` so charts, body maps, and front/back figures retain LTR coordinates and layout conventions while surrounding text and cards mirror normally under RTL.
-- Directional icons and drawables audit confirmed all non-AutoMirrored arrow icons correctly use `Icons.AutoMirrored.*` and 3D Filament viewer/gestures remain untouched.
+- LTR-pinned figures and charts: wrapped plotting and anatomical figure areas in `CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr)` (`ExerciseMusclesFigure.kt`, `BodyMapFigure.kt`, `NutritionTrendScreen.kt`, `ExerciseProgressChart.kt`, `WeightTrendChart.kt`, `NutrientRadarChart.kt`, `CalorieRingCanvas.kt`) so charts, body maps, and rings retain LTR geometry while titles, legends, captions, center text, and `ProgressVolumeComponents.kt` swatches/lists mirror normally under RTL; explicit `textMeasurer.measure(..., layoutDirection = ...)` keeps Arabic BiDi labels ordered in `NutrientRadarChart` and `NutritionTrendScreen`.
+- Directional icons and drawables audit confirmed all non-AutoMirrored arrow icons use `Icons.AutoMirrored.*`, `res/drawable/` has no directional arrow vectors needing `autoMirrored`, and 3D `FilamentMuscleRenderer.kt` remains untouched.
 
 ## Phase 44A Part 4 — Nutrient & Group Display-Name Layer
 Added

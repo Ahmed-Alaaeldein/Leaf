@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -35,6 +36,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -44,6 +46,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.ThemeMode
 import com.example.settings.data.WorkoutsTabMode
 import com.example.ui.navigation.Screen
@@ -445,5 +448,55 @@ class LandscapeNavigationAndShellTest {
             "Expected portrait branch to leave nested top inset unconsumed (nested=$portraitNestedTop > navRoot=$portraitNavRootTop)",
             portraitNestedTop >= portraitNavRootTop + topInsetPx - 2f
         )
+    }
+
+    @Test
+    fun `MainNavigationRail fits cleanly at 320dp fontScale 2_0 in RTL Editorial theme`() {
+        composeRule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(baseDensity.density, 2.0f),
+                LocalLayoutDirection provides LayoutDirection.Rtl
+            ) {
+                WorkoutFitnessTheme(
+                    themeMode = ThemeMode.LIGHT,
+                    visualTheme = AppVisualTheme.EDITORIAL
+                ) {
+                    val navController = rememberNavController()
+                    val backStackEntry by navController.currentBackStackEntryAsState()
+                    Box(modifier = Modifier.width(320.dp).height(640.dp)) {
+                        MainNavigationRail(
+                            navController = navController,
+                            currentDestination = backStackEntry?.destination,
+                            navBackStackEntry = backStackEntry,
+                            workoutsTabModeProvider = { WorkoutsTabMode.LIBRARY },
+                            onQuickAddClick = {}
+                        )
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        val maxWidthPx = with(composeRule.density) { 320.dp.toPx() }
+        val railNode = composeRule.onNodeWithTag("landscape_navigation_rail").fetchSemanticsNode()
+        val railBounds = railNode.boundsInRoot
+        assertTrue("Rail left out of bounds in RTL: $railBounds", railBounds.left >= -1f)
+        assertTrue("Rail right exceeds 320dp in RTL: $railBounds", railBounds.right <= maxWidthPx + 1f)
+
+        val itemTags = listOf("rail_add_button", "tab_diary", "tab_foods", "tab_workouts", "tab_progress")
+        val itemRects = itemTags.map { tag ->
+            val rect = composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+            assertTrue("$tag right exceeds rail bounds: $rect", rect.right <= railBounds.right + 1f)
+            assertTrue("$tag left precedes rail bounds: $rect", rect.left >= railBounds.left - 1f)
+            assertTrue("$tag has non-positive height: $rect", rect.bottom > rect.top)
+            rect
+        }
+        for (i in 0 until itemRects.lastIndex) {
+            assertTrue(
+                "Rail items overlap vertically between index $i and ${i + 1}",
+                itemRects[i].bottom <= itemRects[i + 1].top + 1f
+            )
+        }
     }
 }

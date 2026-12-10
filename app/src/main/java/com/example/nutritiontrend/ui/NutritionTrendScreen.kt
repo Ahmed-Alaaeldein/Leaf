@@ -496,6 +496,8 @@ private fun NutritionTrendBarChart(
         color = targetLineColor
     )
 
+    val textLayoutDirection = LocalLayoutDirection.current
+
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
             modifier = modifier
@@ -534,7 +536,11 @@ private fun NutritionTrendBarChart(
                             strokeWidth = 1f
                         )
                         val tickText = PinnedLocaleFormatters.formatNumber("%.0f", tick.value)
-                        val textLayoutResult = textMeasurer.measure(tickText, tickLabelStyle)
+                        val textLayoutResult = textMeasurer.measure(
+                            text = tickText,
+                            style = tickLabelStyle,
+                            layoutDirection = LayoutDirection.Ltr
+                        )
                         drawText(
                             textLayoutResult = textLayoutResult,
                             topLeft = Offset(
@@ -554,7 +560,11 @@ private fun NutritionTrendBarChart(
                             pathEffect = dashedEffect
                         )
                         if (targetLabelText != null) {
-                            val targetLayout = textMeasurer.measure(targetLabelText, targetTextStyle)
+                            val targetLayout = textMeasurer.measure(
+                                text = targetLabelText,
+                                style = targetTextStyle,
+                                layoutDirection = textLayoutDirection
+                            )
                             drawText(
                                 textLayoutResult = targetLayout,
                                 topLeft = Offset(
@@ -583,7 +593,11 @@ private fun NutritionTrendBarChart(
                     for (xLabel in layout.xLabels) {
                         val date = LocalDate.ofEpochDay(xLabel.epochDay)
                         val formattedDate = date.format(dateFormatter)
-                        val xTextLayout = textMeasurer.measure(formattedDate, tickLabelStyle)
+                        val xTextLayout = textMeasurer.measure(
+                            text = formattedDate,
+                            style = tickLabelStyle,
+                            layoutDirection = textLayoutDirection
+                        )
                         drawText(
                             textLayoutResult = xTextLayout,
                             topLeft = Offset(
@@ -595,6 +609,6 @@ private fun NutritionTrendBarChart(
                 }
             }
         ) {}
+        }
     }
-}
 }

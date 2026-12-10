@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -266,7 +269,10 @@ fun RadarCanvasView(
         textAlign = TextAlign.Center
     )
 
-    Canvas(modifier = modifier) {
+    val textLayoutDirection = LocalLayoutDirection.current
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Canvas(modifier = modifier) {
         val center = Pair(size.width / 2f, size.height / 2f)
         // Ample margin so outer labels don't get clipped
         val outerMargin = 38.dp.toPx()
@@ -403,7 +409,8 @@ fun RadarCanvasView(
             // Empty Day overlay message in center
             val measuredText = textMeasurer.measure(
                 text = AnnotatedString(emptyMessage),
-                style = emptyDayStyle
+                style = emptyDayStyle,
+                layoutDirection = textLayoutDirection
             )
             drawText(
                 textLayoutResult = measuredText,
@@ -424,7 +431,8 @@ fun RadarCanvasView(
             val textColor = if (axis.state == RadarAxisState.OVER_MAX) errorColor else onSurfaceVariantColor
             val measured = textMeasurer.measure(
                 text = AnnotatedString(labelText),
-                style = labelStyle.copy(color = textColor)
+                style = labelStyle.copy(color = textColor),
+                layoutDirection = textLayoutDirection
             )
 
             // Position label outside the 125% ring (r = radius + offset)
@@ -441,6 +449,7 @@ fun RadarCanvasView(
                 textLayoutResult = measured,
                 topLeft = Offset(drawX, drawY)
             )
+        }
         }
     }
 }

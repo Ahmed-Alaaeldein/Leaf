@@ -285,7 +285,7 @@ fun ExerciseProgressChartCard(
                         .testTag("exercise_progress_chart_date_end")
                 )
             }
+            }
         }
     }
-}
 }
