@@ -1,6 +1,11 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 6A — Arabic Strings Batch 1 (150 Keys) & Parity Test
+Added
+- `app/src/main/res/values-ar/strings.xml`: translated the first 150 translatable `<string>` keys in file order from `app/src/main/res/values/strings.xml` (`tab_diary` through `label_weight_goal`), skipping `app_name`, `translatable="false"`, `category_*`, and placeholder-only (`%1$s %2$s`, `%1$d`) entries.
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: pure-JVM parity test verifying XML well-formedness, escaping, skip-list compliance, placeholder multisets/order, `\n` and `<` counts, Latin digits only, leading/trailing whitespace, no duplicate keys, no overlap with `values-ar/nutrient_names.xml` when present, and `<plurals>` parity when present.
+
 ## Phase 44A Part 5 — RTL Layout & Arabic Typography Fixes
 Added
 - `app/src/test/java/com/example/ui/MainNavigationRailEdgeTest.kt`: pure-JVM unit tests for `railEdgeX` computing navigation rail divider and accent bar positions under LTR and RTL.

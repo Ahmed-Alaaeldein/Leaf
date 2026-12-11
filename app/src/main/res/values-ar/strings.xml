@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation Tabs -->
+    <string name="tab_diary">اليومية</string>
+    <string name="tab_foods">الأطعمة</string>
+    <string name="tab_workouts">التمارين</string>
+    <string name="tab_progress">التقدم</string>
+
+    <!-- Screen Titles & Section Headers -->
+    <string name="title_diary">الملخص اليومي</string>
+    <string name="title_foods">مكتبة الأطعمة</string>
+    <string name="title_food_detail">تفاصيل الطعام</string>
+    <string name="title_workouts">التمارين الرياضية</string>
+    <string name="title_progress">الجسم والتقدم</string>
+    <string name="title_settings">الإعدادات</string>
+    <string name="section_theme">المظهر</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_style_section">المظهر</string>
+    <string name="theme_style_classic">كلاسيكي</string>
+    <string name="theme_style_editorial">تحريري</string>
+    <string name="muscle_map_look_section">نمط خريطة العضلات</string>
+    <string name="muscle_map_look_original">أصلي</string>
+    <string name="muscle_map_look_studio">استوديو</string>
+    <string name="muscle_map_look_helper">ينطبق على النموذج 3D والشكل الجسدي وألوان التقدم.</string>
+    <string name="app_language_section">اللغة</string>
+    <string name="app_language_system">افتراضي النظام</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="section_nutrition_facts">القيم الغذائية</string>
+    <string name="section_daily_summary">ملخص التغذية اليومي</string>
+
+    <!-- Foods Search & Results -->
+    <string name="foods_search_placeholder">ابحث عن طعام (مثل egg, salmon, oats)...</string>
+    <string name="foods_empty_search">لم يُعثر على أطعمة</string>
+    <string name="foods_empty_search_desc">جرّب البحث عن طعام أو مكوّن آخر.</string>
+    <string name="foods_search_prompt">ابحث في الأطعمة المرجعية لعرض المغذيات وإضافتها إلى يوميتك.</string>
+    <string name="foods_search_hint">اكتب للبحث عن الأطعمة</string>
+    <string name="foods_recent_header">الأطعمة الحديثة</string>
+    <string name="foods_updating_database">جارٍ تحديث قاعدة بيانات الأطعمة…</string>
+    <string name="food_import_error">تعذر تحديث قاعدة بيانات الأطعمة</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="food_no_longer_available">الطعام لم يعد متاحاً</string>
+    <string name="attribution_usda">بيانات التغذية: USDA FoodData Central (CC0)</string>
+    <string name="badge_sample">عينة</string>
+    <string name="source_sr_legacy">USDA SR Legacy</string>
+    <string name="source_foundation">Foundation</string>
+    <string name="source_sample">عينة</string>
+
+    <!-- Food Detail Screen -->
+    <string name="badge_sample_data">بيانات تجريبية</string>
+    <string name="label_amount">الكمية</string>
+    <string name="label_amount_with_unit">الكمية (%1$s)</string>
+    <string name="label_unit">الوحدة</string>
+    <string name="label_meal">الوجبة</string>
+    <string name="label_date">التاريخ</string>
+    <string name="action_add_to_diary">أضف إلى اليومية</string>
+    <string name="msg_added_to_diary">تمت إضافة %1$s إلى %2$s!</string>
+    <string name="error_invalid_amount">أدخل كمية صالحة (الحد الأدنى 0.1)</string>
+    <string name="unit_grams">g</string>
+    <string name="unit_ounces">أونصة</string>
+
+    <!-- Format Strings -->
+    <string name="format_equals_grams">= %1$s g</string>
+    <string name="format_kcal">%1$s kcal</string>
+    <string name="format_calorie_ratio">/ %1$s kcal</string>
+    <string name="format_over_budget_kcal">زيادة بمقدار %1$s kcal</string>
+    <string name="calorie_ring_content_desc">%1$s من %2$s سعرة حرارية، البروتين %3$d بالمئة، الكربوهيدرات %4$d بالمئة، الدهون %5$d بالمئة</string>
+    <string name="format_macro_ratio">%1$s / %2$s g</string>
+    <string name="format_serving_detail">%1$s %2$s (%3$s g)</string>
+    <string name="format_meal_calories">%1$s kcal</string>
+    <string name="format_selected_body_part">الجزء المحدد من الجسم: %1$s</string>
+
+    <!-- Database Loading -->
+    <string name="foods_preparing_database_progress">جارٍ تجهيز قاعدة بيانات الأطعمة… %1$d%%</string>
+    <string name="foods_preparing_database">جارٍ تجهيز قاعدة بيانات الأطعمة…</string>
+
+    <!-- Legacy / Alternate Nutrient Groups -->
+    <string name="nutrient_group_macros">المغذيات الكبرى</string>
+    <string name="nutrient_group_minerals">المعادن</string>
+    <string name="nutrient_group_vitamins">الفيتامينات</string>
+
+    <!-- Diary Date Navigation & Calorie Summary -->
+    <string name="label_today">اليوم</string>
+    <string name="label_calories">السعرات الحرارية</string>
+    <string name="label_target">الهدف</string>
+    <string name="label_consumed">المستهلك</string>
+    <string name="label_remaining">المتبقي</string>
+    <string name="label_over_budget">زيادة بمقدار</string>
+    <string name="label_protein">البروتين</string>
+    <string name="label_carbs">الكربوهيدرات</string>
+    <string name="label_fat">الدهون</string>
+    <string name="label_kcal">kcal</string>
+    <string name="label_g">g</string>
+
+    <!-- Meals -->
+    <string name="meal_breakfast">الإفطار</string>
+    <string name="meal_lunch">الغداء</string>
+    <string name="meal_dinner">العشاء</string>
+    <string name="meal_snacks">وجبات خفيفة</string>
+    <string name="empty_meal">لم يُسجَّل طعام لهذه الوجبة</string>
+
+    <!-- Entry Actions Dialog -->
+    <string name="title_edit_entry">تعديل الإدخال</string>
+    <string name="action_edit_entry">تعديل</string>
+    <string name="action_delete_entry">حذف</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+
+    <!-- General Empty States -->
+    <string name="empty_diary_title">لا يوجد ملخص لليوم المحدد</string>
+    <string name="empty_diary_subtitle">سجّل وجباتك وسعراتك الحرارية وجلسات التمرين المكتملة لليوم لعرض ملخص المتابعة اليومي.</string>
+    <string name="empty_workouts_title">التمارين والتدريبات</string>
+    <string name="empty_workouts_subtitle">تصفح التمارين حسب جزء الجسم أو العضلة المستهدفة. ستتوفر خريطة العضلات التفاعلية في المرحلة القادمة.</string>
+    <string name="empty_progress_title">لا يوجد تقدم مسجل</string>
+    <string name="empty_progress_subtitle">سجّل وزن الجسم وقياسات المحيط والأرقام الشخصية لمتابعة مسيرتك الرياضية.</string>
+
+    <!-- Workouts Screen State Labels -->
+    <string name="label_selected_body_part">الجزء المحدد من الجسم</string>
+    <string name="label_selected_target">الهدف المحدد</string>
+    <string name="label_all_body_parts">الكل</string>
+    <string name="label_all_targets">الكل</string>
+
+    <!-- Body Part Enum Labels -->
+    <string name="body_part_chest">الصدر</string>
+    <string name="body_part_back">الظهر</string>
+    <string name="body_part_upper_arms">أعلى الذراعين</string>
+    <string name="body_part_upper_legs">أعلى الساقين</string>
+    <string name="body_part_shoulders">الكتفان</string>
+    <string name="body_part_waist">الخصر</string>
+    <string name="body_part_lower_arms">أسفل الذراعين</string>
+    <string name="body_part_lower_legs">أسفل الساقين</string>
+    <string name="body_part_cardio">الكارديو</string>
+    <string name="body_part_neck">الرقبة</string>
+
+    <!-- Accessibility / Actions -->
+    <string name="action_clear_filter">مسح التصفية</string>
+    <string name="icon_empty_state_desc">رسم توضيحي للحالة الفارغة</string>
+    <string name="action_prev_day">اليوم السابق</string>
+    <string name="action_next_day">اليوم التالي</string>
+    <string name="action_back">رجوع</string>
+
+    <!-- Phase 5B Profile & Energy Strings -->
+    <string name="title_profile_energy">الملف الشخصي والطاقة</string>
+    <string name="label_about_you">معلوماتك</string>
+    <string name="label_sex">الجنس</string>
+    <string name="label_male">ذكر</string>
+    <string name="label_female">أنثى</string>
+    <string name="sex_reason_note">يُستخدم في معادلة الطاقة</string>
+    <string name="label_age">العمر</string>
+    <string name="label_height">الطول</string>
+    <string name="label_height_feet">قدم</string>
+    <string name="label_height_inches">بوصة</string>
+    <string name="label_weight">الوزن</string>
+    <string name="label_body_fat">نسبة دهون الجسم % (اختياري)</string>
+    <string name="note_body_fat_accuracy">نسبة دهون الجسم من الميزان أو التقديرات غالباً ما تكون غير دقيقة؛ وأي قيمة خاطئة تعطي BMR خاطئاً</string>
+    <string name="error_age_range">التقديرات هنا للبالغين (18–100 سنة)</string>
+    <string name="error_height_range">يجب أن يكون الطول بين 120 و230 cm</string>
+    <string name="error_weight_range">يجب أن يكون الوزن بين 30 و300 kg</string>
+    <string name="error_body_fat_range">يجب أن تكون نسبة دهون الجسم بين 3% و60%</string>
+    <string name="error_custom_activity_range">يجب أن يكون النشاط المخصص بين 0 و5,000 kcal</string>
+    <string name="error_katch_requires_body_fat">تتطلب معادلة Katch-McArdle نسبة دهون جسم صالحة (3–60%)</string>
+    <string name="label_bmr_formula">معادلة BMR</string>
+    <string name="formula_mifflin">Mifflin-St Jeor</string>
+    <string name="formula_katch">Katch-McArdle</string>
+    <string name="label_activity_level">مستوى النشاط</string>
+    <string name="activity_no_activity">بدون نشاط</string>
+    <string name="activity_no_activity_desc">BMR فقط. يُنصح به إذا كنت ترتدي جهاز التتبع طوال اليوم لتجنب الاحتساب المزدوج.</string>
+    <string name="activity_sedentary">خامل</string>
+    <string name="activity_sedentary_desc">الأنشطة اليومية الأساسية (الجلوس، الأكل، العمل المكتبي).</string>
+    <string name="activity_light">نشاط خفيف</string>
+    <string name="activity_light_desc">على قدميك جزءاً من اليوم (مثل معلم، بائع تجزئة).</string>
+    <string name="activity_moderate">نشاط متوسط</string>
+    <string name="activity_moderate_desc">تتحرك كثيراً خلال اليوم (مثل نادل، ممرض، عامل نظافة).</string>
+    <string name="activity_very">نشاط عالٍ</string>
+    <string name="activity_very_desc">نشاط يومي مكثف أو عمل بدني شاق (مثل عامل بناء، رياضي محترف).</string>
+    <string name="activity_custom">مخصص</string>
+    <string name="activity_custom_desc">حدّد قيمتك اليومية الثابتة للسعرات الحرارية المحروقة من النشاط.</string>
+    <string name="label_custom_activity_kcal">السعرات الحرارية المحروقة من النشاط يومياً (تُضاف إلى BMR)</string>
+    <string name="snackbar_target_set">تم تعيين الهدف اليومي إلى %1$s kcal</string>
+    <string name="snackbar_target_reset">تمت إعادة ضبط الهدف اليومي إلى 2,000 kcal</string>
+    <string name="label_weight_goal">هدف الوزن</string>
+</resources>

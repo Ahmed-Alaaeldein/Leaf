@@ -1,0 +1,385 @@
+package com.example.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import org.w3c.dom.Document
+import org.w3c.dom.Element
+import org.w3c.dom.Node
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+
+/**
+ * Pure JVM parity test verifying `app/src/main/res/values-ar/strings.xml`
+ * against `app/src/main/res/values/strings.xml`.
+ */
+class ArabicStringsParityTest {
+
+    private data class StringEntry(
+        val name: String,
+        val value: String,
+        val translatable: Boolean,
+        val formatted: String,
+        val rawInnerXml: String
+    )
+
+    private data class PluralEntry(
+        val name: String,
+        val items: Map<String, String>
+    )
+
+    private val placeholderRegex = Regex("""%(?:\d+\$)?[-#+0,]*\d*(?:\.\d+)?[a-zA-Z%]""")
+    private val nonPositionalRegex = Regex("""%(?!\d+\$)[-#+0,]*\d*(?:\.\d+)?[a-zA-Z]""")
+    private val arabicDigitsRegex = Regex("""[\u0660-\u0669\u06F0-\u06F9]""")
+
+    private val skippedExactKeys = setOf(
+        "app_name",
+        "license_ofl_1_1"
+    )
+
+    private val skippedPrefixes = listOf(
+        "nutrient_name_",
+        "category_",
+        "muscle_region_",
+        "diagnostics_",
+        "export_pdf_obs_"
+    )
+
+    private val requiredArabicPluralQuantities = setOf(
+        "zero",
+        "one",
+        "two",
+        "few",
+        "many",
+        "other"
+    )
+
+    @Test
+    fun arabicXmlWellFormedAndEscapingValid() {
+        val arFile = resolveResFile("values-ar/strings.xml")
+        assertTrue("Missing ${arFile.path}", arFile.isFile)
+        parseDocument(arFile)
+
+        val rawText = arFile.readText(Charsets.UTF_8)
+        val rawEntries = extractRawStringBodies(rawText)
+        assertTrue("Expected at least one <string> in values-ar/strings.xml", rawEntries.isNotEmpty())
+
+        val escapeViolations = mutableListOf<String>()
+        for ((key, rawBody) in rawEntries) {
+            val isQuoted = rawBody.length >= 2 && rawBody.startsWith("\"") && rawBody.endsWith("\"")
+            val bodyToCheck = if (isQuoted) rawBody.substring(1, rawBody.length - 1) else rawBody
+            if (hasUnescapedQuote(bodyToCheck, '\'')) {
+                escapeViolations.add("Key '$key' contains unescaped apostrophe (must use \\'): $rawBody")
+            }
+            if (!isQuoted && hasUnescapedQuote(bodyToCheck, '"')) {
+                escapeViolations.add("Key '$key' contains unescaped double quote (must use \\\"): $rawBody")
+            }
+            if (bodyToCheck.startsWith("?") || bodyToCheck.startsWith("@")) {
+                escapeViolations.add("Key '$key' starts with unescaped '${bodyToCheck.first()}': $rawBody")
+            }
+        }
+        if (escapeViolations.isNotEmpty()) {
+            fail(escapeViolations.joinToString("\n"))
+        }
+    }
+
+    @Test
+    fun arabicKeysExistInEnglishAndRespectSkipList() {
+        val enDoc = parseDocument(resolveResFile("values/strings.xml"))
+        val arFile = resolveResFile("values-ar/strings.xml")
+        val arDoc = parseDocument(arFile)
+
+        val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
+        val arList = extractStringsWithDuplicateCheck(arDoc, "values-ar/strings.xml")
+        assertTrue("Expected at least 150 Arabic strings", arList.size >= 150)
+
+        val violations = mutableListOf<String>()
+        for (ar in arList) {
+            val en = enStrings[ar.name]
+            if (en == null) {
+                violations.add("Key '${ar.name}' does not exist in values/strings.xml")
+                continue
+            }
+            val skipReason = skipReasonFor(en)
+            if (skipReason != null) {
+                violations.add("Key '${ar.name}' must be skipped ($skipReason) and absent from values-ar/strings.xml")
+            }
+        }
+
+        val nutrientNamesFile = resolveResFile("values-ar/nutrient_names.xml")
+        if (nutrientNamesFile.isFile) {
+            val nutrientDoc = parseDocument(nutrientNamesFile)
+            val nutrientKeys = extractStringsWithDuplicateCheck(nutrientDoc, "values-ar/nutrient_names.xml")
+                .map { it.name }
+                .toSet()
+            val overlap = arList.map { it.name }.filter { it in nutrientKeys }
+            if (overlap.isNotEmpty()) {
+                violations.add("Keys overlap values-ar/nutrient_names.xml: $overlap")
+            }
+        }
+
+        if (violations.isNotEmpty()) {
+            fail(violations.joinToString("\n"))
+        }
+    }
+
+    @Test
+    fun arabicStringPlaceholdersAndFormattingMatch() {
+        val enDoc = parseDocument(resolveResFile("values/strings.xml"))
+        val arDoc = parseDocument(resolveResFile("values-ar/strings.xml"))
+
+        val enByKey = extractStrings(enDoc).associateBy { it.name }
+        val arEntries = extractStrings(arDoc)
+        val violations = mutableListOf<String>()
+
+        for (ar in arEntries) {
+            val en = enByKey[ar.name] ?: continue
+
+            if (ar.value.isBlank()) {
+                violations.add("Key '${ar.name}' is blank")
+            }
+            if (arabicDigitsRegex.containsMatchIn(ar.value)) {
+                violations.add("Key '${ar.name}' contains Arabic-Indic digits: '${ar.value}'")
+            }
+
+            val enPlaceholders = extractPlaceholders(en.value)
+            val arPlaceholders = extractPlaceholders(ar.value)
+            if (enPlaceholders.sorted() != arPlaceholders.sorted()) {
+                violations.add(
+                    "Key '${ar.name}' placeholder multiset mismatch: expected=$enPlaceholders actual=$arPlaceholders"
+                )
+            }
+
+            val enNonPos = extractNonPositionalPlaceholders(en.value)
+            val arNonPos = extractNonPositionalPlaceholders(ar.value)
+            if (enNonPos != arNonPos) {
+                violations.add(
+                    "Key '${ar.name}' non-positional placeholder order mismatch: expected=$enNonPos actual=$arNonPos"
+                )
+            }
+
+            val enNewlines = countOccurrences(en.value, "\\n")
+            val arNewlines = countOccurrences(ar.value, "\\n")
+            if (enNewlines != arNewlines) {
+                violations.add("Key '${ar.name}' literal \\n count mismatch: expected=$enNewlines actual=$arNewlines")
+            }
+
+            val enLessThan = countOccurrences(en.value, "<") + countElementTags(enDoc, ar.name)
+            val arLessThan = countOccurrences(ar.value, "<") + countElementTags(arDoc, ar.name)
+            if (enLessThan != arLessThan) {
+                violations.add("Key '${ar.name}' '<' / tag count mismatch: expected=$enLessThan actual=$arLessThan")
+            }
+
+            val enLeading = leadingWhitespace(en.value)
+            val arLeading = leadingWhitespace(ar.value)
+            val enTrailing = trailingWhitespace(en.value)
+            val arTrailing = trailingWhitespace(ar.value)
+            if (enLeading != arLeading || enTrailing != arTrailing) {
+                violations.add(
+                    "Key '${ar.name}' leading/trailing whitespace mismatch: " +
+                        "en=('$enLeading','$enTrailing') ar=('$arLeading','$arTrailing')"
+                )
+            }
+        }
+
+        if (violations.isNotEmpty()) {
+            fail(violations.joinToString("\n"))
+        }
+    }
+
+    @Test
+    fun arabicPluralsParityWhenPresent() {
+        val enDoc = parseDocument(resolveResFile("values/strings.xml"))
+        val arDoc = parseDocument(resolveResFile("values-ar/strings.xml"))
+
+        val enPlurals = extractPlurals(enDoc).associateBy { it.name }
+        val arPlurals = extractPlurals(arDoc)
+        val violations = mutableListOf<String>()
+
+        for (arPlural in arPlurals) {
+            val enPlural = enPlurals[arPlural.name]
+            if (enPlural == null) {
+                violations.add("Plurals '${arPlural.name}' does not exist in values/strings.xml")
+                continue
+            }
+            val missing = requiredArabicPluralQuantities - arPlural.items.keys
+            if (missing.isNotEmpty()) {
+                violations.add("Plurals '${arPlural.name}' missing quantities: $missing")
+            }
+            val expectedPlaceholders = extractPlaceholders(enPlural.items["other"] ?: "").sorted()
+            for ((qty, text) in arPlural.items) {
+                if (text.isBlank()) {
+                    violations.add("Plurals '${arPlural.name}[$qty]' is blank")
+                }
+                if (arabicDigitsRegex.containsMatchIn(text)) {
+                    violations.add("Plurals '${arPlural.name}[$qty]' has Arabic-Indic digits")
+                }
+                if (extractPlaceholders(text).sorted() != expectedPlaceholders) {
+                    violations.add("Plurals '${arPlural.name}[$qty]' placeholder mismatch")
+                }
+            }
+        }
+
+        if (violations.isNotEmpty()) {
+            fail(violations.joinToString("\n"))
+        }
+        assertEquals(0, violations.size)
+    }
+
+    private fun skipReasonFor(entry: StringEntry): String? {
+        if (!entry.translatable) return "translatable=false"
+        if (entry.name in skippedExactKeys) return "exact skip key"
+        if (skippedPrefixes.any { entry.name.startsWith(it) }) return "skipped prefix"
+        if (entry.name.startsWith("license_") &&
+            (entry.name.endsWith("_text") || entry.name.endsWith("_body"))
+        ) {
+            return "license body text"
+        }
+        if (entry.value.isBlank()) return "blank"
+        if (!hasTranslatableLetters(entry.value)) return "no translatable letters"
+        return null
+    }
+
+    private fun hasTranslatableLetters(value: String): Boolean {
+        val stripped = placeholderRegex.replace(value, "")
+        return stripped.any { Character.isLetter(it) }
+    }
+
+    private fun extractPlaceholders(value: String): List<String> =
+        placeholderRegex.findAll(value).map { it.value }.toList()
+
+    private fun extractNonPositionalPlaceholders(value: String): List<String> =
+        nonPositionalRegex.findAll(value).map { it.value }.toList()
+
+    private fun countOccurrences(haystack: String, needle: String): Int {
+        var count = 0
+        var idx = haystack.indexOf(needle)
+        while (idx >= 0) {
+            count++
+            idx = haystack.indexOf(needle, idx + needle.length)
+        }
+        return count
+    }
+
+    private fun countElementTags(doc: Document, key: String): Int {
+        val nodes = doc.getElementsByTagName("string")
+        for (i in 0 until nodes.length) {
+            val el = nodes.item(i) as? Element ?: continue
+            if (el.getAttribute("name") == key) {
+                return countChildElements(el)
+            }
+        }
+        return 0
+    }
+
+    private fun countChildElements(node: Node): Int {
+        var count = 0
+        val children = node.childNodes
+        for (i in 0 until children.length) {
+            val child = children.item(i)
+            if (child.nodeType == Node.ELEMENT_NODE) {
+                count += 1 + countChildElements(child)
+            }
+        }
+        return count
+    }
+
+    private fun leadingWhitespace(value: String): String {
+        val unwrapped = stripSurroundingQuotes(value)
+        return unwrapped.takeWhile { it.isWhitespace() }
+    }
+
+    private fun trailingWhitespace(value: String): String {
+        val unwrapped = stripSurroundingQuotes(value)
+        return unwrapped.takeLastWhile { it.isWhitespace() }
+    }
+
+    private fun stripSurroundingQuotes(value: String): String =
+        if (value.length >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            value.substring(1, value.length - 1)
+        } else {
+            value
+        }
+
+    private fun hasUnescapedQuote(raw: String, quote: Char): Boolean {
+        var escaped = false
+        for (ch in raw) {
+            if (escaped) {
+                escaped = false
+                continue
+            }
+            if (ch == '\\') {
+                escaped = true
+                continue
+            }
+            if (ch == quote) return true
+        }
+        return false
+    }
+
+    private fun extractRawStringBodies(xml: String): List<Pair<String, String>> {
+        val regex = Regex("""<string\b[^>]*name="([^"]+)"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+        return regex.findAll(xml).map { match ->
+            match.groupValues[1] to match.groupValues[2]
+        }.toList()
+    }
+
+    private fun extractStringsWithDuplicateCheck(doc: Document, label: String): List<StringEntry> {
+        val entries = extractStrings(doc)
+        val seen = HashSet<String>()
+        val duplicates = entries.map { it.name }.filter { !seen.add(it) }
+        if (duplicates.isNotEmpty()) {
+            fail("Duplicate keys in $label: $duplicates")
+        }
+        return entries
+    }
+
+    private fun extractStrings(doc: Document): List<StringEntry> {
+        val nodes = doc.getElementsByTagName("string")
+        val list = ArrayList<StringEntry>(nodes.length)
+        for (i in 0 until nodes.length) {
+            val el = nodes.item(i) as? Element ?: continue
+            val name = el.getAttribute("name")
+            val translatableAttr = el.getAttribute("translatable")
+            val translatable = translatableAttr != "false"
+            val formatted = el.getAttribute("formatted")
+            val value = el.textContent ?: ""
+            list.add(StringEntry(name, value, translatable, formatted, value))
+        }
+        return list
+    }
+
+    private fun extractPlurals(doc: Document): List<PluralEntry> {
+        val nodes = doc.getElementsByTagName("plurals")
+        val list = ArrayList<PluralEntry>(nodes.length)
+        for (i in 0 until nodes.length) {
+            val el = nodes.item(i) as? Element ?: continue
+            val name = el.getAttribute("name")
+            val items = linkedMapOf<String, String>()
+            val itemNodes = el.getElementsByTagName("item")
+            for (j in 0 until itemNodes.length) {
+                val item = itemNodes.item(j) as? Element ?: continue
+                items[item.getAttribute("quantity")] = item.textContent ?: ""
+            }
+            list.add(PluralEntry(name, items))
+        }
+        return list
+    }
+
+    private fun parseDocument(file: File): Document {
+        val factory = DocumentBuilderFactory.newInstance()
+        return factory.newDocumentBuilder().parse(file)
+    }
+
+    private fun resolveResFile(relativePath: String): File {
+        val userDir = File(System.getProperty("user.dir") ?: ".")
+        val candidates = listOf(
+            File(userDir, "app/src/main/res/$relativePath"),
+            File(userDir, "src/main/res/$relativePath"),
+            File(userDir.parentFile ?: userDir, "app/src/main/res/$relativePath")
+        )
+        return candidates.firstOrNull { it.isFile }
+            ?: File(userDir, "app/src/main/res/$relativePath")
+    }
+}
