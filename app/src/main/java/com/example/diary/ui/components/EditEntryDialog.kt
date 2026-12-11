@@ -18,6 +18,7 @@ import com.example.R
 import com.example.diary.ui.DiaryEntryUiItem
 import com.example.foods.domain.ServingCalculator
 import com.example.ui.theme.*
+import com.example.util.FoodLabelDisplay
 import com.example.util.NumberInputNormalizer
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -54,7 +55,10 @@ fun EditEntryDialog(
                 Spacer(modifier = Modifier.height(Spacing12))
 
                 Text(
-                    text = stringResource(R.string.label_amount_with_unit, entry.servingLabel),
+                    text = stringResource(
+                        R.string.label_amount_with_unit,
+                        FoodLabelDisplay.portion(entry.servingLabel)
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

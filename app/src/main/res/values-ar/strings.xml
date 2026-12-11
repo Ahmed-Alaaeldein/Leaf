@@ -1507,4 +1507,120 @@
     <string name="tracker_chip_no_data">لا توجد بيانات</string>
     <string name="tracker_chip_unavailable">غير متوفر</string>
     <string name="tracker_chip_error">خطأ</string>
+
+    <!-- Phase 44A Part 6G(A): Plurals (15 non-PDF plurals; one/two/few/many/other, no zero) -->
+    <plurals name="format_serving_count">
+        <item quantity="one">%1$s حصة واحدة</item>
+        <item quantity="two">%1$s حصتان</item>
+        <item quantity="few">%1$s حصص</item>
+        <item quantity="many">%1$s حصة</item>
+        <item quantity="other">%1$s حصة</item>
+    </plurals>
+    <plurals name="workout_exercise_count">
+        <item quantity="one">%1$d تمرين واحد</item>
+        <item quantity="two">%1$d تمرينان</item>
+        <item quantity="few">%1$d تمارين</item>
+        <item quantity="many">%1$d تمريناً</item>
+        <item quantity="other">%1$d تمرين</item>
+    </plurals>
+    <plurals name="workout_set_count">
+        <item quantity="one">%1$d مجموعة واحدة</item>
+        <item quantity="two">%1$d مجموعتان</item>
+        <item quantity="few">%1$d مجموعات</item>
+        <item quantity="many">%1$d مجموعة</item>
+        <item quantity="other">%1$d مجموعة</item>
+    </plurals>
+    <plurals name="workout_rep_count">
+        <item quantity="one">%1$d تكرار واحد</item>
+        <item quantity="two">%1$d تكراران</item>
+        <item quantity="few">%1$d تكرارات</item>
+        <item quantity="many">%1$d تكراراً</item>
+        <item quantity="other">%1$d تكرار</item>
+    </plurals>
+    <plurals name="dialog_delete_workout_message">
+        <item quantity="one">سيؤدي هذا إلى حذف %1$d تمرين واحد و%2$d مجموعات.</item>
+        <item quantity="two">سيؤدي هذا إلى حذف %1$d تمرينان و%2$d مجموعات.</item>
+        <item quantity="few">سيؤدي هذا إلى حذف %1$d تمارين و%2$d مجموعات.</item>
+        <item quantity="many">سيؤدي هذا إلى حذف %1$d تمريناً و%2$d مجموعات.</item>
+        <item quantity="other">سيؤدي هذا إلى حذف %1$d تمرين و%2$d مجموعات.</item>
+    </plurals>
+    <plurals name="routines_exercise_count">
+        <item quantity="one">%1$d تمرين واحد</item>
+        <item quantity="two">%1$d تمرينان</item>
+        <item quantity="few">%1$d تمارين</item>
+        <item quantity="many">%1$d تمريناً</item>
+        <item quantity="other">%1$d تمرين</item>
+    </plurals>
+    <plurals name="dialog_delete_routine_message">
+        <item quantity="one">حذف روتين «%1$s» وبداخله %2$d تمرين واحد؟</item>
+        <item quantity="two">حذف روتين «%1$s» وبداخله %2$d تمرينان؟</item>
+        <item quantity="few">حذف روتين «%1$s» وبداخله %2$d تمارين؟</item>
+        <item quantity="many">حذف روتين «%1$s» وبداخله %2$d تمريناً؟</item>
+        <item quantity="other">حذف روتين «%1$s» وبداخله %2$d تمرين؟</item>
+    </plurals>
+    <plurals name="dialog_start_routine_conflict_message">
+        <item quantity="one">يوجد في هذا التمرين بالفعل %1$d تمرين واحد. سيؤدي الاستبدال إلى إزالة %2$d تمرين غير مسجل والإبقاء على %3$d بمجموعات مسجلة.</item>
+        <item quantity="two">يوجد في هذا التمرين بالفعل %1$d تمرينان. سيؤدي الاستبدال إلى إزالة %2$d تمرين غير مسجل والإبقاء على %3$d بمجموعات مسجلة.</item>
+        <item quantity="few">يوجد في هذا التمرين بالفعل %1$d تمارين. سيؤدي الاستبدال إلى إزالة %2$d تمارين غير مسجلة والإبقاء على %3$d بمجموعات مسجلة.</item>
+        <item quantity="many">يوجد في هذا التمرين بالفعل %1$d تمريناً. سيؤدي الاستبدال إلى إزالة %2$d تمرين غير مسجل والإبقاء على %3$d بمجموعات مسجلة.</item>
+        <item quantity="other">يوجد في هذا التمرين بالفعل %1$d تمرين. سيؤدي الاستبدال إلى إزالة %2$d تمرين غير مسجل والإبقاء على %3$d بمجموعات مسجلة.</item>
+    </plurals>
+    <plurals name="start_routine_added">
+        <item quantity="one">%1$d مضاف</item>
+        <item quantity="two">%1$d مضافان</item>
+        <item quantity="few">%1$d مضافة</item>
+        <item quantity="many">%1$d مضافاً</item>
+        <item quantity="other">%1$d مضاف</item>
+    </plurals>
+    <plurals name="start_routine_updated">
+        <item quantity="one">%1$d محدَّث</item>
+        <item quantity="two">%1$d محدَّثان</item>
+        <item quantity="few">%1$d محدَّثة</item>
+        <item quantity="many">%1$d محدَّثاً</item>
+        <item quantity="other">%1$d محدَّث</item>
+    </plurals>
+    <plurals name="start_routine_unchanged">
+        <item quantity="one">%1$d دون تغيير</item>
+        <item quantity="two">%1$d دون تغيير</item>
+        <item quantity="few">%1$d دون تغيير</item>
+        <item quantity="many">%1$d دون تغيير</item>
+        <item quantity="other">%1$d دون تغيير</item>
+    </plurals>
+    <plurals name="weight_chart_entries_count">
+        <item quantity="one">%1$d إدخال واحد</item>
+        <item quantity="two">%1$d إدخالان</item>
+        <item quantity="few">%1$d إدخالات</item>
+        <item quantity="many">%1$d إدخالاً</item>
+        <item quantity="other">%1$d إدخال</item>
+    </plurals>
+    <plurals name="weight_chart_days_span">
+        <item quantity="one">%1$d يوم واحد</item>
+        <item quantity="two">%1$d يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="saved_meal_item_count">
+        <item quantity="one">%1$d عنصر واحد</item>
+        <item quantity="two">%1$d عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصراً</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <plurals name="exercise_chart_sessions_count">
+        <item quantity="one">%d جلسة واحدة</item>
+        <item quantity="two">%d جلستان</item>
+        <item quantity="few">%d جلسات</item>
+        <item quantity="many">%d جلسة</item>
+        <item quantity="other">%d جلسة</item>
+    </plurals>
+
+    <!-- Phase 44A Part 6G(B): Stored-label display mapping -->
+    <string name="food_category_custom">مخصص</string>
+    <string name="food_category_supplement">مكمل غذائي</string>
+    <string name="food_category_recipe">وصفة</string>
+    <string name="food_portion_one_serving">1 حصة</string>
+
+    <!-- Phase 44A Part 6G(C): Directional arrow string -->
+    <string name="foods_my_foods_arrow">←</string>
 </resources>

@@ -46,8 +46,11 @@ class ArabicStringsParityTest {
         "export_pdf_obs_"
     )
 
+    private val directionalSymbolKeys = setOf(
+        "foods_my_foods_arrow"
+    )
+
     private val requiredArabicPluralQuantities = setOf(
-        "zero",
         "one",
         "two",
         "few",
@@ -71,7 +74,9 @@ class ArabicStringsParityTest {
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(arDoc, "values-ar/strings.xml")
-        assertTrue("Expected at least 1354 Arabic strings, found ${arList.size}", arList.size >= 1354)
+        assertTrue("Expected at least 1359 Arabic strings, found ${arList.size}", arList.size >= 1359)
+        val arrowEntry = arList.firstOrNull { it.name == "foods_my_foods_arrow" }
+        assertEquals("←", arrowEntry?.value)
 
         val violations = mutableListOf<String>()
         for (ar in arList) {
@@ -151,13 +156,26 @@ class ArabicStringsParityTest {
 
         val enPlurals = extractPlurals(enDoc).associateBy { it.name }
         val arPlurals = extractPlurals(arDoc)
+        val arPluralNames = arPlurals.map { it.name }.toSet()
+        val expectedNonObsPlurals = enPlurals.keys.filterNot { it.startsWith("export_pdf_obs_") }.toSet()
+        val missingPlurals = expectedNonObsPlurals - arPluralNames
         val violations = mutableListOf<String>()
+        if (missingPlurals.isNotEmpty()) {
+            violations.add("Missing non-export_pdf_obs_ plurals in values-ar/strings.xml: $missingPlurals")
+        }
 
         for (arPlural in arPlurals) {
+            if (arPlural.name.startsWith("export_pdf_obs_")) {
+                violations.add("Plurals '${arPlural.name}' must not be added to values-ar/strings.xml")
+                continue
+            }
             val enPlural = enPlurals[arPlural.name]
             if (enPlural == null) {
                 violations.add("Plurals '${arPlural.name}' does not exist in values/strings.xml")
                 continue
+            }
+            if ("zero" in arPlural.items.keys) {
+                violations.add("Plurals '${arPlural.name}' must not contain quantity='zero'")
             }
             val missing = requiredArabicPluralQuantities - arPlural.items.keys
             if (missing.isNotEmpty()) {
@@ -292,6 +310,7 @@ class ArabicStringsParityTest {
             return "license body text"
         }
         if (entry.value.isBlank()) return "blank"
+        if (entry.name in directionalSymbolKeys) return null
         if (!hasTranslatableLetters(entry.value)) return "no translatable letters"
         return null
     }

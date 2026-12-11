@@ -78,6 +78,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.diary.domain.formatBreakdownPortion
 import com.example.diary.domain.formatServingQuantity
+import com.example.diary.domain.isOneServingLabel
+import com.example.util.FoodLabelDisplay
 import com.example.diary.domain.pluralQuantityForServing
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -1043,9 +1045,14 @@ fun DiaryScreen(
                                             },
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
+                                        val displayServingLabel = if (entry.isSupplement && isOneServingLabel(entry.servingLabel)) {
+                                            entry.servingLabel
+                                        } else {
+                                            FoodLabelDisplay.portion(entry.servingLabel)
+                                        }
                                         val servingSubtitle = formatBreakdownPortion(
                                             quantity = entry.servingAmount,
-                                            label = entry.servingLabel,
+                                            label = displayServingLabel,
                                             grams = entry.grams,
                                             multiplierFormat = stringResource(R.string.day_report_breakdown_portion_multiplier),
                                             standardFormat = stringResource(R.string.day_report_breakdown_portion_standard),

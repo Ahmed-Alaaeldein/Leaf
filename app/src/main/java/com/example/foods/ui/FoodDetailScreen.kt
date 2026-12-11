@@ -68,6 +68,7 @@ import com.example.foods.domain.SaltEquivalent
 import com.example.foods.domain.ServingCalculator
 import com.example.ui.COMPACT_HEIGHT_BREAKPOINT
 import com.example.ui.theme.*
+import com.example.util.FoodLabelDisplay
 import com.example.util.NutrientDisplayNames
 import kotlinx.coroutines.flow.collectLatest
 
@@ -277,7 +278,7 @@ fun FoodDetailScreen(
                             stringResource(R.string.food_detail_source_supplement_no_form)
                         }
                     } else {
-                        uiState.food?.category ?: ""
+                        FoodLabelDisplay.category(uiState.food?.category ?: "")
                     }
 
                     Text(
@@ -375,7 +376,7 @@ fun FoodDetailScreen(
                                 modifier = Modifier.testTag("unit_dropdown_button")
                             ) {
                                 Text(
-                                    text = uiState.selectedUnit,
+                                    text = FoodLabelDisplay.portion(uiState.selectedUnit),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -396,7 +397,7 @@ fun FoodDetailScreen(
                                     DropdownMenuItem(
                                         text = {
                                             Text(
-                                                text = unit,
+                                                text = FoodLabelDisplay.portion(unit),
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )

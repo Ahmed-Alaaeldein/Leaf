@@ -1847,4 +1847,10 @@
     <string name="nutrient_name_taurine_g">Taurine</string>
     <string name="nutrient_name_inositol_mg">Inositol</string>
     <string name="nutrient_name_paba_mg">PABA (Para-Aminobenzoic Acid)</string>
+
+    <!-- Phase 44A Part 6G(B): Stored-label display mapping -->
+    <string name="food_category_custom">Custom</string>
+    <string name="food_category_supplement">Supplement</string>
+    <string name="food_category_recipe">Recipe</string>
+    <string name="food_portion_one_serving">1 serving</string>
 </resources>

@@ -1,6 +1,16 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 6G — Plurals, Stored-Label Display Mapping & Arrow Strings
+Added
+- `app/src/main/res/values-ar/strings.xml`: added all 15 non-PDF `<plurals>` blocks with 5 Arabic quantities (`one`, `two`, `few`, `many`, `other`; no `zero`), translated `food_category_custom` / `food_category_supplement` / `food_category_recipe` / `food_portion_one_serving` (`1 حصة`), and added directional `foods_my_foods_arrow` (`←`), bringing total Arabic strings to `1359` + `15` plurals while leaving all 4 `export_pdf_obs_*` plurals and non-directional symbols untouched.
+- `app/src/main/java/com/example/util/FoodLabelDisplay.kt` (`com.example.util`): UI-only resolver localizing persisted default category (`Custom`, `Supplement`, `Recipe`) and `"1 serving"` portion constants while passing user-entered/custom labels through unchanged; canonical English persisted values, DB/backup/CSV/PDF/search remain unaltered.
+- `app/src/test/java/com/example/util/FoodLabelDisplayTest.kt`: pure-JVM tests verifying English XML byte-identity, Arabic localization of known constants, unchanged passthrough for unknown values in EN/AR, and formatted `"1 × 1 حصة"` recipe breakdown rendering.
+
+Changed
+- `app/src/main/res/values/strings.xml` & UI display sites (`FoodsScreen.kt`, `MyFoodsScreen.kt`, `FoodDetailScreen.kt`, `DiaryScreen.kt`, `DayReportScreen.kt`, `EditEntryDialog.kt`, `OnlineFoodPreviewScreen.kt`): wired `FoodLabelDisplay` at display call sites only while keeping Form inputs, ViewModels, `selectedUnit` IDs, prefill args, and `isOneServingLabel` supplement plural checks canonical.
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: enforced all 15 non-`export_pdf_obs_*` Arabic plurals (5 quantities, no `zero`, matching placeholders, Latin digits), forbade `export_pdf_obs_*` plurals in Arabic, bumped minimum string count to `1359`, and exempted/verified directional `foods_my_foods_arrow == "←"`.
+
 ## Phase 44A Part 6F — Arabic Strings Batch 6 (Remaining 151 Keys to EOF) & Safety Audit
 Added
 - `app/src/main/res/values-ar/strings.xml`: translated the remaining 151 translatable `<string>` keys in file order through the end of `values/strings.xml` (`vitals_sleep_stage_light` through `tracker_chip_error`; cumulative `1354`), skipping `vitals_sleep_bed_wake`, `activity_session_row_meta`, `personal_use_contact_info`, `license_*_text`, `export_pdf_obs_*`, `nutrient_name_*`, and holding back `export_pdf_section_observations` (used in PDF via `AndroidPdfObservationTextResolver.kt:16`).

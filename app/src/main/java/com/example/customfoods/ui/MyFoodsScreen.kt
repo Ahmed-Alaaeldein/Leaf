@@ -70,6 +70,7 @@ import com.example.R
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.isLandscapeCompactWindow
 import com.example.ui.theme.*
+import com.example.util.FoodLabelDisplay
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -511,10 +512,11 @@ private fun MyFoodItemCard(
                     }
                 }
 
+                val displayCategory = FoodLabelDisplay.category(item.category)
                 val categorySubtitle = if (!item.supplementForm.isNullOrBlank()) {
-                    stringResource(R.string.format_bullet_pair, item.category, item.supplementForm)
+                    stringResource(R.string.format_bullet_pair, displayCategory, item.supplementForm)
                 } else {
-                    item.category
+                    displayCategory
                 }
 
                 FlowRow(

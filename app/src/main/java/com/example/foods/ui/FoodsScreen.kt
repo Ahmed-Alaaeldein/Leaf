@@ -67,6 +67,7 @@ import com.example.diary.data.MealType
 import com.example.diary.domain.RecentFrequentFoodUiItem
 import com.example.diary.domain.formatLastServing
 import com.example.diary.domain.formatServingQuantity
+import com.example.diary.domain.isOneServingLabel
 import com.example.diary.domain.pluralQuantityForServing
 import com.example.foods.data.FoodEntity
 import com.example.foods.data.ImportState
@@ -75,6 +76,7 @@ import com.example.foods.domain.SourceMenuItem
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.isLandscapeCompactWindow
 import com.example.ui.theme.*
+import com.example.util.FoodLabelDisplay
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -1057,7 +1059,11 @@ private fun FoodCardItem(
                     }
 
                     val subtitleText = if (food.category.isNotBlank()) {
-                        stringResource(R.string.format_bullet_pair, sourceLabel, food.category)
+                        stringResource(
+                            R.string.format_bullet_pair,
+                            sourceLabel,
+                            FoodLabelDisplay.category(food.category)
+                        )
                     } else {
                         sourceLabel
                     }
@@ -1169,7 +1175,11 @@ private fun RecentFrequentFoodCardItem(
 
                     val lastServingText = formatLastServing(
                         quantity = item.lastServingAmount,
-                        label = item.lastServingLabel,
+                        label = if (isOneServingLabel(item.lastServingLabel)) {
+                            item.lastServingLabel
+                        } else {
+                            FoodLabelDisplay.portion(item.lastServingLabel)
+                        },
                         lastValueFormat = stringResource(R.string.foods_last_value_format),
                         multiplierNoGramsFormat = stringResource(R.string.format_serving_multiplier_no_grams),
                         standardNoGramsFormat = stringResource(R.string.format_serving_standard_no_grams),
@@ -1181,7 +1191,12 @@ private fun RecentFrequentFoodCardItem(
                     )
 
                     val subtitleText = if (item.food.category.isNotBlank()) {
-                        stringResource(R.string.format_bullet_triple, sourceLabel, item.food.category, lastServingText)
+                        stringResource(
+                            R.string.format_bullet_triple,
+                            sourceLabel,
+                            FoodLabelDisplay.category(item.food.category),
+                            lastServingText
+                        )
                     } else {
                         stringResource(R.string.format_bullet_pair, sourceLabel, lastServingText)
                     }

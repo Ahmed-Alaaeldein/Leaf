@@ -49,11 +49,13 @@ import com.example.R
 import com.example.diary.domain.SupplementUlStatus
 import com.example.diary.domain.formatBreakdownPortion
 import com.example.diary.domain.formatServingQuantity
+import com.example.diary.domain.isOneServingLabel
 import com.example.diary.domain.pluralQuantityForServing
 import com.example.energy.domain.DiaryEnergyStatus
 import com.example.foods.domain.SaltEquivalent
 import com.example.targets.domain.NutrientStatus
 import com.example.ui.theme.*
+import com.example.util.FoodLabelDisplay
 import com.example.util.NutrientDisplayNames
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -754,9 +756,14 @@ private fun NutrientRow(
                         String.format(Locale.US, "%.2f", contrib.contributionAmount)
                     }
                     val portionText = if (contrib.servingLabel.isNotEmpty()) {
+                        val displayServingLabel = if (contrib.isSupplement && isOneServingLabel(contrib.servingLabel)) {
+                            contrib.servingLabel
+                        } else {
+                            FoodLabelDisplay.portion(contrib.servingLabel)
+                        }
                         formatBreakdownPortion(
                             quantity = contrib.servingAmount,
-                            label = contrib.servingLabel,
+                            label = displayServingLabel,
                             grams = contrib.grams,
                             multiplierFormat = stringResource(R.string.day_report_breakdown_portion_multiplier),
                             standardFormat = stringResource(R.string.day_report_breakdown_portion_standard),

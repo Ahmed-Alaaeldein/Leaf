@@ -63,6 +63,7 @@ import com.example.foods.domain.ServingCalculator
 import com.example.scanner.data.MappedOpenFoodFactsProduct
 import com.example.scanner.data.OffNutritionBasisLabel
 import com.example.ui.theme.*
+import com.example.util.FoodLabelDisplay
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -593,7 +594,7 @@ fun OnlineFoodPreviewScreen(
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             product.portions.forEach { portion ->
                                 PreviewNutrientRow(
-                                    label = portion.label,
+                                    label = FoodLabelDisplay.portion(portion.label),
                                     value = stringResource(
                                         R.string.off_preview_portion_grams,
                                         formatPortionWeight(portion.gramWeight)
