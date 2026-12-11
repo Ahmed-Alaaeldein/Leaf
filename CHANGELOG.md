@@ -1,6 +1,15 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 6B — Arabic Strings Batch 2 (200 Keys), Rules Doc & Parity Negative Tests
+Added
+- `docs/ARABIC_TRANSLATION_RULES.md`: saved verbatim Arabic UI translation rules and glossary for batch continuity.
+- `app/src/main/res/values-ar/strings.xml`: translated the next 200 translatable `<string>` keys in file order (`goal_maintain` through `badge_supplement`; cumulative `350`), skipping format-only `%1$s: %2$s %3$s` (`format_food_contribution`) and `%1$s (%2$s)` (`source_item_with_count`).
+- `negativeFixturesFailValidation` in `ArabicStringsParityTest.kt`: verifies parity validation rejects in-memory XML fixtures with a removed `%1$s`, an added `%d`, mismatched literal `\n` count, and an unescaped apostrophe, and raises minimum string count assertion to 350.
+
+Changed
+- `app/src/main/res/values-ar/strings.xml`: updated wording for `activity_very` (`نشاط عالٍ جداً`) and `activity_light_desc` (`تقف على قدميك جزءاً من اليوم...`).
+
 ## Phase 44A Part 6A — Arabic Strings Batch 1 (150 Keys) & Parity Test
 Added
 - `app/src/main/res/values-ar/strings.xml`: translated the first 150 translatable `<string>` keys in file order from `app/src/main/res/values/strings.xml` (`tab_diary` through `label_weight_goal`), skipping `app_name`, `translatable="false"`, `category_*`, and placeholder-only (`%1$s %2$s`, `%1$d`) entries.

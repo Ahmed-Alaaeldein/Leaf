@@ -59,29 +59,8 @@ class ArabicStringsParityTest {
     fun arabicXmlWellFormedAndEscapingValid() {
         val arFile = resolveResFile("values-ar/strings.xml")
         assertTrue("Missing ${arFile.path}", arFile.isFile)
-        parseDocument(arFile)
-
         val rawText = arFile.readText(Charsets.UTF_8)
-        val rawEntries = extractRawStringBodies(rawText)
-        assertTrue("Expected at least one <string> in values-ar/strings.xml", rawEntries.isNotEmpty())
-
-        val escapeViolations = mutableListOf<String>()
-        for ((key, rawBody) in rawEntries) {
-            val isQuoted = rawBody.length >= 2 && rawBody.startsWith("\"") && rawBody.endsWith("\"")
-            val bodyToCheck = if (isQuoted) rawBody.substring(1, rawBody.length - 1) else rawBody
-            if (hasUnescapedQuote(bodyToCheck, '\'')) {
-                escapeViolations.add("Key '$key' contains unescaped apostrophe (must use \\'): $rawBody")
-            }
-            if (!isQuoted && hasUnescapedQuote(bodyToCheck, '"')) {
-                escapeViolations.add("Key '$key' contains unescaped double quote (must use \\\"): $rawBody")
-            }
-            if (bodyToCheck.startsWith("?") || bodyToCheck.startsWith("@")) {
-                escapeViolations.add("Key '$key' starts with unescaped '${bodyToCheck.first()}': $rawBody")
-            }
-        }
-        if (escapeViolations.isNotEmpty()) {
-            fail(escapeViolations.joinToString("\n"))
-        }
+        assertXmlAndEscapingValid(rawText)
     }
 
     @Test
@@ -92,7 +71,7 @@ class ArabicStringsParityTest {
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(arDoc, "values-ar/strings.xml")
-        assertTrue("Expected at least 150 Arabic strings", arList.size >= 150)
+        assertTrue("Expected at least 350 Arabic strings, found ${arList.size}", arList.size >= 350)
 
         val violations = mutableListOf<String>()
         for (ar in arList) {
@@ -128,7 +107,117 @@ class ArabicStringsParityTest {
     fun arabicStringPlaceholdersAndFormattingMatch() {
         val enDoc = parseDocument(resolveResFile("values/strings.xml"))
         val arDoc = parseDocument(resolveResFile("values-ar/strings.xml"))
+        assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)
+    }
 
+    @Test
+    fun negativeFixturesFailValidation() {
+        val removedPlaceholder = expectAssertionFailure {
+            assertStringPlaceholdersAndFormattingMatch(
+                parseDocumentFromXml("<resources><string name=\"k\">Added %1\$s to %2\$s</string></resources>"),
+                parseDocumentFromXml("<resources><string name=\"k\">تمت الإضافة إلى %2\$s</string></resources>")
+            )
+        }
+        assertTrue(removedPlaceholder.contains("placeholder multiset mismatch"))
+
+        val addedPlaceholder = expectAssertionFailure {
+            assertStringPlaceholdersAndFormattingMatch(
+                parseDocumentFromXml("<resources><string name=\"k\">Save</string></resources>"),
+                parseDocumentFromXml("<resources><string name=\"k\">حفظ %d</string></resources>")
+            )
+        }
+        assertTrue(addedPlaceholder.contains("placeholder"))
+
+        val newlineMismatch = expectAssertionFailure {
+            assertStringPlaceholdersAndFormattingMatch(
+                parseDocumentFromXml("<resources><string name=\"k\">Line 1\\nLine 2</string></resources>"),
+                parseDocumentFromXml("<resources><string name=\"k\">السطر 1 السطر 2</string></resources>")
+            )
+        }
+        assertTrue(newlineMismatch.contains("literal \\n count mismatch"))
+
+        val unescapedApostrophe = expectAssertionFailure {
+            assertXmlAndEscapingValid(
+                "<resources><string name=\"k\">It's broken</string></resources>"
+            )
+        }
+        assertTrue(unescapedApostrophe.contains("unescaped apostrophe"))
+    }
+
+    @Test
+    fun arabicPluralsParityWhenPresent() {
+        val enDoc = parseDocument(resolveResFile("values/strings.xml"))
+        val arDoc = parseDocument(resolveResFile("values-ar/strings.xml"))
+
+        val enPlurals = extractPlurals(enDoc).associateBy { it.name }
+        val arPlurals = extractPlurals(arDoc)
+        val violations = mutableListOf<String>()
+
+        for (arPlural in arPlurals) {
+            val enPlural = enPlurals[arPlural.name]
+            if (enPlural == null) {
+                violations.add("Plurals '${arPlural.name}' does not exist in values/strings.xml")
+                continue
+            }
+            val missing = requiredArabicPluralQuantities - arPlural.items.keys
+            if (missing.isNotEmpty()) {
+                violations.add("Plurals '${arPlural.name}' missing quantities: $missing")
+            }
+            val expectedPlaceholders = extractPlaceholders(enPlural.items["other"] ?: "").sorted()
+            for ((qty, text) in arPlural.items) {
+                if (text.isBlank()) {
+                    violations.add("Plurals '${arPlural.name}[$qty]' is blank")
+                }
+                if (arabicDigitsRegex.containsMatchIn(text)) {
+                    violations.add("Plurals '${arPlural.name}[$qty]' has Arabic-Indic digits")
+                }
+                if (extractPlaceholders(text).sorted() != expectedPlaceholders) {
+                    violations.add("Plurals '${arPlural.name}[$qty]' placeholder mismatch")
+                }
+            }
+        }
+
+        if (violations.isNotEmpty()) {
+            fail(violations.joinToString("\n"))
+        }
+        assertEquals(0, violations.size)
+    }
+
+    private fun expectAssertionFailure(block: () -> Unit): String {
+        try {
+            block()
+        } catch (err: AssertionError) {
+            return err.message ?: ""
+        }
+        fail("Expected AssertionError to be thrown for negative fixture")
+        return ""
+    }
+
+    private fun assertXmlAndEscapingValid(rawText: String) {
+        parseDocumentFromXml(rawText)
+        val rawEntries = extractRawStringBodies(rawText)
+        assertTrue("Expected at least one <string> element", rawEntries.isNotEmpty())
+
+        val escapeViolations = mutableListOf<String>()
+        for ((key, rawBody) in rawEntries) {
+            val isQuoted = rawBody.length >= 2 && rawBody.startsWith("\"") && rawBody.endsWith("\"")
+            val bodyToCheck = if (isQuoted) rawBody.substring(1, rawBody.length - 1) else rawBody
+            if (hasUnescapedQuote(bodyToCheck, '\'')) {
+                escapeViolations.add("Key '$key' contains unescaped apostrophe (must use \\'): $rawBody")
+            }
+            if (!isQuoted && hasUnescapedQuote(bodyToCheck, '"')) {
+                escapeViolations.add("Key '$key' contains unescaped double quote (must use \\\"): $rawBody")
+            }
+            if (bodyToCheck.startsWith("?") || bodyToCheck.startsWith("@")) {
+                escapeViolations.add("Key '$key' starts with unescaped '${bodyToCheck.first()}': $rawBody")
+            }
+        }
+        if (escapeViolations.isNotEmpty()) {
+            fail(escapeViolations.joinToString("\n"))
+        }
+    }
+
+    private fun assertStringPlaceholdersAndFormattingMatch(enDoc: Document, arDoc: Document) {
         val enByKey = extractStrings(enDoc).associateBy { it.name }
         val arEntries = extractStrings(arDoc)
         val violations = mutableListOf<String>()
@@ -188,43 +277,9 @@ class ArabicStringsParityTest {
         }
     }
 
-    @Test
-    fun arabicPluralsParityWhenPresent() {
-        val enDoc = parseDocument(resolveResFile("values/strings.xml"))
-        val arDoc = parseDocument(resolveResFile("values-ar/strings.xml"))
-
-        val enPlurals = extractPlurals(enDoc).associateBy { it.name }
-        val arPlurals = extractPlurals(arDoc)
-        val violations = mutableListOf<String>()
-
-        for (arPlural in arPlurals) {
-            val enPlural = enPlurals[arPlural.name]
-            if (enPlural == null) {
-                violations.add("Plurals '${arPlural.name}' does not exist in values/strings.xml")
-                continue
-            }
-            val missing = requiredArabicPluralQuantities - arPlural.items.keys
-            if (missing.isNotEmpty()) {
-                violations.add("Plurals '${arPlural.name}' missing quantities: $missing")
-            }
-            val expectedPlaceholders = extractPlaceholders(enPlural.items["other"] ?: "").sorted()
-            for ((qty, text) in arPlural.items) {
-                if (text.isBlank()) {
-                    violations.add("Plurals '${arPlural.name}[$qty]' is blank")
-                }
-                if (arabicDigitsRegex.containsMatchIn(text)) {
-                    violations.add("Plurals '${arPlural.name}[$qty]' has Arabic-Indic digits")
-                }
-                if (extractPlaceholders(text).sorted() != expectedPlaceholders) {
-                    violations.add("Plurals '${arPlural.name}[$qty]' placeholder mismatch")
-                }
-            }
-        }
-
-        if (violations.isNotEmpty()) {
-            fail(violations.joinToString("\n"))
-        }
-        assertEquals(0, violations.size)
+    private fun parseDocumentFromXml(xml: String): Document {
+        val factory = DocumentBuilderFactory.newInstance()
+        return factory.newDocumentBuilder().parse(xml.byteInputStream(Charsets.UTF_8))
     }
 
     private fun skipReasonFor(entry: StringEntry): String? {
