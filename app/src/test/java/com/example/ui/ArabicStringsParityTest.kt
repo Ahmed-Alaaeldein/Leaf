@@ -71,7 +71,7 @@ class ArabicStringsParityTest {
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(arDoc, "values-ar/strings.xml")
-        assertTrue("Expected at least 900 Arabic strings, found ${arList.size}", arList.size >= 900)
+        assertTrue("Expected at least 1203 Arabic strings, found ${arList.size}", arList.size >= 1203)
 
         val violations = mutableListOf<String>()
         for (ar in arList) {

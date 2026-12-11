@@ -991,4 +991,347 @@
     <string name="copy_day_confirm_summary_single">سيُضاف 1 إدخال إلى %1$s.</string>
     <string name="copy_meal_duplicate_warning">ستتكرر هذه الوجبة: ستُضاف %1$d إدخالات إلى %2$s في %3$s، وهي تحتوي عليها بالفعل.</string>
     <string name="copy_meal_duplicate_warning_single">ستتكرر هذه الوجبة: سيُضاف 1 إدخال إلى %1$s في %2$s، وهي تحتوي عليه بالفعل.</string>
+    <string name="copy_day_duplicate_warning">سيتكرر هذا اليوم: ستُضاف %1$d إدخالات إلى %2$s، مما يضاعف اليوم.</string>
+    <string name="copy_day_duplicate_warning_single">سيتكرر هذا اليوم: سيُضاف 1 إدخال إلى %1$s، مما يضاعف اليوم.</string>
+    <string name="action_duplicate">تكرار</string>
+    <string name="action_copy">نسخ</string>
+    <string name="copy_snackbar_success">تم نسخ %1$d إدخالات</string>
+    <string name="copy_snackbar_success_single">تم نسخ 1 إدخال</string>
+    <string name="copy_snackbar_skipped_all">لم يُنسخ أي إدخال: لم تعد %1$d أطعمة موجودة</string>
+    <string name="copy_snackbar_skipped_all_single">لم يُنسخ أي إدخال: لم يعد 1 طعام موجوداً</string>
+    <string name="copy_snackbar_with_skips">تم نسخ %1$d إدخالات، وتخطي %2$d: الطعام لم يعد موجوداً</string>
+    <string name="copy_snackbar_with_skips_single_both">تم نسخ 1 إدخال، وتخطي 1: الطعام لم يعد موجوداً</string>
+    <string name="copy_snackbar_with_skips_single_copy">تم نسخ 1 إدخال، وتخطي %1$d: الأطعمة لم تعد موجودة</string>
+    <string name="copy_snackbar_with_skips_single_skip">تم نسخ %1$d إدخالات، وتخطي 1: الطعام لم يعد موجوداً</string>
+    <string name="copy_undo_success">تم التراجع عن النسخ</string>
+    <string name="date_picker_select_date">اختر التاريخ</string>
+    <string name="action_undo">تراجع</string>
+
+    <!-- Phase 16A: Body Weight Log & Trend Chart -->
+    <string name="title_weight_log">وزن الجسم</string>
+    <string name="progress_body_weight_title">وزن الجسم</string>
+    <string name="progress_weight_empty">لم يُسجَّل وزن بعد</string>
+    <string name="progress_weight_action_log">تسجيل الوزن</string>
+    <string name="progress_weight_7d_change">7 أيام: %1$s %2$s</string>
+    <string name="progress_weight_card_content_desc">وزن الجسم، فتح سجل الوزن</string>
+    <string name="label_yesterday">أمس</string>
+    <string name="quick_add_log_weight">تسجيل الوزن</string>
+    <string name="quick_add_log_weight_subtitle">سجّل وزن اليوم أو حدّث السجل</string>
+    <string name="diary_prompt_action_log_weight">تسجيل الوزن</string>
+
+    <string name="weight_log_form_add_title">تسجيل الوزن</string>
+    <string name="weight_log_form_edit_title">تعديل الإدخال</string>
+    <string name="weight_log_edit_date_note">تعديل الوزن والملاحظة ليوم %1$s. لتغيير التاريخ، احذف هذا الإدخال وسجّل إدخالاً جديداً.</string>
+    <string name="weight_log_input_label">الوزن (%1$s)</string>
+    <string name="weight_log_input_hint">مثال: 74.5</string>
+    <string name="weight_log_date_label">التاريخ</string>
+    <string name="weight_log_note_label">ملاحظة (اختياري)</string>
+    <string name="weight_log_note_hint">الوزن الصباحي، على الريق&#8230;</string>
+    <string name="weight_action_save">حفظ</string>
+    <string name="weight_action_update">تحديث</string>
+    <string name="weight_action_cancel_edit">إلغاء</string>
+    <string name="weight_error_empty">أدخل الوزن.</string>
+    <string name="weight_error_invalid_number">أدخل رقماً صالحاً بحد أقصى خانتين عشريتين.</string>
+    <string name="weight_error_out_of_range">يجب أن يكون الوزن بين %1$s و%2$s %3$s.</string>
+    <string name="weight_error_future_date">لا يمكن أن يكون التاريخ في المستقبل.</string>
+
+    <string name="weight_chart_title">اتجاه 7 أيام</string>
+    <string name="weight_chart_range_30d">30 يوماً</string>
+    <string name="weight_chart_range_90d">90 يوماً</string>
+    <string name="weight_chart_range_all">الكل</string>
+    <string name="weight_chart_empty_range">لا توجد إدخالات في هذا النطاق بعد.</string>
+    <string name="weight_chart_legend_raw">الوزن اليومي</string>
+    <string name="weight_chart_legend_smoothed">متوسط 7 أيام</string>
+    <string name="weight_chart_summary_start">البداية: %1$s %2$s</string>
+    <string name="weight_chart_summary_current">الحالي: %1$s %2$s</string>
+    <string name="weight_chart_summary_change">التغير: %1$s %2$s</string>
+    <string name="weight_chart_summary_rate">متوسط المعدل: %1$s %2$s/أسبوع</string>
+    <string name="weight_chart_unit_axis">الوزن (%1$s)</string>
+    <string name="weight_chart_single_point_hint">سجّل يوماً إضافياً لرسم خط الاتجاه.</string>
+    <string name="weight_chart_accessibility_summary">مخطط اتجاه الوزن خلال %1$s، %2$s، البداية %3$s %4$s، الحالي %5$s %4$s.</string>
+    <string name="weight_chart_accessibility_empty">مخطط اتجاه الوزن، لا توجد إدخالات خلال %1$s.</string>
+
+    <string name="weight_history_title">السجل</string>
+    <string name="weight_history_empty">لم تُسجَّل أي أوزان بعد.</string>
+    <string name="weight_action_edit">تعديل الإدخال</string>
+    <string name="weight_action_delete">حذف الإدخال</string>
+    <string name="weight_snackbar_saved">تم حفظ الوزن ليوم %1$s</string>
+    <string name="weight_snackbar_updated">تم تحديث الإدخال</string>
+    <string name="weight_snackbar_deleted">تم حذف إدخال %1$s</string>
+    <string name="weight_snackbar_restored">تمت استعادة الإدخال</string>
+
+    <string name="weight_dialog_profile_title">تحديث وزن الملف الشخصي؟</string>
+    <string name="weight_dialog_profile_title_initial">حفظ وزن الملف الشخصي؟</string>
+    <string name="weight_dialog_profile_update_only">هل تريد تحديث وزن ملفك الشخصي إلى %1$s %2$s؟</string>
+    <string name="weight_dialog_profile_update_kcal">هل تريد تحديث وزن ملفك الشخصي إلى %1$s %2$s؟ سيتغير هدف السعرات الحرارية اليومي من %3$d إلى %4$d kcal.</string>
+    <string name="weight_dialog_profile_save_only">هل تريد حفظ %1$s %2$s في ملفك الشخصي؟</string>
+    <string name="weight_dialog_profile_save_kcal">هل تريد حفظ %1$s %2$s في ملفك الشخصي؟ سيكون هدف السعرات الحرارية اليومي %3$d kcal.</string>
+    <string name="weight_dialog_profile_confirm_update">تحديث</string>
+    <string name="weight_dialog_profile_confirm_save">حفظ</string>
+    <string name="weight_dialog_profile_dismiss">ليس الآن</string>
+
+    <!-- Nutrition Trends -->
+    <string name="nutrition_trends_title">اتجاهات التغذية</string>
+    <string name="progress_nutrition_trends_title">اتجاهات التغذية</string>
+    <string name="progress_nutrition_trends_subtitle">متوسطات السعرات والمغذيات الكبرى لـ 7 و30 يوماً</string>
+    <string name="progress_nutrition_trends_content_desc">اتجاهات التغذية، عرض متوسطات 7 و30 يوماً</string>
+    <string name="nutrition_trend_range_7d">7 أيام</string>
+    <string name="nutrition_trend_range_30d">30 يوماً</string>
+    <string name="nutrition_trend_summary_kcal">%1$s kcal</string>
+    <string name="nutrition_trend_summary_kcal_label">المتوسط اليومي</string>
+    <string name="nutrition_trend_days_logged">تم تسجيل %1$d من %2$d يوماً</string>
+    <string name="nutrition_trend_target_above">أعلى من هدفك بـ %1$d kcal</string>
+    <string name="nutrition_trend_target_below">أقل من هدفك بـ %1$d kcal</string>
+    <string name="nutrition_trend_target_on">عند الهدف (%1$d kcal)</string>
+    <string name="nutrition_trend_target_line_label">الهدف: %1$d kcal</string>
+    <string name="nutrition_trend_today_note">اليوم غير مشمول.</string>
+    <string name="nutrition_trend_empty_both">سجّل يوماً كاملاً واحداً على الأقل لعرض الاتجاهات. لا يُحتسب اليوم.</string>
+    <string name="nutrition_trend_empty_try_other">لا توجد أيام مسجلة في هذا النطاق. جرّب النطاق الآخر.</string>
+    <string name="nutrition_trend_chart_accessibility">اتجاه التغذية لـ %1$d يوماً، المتوسط %2$s سعراً حرارياً خلال %3$d أيام مسجلة</string>
+    <string name="nutrition_trend_chart_accessibility_empty">اتجاه التغذية لـ %1$d يوماً، لا توجد أيام مسجلة</string>
+    <string name="nutrition_trend_macros_title">المغذيات الكبرى</string>
+    <string name="nutrition_trend_protein_format">البروتين: %1$s g (%2$d%%)</string>
+    <string name="nutrition_trend_carbs_format">الكربوهيدرات: %1$s g (%2$d%%)</string>
+    <string name="nutrition_trend_fat_format">الدهون: %1$s g (%2$d%%)</string>
+    <string name="nutrition_trend_macro_legend_protein">البروتين</string>
+    <string name="nutrition_trend_macro_legend_carbs">الكربوهيدرات</string>
+    <string name="nutrition_trend_macro_legend_fat">الدهون</string>
+    <string name="nutrition_trend_fiber_coverage">الألياف: %1$s g/يوم (استناداً إلى %2$d من %3$d أيام مسجلة)</string>
+    <string name="nutrition_trend_fiber_no_data">لا توجد بيانات ألياف</string>
+    <string name="nutrition_trend_orphan_entries">تم تخطي %1$d إدخالات لأن طعامها لم يعد متاحاً.</string>
+    <string name="nutrition_trend_error_message">تعذر تحميل اتجاهات التغذية.</string>
+    <string name="nutrition_trend_action_retry">إعادة المحاولة</string>
+    <string name="nutrition_trend_back">رجوع</string>
+
+    <!-- Phase 17A: Shared formatting & UI strings -->
+    <string name="format_cm_value">%1$s cm</string>
+    <string name="format_ft_in_value">%1$d ft %2$s in</string>
+    <string name="format_kg_value">%1$s kg</string>
+    <string name="format_lb_value">%1$s lb</string>
+
+    <!-- Phase 17A: Diary & Day Report & Radar strings -->
+    <string name="day_report_calories_ratio">%1$s / %2$s kcal</string>
+    <string name="radar_axis_no_target_label">%1$s (بلا هدف)</string>
+    <string name="radar_target_amount_format">الهدف: %1$s %2$s</string>
+
+    <!-- Phase 17A: Settings strings -->
+    <string name="settings_goal_rate_kg_wk">%1$s %2$s kg/أسبوع</string>
+
+    <!-- Phase 17A: Targets strings -->
+    <string name="macro_total_kcal_only_format">الإجمالي: %1$s kcal</string>
+    <string name="targets_highlighted_count">تم اختيار %1$d من %2$d</string>
+    <string name="targets_macro_grams_percent">%1$s g (%2$s%%)</string>
+    <string name="macro_carbs_derived_note">(مشتق من المتبقي)</string>
+    <string name="targets_daily_target_kcal">الهدف اليومي: %1$d kcal</string>
+    <string name="targets_calorie_configured_in_profile">يُضبط هدف السعرات الحرارية في الملف الشخصي</string>
+    <string name="targets_daily_target_value">الهدف اليومي: %1$s</string>
+    <string name="help_unit_and_group">الوحدة: %1$s • المجموعة: %2$s</string>
+    <string name="help_reference_type">نوع المرجع: %1$s</string>
+    <string name="help_reference_band_line">نطاق المرجع المستهدف: %1$s</string>
+    <string name="help_reference_notes">ملاحظات المرجع: %1$s</string>
+
+    <!-- Phase 18A: Saved Meals -->
+    <string name="action_save_as_meal">حفظ كوجبة&#8230;</string>
+    <string name="save_meal_disabled_empty">لا توجد إدخالات للحفظ</string>
+    <string name="action_add_saved_meal">إضافة وجبة محفوظة&#8230;</string>
+    <string name="dialog_save_meal_title">حفظ كوجبة</string>
+    <string name="label_saved_meal_name">اسم الوجبة</string>
+    <string name="error_saved_meal_name_empty">أدخل اسم الوجبة</string>
+    <string name="error_saved_meal_name_too_long">يجب ألا يتجاوز الاسم 60 حرفاً</string>
+    <string name="error_saved_meal_name_duplicate">هذا الاسم مستخدم بالفعل</string>
+    <string name="error_saved_meal_too_many_items">لا يمكن أن تتجاوز الوجبة المحفوظة 50 عنصراً</string>
+    <string name="error_saved_meal_empty_items">لا توجد إدخالات للحفظ</string>
+    <string name="msg_saved_meal_saved">تم حفظ %1$s</string>
+    <string name="sheet_saved_meals_title">إضافة وجبة محفوظة</string>
+    <string name="saved_meals_empty_state">لا توجد وجبات محفوظة بعد. افتح قائمة الوجبة واختر حفظ كوجبة.</string>
+    <string name="saved_meal_summary">%1$s · %2$s kcal</string>
+    <string name="saved_meal_summary_unavailable">%1$s · %2$d غير متاح</string>
+    <string name="content_desc_saved_meal_menu">خيارات الوجبة المحفوظة</string>
+    <string name="action_rename_saved_meal">إعادة تسمية</string>
+    <string name="action_delete_saved_meal">حذف</string>
+    <string name="dialog_rename_saved_meal_title">إعادة تسمية الوجبة المحفوظة</string>
+    <string name="dialog_delete_saved_meal_title">حذف الوجبة المحفوظة؟</string>
+    <string name="dialog_delete_saved_meal_message">هل تريد حذف %1$s؟ لا يمكن التراجع عن ذلك.</string>
+    <string name="saved_meal_added_success">تمت إضافة %1$d عناصر</string>
+    <string name="saved_meal_added_success_single">تمت إضافة 1 عنصر</string>
+    <string name="saved_meal_added_skipped_all">لم يُضف أي عنصر: لم تعد %1$d أطعمة موجودة</string>
+    <string name="saved_meal_added_skipped_all_single">لم يُضف أي عنصر: لم يعد 1 طعام موجوداً</string>
+    <string name="saved_meal_added_with_skips">تمت إضافة %1$d عناصر، وتخطي %2$d</string>
+    <string name="saved_meal_added_with_skips_single_add">تمت إضافة 1 عنصر، وتخطي %1$d</string>
+
+    <!-- Phase 18B Part 2: Recipes Editor -->
+    <string name="recipe_action_create">إنشاء وصفة</string>
+    <string name="recipe_title_new">إنشاء وصفة</string>
+    <string name="recipe_title_edit">تعديل الوصفة</string>
+    <string name="recipe_action_add_ingredient">إضافة مكوّن</string>
+    <string name="recipe_action_remove_ingredient">إزالة المكوّن</string>
+    <string name="recipe_action_picker_close">إغلاق</string>
+    <string name="recipe_action_save_confirm">حفظ التغييرات</string>
+    <string name="recipe_label_name">اسم الوصفة</string>
+    <string name="recipe_label_servings">الحصص</string>
+    <string name="recipe_hint_servings">1 إلى 100</string>
+    <string name="recipe_label_cooked_weight">الوزن بعد الطهي (g، اختياري)</string>
+    <string name="recipe_hint_cooked_weight">اتركه فارغاً لاستخدام مجموع وزن المكونات</string>
+    <string name="recipe_section_ingredients">المكونات</string>
+    <string name="recipe_label_ingredient_grams">الكمية (g)</string>
+    <string name="recipe_empty_ingredients">لا توجد مكونات بعد. أضف مكوّناً واحداً على الأقل.</string>
+    <string name="recipe_ingredients_limit_reached">تم بلوغ الحد الأقصى البالغ %1$d مكوّناً</string>
+    <string name="recipe_preview_title">معاينة القيمة الغذائية</string>
+    <string name="recipe_preview_serving_summary">%1$d حصص · %2$s g للحصة</string>
+    <string name="recipe_preview_single_serving_summary">1 حصة · %1$s g للحصة</string>
+    <string name="recipe_preview_per_serving_kcal">%1$s kcal / حصة</string>
+    <string name="recipe_preview_per_serving_macros">البروتين %1$s g · الكربوهيدرات %2$s g · الدهون %3$s g</string>
+    <string name="recipe_preview_per_100g">لكل 100 g: %1$s kcal</string>
+    <string name="recipe_preview_empty_hint">أضف مكونات وعدد حصص صالحاً لمعاينة القيمة الغذائية.</string>
+    <string name="recipe_edit_history_notice">تعديل هذه الوصفة يغيّر أيضاً إدخالات اليومية السابقة والوجبات المحفوظة التي تستخدمها.</string>
+    <string name="recipe_warning_partial_energy">بعض المكونات لا تذكر السعرات الحرارية؛ قد يكون إجمالي الوصفة أقل من المتوقع.</string>
+    <string name="recipe_warning_cooked_weight_adjusted">الوزن بعد الطهي (%1$s g) يختلف عن مجموع المكونات النيئة (%2$s g)؛ تم ضبط المغذيات وفق الوزن بعد الطهي.</string>
+    <string name="recipe_warning_unavailable_ingredients">بعض المكونات المحفوظة لم تعد متاحة. أزلها أو استبدلها قبل الحفظ.</string>
+    <string name="recipe_badge_unavailable_ingredient">مكوّن غير متاح</string>
+    <string name="recipe_not_found_title">الوصفة غير موجودة</string>
+    <string name="recipe_not_found_message">ربما تم حذف هذه الوصفة.</string>
+    <string name="recipe_picker_title">إضافة مكوّن</string>
+    <string name="recipe_picker_search_hint">ابحث عن أطعمة لإضافتها</string>
+    <string name="recipe_picker_start_typing">اكتب اسم طعام للبحث</string>
+    <string name="recipe_picker_no_results">لا توجد أطعمة مطابقة متاحة</string>
+    <string name="recipe_picker_kcal_per_100g">%1$s kcal / 100 g</string>
+    <string name="recipe_dialog_discard_title">تجاهل التغييرات؟</string>
+    <string name="recipe_dialog_discard_message">لديك تغييرات غير محفوظة في الوصفة. هل أنت متأكد من رغبتك في تجاهلها؟</string>
+    <string name="recipe_dialog_edit_confirm_title">حفظ تغييرات الوصفة؟</string>
+    <string name="recipe_dialog_edit_confirm_message">تعديل هذه الوصفة يغيّر أيضاً إدخالات اليومية السابقة والوجبات المحفوظة التي تستخدمها.</string>
+    <string name="recipe_msg_saved">تم حفظ الوصفة</string>
+    <string name="recipe_msg_updated">تم تحديث الوصفة</string>
+    <string name="recipe_error_invalid_name">أدخل اسم الوصفة</string>
+    <string name="recipe_error_empty_ingredients">أضف مكوّناً واحداً على الأقل</string>
+    <string name="recipe_error_too_many_ingredients">لا يمكن أن تتجاوز الوصفة %1$d مكوّناً</string>
+    <string name="recipe_error_invalid_grams">أدخل وزناً صالحاً (0.1 إلى 10,000 g) لـ %1$s</string>
+    <string name="recipe_error_invalid_servings">يجب أن يكون عدد الحصص رقماً صحيحاً من 1 إلى 100</string>
+    <string name="recipe_error_invalid_cooked_weight">يجب أن يكون الوزن بعد الطهي بين 1 و50,000 g</string>
+    <string name="recipe_error_duplicate_ingredient">لا يُسمح بتكرار المكوّن</string>
+    <string name="recipe_error_self_reference">لا يمكن للوصفة أن تتضمن نفسها كمكوّن</string>
+    <string name="recipe_error_unavailable_ingredients">أزل المكونات غير المتاحة أو استبدلها قبل الحفظ</string>
+    <string name="recipe_error_not_found">هذه الوصفة لم تعد موجودة</string>
+    <string name="recipe_error_no_energy_data">يجب أن يوفر مكوّن واحد على الأقل بيانات السعرات الحرارية</string>
+    <string name="recipe_error_energy_too_high">السعرات الحرارية لكل 100 g تتجاوز 900 kcal. راجع الوزن بعد الطهي أو المكونات.</string>
+    <string name="recipe_error_macros_exceed_100g">البروتين والكربوهيدرات والدهون لكل 100 g تتجاوز 100 g. راجع الوزن بعد الطهي أو المكونات.</string>
+    <string name="recipe_error_rejected_custom_rules">مغذيات الوصفة أو تفاصيلها لا تستوفي حدود الطعام المخصص</string>
+    <string name="recipe_error_save_failed">تعذر حفظ الوصفة. لم يُحتفظ بأي تغييرات.</string>
+
+    <!-- Phase 18C Part 2: Bundled Recipe Estimate Labels -->
+    <string name="recipe_label_estimate">تقدير</string>
+    <string name="recipe_detail_estimate_note">قيم تقديرية من مكونات وكميات شائعة. عدّل الوصفة لتطابق وصفتك.</string>
+    <string name="recipe_editor_bundled_notice">هذا الطبق مُرفق بالتطبيق وقيمه تقديرية. حفظ تغييراتك يجعله وصفتك الخاصة.</string>
+
+    <!-- Phase 20A: Workout Rest Timer -->
+    <string name="rest_timer_action_start">بدء مؤقت الراحة</string>
+    <string name="rest_timer_action_skip">تخطي</string>
+    <string name="rest_timer_action_dismiss">إغلاق</string>
+    <string name="rest_timer_status_finished">انتهت الراحة</string>
+    <string name="rest_timer_bar_label">راحة</string>
+    <string name="rest_timer_desc_minus_15">طرح 15 ثانية</string>
+    <string name="rest_timer_desc_plus_15">إضافة 15 ثانية</string>
+    <string name="rest_timer_section_title">مؤقت الراحة</string>
+    <string name="rest_timer_setting_auto_start">بدء تلقائي بعد المجموعة</string>
+    <string name="rest_timer_setting_auto_start_desc">بدء العد التنازلي تلقائياً عند تسجيل مجموعة</string>
+    <string name="rest_timer_setting_default_duration">المدة الافتراضية</string>
+    <string name="rest_timer_setting_duration_seconds">%1$d ث</string>
+    <string name="rest_timer_setting_decrease">إنقاص مدة الراحة 15 ثانية</string>
+    <string name="rest_timer_setting_increase">زيادة مدة الراحة 15 ثانية</string>
+    <string name="rest_timer_setting_vibrate">اهتزاز عند الانتهاء</string>
+    <string name="rest_timer_setting_vibrate_desc">اهتزاز مرة واحدة عند انتهاء الراحة أثناء فتح التطبيق</string>
+
+    <!-- Phase 21A: App Icon Switcher -->
+    <string name="app_icon_section_title">أيقونة التطبيق</string>
+    <string name="app_icon_flat_flex">مسطحة مرنة</string>
+    <string name="app_icon_sculpted_flex">بارزة مرنة</string>
+    <string name="app_icon_hint">يغيّر أيقونة المشغّل الظاهرة على الشاشة الرئيسية وقائمة التطبيقات. قد يلزم إعادة إضافة الاختصارات الحالية.</string>
+    <string name="app_icon_state_selected">محدد</string>
+    <string name="app_icon_state_not_selected">غير محدد</string>
+    <string name="app_icon_error_switch">تعذر تغيير أيقونة التطبيق على هذا الجهاز.</string>
+
+    <!-- Phase 20B: Tracker Activity Energy Balance -->
+    <string name="tracker_energy_section_title">نشاط جهاز التتبع</string>
+    <string name="tracker_energy_setting_enable">استخدام السعرات النشطة من جهاز التتبع</string>
+    <string name="tracker_energy_explanation">يضيف السعرات النشطة من جهاز التتبع إلى طاقتك اليومية. يحتاج إذن Health Connect.</string>
+    <string name="tracker_energy_open_health_connect">فتح Health Connect</string>
+
+    <!-- Phase 20B-2A: Tracker Energy Mode & Diary Line -->
+    <string name="tracker_energy_mode_label">وضع الطاقة</string>
+    <string name="tracker_energy_mode_extra_room">مساحة إضافية</string>
+    <string name="tracker_energy_mode_extra_room_desc">يبقي هدفك اليومي ثابتاً ويضيف أي نشاط إضافي من جهاز التتبع كمساحة إضافية.</string>
+    <string name="tracker_energy_mode_dynamic_budget">ميزانية ديناميكية</string>
+    <string name="tracker_energy_mode_dynamic_budget_desc">يضبط ميزانية السعرات الحرارية لليوم باستمرار من طاقة الراحة مضافاً إليها نشاط جهاز التتبع.</string>
+    <string name="tracker_energy_state_disabled_selected">محدد، معطّل أثناء إيقاف نشاط جهاز التتبع</string>
+    <string name="tracker_energy_state_disabled_not_selected">غير محدد، معطّل أثناء إيقاف نشاط جهاز التتبع</string>
+    <string name="tracker_energy_accuracy_note" formatted="false">قد تكون تقديرات السعرات الحرارية في أجهزة التتبع بعيدة عن الدقة (وجدت دراسة شملت 7 أجهزة معصم أخطاء متوسطة بنحو 27% إلى 93%). استخدمها كدليل تقريبي. إذا حددت هدفاً مخصصاً للسعرات، يضيف وضع المساحة الإضافية سعرات جهاز التتبع فقط فوق النشاط المحسوب مسبقاً.</string>
+    <string name="tracker_energy_diary_extra_room">جهاز التتبع: +%1$s kcal مساحة إضافية</string>
+    <string name="tracker_energy_diary_already_in_target">%1$s نشطة - %2$s محسوبة بالفعل في هدفك</string>
+    <string name="tracker_energy_diary_dynamic_budget">الميزانية: %1$s kcal = الأساسي %2$s + جهاز التتبع %3$s</string>
+    <string name="tracker_energy_diary_no_permission">تتطلب سعرات جهاز التتبع إذن Health Connect (الإعدادات ← Health Connect)</string>
+    <string name="tracker_energy_diary_unavailable">Health Connect غير متوفر على هذا الجهاز</string>
+    <string name="tracker_energy_diary_no_data">لا توجد بيانات من جهاز التتبع لهذا اليوم</string>
+    <string name="tracker_energy_diary_error">تعذر قراءة بيانات جهاز التتبع</string>
+
+    <!-- Phase 22A: Exercise Personal Records -->
+    <string name="exercise_records_title">الأرقام القياسية</string>
+    <string name="exercise_records_heaviest">أثقل وزن</string>
+    <string name="exercise_records_estimated_1rm">1RM التقديري</string>
+    <string name="exercise_records_best_volume">أفضل حجم مجموعة</string>
+    <string name="exercise_records_most_reps_bw">أكثر تكرارات (وزن الجسم)</string>
+    <string name="exercise_records_reps_value">%1$d تكرارات</string>
+    <string name="exercise_records_rep_singular">%1$d تكرار</string>
+
+    <!-- Phase 22B: Exercise Progress Chart & PR Badges -->
+    <string name="exercise_chart_unit_reps">تكرارات</string>
+    <string name="exercise_chart_range_summary">الأدنى %1$s &#8226; الأعلى %2$s %3$s</string>
+    <string name="exercise_chart_accessibility_summary">%1$s، %2$s، من %3$s إلى %4$s %5$s، الأحدث %4$s %5$s</string>
+    <string name="workout_pr_badge_label">PR</string>
+    <string name="workout_pr_accessibility_desc">رقم قياسي شخصي: %1$s</string>
+    <string name="workout_pr_type_heaviest">أثقل وزن</string>
+    <string name="workout_pr_type_e1rm">1RM التقديري</string>
+    <string name="workout_pr_type_volume">أفضل حجم مجموعة</string>
+    <string name="workout_pr_type_bodyweight_reps">أكثر تكرارات</string>
+
+    <!-- Phase 23A: Sleep & Vitals from Health Connect -->
+    <string name="vitals_section_title">النوم والمؤشرات الحيوية</string>
+    <string name="vitals_setting_enable">عرض النوم والمؤشرات الحيوية من Health Connect</string>
+    <string name="vitals_setting_explanation">يقرأ النوم ومعدل ضربات القلب ومعدل الراحة وHRV وتشبع الأكسجين ومعدل التنفس ودرجة حرارة الجسم وضغط الدم وسكر الدم على الجهاز من أي تطبيق أو جهاز قابل للارتداء متصل. لا تُحفظ القياسات في قاعدة البيانات أو النسخة الاحتياطية، ولا تؤثر على أهدافك.</string>
+    <string name="vitals_action_grant_permissions">منح الأذونات</string>
+    <string name="vitals_action_open_health_connect">فتح Health Connect</string>
+    <string name="vitals_permission_denied_instruction">لم تُمنح الأذونات. إذا توقف Health Connect عن إظهار الطلب، افتح إعدادات Health Connect لتمكين الوصول إلى النوم والمؤشرات الحيوية.</string>
+    <string name="vitals_status_unavailable">Health Connect غير متوفر على هذا الجهاز.</string>
+    <string name="vitals_status_update_required">ثبّت Health Connect أو حدّثه لقراءة النوم والمؤشرات الحيوية على هذا الهاتف.</string>
+
+    <!-- Phase 23B: Sleep & Vitals Settings Units & Progress Card -->
+    <string name="vitals_temp_unit_label">وحدة حرارة الجسم</string>
+    <string name="vitals_temp_unit_celsius">مئوية (&#176;C)</string>
+    <string name="vitals_temp_unit_fahrenheit">فهرنهايت (&#176;F)</string>
+    <string name="vitals_glucose_unit_label">وحدة سكر الدم</string>
+    <string name="vitals_glucose_unit_mg_dl">mg/dL</string>
+    <string name="vitals_glucose_unit_mmol_l">mmol/L</string>
+
+    <string name="vitals_progress_prev_day_desc">اليوم السابق</string>
+    <string name="vitals_progress_next_day_desc">اليوم التالي</string>
+    <string name="vitals_progress_loading">جارٍ قراءة بيانات Health Connect&#8230;</string>
+    <string name="vitals_progress_no_data">لا توجد بيانات لهذا اليوم</string>
+    <string name="vitals_progress_error">تعذرت قراءة النوم والمؤشرات الحيوية من Health Connect.</string>
+    <string name="vitals_progress_no_permission">امنح إذن الوصول إلى Health Connect في الإعدادات لعرض النوم والمؤشرات الحيوية هنا.</string>
+    <string name="vitals_progress_unavailable">Health Connect غير متوفر على هذا الجهاز.</string>
+    <string name="vitals_progress_update_required">ثبّت Health Connect أو حدّثه لقراءة النوم والمؤشرات الحيوية.</string>
+    <string name="vitals_progress_not_shared">غير مشارَك: %1$s</string>
+    <string name="vitals_progress_some_failed">تعذرت قراءة بعض البيانات</string>
+    <string name="vitals_progress_several_apps">%1$s (من عدة تطبيقات)</string>
+    <string name="vitals_progress_source_label">المصدر: %1$s</string>
+    <string name="vitals_progress_more_readings">+%1$d قراءات سابقة غير معروضة</string>
+    <string name="vitals_progress_footnote">من تطبيقاتك وأجهزتك القابلة للارتداء المتصلة عبر Health Connect. تعطي الأجهزة الاستهلاكية تقديرات؛ ليست نصيحة طبية.</string>
+
+    <string name="vitals_metric_sleep">النوم</string>
+    <string name="vitals_metric_heart_rate">معدل ضربات القلب</string>
+    <string name="vitals_metric_resting_hr">معدل ضربات القلب أثناء الراحة</string>
+    <string name="vitals_metric_hrv">HRV</string>
+    <string name="vitals_metric_spo2">تشبع الأكسجين</string>
+    <string name="vitals_metric_resp_rate">معدل التنفس</string>
+    <string name="vitals_metric_body_temp">درجة حرارة الجسم</string>
+    <string name="vitals_metric_blood_pressure">ضغط الدم</string>
+    <string name="vitals_metric_blood_glucose">سكر الدم</string>
 </resources>

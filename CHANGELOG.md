@@ -1,6 +1,13 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 6E — Arabic Strings Batch 5 (303 Keys) & Safety Audit
+Added
+- `app/src/main/res/values-ar/strings.xml`: translated the next 303 translatable `<string>` keys in file order (`copy_day_duplicate_warning` through `vitals_metric_blood_glucose`; cumulative `1203`), skipping `<plurals>` (`weight_chart_entries_count`, `weight_chart_days_span`, `saved_meal_item_count`, `exercise_chart_sessions_count`), `translatable="false"` (`placeholder_en_dash`, `placeholder_em_dash`, `diagnostics_*` 7 keys), and 25 no-letter/format-only keys.
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: updated minimum Arabic string count check to `1203`.
+
 ## Phase 44A Part 6D — Arabic Strings Batch 4 (300 Keys) & Safety Audit
 Added
 - `app/src/main/res/values-ar/strings.xml`: translated the next 300 translatable `<string>` keys in file order (`error_salt_label_negative` through `copy_meal_duplicate_warning_single`; cumulative `900`), skipping `license_muscles_3d_text`, `diagnostics_*` (25 keys), and no-letter/format-only keys (13 keys).
