@@ -1334,4 +1334,177 @@
     <string name="vitals_metric_body_temp">درجة حرارة الجسم</string>
     <string name="vitals_metric_blood_pressure">ضغط الدم</string>
     <string name="vitals_metric_blood_glucose">سكر الدم</string>
+    <string name="vitals_sleep_stage_light">خفيف %1$s</string>
+    <string name="vitals_sleep_stage_deep">عميق %1$s</string>
+    <string name="vitals_sleep_stage_rem">REM %1$s</string>
+    <string name="vitals_sleep_stage_awake">مستيقظ %1$s</string>
+    <string name="vitals_duration_hours_minutes">%1$d س %2$d د</string>
+    <string name="vitals_duration_minutes">%1$d د</string>
+
+    <string name="vitals_hr_summary">%1$d bpm عند %2$s &#183; الأدنى–الأعلى %3$d–%4$d &#183; المتوسط %5$d bpm</string>
+    <string name="vitals_hr_a11y">معدل ضربات القلب، الأحدث %1$d نبضة في الدقيقة عند %2$s، الأدنى %3$d، الأعلى %4$d، المتوسط %5$d نبضة في الدقيقة، %6$s</string>
+    <string name="vitals_rhr_value">%1$d bpm</string>
+    <string name="vitals_rhr_a11y">معدل ضربات القلب أثناء الراحة، %1$d نبضة في الدقيقة، %2$s</string>
+    <string name="vitals_hrv_value">%1$s ms</string>
+    <string name="vitals_hrv_a11y">تقلب معدل ضربات القلب، %1$s مللي ثانية، %2$s</string>
+    <string name="vitals_spo2_summary">الأحدث %1$s%% &#183; الأدنى %2$s%% &#183; المتوسط %3$s%%</string>
+    <string name="vitals_spo2_a11y">تشبع الأكسجين، الأحدث %1$s بالمئة، الأدنى %2$s بالمئة، المتوسط %3$s بالمئة، %4$s</string>
+    <string name="vitals_resp_value">%1$s نفس/دقيقة</string>
+    <string name="vitals_resp_a11y">معدل التنفس، %1$s نفس في الدقيقة، %2$s</string>
+    <string name="vitals_temp_reading_c">%1$s &#176;C عند %2$s</string>
+    <string name="vitals_temp_reading_f">%1$s &#176;F عند %2$s</string>
+    <string name="vitals_bp_reading">%1$d/%2$d mmHg عند %3$s</string>
+    <string name="vitals_glucose_reading_mg">%1$s mg/dL عند %2$s</string>
+    <string name="vitals_glucose_reading_mmol">%1$s mmol/L عند %2$s</string>
+
+    <!-- Phase 30A: Reminders channels -->
+    <string name="reminder_channel_meals_name">تذكيرات الوجبات</string>
+    <string name="reminder_channel_meals_desc">تذكيرات لتسجيل الإفطار والغداء والعشاء والوجبات الخفيفة</string>
+    <string name="reminder_channel_weigh_in_name">تذكيرات قياس الوزن</string>
+    <string name="reminder_channel_weigh_in_desc">تذكيرات لموعد قياس الوزن المجدول</string>
+    <string name="reminder_channel_workouts_name">تذكيرات التمارين</string>
+    <string name="reminder_channel_workouts_desc">تذكيرات لتمارينك المجدولة</string>
+
+    <!-- Phase 30A: Reminders notification copy -->
+    <string name="reminder_title_breakfast">تذكير الإفطار</string>
+    <string name="reminder_text_breakfast">حان وقت تسجيل إفطارك</string>
+    <string name="reminder_title_lunch">تذكير الغداء</string>
+    <string name="reminder_text_lunch">حان وقت تسجيل غدائك</string>
+    <string name="reminder_title_dinner">تذكير العشاء</string>
+    <string name="reminder_text_dinner">حان وقت تسجيل عشائك</string>
+    <string name="reminder_title_snack">تذكير الوجبة الخفيفة</string>
+    <string name="reminder_text_snack">حان وقت تسجيل وجبتك الخفيفة</string>
+    <string name="reminder_title_weigh_in">تذكير قياس الوزن</string>
+    <string name="reminder_text_weigh_in">حان موعد قياس وزنك المجدول</string>
+    <string name="reminder_title_workout">تذكير التمرين</string>
+    <string name="reminder_text_workout">حان وقت تمرين اليوم</string>
+
+    <!-- Phase 30A: Reminders Settings Card -->
+    <string name="settings_section_reminders">التذكيرات</string>
+    <string name="settings_reminders_master_title">تفعيل التذكيرات</string>
+    <string name="settings_reminders_master_desc">إشعارات محلية دون اتصال. قد يتأخر الوصول بضع دقائق عند سكون الهاتف. الهواتف ذات قيود البطارية الصارمة (مثل Xiaomi وHuawei وSamsung) قد تتطلب ضبط استخدام البطارية للتطبيق على غير مقيد.</string>
+    <string name="settings_reminders_perm_banner_title">مطلوب إذن الإشعارات</string>
+    <string name="settings_reminders_perm_banner_desc">امنح إذن الإشعارات ليتمكن التطبيق من إرسال تذكيراتك.</string>
+    <string name="settings_reminders_perm_grant_button">منح الإذن</string>
+    <string name="settings_reminders_perm_denied_desc">الإشعارات محظورة. افتح الإعدادات لتفعيل الإشعارات لهذا التطبيق.</string>
+    <string name="settings_reminders_perm_open_settings_button">فتح إعدادات الإشعارات</string>
+    <string name="settings_reminders_meal_breakfast">الإفطار</string>
+    <string name="settings_reminders_meal_lunch">الغداء</string>
+    <string name="settings_reminders_meal_dinner">العشاء</string>
+    <string name="settings_reminders_meal_snack">وجبة خفيفة</string>
+    <string name="settings_reminders_weigh_in">قياس الوزن</string>
+    <string name="settings_reminders_workout">التمرين</string>
+    <string name="settings_reminders_time_dialog_title">اختر وقت التذكير</string>
+    <string name="settings_reminders_no_days_warning">اختر يوماً واحداً على الأقل</string>
+    <string name="settings_reminders_a11y_row">تذكير %1$s، %2$s، %3$s</string>
+    <string name="settings_reminders_a11y_on">مفعّل</string>
+    <string name="settings_reminders_a11y_off">متوقف</string>
+    <string name="settings_reminders_a11y_edit_time">تعديل وقت تذكير %1$s</string>
+    <string name="settings_reminders_day_mon">ن</string>
+    <string name="settings_reminders_day_tue">ث</string>
+    <string name="settings_reminders_day_wed">ر</string>
+    <string name="settings_reminders_day_thu">خ</string>
+    <string name="settings_reminders_day_fri">ج</string>
+    <string name="settings_reminders_day_sat">س</string>
+    <string name="settings_reminders_day_sun">ح</string>
+    <string name="settings_reminders_day_mon_full">الإثنين</string>
+    <string name="settings_reminders_day_tue_full">الثلاثاء</string>
+    <string name="settings_reminders_day_wed_full">الأربعاء</string>
+    <string name="settings_reminders_day_thu_full">الخميس</string>
+    <string name="settings_reminders_day_fri_full">الجمعة</string>
+    <string name="settings_reminders_day_sat_full">السبت</string>
+    <string name="settings_reminders_day_sun_full">الأحد</string>
+
+    <!-- Phase 24: Health Connect Activity Extras -->
+    <string name="activity_extras_section_title">النشاط والجلسات</string>
+    <string name="activity_extras_setting_desc">قراءة المسافة وجلسات التمرين وإجمالي السعرات الحرارية المحروقة من Health Connect للعرض فقط. لا يغيّر إجمالي السعرات هدفك أبداً.</string>
+    <string name="activity_extras_switch_distance">إظهار المسافة</string>
+    <string name="activity_extras_switch_exercise">إظهار جلسات التمرين</string>
+    <string name="activity_extras_switch_total_calories">إظهار إجمالي السعرات المحروقة</string>
+    <string name="activity_extras_distance_unit_label">وحدة المسافة</string>
+    <string name="activity_extras_unit_km">كيلومتر (km)</string>
+    <string name="activity_extras_unit_mi">ميل (mi)</string>
+    <string name="activity_extras_perm_denied_instruction">لم تُمنح الأذونات. افتح إعدادات Health Connect لتمكين الوصول إلى المسافة أو جلسات التمرين أو إجمالي السعرات.</string>
+
+    <string name="activity_progress_card_title">النشاط والجلسات</string>
+    <string name="activity_progress_loading">جارٍ قراءة بيانات النشاط&#8230;</string>
+    <string name="activity_progress_error">تعذرت قراءة بيانات النشاط من Health Connect.</string>
+    <string name="activity_metric_distance">المسافة</string>
+    <string name="activity_metric_sessions">جلسات التمرين</string>
+    <string name="activity_metric_total_calories">إجمالي السعرات المحروقة</string>
+    <string name="activity_distance_km_value">%1$s km</string>
+    <string name="activity_distance_mi_value">%1$s mi</string>
+    <string name="activity_total_calories_value">%1$s kcal</string>
+    <string name="activity_total_calories_subtext">إجمالي الطاقة المحروقة (الراحة والنشاط) كما سجّلها جهاز التتبع</string>
+    <string name="activity_no_data_from_tracker">لا توجد بيانات من جهاز التتبع</string>
+    <string name="activity_metric_permission_needed">مطلوب إذن</string>
+    <string name="activity_metric_read_error">تعذرت قراءة المقياس</string>
+    <string name="activity_sessions_source_line">المصدر: %1$s</string>
+    <string name="activity_sessions_other_sources_hidden">المصادر الأخرى مخفية</string>
+    <string name="activity_sessions_more_truncated">عرض أول %1$d جلسات لهذا اليوم</string>
+
+    <string name="activity_exercise_type_walking">المشي</string>
+    <string name="activity_exercise_type_running">الجري</string>
+    <string name="activity_exercise_type_biking">ركوب الدراجة</string>
+    <string name="activity_exercise_type_strength">تمارين القوة</string>
+    <string name="activity_exercise_type_hiit">HIIT</string>
+    <string name="activity_exercise_type_swimming">السباحة</string>
+    <string name="activity_exercise_type_yoga">اليوغا</string>
+    <string name="activity_exercise_type_hiking">المشي الجبلي</string>
+    <string name="activity_exercise_type_rowing">التجديف</string>
+    <string name="activity_exercise_type_elliptical">الإليبتيكال</string>
+    <string name="activity_exercise_type_stair_climbing">صعود الدرج</string>
+    <string name="activity_exercise_type_dancing">الرقص</string>
+    <string name="activity_exercise_type_pilates">بيلاتس</string>
+    <string name="activity_exercise_type_stretching">الإطالة</string>
+    <string name="activity_exercise_type_soccer">كرة القدم</string>
+    <string name="activity_exercise_type_workout">تمرين</string>
+
+    <!-- Phase 31A: Home-Screen Widget "Today" -->
+    <string name="widget_today_title">اليوم</string>
+    <string name="widget_today_description">سعرات اليوم المستهلكة والهدف والميزانية المتبقية والمغذيات الكبرى.</string>
+    <string name="widget_today_add_food">+ إضافة طعام</string>
+    <string name="widget_today_add_food_desc">إضافة طعام إلى يومية اليوم</string>
+    <string name="widget_today_label_eaten">المستهلك</string>
+    <string name="widget_today_label_target">الهدف</string>
+    <string name="widget_today_label_over">فائض</string>
+    <string name="widget_today_macro_p">ب %1$s g</string>
+    <string name="widget_today_macro_c">ك %1$s g</string>
+    <string name="widget_today_macro_f">د %1$s g</string>
+    <string name="widget_today_placeholder_kcal">– kcal</string>
+    <string name="widget_today_placeholder_macro_p">ب – g</string>
+    <string name="widget_today_placeholder_macro_c">ك – g</string>
+    <string name="widget_today_placeholder_macro_f">د – g</string>
+    <string name="widget_today_setup_message">أعدّ ملفك الشخصي</string>
+    <string name="widget_today_setup_button">إعداد</string>
+
+    <!-- Phase 34B: Personal-Use Notice, Licenses & Developer Options -->
+    <string name="title_personal_use_notice">إشعار الاستخدام الشخصي</string>
+    <string name="personal_use_notice_text">يُقدَّم هذا التطبيق للاستخدام الشخصي فقط. © 2026 Ahmed Alaaeldein. لا يجوز نسخ هذا التطبيق أو استنساخه أو إعادة توزيعه أو بيعه أو نشره أو أي من شيفرته ومحتواه الأصلي دون التواصل أولاً مع المؤلف والحصول على ترخيص مكتوب، باستثناء الاستخدام الشخصي البحت. تظل المواد التابعة لجهات خارجية المدرجة في هذه الشاشة خاضعة لتراخيصها الخاصة ولا يشملها هذا الإشعار.</string>
+    <string name="settings_row_personal_use_notice">إشعار الاستخدام الشخصي</string>
+
+    <string name="license_usda_name">USDA FoodData Central</string>
+    <string name="license_usda_author">CC0 · Foundation Foods (2026-04-30) + SR Legacy (2018-04)</string>
+
+    <string name="license_free_exercise_name">free-exercise-db</string>
+    <string name="license_free_exercise_author">Unlicense · أُعيدت هيكلته من wrkout/exercises.json بواسطة Ollie Jennings</string>
+
+    <string name="license_gym_visual_name">وسائط التمارين (مجموعة GIF/MP4)</string>
+    <string name="license_gym_visual_author">حقوق الوسائط تعود للمنشئين الأصليين؛ الترخيص غير موثق. للاستخدام الشخصي الخاص فقط؛ لا تنشر أو تشارك ملف APK.</string>
+    <string name="license_gym_visual_attribution">&#169; Gym visual — https://gymvisual.com/</string>
+
+    <string name="license_libraries_name">المكتبات والأطر مفتوحة المصدر</string>
+    <string name="license_libraries_author">Jetpack Compose, AndroidX, Kotlin Coroutines, Filament, gltfio, ML Kit</string>
+
+    <string name="developer_options_unlocked_toast">تم تفعيل خيارات المطور</string>
+    <string name="developer_options_taps_left">تبقّت %1$d نقرات</string>
+    <string name="action_hide_developer_options">إخفاء خيارات المطور</string>
+    <string name="settings_section_developer_options">خيارات المطور</string>
+
+    <!-- Phase 36: Diary & Foods UI Fixes -->
+    <string name="format_meal_macros">ب %1$s &#183; ك %2$s &#183; د %3$s g</string>
+    <string name="tracker_chip_no_permission">بلا إذن</string>
+    <string name="tracker_chip_no_data">لا توجد بيانات</string>
+    <string name="tracker_chip_unavailable">غير متوفر</string>
+    <string name="tracker_chip_error">خطأ</string>
 </resources>

@@ -1,6 +1,13 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 6F — Arabic Strings Batch 6 (Remaining 151 Keys to EOF) & Safety Audit
+Added
+- `app/src/main/res/values-ar/strings.xml`: translated the remaining 151 translatable `<string>` keys in file order through the end of `values/strings.xml` (`vitals_sleep_stage_light` through `tracker_chip_error`; cumulative `1354`), skipping `vitals_sleep_bed_wake`, `activity_session_row_meta`, `personal_use_contact_info`, `license_*_text`, `export_pdf_obs_*`, `nutrient_name_*`, and holding back `export_pdf_section_observations` (used in PDF via `AndroidPdfObservationTextResolver.kt:16`).
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: updated minimum Arabic string count check to `1354`.
+
 ## Phase 44A Part 6E — Arabic Strings Batch 5 (303 Keys) & Safety Audit
 Added
 - `app/src/main/res/values-ar/strings.xml`: translated the next 303 translatable `<string>` keys in file order (`copy_day_duplicate_warning` through `vitals_metric_blood_glucose`; cumulative `1203`), skipping `<plurals>` (`weight_chart_entries_count`, `weight_chart_days_span`, `saved_meal_item_count`, `exercise_chart_sessions_count`), `translatable="false"` (`placeholder_en_dash`, `placeholder_em_dash`, `diagnostics_*` 7 keys), and 25 no-letter/format-only keys.
