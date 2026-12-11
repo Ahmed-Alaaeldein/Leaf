@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 7 Addition — Arabic Nutrient & PDF Observations Resources
+Added
+- `app/src/main/res/values-ar/nutrient_names.xml` (104 strings: `98 nutrient_name_*` + `6 category_*`) and `app/src/main/res/values-ar/pdf_observations.xml` (24 `export_pdf_obs_*` strings + 4 `export_pdf_obs_*` plurals), copied byte-for-byte with zero edits.
+- `app/src/main/res/values-ar/strings.xml`: added `<string name="export_pdf_section_observations">الملاحظات</string>` (resolved via `AndroidPdfObservationTextResolver.sectionTitle()` / `PdfObservationsEngine.build()`).
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: extended all parity checks (XML/escaping, file-placement rules, duplicate-key detection across files, placeholder sets, 5 plural quantities `one/two/few/many/other`, Latin digits only) across `values-ar/strings.xml` (`>= 1360`), `values-ar/nutrient_names.xml` (`98 + 6`), and `values-ar/pdf_observations.xml` (`24 + 4`).
+
 ## Phase 44A Part 6G — Plurals, Stored-Label Display Mapping & Arrow Strings
 Added
 - `app/src/main/res/values-ar/strings.xml`: added all 15 non-PDF `<plurals>` blocks with 5 Arabic quantities (`one`, `two`, `few`, `many`, `other`; no `zero`), translated `food_category_custom` / `food_category_supplement` / `food_category_recipe` / `food_portion_one_serving` (`1 حصة`), and added directional `foods_my_foods_arrow` (`←`), bringing total Arabic strings to `1359` + `15` plurals while leaving all 4 `export_pdf_obs_*` plurals and non-directional symbols untouched.

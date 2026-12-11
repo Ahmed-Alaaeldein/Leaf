@@ -60,46 +60,84 @@ class ArabicStringsParityTest {
 
     @Test
     fun arabicXmlWellFormedAndEscapingValid() {
-        val arFile = resolveResFile("values-ar/strings.xml")
-        assertTrue("Missing ${arFile.path}", arFile.isFile)
-        val rawText = arFile.readText(Charsets.UTF_8)
-        assertXmlAndEscapingValid(rawText)
+        val paths = listOf(
+            "values-ar/strings.xml",
+            "values-ar/nutrient_names.xml",
+            "values-ar/pdf_observations.xml"
+        )
+        for (relPath in paths) {
+            val file = resolveResFile(relPath)
+            assertTrue("Missing ${file.path}", file.isFile)
+            assertXmlAndEscapingValid(file.readText(Charsets.UTF_8), relPath)
+        }
     }
 
     @Test
     fun arabicKeysExistInEnglishAndRespectSkipList() {
         val enDoc = parseDocument(resolveResFile("values/strings.xml"))
-        val arFile = resolveResFile("values-ar/strings.xml")
-        val arDoc = parseDocument(arFile)
+        val arStringsFile = resolveResFile("values-ar/strings.xml")
+        val nutrientNamesFile = resolveResFile("values-ar/nutrient_names.xml")
+        val pdfObsFile = resolveResFile("values-ar/pdf_observations.xml")
+        assertTrue("Missing ${nutrientNamesFile.path}", nutrientNamesFile.isFile)
+        assertTrue("Missing ${pdfObsFile.path}", pdfObsFile.isFile)
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
-        val arList = extractStringsWithDuplicateCheck(arDoc, "values-ar/strings.xml")
-        assertTrue("Expected at least 1359 Arabic strings, found ${arList.size}", arList.size >= 1359)
-        val arrowEntry = arList.firstOrNull { it.name == "foods_my_foods_arrow" }
-        assertEquals("←", arrowEntry?.value)
+        val arList = extractStringsWithDuplicateCheck(parseDocument(arStringsFile), "values-ar/strings.xml")
+        val nutrientList = extractStringsWithDuplicateCheck(parseDocument(nutrientNamesFile), "values-ar/nutrient_names.xml")
+        val pdfObsList = extractStringsWithDuplicateCheck(parseDocument(pdfObsFile), "values-ar/pdf_observations.xml")
+
+        assertTrue("Expected at least 1360 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1360)
+        assertEquals("←", arList.firstOrNull { it.name == "foods_my_foods_arrow" }?.value)
+        assertEquals("الملاحظات", arList.firstOrNull { it.name == "export_pdf_section_observations" }?.value)
+
+        assertEquals(98, nutrientList.count { it.name.startsWith("nutrient_name_") })
+        assertEquals(6, nutrientList.count { it.name.startsWith("category_") })
+        assertEquals(104, nutrientList.size)
+        assertEquals(24, pdfObsList.size)
 
         val violations = mutableListOf<String>()
+
         for (ar in arList) {
             val en = enStrings[ar.name]
             if (en == null) {
-                violations.add("Key '${ar.name}' does not exist in values/strings.xml")
+                violations.add("[strings.xml] Key '${ar.name}' does not exist in values/strings.xml")
                 continue
             }
             val skipReason = skipReasonFor(en)
             if (skipReason != null) {
-                violations.add("Key '${ar.name}' must be skipped ($skipReason) and absent from values-ar/strings.xml")
+                violations.add("[strings.xml] Key '${ar.name}' must be skipped ($skipReason) and absent from values-ar/strings.xml")
             }
         }
 
-        val nutrientNamesFile = resolveResFile("values-ar/nutrient_names.xml")
-        if (nutrientNamesFile.isFile) {
-            val nutrientDoc = parseDocument(nutrientNamesFile)
-            val nutrientKeys = extractStringsWithDuplicateCheck(nutrientDoc, "values-ar/nutrient_names.xml")
-                .map { it.name }
-                .toSet()
-            val overlap = arList.map { it.name }.filter { it in nutrientKeys }
-            if (overlap.isNotEmpty()) {
-                violations.add("Keys overlap values-ar/nutrient_names.xml: $overlap")
+        for (entry in nutrientList) {
+            if (entry.name !in enStrings) {
+                violations.add("[nutrient_names.xml] Key '${entry.name}' does not exist in values/strings.xml")
+            }
+            if (!entry.name.startsWith("nutrient_name_") && !entry.name.startsWith("category_")) {
+                violations.add("[nutrient_names.xml] Only nutrient_name_* and category_* are allowed here: '${entry.name}'")
+            }
+        }
+
+        for (entry in pdfObsList) {
+            if (entry.name !in enStrings) {
+                violations.add("[pdf_observations.xml] Key '${entry.name}' does not exist in values/strings.xml")
+            }
+            if (!entry.name.startsWith("export_pdf_obs_")) {
+                violations.add("[pdf_observations.xml] Only export_pdf_obs_* keys are allowed here: '${entry.name}'")
+            }
+        }
+
+        val allSeen = HashMap<String, String>()
+        for ((fileLabel, list) in listOf(
+            "values-ar/strings.xml" to arList,
+            "values-ar/nutrient_names.xml" to nutrientList,
+            "values-ar/pdf_observations.xml" to pdfObsList
+        )) {
+            for (item in list) {
+                val prev = allSeen.put(item.name, fileLabel)
+                if (prev != null) {
+                    violations.add("Duplicate key '${item.name}' defined in both $prev and $fileLabel")
+                }
             }
         }
 
@@ -111,8 +149,14 @@ class ArabicStringsParityTest {
     @Test
     fun arabicStringPlaceholdersAndFormattingMatch() {
         val enDoc = parseDocument(resolveResFile("values/strings.xml"))
-        val arDoc = parseDocument(resolveResFile("values-ar/strings.xml"))
-        assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)
+        val arDocs = listOf(
+            parseDocument(resolveResFile("values-ar/strings.xml")),
+            parseDocument(resolveResFile("values-ar/nutrient_names.xml")),
+            parseDocument(resolveResFile("values-ar/pdf_observations.xml"))
+        )
+        for (arDoc in arDocs) {
+            assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)
+        }
     }
 
     @Test
@@ -152,23 +196,38 @@ class ArabicStringsParityTest {
     @Test
     fun arabicPluralsParityWhenPresent() {
         val enDoc = parseDocument(resolveResFile("values/strings.xml"))
-        val arDoc = parseDocument(resolveResFile("values-ar/strings.xml"))
+        val arStringsPlurals = extractPlurals(parseDocument(resolveResFile("values-ar/strings.xml")))
+        val pdfObsPlurals = extractPlurals(parseDocument(resolveResFile("values-ar/pdf_observations.xml")))
 
         val enPlurals = extractPlurals(enDoc).associateBy { it.name }
-        val arPlurals = extractPlurals(arDoc)
-        val arPluralNames = arPlurals.map { it.name }.toSet()
-        val expectedNonObsPlurals = enPlurals.keys.filterNot { it.startsWith("export_pdf_obs_") }.toSet()
-        val missingPlurals = expectedNonObsPlurals - arPluralNames
         val violations = mutableListOf<String>()
-        if (missingPlurals.isNotEmpty()) {
-            violations.add("Missing non-export_pdf_obs_ plurals in values-ar/strings.xml: $missingPlurals")
+
+        for (arPlural in arStringsPlurals) {
+            if (arPlural.name.startsWith("export_pdf_obs_")) {
+                violations.add("Plurals '${arPlural.name}' is only allowed in values-ar/pdf_observations.xml")
+            }
+        }
+        assertEquals(4, pdfObsPlurals.size)
+        for (pdfPlural in pdfObsPlurals) {
+            if (!pdfPlural.name.startsWith("export_pdf_obs_")) {
+                violations.add("[pdf_observations.xml] Only export_pdf_obs_* plurals are allowed here: '${pdfPlural.name}'")
+            }
         }
 
-        for (arPlural in arPlurals) {
-            if (arPlural.name.startsWith("export_pdf_obs_")) {
-                violations.add("Plurals '${arPlural.name}' must not be added to values-ar/strings.xml")
-                continue
+        val allArPlurals = arStringsPlurals + pdfObsPlurals
+        val seenPluralNames = HashSet<String>()
+        for (p in allArPlurals) {
+            if (!seenPluralNames.add(p.name)) {
+                violations.add("Duplicate plural '${p.name}' across values-ar resource files")
             }
+        }
+
+        val missingPlurals = enPlurals.keys - seenPluralNames
+        if (missingPlurals.isNotEmpty()) {
+            violations.add("Missing plurals across values-ar/: $missingPlurals")
+        }
+
+        for (arPlural in allArPlurals) {
             val enPlural = enPlurals[arPlural.name]
             if (enPlural == null) {
                 violations.add("Plurals '${arPlural.name}' does not exist in values/strings.xml")
@@ -211,23 +270,23 @@ class ArabicStringsParityTest {
         return ""
     }
 
-    private fun assertXmlAndEscapingValid(rawText: String) {
+    private fun assertXmlAndEscapingValid(rawText: String, fileLabel: String = "xml") {
         parseDocumentFromXml(rawText)
         val rawEntries = extractRawStringBodies(rawText)
-        assertTrue("Expected at least one <string> element", rawEntries.isNotEmpty())
+        assertTrue("Expected at least one <string> element in $fileLabel", rawEntries.isNotEmpty())
 
         val escapeViolations = mutableListOf<String>()
         for ((key, rawBody) in rawEntries) {
             val isQuoted = rawBody.length >= 2 && rawBody.startsWith("\"") && rawBody.endsWith("\"")
             val bodyToCheck = if (isQuoted) rawBody.substring(1, rawBody.length - 1) else rawBody
             if (hasUnescapedQuote(bodyToCheck, '\'')) {
-                escapeViolations.add("Key '$key' contains unescaped apostrophe (must use \\'): $rawBody")
+                escapeViolations.add("[$fileLabel] Key '$key' contains unescaped apostrophe (must use \\'): $rawBody")
             }
             if (!isQuoted && hasUnescapedQuote(bodyToCheck, '"')) {
-                escapeViolations.add("Key '$key' contains unescaped double quote (must use \\\"): $rawBody")
+                escapeViolations.add("[$fileLabel] Key '$key' contains unescaped double quote (must use \\\"): $rawBody")
             }
             if (bodyToCheck.startsWith("?") || bodyToCheck.startsWith("@")) {
-                escapeViolations.add("Key '$key' starts with unescaped '${bodyToCheck.first()}': $rawBody")
+                escapeViolations.add("[$fileLabel] Key '$key' starts with unescaped '${bodyToCheck.first()}': $rawBody")
             }
         }
         if (escapeViolations.isNotEmpty()) {

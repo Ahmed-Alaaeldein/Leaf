@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic PDF Observations section (Phase 44A). Wording written by the project advisor; do not machine-translate. -->
+<resources>
+    <string name="export_pdf_obs_nutrition_heading">التغذية</string>
+    <string name="export_pdf_obs_workouts_heading">توازن التمارين</string>
+    <string name="export_pdf_obs_energy_weight_heading">الطاقة والوزن</string>
+    <string name="export_pdf_obs_disclaimer">ملخص معلوماتي لبياناتك المسجلة فقط؛ وليس نصيحة طبية أو غذائية.</string>
+    <string name="export_pdf_obs_nutrition_not_enough">لا توجد أيام مسجلة كافية في هذه الفترة لتقييم اتجاهات المغذيات (الحد الأدنى: %1$d من الأيام المسجلة).</string>
+    <string name="export_pdf_obs_nutrition_no_gaps">لم يقل متوسط أي من المغذيات المقيَّمة عن %1$d%% من الهدف خلال %2$s.</string>
+    <string name="export_pdf_obs_nutrition_all_incomplete">لا توجد مغذيات كانت بيانات الطعام الخاصة بها مكتملة في %1$d%% على الأقل من الأيام المسجلة.</string>
+    <string name="export_pdf_obs_gap_item">بلغ متوسط %1$s: %2$s (%3$d%% من الهدف %4$s؛ مكتمل في %5$s).</string>
+    <string name="export_pdf_obs_suggestions_line">أطعمة غنية بالمغذيات من أطعمتك المسجلة أو من الكتالوج لرفع %1$s: %2$s.</string>
+    <string name="export_pdf_obs_ul_overall_alert">تجاوز %1$s حده الأعلى في %2$s (المتوسط اليومي %3$s مقابل الحد %4$s).</string>
+    <string name="export_pdf_obs_ul_supplement_alert">تجاوز المكمل %1$s حده الأعلى الخاص بالمكملات فقط في %2$s (متوسط المكمل %3$s مقابل الحد %4$s).</string>
+    <string name="export_pdf_obs_cdrr_alert">تجاوز %1$s الحد الإرشادي CDRR في %2$s (المتوسط اليومي %3$s مقابل المستوى %4$s).</string>
+    <string name="export_pdf_obs_workouts_not_enough">لا توجد بيانات تمارين كافية في هذه الفترة لتقييم توازن العضلات الأسبوعي (يلزم ما لا يقل عن %1$d من الأيام منذ أول جلسة و%2$d من الجلسات).</string>
+    <string name="export_pdf_obs_workouts_under_threshold">خلال %1$s (%2$s)، بلغ متوسط مناطق العضلات الرئيسية التالية أقل من %3$s مجموعة مرجّحة في الأسبوع: %4$s.</string>
+    <string name="export_pdf_obs_workouts_balanced">خلال %1$s (%2$s)، بلغ متوسط جميع مناطق العضلات الرئيسية %3$s مجموعة مرجّحة في الأسبوع على الأقل.</string>
+    <string name="export_pdf_obs_workouts_all_under">خلال %1$s (%2$s)، بلغ متوسط كل منطقة عضلات رئيسية أقل من %3$s مجموعة مرجّحة في الأسبوع.</string>
+    <string name="export_pdf_obs_workouts_region_stat">%1$s (%2$s/أسبوع)</string>
+    <string name="export_pdf_obs_energy_weight_not_enough">لا توجد بيانات كافية عن هدف السعرات أو جهاز التتبع أو الوزن في هذه الفترة لتلخيص اتجاهات الطاقة والوزن.</string>
+    <string name="export_pdf_obs_energy_intake_vs_target">بلغ متوسط الاستهلاك اليومي %1$s kcal خلال %2$s مقارنة بهدف أساسي قدره %3$s kcal (%4$s kcal).</string>
+    <string name="export_pdf_obs_energy_intake_no_target">بلغ متوسط الاستهلاك اليومي %1$s kcal خلال %2$s دون هدف سعرات محدد.</string>
+    <string name="export_pdf_obs_tracker_energy">بلغ متوسط الطاقة النشطة من جهاز التتبع %1$s kcal يومياً خلال %2$d من %3$d يوماً مسجلاً مكتملاً.</string>
+    <string name="export_pdf_obs_tracker_energy_unavailable">لم تتوفر الطاقة النشطة من جهاز التتبع خلال %1$d من الأيام المسجلة المكتملة.</string>
+    <string name="export_pdf_obs_weight_trend_no_rate">تغيّر الوزن المُمَهَّد على 7 أيام بمقدار %1$s %2$s خلال %3$s الممتدة على %4$s.</string>
+    <string name="export_pdf_obs_weight_trend_with_rate">تغيّر الوزن المُمَهَّد على 7 أيام بمقدار %1$s %2$s خلال %3$s الممتدة على %4$s (%5$s %2$s في الأسبوع).</string>
+    <plurals name="export_pdf_obs_day_count">
+        <item quantity="one">%1$d يوم</item>
+        <item quantity="two">%1$d يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="export_pdf_obs_entry_count">
+        <item quantity="one">%1$d إدخال</item>
+        <item quantity="two">%1$d إدخالان</item>
+        <item quantity="few">%1$d إدخالات</item>
+        <item quantity="many">%1$d إدخالاً</item>
+        <item quantity="other">%1$d إدخال</item>
+    </plurals>
+    <plurals name="export_pdf_obs_session_count">
+        <item quantity="one">%1$d جلسة</item>
+        <item quantity="two">%1$d جلستان</item>
+        <item quantity="few">%1$d جلسات</item>
+        <item quantity="many">%1$d جلسة</item>
+        <item quantity="other">%1$d جلسة</item>
+    </plurals>
+    <plurals name="export_pdf_obs_incomplete_nutrients_line">
+        <item quantity="one">عناصر غذائية لم يتم تقييمها (%1$d) لأن بيانات الطعام كانت مكتملة في أقل من %2$d%% من الأيام المسجلة.</item>
+        <item quantity="two">عناصر غذائية لم يتم تقييمها (%1$d) لأن بيانات الطعام كانت مكتملة في أقل من %2$d%% من الأيام المسجلة.</item>
+        <item quantity="few">عناصر غذائية لم يتم تقييمها (%1$d) لأن بيانات الطعام كانت مكتملة في أقل من %2$d%% من الأيام المسجلة.</item>
+        <item quantity="many">عناصر غذائية لم يتم تقييمها (%1$d) لأن بيانات الطعام كانت مكتملة في أقل من %2$d%% من الأيام المسجلة.</item>
+        <item quantity="other">عناصر غذائية لم يتم تقييمها (%1$d) لأن بيانات الطعام كانت مكتملة في أقل من %2$d%% من الأيام المسجلة.</item>
+    </plurals>
+</resources>

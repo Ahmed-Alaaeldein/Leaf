@@ -1623,4 +1623,7 @@
 
     <!-- Phase 44A Part 6G(C): Directional arrow string -->
     <string name="foods_my_foods_arrow">←</string>
+
+    <!-- Phase 44A Part 7 Addition: PDF Observations section header -->
+    <string name="export_pdf_section_observations">الملاحظات</string>
 </resources>
