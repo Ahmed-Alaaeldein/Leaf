@@ -65,7 +65,8 @@ data class PdfTableCell(
     val text: String,
     val widthPt: Float,
     val alignRight: Boolean = false,
-    val isBold: Boolean = false
+    val isBold: Boolean = false,
+    val isAlertHighlight: Boolean = false
 )
 
 data class PdfPlacedElement(
@@ -132,6 +133,7 @@ object PdfReportPaginator {
         measurer: PdfTextMeasurer,
         strings: PdfStringProvider = EnglishPdfStringProvider
     ): List<PdfPlannedPage> {
+        val isRtl = strings.isRtl
         val pages = mutableListOf<MutableList<PdfPlacedElement>>()
         val pageContexts = mutableListOf<String>()
 
@@ -140,9 +142,12 @@ object PdfReportPaginator {
         val workoutSection = strings.sectionTopExercises()
         val muscleSection = strings.sectionMuscleVolume()
 
-        val nutrientColsList = nutrientCols(strings)
-        val exerciseColsList = exerciseCols(strings)
-        val muscleRegionColsList = muscleRegionCols(strings)
+        val logicalNutrientCols = nutrientCols(strings)
+        val nutrientColsList = PdfBidiHelper.mirrorColumns(logicalNutrientCols, isRtl)
+        val logicalExerciseCols = exerciseCols(strings)
+        val exerciseColsList = PdfBidiHelper.mirrorColumns(logicalExerciseCols, isRtl)
+        val logicalMuscleCols = muscleRegionCols(strings)
+        val muscleRegionColsList = PdfBidiHelper.mirrorColumns(logicalMuscleCols, isRtl)
 
         var currentElements = mutableListOf<PdfPlacedElement>()
         var currentContext = summarySection
@@ -203,27 +208,28 @@ object PdfReportPaginator {
             )
 
             if (snapshot.hasNutritionData && snapshot.macroRows.isNotEmpty()) {
-                val macroCols = if (snapshot.hasConfiguredMacroTargets) {
+                val logicalMacroCols = if (snapshot.hasConfiguredMacroTargets) {
                     macroColsWithTargets(strings)
                 } else {
                     macroColsNoTargets(strings)
                 }
+                val macroCols = PdfBidiHelper.mirrorColumns(logicalMacroCols, isRtl)
                 val macroHeader = makeTableHeader(macroCols, measurer)
                 val macroRowElements = snapshot.macroRows.map { row ->
-                    val cells = if (snapshot.hasConfiguredMacroTargets) {
+                    val logicalCells = if (snapshot.hasConfiguredMacroTargets) {
                         listOf(
-                            PdfTableCell(row.label, macroCols[0].widthPt, alignRight = false, isBold = true),
-                            PdfTableCell(row.avgText, macroCols[1].widthPt, alignRight = true),
-                            PdfTableCell(row.targetText, macroCols[2].widthPt, alignRight = true),
-                            PdfTableCell(row.percentText, macroCols[3].widthPt, alignRight = true)
+                            PdfTableCell(row.label, logicalMacroCols[0].widthPt, alignRight = false, isBold = true),
+                            PdfTableCell(row.avgText, logicalMacroCols[1].widthPt, alignRight = true),
+                            PdfTableCell(row.targetText, logicalMacroCols[2].widthPt, alignRight = true),
+                            PdfTableCell(row.percentText, logicalMacroCols[3].widthPt, alignRight = true)
                         )
                     } else {
                         listOf(
-                            PdfTableCell(row.label, macroCols[0].widthPt, alignRight = false, isBold = true),
-                            PdfTableCell(row.avgText, macroCols[1].widthPt, alignRight = true)
+                            PdfTableCell(row.label, logicalMacroCols[0].widthPt, alignRight = false, isBold = true),
+                            PdfTableCell(row.avgText, logicalMacroCols[1].widthPt, alignRight = true)
                         )
                     }
-                    makeTableRow(cells, measurer, highlightFlag = false)
+                    makeTableRow(PdfBidiHelper.mirrorCells(logicalCells, isRtl), measurer, highlightFlag = false)
                 }
 
                 ensureSpace(
@@ -298,7 +304,7 @@ object PdfReportPaginator {
         } else {
             val firstGroup = snapshot.nutrientGroups.first()
             val firstGroupHeader = makeCategoryHeader(firstGroup.categoryName, measurer)
-            val firstRowEl = makeNutrientRowElement(firstGroup.rows.first(), nutrientColsList, measurer)
+            val firstRowEl = makeNutrientRowElement(firstGroup.rows.first(), logicalNutrientCols, measurer, isRtl)
 
             // Never orphan section title, table header, or category header without >= 1 row
             val minStartNeeded = nutrientSectionTitle.heightPt +
@@ -314,7 +320,7 @@ object PdfReportPaginator {
             for (group in snapshot.nutrientGroups) {
                 if (group.rows.isEmpty()) continue
                 val catHeader = makeCategoryHeader(group.categoryName, measurer)
-                val rowElements = group.rows.map { makeNutrientRowElement(it, nutrientColsList, measurer) }
+                val rowElements = group.rows.map { makeNutrientRowElement(it, logicalNutrientCols, measurer, isRtl) }
 
                 // Category header must never be orphaned at page bottom without its first row
                 if (cursorY + catHeader.heightPt + rowElements.first().heightPt > PdfPageSpec.CONTENT_BOTTOM_PT &&
@@ -377,14 +383,17 @@ object PdfReportPaginator {
         } else {
             val exerciseHeader = makeTableHeader(exerciseColsList, measurer)
             val exerciseRowElements = snapshot.topExercises.map { row ->
+                val exerciseNameText = if (isRtl) PdfBidiHelper.wrapRtlContext(row.exerciseName) else row.exerciseName
+                val volumeText = if (isRtl) PdfBidiHelper.wrapLtrRun(row.volumeText) else row.volumeText
+                val logicalCells = listOf(
+                    PdfTableCell(row.rank.toString(), logicalExerciseCols[0].widthPt, alignRight = false),
+                    PdfTableCell(exerciseNameText, logicalExerciseCols[1].widthPt, alignRight = false, isBold = true),
+                    PdfTableCell(row.sessionsCount.toString(), logicalExerciseCols[2].widthPt, alignRight = true),
+                    PdfTableCell(row.setsCount.toString(), logicalExerciseCols[3].widthPt, alignRight = true),
+                    PdfTableCell(volumeText, logicalExerciseCols[4].widthPt, alignRight = true)
+                )
                 makeTableRow(
-                    cells = listOf(
-                        PdfTableCell(row.rank.toString(), exerciseColsList[0].widthPt, alignRight = false),
-                        PdfTableCell(row.exerciseName, exerciseColsList[1].widthPt, alignRight = false, isBold = true),
-                        PdfTableCell(row.sessionsCount.toString(), exerciseColsList[2].widthPt, alignRight = true),
-                        PdfTableCell(row.setsCount.toString(), exerciseColsList[3].widthPt, alignRight = true),
-                        PdfTableCell(row.volumeText, exerciseColsList[4].widthPt, alignRight = true)
-                    ),
+                    cells = PdfBidiHelper.mirrorCells(logicalCells, isRtl),
                     measurer = measurer,
                     highlightFlag = false
                 )
@@ -453,12 +462,15 @@ object PdfReportPaginator {
         addElement(figuresBlock, muscleSection)
 
         val muscleRows = snapshot.muscleRegionRows.map { row ->
+            val regionLabel = if (isRtl) PdfBidiHelper.wrapRtlContext(row.label) else row.label
+            val bandLabel = if (isRtl) PdfBidiHelper.wrapLtrRun(row.bandLabel) else row.bandLabel
+            val logicalCells = listOf(
+                PdfTableCell(regionLabel, logicalMuscleCols[0].widthPt, alignRight = false, isBold = true),
+                PdfTableCell(row.weightedSetsText, logicalMuscleCols[1].widthPt, alignRight = true),
+                PdfTableCell(bandLabel, logicalMuscleCols[2].widthPt, alignRight = true)
+            )
             makeTableRow(
-                cells = listOf(
-                    PdfTableCell(row.label, muscleRegionColsList[0].widthPt, alignRight = false, isBold = true),
-                    PdfTableCell(row.weightedSetsText, muscleRegionColsList[1].widthPt, alignRight = true),
-                    PdfTableCell(row.bandLabel, muscleRegionColsList[2].widthPt, alignRight = true)
-                ),
+                cells = PdfBidiHelper.mirrorCells(logicalCells, isRtl),
                 measurer = measurer,
                 highlightFlag = false
             )
@@ -630,19 +642,27 @@ object PdfReportPaginator {
 
     private fun makeNutrientRowElement(
         row: PdfNutrientRow,
-        nutrientCols: List<PdfTableColumnSpec>,
-        measurer: PdfTextMeasurer
+        logicalNutrientCols: List<PdfTableColumnSpec>,
+        measurer: PdfTextMeasurer,
+        isRtl: Boolean = false
     ): PdfDrawElement.TableRow {
         val hasFlag = row.flagText.isNotEmpty()
+        val logicalCells = listOf(
+            PdfTableCell(row.nameWithUnit, logicalNutrientCols[0].widthPt, alignRight = false),
+            PdfTableCell(row.dailyAvgText, logicalNutrientCols[1].widthPt, alignRight = true),
+            PdfTableCell(row.targetText, logicalNutrientCols[2].widthPt, alignRight = true),
+            PdfTableCell(row.percentText, logicalNutrientCols[3].widthPt, alignRight = true),
+            PdfTableCell(row.daysOverMaxText, logicalNutrientCols[4].widthPt, alignRight = true),
+            PdfTableCell(
+                text = row.flagText,
+                widthPt = logicalNutrientCols[5].widthPt,
+                alignRight = true,
+                isBold = hasFlag,
+                isAlertHighlight = hasFlag
+            )
+        )
         return makeTableRow(
-            cells = listOf(
-                PdfTableCell(row.nameWithUnit, nutrientCols[0].widthPt, alignRight = false),
-                PdfTableCell(row.dailyAvgText, nutrientCols[1].widthPt, alignRight = true),
-                PdfTableCell(row.targetText, nutrientCols[2].widthPt, alignRight = true),
-                PdfTableCell(row.percentText, nutrientCols[3].widthPt, alignRight = true),
-                PdfTableCell(row.daysOverMaxText, nutrientCols[4].widthPt, alignRight = true),
-                PdfTableCell(row.flagText, nutrientCols[5].widthPt, alignRight = true, isBold = hasFlag)
-            ),
+            cells = PdfBidiHelper.mirrorCells(logicalCells, isRtl),
             measurer = measurer,
             highlightFlag = hasFlag
         )

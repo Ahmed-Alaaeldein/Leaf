@@ -1,6 +1,19 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 7B — Arabic + RTL PDF Rendering Behind Switch
+Added
+- `app/src/main/res/values-ar/pdf_report_strings.xml`: copied byte-for-byte from user-provided Arabic PDF report translations (49 `export_pdf_*` strings; non-letter `%` and `#` headers omitted per skip list).
+- `app/src/main/java/com/example/export/domain/PdfArabicFonts.kt`: `PdfTypefaceSet` selecting Noto Sans Arabic weights by role (400 regular body/cells, 600 semibold subheaders/table headers/labels, 700 bold report/section titles >= 12pt), fail-soft loader `PdfArabicFonts.loadOrNull(context)` logging warning tag `PdfArabicFonts` on failure, and `resolveEffectiveLanguage`.
+- `app/src/main/java/com/example/export/domain/PdfBidiHelper.kt`: mixed-text BiDi wrapping (`BidiFormatter.getInstance(true)` with pure-JVM fallback), table column & cell mirroring (`mirrorColumns`, `mirrorCells`), and `StaticLayout` physical alignment resolver (`resolveAlignment`).
+- `app/src/test/java/com/example/export/domain/PdfBidiAndMirroringTest.kt` & `ArabicPdfRenderingFallbackTest.kt`: pure-JVM BiDi/mirroring/writer-layout tests plus Robolectric font-role and fail-soft fallback tests.
+
+Changed
+- `PdfStringProvider.kt`, `PdfObservationModels.kt`, `PdfObservationsEngine.kt`, `AndroidPdfObservationTextResolver.kt`, `PdfReportBuilder.kt`: localized nutrient names & category headers via `NutrientDisplayNames` in `PdfLanguage.AR` (keeping food, exercise, and muscle names English and category sort order canonical) and wrapped mixed Arabic + English/number/range/date runs with BiDi markers while preserving Latin digits (`0-9`) and `.` decimals.
+- `PdfReportPaginator.kt` & `PdfReportWriter.kt`: when `strings.isRtl` is true, applied Noto Sans Arabic typefaces, `FIRSTSTRONG_RTL`, right-aligned headings/paragraphs/categories/captions, mirrored table columns/cells (preserving Flag alert tint at index 0), mirrored footer & key-value positions, LTR-pinned body figures & swatch legend (`0.5-3.5`..`16+`), and wider RTL legend bounds while keeping the English PDF path byte-identical.
+- `ExportDataGatherer.kt` & `AppContainer.kt`: wired `pdfFontLoader`, `englishPdfStringProvider`, and `englishObservationTextResolver`, falling back cleanly to the full English PDF if Noto Sans Arabic fails to load.
+- `ArabicStringsParityTest.kt` & `ArabicPdfLocaleAndStringsTest.kt`: extended parity checks across `values-ar/pdf_report_strings.xml` (`49` keys) and removed the temporary 7A pending-key list.
+
 ## Phase 44A Part 7A — Arabic PDF Switch, Locale Rule & PDF String Migration
 Added
 - `app/src/main/java/com/example/export/domain/PdfLocaleResolver.kt`: single source of truth (`PdfLanguage { EN, AR }`) resolving `AR` only when resolved app language is `"ar"` AND `arabic_pdf_enabled` is ON, with `createPdfResourceContext` returning `ar-u-nu-latn` + RTL or `Locale.ENGLISH`.

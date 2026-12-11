@@ -262,13 +262,14 @@ object PdfObservationsEngine {
         when {
             topGaps.isNotEmpty() -> {
                 for (gap in topGaps) {
+                    val localizedNutrientName = textResolver.nutrientName(gap.stats.key, gap.stats.name)
                     val avgText = "${PdfReportFormatter.formatDayReportNumber(gap.averageAmount)} ${gap.stats.unit}"
                     val targetText = "${PdfReportFormatter.formatDayReportNumber(gap.targetAmount)} ${gap.stats.unit}"
                     val pctInt = (gap.ratio * 100.0).roundToInt().coerceAtLeast(0)
                     lines.add(
                         PdfObservationLine(
                             text = textResolver.gapItem(
-                                nutrientName = gap.stats.name,
+                                nutrientName = localizedNutrientName,
                                 avgText = avgText,
                                 percentOfTarget = pctInt,
                                 targetText = targetText,
@@ -283,7 +284,7 @@ object PdfObservationsEngine {
                         }
                         lines.add(
                             PdfObservationLine(
-                                text = textResolver.suggestionsLine(gap.stats.name, formatted),
+                                text = textResolver.suggestionsLine(localizedNutrientName, formatted),
                                 tone = ObservationTone.MUTED,
                                 indented = true
                             )
@@ -312,13 +313,14 @@ object PdfObservationsEngine {
             )
         }
         for (alert in topUlAlerts) {
+            val localizedNutrientName = textResolver.nutrientName(alert.stats.key, alert.stats.name)
             val daysText = textResolver.dayCount(alert.daysOverLimit)
             val avgText = "${PdfReportFormatter.formatDayReportNumber(alert.averageAmount)} ${alert.stats.unit}"
             val limitText = "${PdfReportFormatter.formatDayReportNumber(alert.limitAmount)} ${alert.stats.unit}"
             val alertText = when {
-                alert.isSupplementOnly -> textResolver.ulSupplementAlert(alert.stats.name, daysText, avgText, limitText)
-                alert.isCdrr -> textResolver.cdrrAlert(alert.stats.name, daysText, avgText, limitText)
-                else -> textResolver.ulOverallAlert(alert.stats.name, daysText, avgText, limitText)
+                alert.isSupplementOnly -> textResolver.ulSupplementAlert(localizedNutrientName, daysText, avgText, limitText)
+                alert.isCdrr -> textResolver.cdrrAlert(localizedNutrientName, daysText, avgText, limitText)
+                else -> textResolver.ulOverallAlert(localizedNutrientName, daysText, avgText, limitText)
             }
             lines.add(PdfObservationLine(text = alertText, tone = ObservationTone.ALERT))
         }

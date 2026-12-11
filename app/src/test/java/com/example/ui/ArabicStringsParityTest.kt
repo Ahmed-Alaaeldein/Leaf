@@ -58,66 +58,13 @@ class ArabicStringsParityTest {
         "other"
     )
 
-    // Phase 44A Part 7A: new PDF report keys added to values/strings.xml;
-    // Arabic translations will be supplied in Part 7B (values-ar/pdf_report_strings.xml).
-    private val pendingArabicTranslationKeys = setOf(
-        "export_pdf_report_title",
-        "export_pdf_app_name_footer",
-        "export_pdf_section_summary",
-        "export_pdf_section_nutrition_summary",
-        "export_pdf_section_workout_summary",
-        "export_pdf_section_nutrient_averages",
-        "export_pdf_section_top_exercises",
-        "export_pdf_section_muscle_volume",
-        "export_pdf_no_data_in_range",
-        "export_pdf_no_nutrition_data",
-        "export_pdf_no_workout_data",
-        "export_pdf_no_reportable_nutrients",
-        "export_pdf_no_muscle_sets_window",
-        "export_pdf_supplement_note",
-        "export_pdf_muscle_heuristic_label",
-        "export_pdf_flag_over_max",
-        "export_pdf_flag_above_cdrr",
-        "export_pdf_header_metric",
-        "export_pdf_header_daily_avg",
-        "export_pdf_header_target",
-        "export_pdf_header_nutrient",
-        "export_pdf_header_days_over_max",
-        "export_pdf_header_flag",
-        "export_pdf_header_exercise",
-        "export_pdf_header_sessions",
-        "export_pdf_header_sets",
-        "export_pdf_header_volume",
-        "export_pdf_header_muscle_region",
-        "export_pdf_header_weighted_sets",
-        "export_pdf_header_band",
-        "export_pdf_macro_calories",
-        "export_pdf_macro_protein",
-        "export_pdf_macro_carbs",
-        "export_pdf_macro_fat",
-        "export_pdf_nutrient_avg_value",
-        "export_pdf_days_over_max_format",
-        "export_pdf_date_range_to",
-        "export_pdf_summary_range_subtitle",
-        "export_pdf_logged_days",
-        "export_pdf_orphan_entries_warning",
-        "export_pdf_workout_summary_line",
-        "export_pdf_nutrient_subtitle",
-        "export_pdf_7_day_window",
-        "export_pdf_unattributed_sets",
-        "export_pdf_date_range_prefix",
-        "export_pdf_report_page_number",
-        "export_pdf_figure_front",
-        "export_pdf_figure_back",
-        "export_pdf_sets_per_week"
-    )
-
     @Test
     fun arabicXmlWellFormedAndEscapingValid() {
         val paths = listOf(
             "values-ar/strings.xml",
             "values-ar/nutrient_names.xml",
-            "values-ar/pdf_observations.xml"
+            "values-ar/pdf_observations.xml",
+            "values-ar/pdf_report_strings.xml"
         )
         for (relPath in paths) {
             val file = resolveResFile(relPath)
@@ -132,13 +79,16 @@ class ArabicStringsParityTest {
         val arStringsFile = resolveResFile("values-ar/strings.xml")
         val nutrientNamesFile = resolveResFile("values-ar/nutrient_names.xml")
         val pdfObsFile = resolveResFile("values-ar/pdf_observations.xml")
+        val pdfReportFile = resolveResFile("values-ar/pdf_report_strings.xml")
         assertTrue("Missing ${nutrientNamesFile.path}", nutrientNamesFile.isFile)
         assertTrue("Missing ${pdfObsFile.path}", pdfObsFile.isFile)
+        assertTrue("Missing ${pdfReportFile.path}", pdfReportFile.isFile)
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(parseDocument(arStringsFile), "values-ar/strings.xml")
         val nutrientList = extractStringsWithDuplicateCheck(parseDocument(nutrientNamesFile), "values-ar/nutrient_names.xml")
         val pdfObsList = extractStringsWithDuplicateCheck(parseDocument(pdfObsFile), "values-ar/pdf_observations.xml")
+        val pdfReportList = extractStringsWithDuplicateCheck(parseDocument(pdfReportFile), "values-ar/pdf_report_strings.xml")
 
         assertTrue("Expected at least 1363 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1363)
         assertEquals("←", arList.firstOrNull { it.name == "foods_my_foods_arrow" }?.value)
@@ -149,6 +99,7 @@ class ArabicStringsParityTest {
         assertEquals(6, nutrientList.count { it.name.startsWith("category_") })
         assertEquals(104, nutrientList.size)
         assertEquals(24, pdfObsList.size)
+        assertEquals(49, pdfReportList.size)
 
         val violations = mutableListOf<String>()
 
@@ -182,11 +133,27 @@ class ArabicStringsParityTest {
             }
         }
 
+        for (entry in pdfReportList) {
+            val en = enStrings[entry.name]
+            if (en == null) {
+                violations.add("[pdf_report_strings.xml] Key '${entry.name}' does not exist in values/strings.xml")
+                continue
+            }
+            if (!entry.name.startsWith("export_pdf_") || entry.name.startsWith("export_pdf_obs_")) {
+                violations.add("[pdf_report_strings.xml] Only non-obs export_pdf_* keys are allowed here: '${entry.name}'")
+            }
+            val skipReason = skipReasonFor(en)
+            if (skipReason != null) {
+                violations.add("[pdf_report_strings.xml] Key '${entry.name}' must be skipped ($skipReason)")
+            }
+        }
+
         val allSeen = HashMap<String, String>()
         for ((fileLabel, list) in listOf(
             "values-ar/strings.xml" to arList,
             "values-ar/nutrient_names.xml" to nutrientList,
-            "values-ar/pdf_observations.xml" to pdfObsList
+            "values-ar/pdf_observations.xml" to pdfObsList,
+            "values-ar/pdf_report_strings.xml" to pdfReportList
         )) {
             for (item in list) {
                 val prev = allSeen.put(item.name, fileLabel)
@@ -196,19 +163,10 @@ class ArabicStringsParityTest {
             }
         }
 
-        for (pendingKey in pendingArabicTranslationKeys) {
-            if (pendingKey !in enStrings) {
-                violations.add("Pending key '$pendingKey' does not exist in values/strings.xml")
-            }
-            if (pendingKey in allSeen) {
-                violations.add("Pending key '$pendingKey' is already translated in ${allSeen[pendingKey]}; remove it from pendingArabicTranslationKeys")
-            }
-        }
-
         for ((key, enEntry) in enStrings) {
             if (skipReasonFor(enEntry) != null) continue
-            if (key !in allSeen && key !in pendingArabicTranslationKeys) {
-                violations.add("Translatable key '$key' is missing from values-ar/ and not in pendingArabicTranslationKeys")
+            if (key !in allSeen) {
+                violations.add("Translatable key '$key' is missing from values-ar/")
             }
         }
 
@@ -223,7 +181,8 @@ class ArabicStringsParityTest {
         val arDocs = listOf(
             parseDocument(resolveResFile("values-ar/strings.xml")),
             parseDocument(resolveResFile("values-ar/nutrient_names.xml")),
-            parseDocument(resolveResFile("values-ar/pdf_observations.xml"))
+            parseDocument(resolveResFile("values-ar/pdf_observations.xml")),
+            parseDocument(resolveResFile("values-ar/pdf_report_strings.xml"))
         )
         for (arDoc in arDocs) {
             assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)

@@ -122,6 +122,7 @@ data class PdfObservationsInput(
 )
 
 interface PdfObservationTextResolver {
+    fun nutrientName(nutrientKey: String, englishFallback: String): String = englishFallback
     fun sectionTitle(): String
     fun nutritionHeading(): String
     fun workoutsHeading(): String

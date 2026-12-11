@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic PDF report strings (Phase 44A Part 7B). Written by the project advisor. -->
+<resources>
+    <string name="export_pdf_report_title">تقرير اللياقة والتغذية</string>
+    <string name="export_pdf_app_name_footer">Workout &amp; Fitness</string>
+    <string name="export_pdf_section_summary">الملخص</string>
+    <string name="export_pdf_section_nutrition_summary">ملخص التغذية</string>
+    <string name="export_pdf_section_workout_summary">ملخص التمارين</string>
+    <string name="export_pdf_section_nutrient_averages">المتوسطات اليومية للمغذيات</string>
+    <string name="export_pdf_section_top_exercises">التمارين وأكثر التمارين ممارسة</string>
+    <string name="export_pdf_section_muscle_volume">حجم العضلات</string>
+    <string name="export_pdf_no_data_in_range">لا توجد بيانات في هذه الفترة.</string>
+    <string name="export_pdf_no_nutrition_data">التغذية: لا توجد بيانات في هذه الفترة.</string>
+    <string name="export_pdf_no_workout_data">التمارين: لا توجد بيانات في هذه الفترة.</string>
+    <string name="export_pdf_no_reportable_nutrients">لا توجد بيانات مغذيات قابلة للإدراج في التقرير في هذه الفترة.</string>
+    <string name="export_pdf_no_muscle_sets_window">لم تُسجَّل أي مجموعات خلال نافذة الأيام السبعة هذه.</string>
+    <string name="export_pdf_supplement_note">تشمل الإجماليات المكملات الغذائية؛ أما الحدود العليا الخاصة بالمكملات وحدها فتُفحص بشكل منفصل في تقرير اليوم.</string>
+    <string name="export_pdf_muscle_heuristic_label">تقدير تقريبي وليس سريرياً</string>
+    <string name="export_pdf_flag_over_max">تجاوز الحد الأقصى</string>
+    <string name="export_pdf_flag_above_cdrr">أعلى من CDRR</string>
+    <string name="export_pdf_header_metric">المقياس</string>
+    <string name="export_pdf_header_daily_avg">المتوسط اليومي</string>
+    <string name="export_pdf_header_target">الهدف</string>
+    <string name="export_pdf_header_nutrient">المغذي</string>
+    <string name="export_pdf_header_days_over_max">أيام تجاوز الحد الأقصى</string>
+    <string name="export_pdf_header_flag">التنبيه</string>
+    <string name="export_pdf_header_exercise">التمرين</string>
+    <string name="export_pdf_header_sessions">الجلسات</string>
+    <string name="export_pdf_header_sets">المجموعات</string>
+    <string name="export_pdf_header_volume">الحجم</string>
+    <string name="export_pdf_header_muscle_region">منطقة العضلة</string>
+    <string name="export_pdf_header_weighted_sets">المجموعات المرجّحة</string>
+    <string name="export_pdf_header_band">النطاق</string>
+    <string name="export_pdf_macro_calories">السعرات الحرارية</string>
+    <string name="export_pdf_macro_protein">البروتين</string>
+    <string name="export_pdf_macro_carbs">الكربوهيدرات</string>
+    <string name="export_pdf_macro_fat">الدهون</string>
+    <string name="export_pdf_nutrient_avg_value">%1$s %2$s (%3$d يوم)</string>
+    <string name="export_pdf_days_over_max_format">%1$d من %2$d يوم</string>
+    <string name="export_pdf_date_range_to">%1$s إلى %2$s</string>
+    <string name="export_pdf_summary_range_subtitle">الفترة: %1$s</string>
+    <string name="export_pdf_logged_days">الأيام المسجلة: %1$d</string>
+    <string name="export_pdf_orphan_entries_warning">الإدخالات المسجلة المرتبطة بأطعمة محذوفة (%1$d) استُبعدت من متوسطات التغذية.</string>
+    <string name="export_pdf_workout_summary_line">الجلسات: %1$d · المجموعات: %2$d · %3$s</string>
+    <string name="export_pdf_nutrient_subtitle">المتوسط اليومي لكل يوم تقرير عبر الأيام المسجلة</string>
+    <string name="export_pdf_7_day_window">نافذة 7 أيام (%1$s إلى %2$s)</string>
+    <string name="export_pdf_unattributed_sets">المجموعات غير المنسوبة: %1$d</string>
+    <string name="export_pdf_date_range_prefix">نطاق التاريخ: %1$s</string>
+    <string name="export_pdf_report_page_number">صفحة %1$d من %2$d</string>
+    <string name="export_pdf_figure_front">أمامي</string>
+    <string name="export_pdf_figure_back">خلفي</string>
+    <string name="export_pdf_sets_per_week">مجموعات/أسبوع:</string>
+</resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.R
 import com.example.settings.domain.WeightUnit
 import com.example.util.LocaleHelper
+import com.example.util.NutrientDisplayNames
 import com.example.workouts.domain.MuscleRegion
 
 class AndroidPdfObservationTextResolver(
@@ -17,11 +18,28 @@ class AndroidPdfObservationTextResolver(
     }
 ) : PdfObservationTextResolver {
 
+    private fun isRtl(): Boolean = resolvePdfLanguage() == PdfLanguage.AR
+
     private fun localized(): Context =
         PdfLocaleResolver.createPdfResourceContext(context, resolvePdfLanguage())
 
     private fun englishContext(): Context =
         PdfLocaleResolver.createPdfResourceContext(context, PdfLanguage.EN)
+
+    private fun wrapMixed(text: String): String =
+        if (isRtl()) PdfBidiHelper.wrapRtlContext(text) else text
+
+    private fun wrapLtr(text: String): String =
+        if (isRtl()) PdfBidiHelper.wrapLtrRun(text) else text
+
+    override fun nutrientName(nutrientKey: String, englishFallback: String): String =
+        if (isRtl()) {
+            PdfBidiHelper.wrapRtlContext(
+                NutrientDisplayNames.nutrientName(localized().resources, nutrientKey, englishFallback)
+            )
+        } else {
+            englishFallback
+        }
 
     override fun sectionTitle(): String =
         localized().getString(R.string.export_pdf_section_observations)
@@ -63,22 +81,26 @@ class AndroidPdfObservationTextResolver(
         completeDaysText: String
     ): String = localized().getString(
         R.string.export_pdf_obs_gap_item,
-        nutrientName,
-        avgText,
+        wrapMixed(nutrientName),
+        wrapLtr(avgText),
         percentOfTarget,
-        targetText,
+        wrapLtr(targetText),
         completeDaysText
     )
 
     override fun suggestionsLine(nutrientName: String, formattedSuggestions: String): String =
         localized().getString(
             R.string.export_pdf_obs_suggestions_line,
-            nutrientName,
+            wrapMixed(nutrientName),
             formattedSuggestions
         )
 
     override fun suggestionEntry(foodName: String, portionText: String): String =
-        localized().getString(R.string.export_pdf_obs_suggestion_entry, foodName, portionText)
+        localized().getString(
+            R.string.export_pdf_obs_suggestion_entry,
+            wrapMixed(foodName),
+            wrapMixed(portionText)
+        )
 
     override fun fallback100gLabel(): String =
         localized().getString(R.string.export_pdf_obs_portion_100g)
@@ -90,10 +112,10 @@ class AndroidPdfObservationTextResolver(
         limitText: String
     ): String = localized().getString(
         R.string.export_pdf_obs_ul_overall_alert,
-        nutrientName,
+        wrapMixed(nutrientName),
         daysOverText,
-        avgText,
-        limitText
+        wrapLtr(avgText),
+        wrapLtr(limitText)
     )
 
     override fun ulSupplementAlert(
@@ -103,10 +125,10 @@ class AndroidPdfObservationTextResolver(
         limitText: String
     ): String = localized().getString(
         R.string.export_pdf_obs_ul_supplement_alert,
-        nutrientName,
+        wrapMixed(nutrientName),
         daysOverText,
-        avgText,
-        limitText
+        wrapLtr(avgText),
+        wrapLtr(limitText)
     )
 
     override fun cdrrAlert(
@@ -116,10 +138,10 @@ class AndroidPdfObservationTextResolver(
         levelText: String
     ): String = localized().getString(
         R.string.export_pdf_obs_cdrr_alert,
-        nutrientName,
+        wrapMixed(nutrientName),
         daysOverText,
-        avgText,
-        levelText
+        wrapLtr(avgText),
+        wrapLtr(levelText)
     )
 
     override fun dayCount(days: Int): String =
@@ -174,7 +196,11 @@ class AndroidPdfObservationTextResolver(
     )
 
     override fun workoutRegionStat(regionLabel: String, weeklySetsText: String): String =
-        localized().getString(R.string.export_pdf_obs_workouts_region_stat, regionLabel, weeklySetsText)
+        localized().getString(
+            R.string.export_pdf_obs_workouts_region_stat,
+            wrapMixed(regionLabel),
+            weeklySetsText
+        )
 
     override fun regionLabel(region: MuscleRegion): String =
         englishContext().getString(region.titleRes)
@@ -192,31 +218,43 @@ class AndroidPdfObservationTextResolver(
         dayCountText: String,
         targetKcalText: String,
         diffKcalText: String
-    ): String = localized().getString(
-        R.string.export_pdf_obs_energy_intake_vs_target,
-        avgKcalText,
-        dayCountText,
-        targetKcalText,
-        diffKcalText
-    )
+    ): String {
+        val raw = localized().getString(
+            R.string.export_pdf_obs_energy_intake_vs_target,
+            avgKcalText,
+            dayCountText,
+            targetKcalText,
+            diffKcalText
+        )
+        return if (isRtl()) {
+            PdfBidiHelper.wrapLtrRuns(raw, "$avgKcalText kcal", "$targetKcalText kcal", "$diffKcalText kcal")
+        } else {
+            raw
+        }
+    }
 
-    override fun energyIntakeNoTarget(avgKcalText: String, dayCountText: String): String =
-        localized().getString(
+    override fun energyIntakeNoTarget(avgKcalText: String, dayCountText: String): String {
+        val raw = localized().getString(
             R.string.export_pdf_obs_energy_intake_no_target,
             avgKcalText,
             dayCountText
         )
+        return if (isRtl()) PdfBidiHelper.wrapLtrRuns(raw, "$avgKcalText kcal") else raw
+    }
 
     override fun trackerEnergy(
         avgKcalText: String,
         validDays: Int,
         totalCompletedLoggedDays: Int
-    ): String = localized().getString(
-        R.string.export_pdf_obs_tracker_energy,
-        avgKcalText,
-        validDays,
-        totalCompletedLoggedDays
-    )
+    ): String {
+        val raw = localized().getString(
+            R.string.export_pdf_obs_tracker_energy,
+            avgKcalText,
+            validDays,
+            totalCompletedLoggedDays
+        )
+        return if (isRtl()) PdfBidiHelper.wrapLtrRuns(raw, "$avgKcalText kcal") else raw
+    }
 
     override fun trackerEnergyUnavailable(completedLoggedDays: Int): String =
         localized().getString(
@@ -229,13 +267,16 @@ class AndroidPdfObservationTextResolver(
         unitText: String,
         entriesCountText: String,
         spanDaysText: String
-    ): String = localized().getString(
-        R.string.export_pdf_obs_weight_trend_no_rate,
-        deltaText,
-        unitText,
-        entriesCountText,
-        spanDaysText
-    )
+    ): String {
+        val raw = localized().getString(
+            R.string.export_pdf_obs_weight_trend_no_rate,
+            deltaText,
+            unitText,
+            entriesCountText,
+            spanDaysText
+        )
+        return if (isRtl()) PdfBidiHelper.wrapLtrRuns(raw, "$deltaText $unitText") else raw
+    }
 
     override fun weightTrendWithRate(
         deltaText: String,
@@ -243,12 +284,19 @@ class AndroidPdfObservationTextResolver(
         entriesCountText: String,
         spanDaysText: String,
         weeklyRateText: String
-    ): String = localized().getString(
-        R.string.export_pdf_obs_weight_trend_with_rate,
-        deltaText,
-        unitText,
-        entriesCountText,
-        spanDaysText,
-        weeklyRateText
-    )
+    ): String {
+        val raw = localized().getString(
+            R.string.export_pdf_obs_weight_trend_with_rate,
+            deltaText,
+            unitText,
+            entriesCountText,
+            spanDaysText,
+            weeklyRateText
+        )
+        return if (isRtl()) {
+            PdfBidiHelper.wrapLtrRuns(raw, "$deltaText $unitText", "$weeklyRateText $unitText")
+        } else {
+            raw
+        }
+    }
 }

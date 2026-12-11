@@ -17,7 +17,10 @@ import kotlinx.coroutines.ensureActive
 import java.io.OutputStream
 import kotlin.math.ceil
 
-class AndroidPdfTextMeasurer : PdfTextMeasurer {
+class AndroidPdfTextMeasurer(
+    private val isRtl: Boolean = false,
+    private val typefaces: PdfTypefaceSet? = null
+) : PdfTextMeasurer {
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
 
     override fun measureHeight(
@@ -28,12 +31,21 @@ class AndroidPdfTextMeasurer : PdfTextMeasurer {
     ): Float {
         if (text.isEmpty()) return textSizePt + 2f
         textPaint.textSize = textSizePt
-        textPaint.typeface = if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        textPaint.typeface = if (isRtl && typefaces != null) {
+            typefaces.forRole(isBold = isBold, textSizePt = textSizePt)
+        } else {
+            if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
         val widthPx = ceil(maxWidthPt.coerceAtLeast(1f).toDouble()).toInt()
+        val direction = if (isRtl) {
+            TextDirectionHeuristics.FIRSTSTRONG_RTL
+        } else {
+            TextDirectionHeuristics.FIRSTSTRONG_LTR
+        }
         val layout = StaticLayout.Builder
             .obtain(text, 0, text.length, textPaint, widthPx)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_LTR)
+            .setTextDirection(direction)
             .setIncludePad(false)
             .build()
         return layout.height.toFloat().coerceAtLeast(textSizePt + 1f)
@@ -42,7 +54,9 @@ class AndroidPdfTextMeasurer : PdfTextMeasurer {
 
 private class AndroidPdfPageCanvas(
     private val page: PdfDocument.Page,
-    private val figureRenderer: PdfMuscleFigureRenderer
+    private val figureRenderer: PdfMuscleFigureRenderer,
+    private val isRtl: Boolean = false,
+    private val typefaces: PdfTypefaceSet? = null
 ) : PdfPageCanvas {
 
     private val canvas: Canvas = page.canvas
@@ -66,14 +80,30 @@ private class AndroidPdfPageCanvas(
         if (text.isEmpty()) return
         textPaint.color = colorArgb
         textPaint.textSize = textSizePt
-        textPaint.typeface = if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        textPaint.typeface = if (isRtl && typefaces != null) {
+            typefaces.forRole(isBold = isBold, textSizePt = textSizePt)
+        } else {
+            if (isBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
 
         val widthPx = ceil(maxWidthPt.coerceAtLeast(1f).toDouble()).toInt()
-        val alignment = if (alignRight) Layout.Alignment.ALIGN_OPPOSITE else Layout.Alignment.ALIGN_NORMAL
+        val alignment: Layout.Alignment
+        val direction = if (isRtl) {
+            val heuristic = TextDirectionHeuristics.FIRSTSTRONG_RTL
+            val isParaRtl = heuristic.isRtl(text, 0, text.length)
+            alignment = when (PdfBidiHelper.resolveAlignment(isParaRtl, wantPhysicalRight = alignRight)) {
+                PdfLayoutAlignment.NORMAL -> Layout.Alignment.ALIGN_NORMAL
+                PdfLayoutAlignment.OPPOSITE -> Layout.Alignment.ALIGN_OPPOSITE
+            }
+            heuristic
+        } else {
+            alignment = if (alignRight) Layout.Alignment.ALIGN_OPPOSITE else Layout.Alignment.ALIGN_NORMAL
+            TextDirectionHeuristics.FIRSTSTRONG_LTR
+        }
         val layout = StaticLayout.Builder
             .obtain(text, 0, text.length, textPaint, widthPx)
             .setAlignment(alignment)
-            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_LTR)
+            .setTextDirection(direction)
             .setIncludePad(false)
             .build()
 
@@ -148,7 +178,9 @@ private class AndroidPdfPageCanvas(
 }
 
 class AndroidPdfDocumentTarget(
-    private val figureRenderer: PdfMuscleFigureRenderer
+    private val figureRenderer: PdfMuscleFigureRenderer,
+    private val isRtl: Boolean = false,
+    private val typefaces: PdfTypefaceSet? = null
 ) : PdfDocumentTarget {
 
     private val document = PdfDocument()
@@ -156,7 +188,7 @@ class AndroidPdfDocumentTarget(
     override fun startPage(pageNumber: Int, widthPt: Int, heightPt: Int): PdfPageCanvas {
         val pageInfo = PdfDocument.PageInfo.Builder(widthPt, heightPt, pageNumber).create()
         val page = document.startPage(pageInfo)
-        return AndroidPdfPageCanvas(page, figureRenderer)
+        return AndroidPdfPageCanvas(page, figureRenderer, isRtl = isRtl, typefaces = typefaces)
     }
 
     override fun finishPage(page: PdfPageCanvas) {
@@ -220,6 +252,9 @@ class PdfReportWriter(
         return totalPages
     }
 
+    private val isRtl: Boolean
+        get() = strings.isRtl
+
     private fun drawPageHeader(
         canvas: PdfPageCanvas,
         page: PdfPlannedPage
@@ -236,7 +271,8 @@ class PdfReportWriter(
                 maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
                 textSizePt = 15f,
                 isBold = true,
-                colorArgb = COLOR_INK
+                colorArgb = COLOR_INK,
+                alignRight = isRtl
             )
             canvas.drawText(
                 text = strings.dateRangePrefix(page.rangeFooterText.substringAfter(" · ")),
@@ -245,7 +281,8 @@ class PdfReportWriter(
                 maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
                 textSizePt = 9f,
                 isBold = false,
-                colorArgb = COLOR_MUTED
+                colorArgb = COLOR_MUTED,
+                alignRight = isRtl
             )
         } else {
             canvas.drawText(
@@ -255,7 +292,8 @@ class PdfReportWriter(
                 maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
                 textSizePt = 9.5f,
                 isBold = true,
-                colorArgb = COLOR_MUTED
+                colorArgb = COLOR_MUTED,
+                alignRight = isRtl
             )
         }
 
@@ -286,25 +324,48 @@ class PdfReportWriter(
         )
 
         val textY = ruleY + 6f
-        canvas.drawText(
-            text = page.rangeFooterText,
-            x = left,
-            y = textY,
-            maxWidthPt = 360f,
-            textSizePt = 8f,
-            isBold = false,
-            colorArgb = COLOR_MUTED
-        )
-        canvas.drawText(
-            text = strings.pageNumber(page.pageNumber, page.totalPages),
-            x = right - 140f,
-            y = textY,
-            maxWidthPt = 140f,
-            textSizePt = 8f,
-            isBold = false,
-            colorArgb = COLOR_MUTED,
-            alignRight = true
-        )
+        if (!isRtl) {
+            canvas.drawText(
+                text = page.rangeFooterText,
+                x = left,
+                y = textY,
+                maxWidthPt = 360f,
+                textSizePt = 8f,
+                isBold = false,
+                colorArgb = COLOR_MUTED
+            )
+            canvas.drawText(
+                text = strings.pageNumber(page.pageNumber, page.totalPages),
+                x = right - 140f,
+                y = textY,
+                maxWidthPt = 140f,
+                textSizePt = 8f,
+                isBold = false,
+                colorArgb = COLOR_MUTED,
+                alignRight = true
+            )
+        } else {
+            canvas.drawText(
+                text = page.rangeFooterText,
+                x = right - 360f,
+                y = textY,
+                maxWidthPt = 360f,
+                textSizePt = 8f,
+                isBold = false,
+                colorArgb = COLOR_MUTED,
+                alignRight = true
+            )
+            canvas.drawText(
+                text = strings.pageNumber(page.pageNumber, page.totalPages),
+                x = left,
+                y = textY,
+                maxWidthPt = 140f,
+                textSizePt = 8f,
+                isBold = false,
+                colorArgb = COLOR_MUTED,
+                alignRight = false
+            )
+        }
     }
 
     private fun drawElement(
@@ -324,7 +385,8 @@ class PdfReportWriter(
                     maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
                     textSizePt = 12f,
                     isBold = true,
-                    colorArgb = COLOR_INK
+                    colorArgb = COLOR_INK,
+                    alignRight = isRtl
                 )
                 if (el.subtitle != null) {
                     canvas.drawText(
@@ -334,7 +396,8 @@ class PdfReportWriter(
                         maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
                         textSizePt = 8f,
                         isBold = false,
-                        colorArgb = COLOR_MUTED
+                        colorArgb = COLOR_MUTED,
+                        alignRight = isRtl
                     )
                 }
             }
@@ -347,34 +410,58 @@ class PdfReportWriter(
                 }
                 canvas.drawText(
                     text = el.text,
-                    x = left + el.leftIndentPt,
+                    x = if (isRtl) left else left + el.leftIndentPt,
                     y = y + 2f,
                     maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT - el.leftIndentPt,
                     textSizePt = 8f,
                     isBold = false,
-                    colorArgb = paraColor
+                    colorArgb = paraColor,
+                    alignRight = isRtl
                 )
             }
 
             is PdfDrawElement.KeyValueLine -> {
-                canvas.drawText(
-                    text = el.label,
-                    x = left,
-                    y = y + 2f,
-                    maxWidthPt = 180f,
-                    textSizePt = 8.5f,
-                    isBold = true,
-                    colorArgb = COLOR_INK
-                )
-                canvas.drawText(
-                    text = el.value,
-                    x = left + 186f,
-                    y = y + 2f,
-                    maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT - 186f,
-                    textSizePt = 8.5f,
-                    isBold = false,
-                    colorArgb = COLOR_INK
-                )
+                if (!isRtl) {
+                    canvas.drawText(
+                        text = el.label,
+                        x = left,
+                        y = y + 2f,
+                        maxWidthPt = 180f,
+                        textSizePt = 8.5f,
+                        isBold = true,
+                        colorArgb = COLOR_INK
+                    )
+                    canvas.drawText(
+                        text = el.value,
+                        x = left + 186f,
+                        y = y + 2f,
+                        maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT - 186f,
+                        textSizePt = 8.5f,
+                        isBold = false,
+                        colorArgb = COLOR_INK
+                    )
+                } else {
+                    canvas.drawText(
+                        text = el.label,
+                        x = right - 180f,
+                        y = y + 2f,
+                        maxWidthPt = 180f,
+                        textSizePt = 8.5f,
+                        isBold = true,
+                        colorArgb = COLOR_INK,
+                        alignRight = true
+                    )
+                    canvas.drawText(
+                        text = el.value,
+                        x = left,
+                        y = y + 2f,
+                        maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT - 186f,
+                        textSizePt = 8.5f,
+                        isBold = false,
+                        colorArgb = COLOR_INK,
+                        alignRight = true
+                    )
+                }
             }
 
             is PdfDrawElement.CategoryHeader -> {
@@ -392,7 +479,8 @@ class PdfReportWriter(
                     maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT - 8f,
                     textSizePt = 9.5f,
                     isBold = true,
-                    colorArgb = COLOR_INK
+                    colorArgb = COLOR_INK,
+                    alignRight = isRtl
                 )
             }
 
@@ -424,9 +512,12 @@ class PdfReportWriter(
             is PdfDrawElement.TableRow -> {
                 var colX = left
                 val lastCellIndex = el.cells.lastIndex
+                val hasExplicitHighlight = el.cells.any { it.isAlertHighlight }
                 el.cells.forEachIndexed { index, cell ->
                     if (cell.text.isNotEmpty()) {
-                        val cellColor = if (el.highlightFlag && index == lastCellIndex) {
+                        val isFlagHighlight = cell.isAlertHighlight ||
+                            (!hasExplicitHighlight && el.highlightFlag && index == lastCellIndex)
+                        val cellColor = if (isFlagHighlight) {
                             COLOR_FLAG_HIGHLIGHT
                         } else {
                             COLOR_INK
@@ -464,7 +555,8 @@ class PdfReportWriter(
                     maxWidthPt = colWidth,
                     textSizePt = 9f,
                     isBold = true,
-                    colorArgb = COLOR_INK
+                    colorArgb = COLOR_INK,
+                    alignRight = isRtl
                 )
                 canvas.drawText(
                     text = strings.figureBack(),
@@ -473,7 +565,8 @@ class PdfReportWriter(
                     maxWidthPt = colWidth,
                     textSizePt = 9f,
                     isBold = true,
-                    colorArgb = COLOR_INK
+                    colorArgb = COLOR_INK,
+                    alignRight = isRtl
                 )
 
                 canvas.drawMuscleFigure(
@@ -495,46 +588,87 @@ class PdfReportWriter(
                     heightPt = figureHeight
                 )
 
-                // Color + grayscale-safe legend bar below figures
+                // Color + grayscale-safe legend bar below figures (figures & swatch band stay LTR)
                 val legendY = figureTop + figureHeight + 8f
-                canvas.drawText(
-                    text = strings.setsPerWeek(),
-                    x = left,
-                    y = legendY + 1f,
-                    maxWidthPt = 48f,
-                    textSizePt = 8f,
-                    isBold = true,
-                    colorArgb = COLOR_INK
-                )
-                var swatchX = left + 50f
-                for ((band, label) in PdfReportConstants.BAND_LEGEND_ITEMS) {
-                    canvas.drawBandLegendSwatch(
-                        left = swatchX,
-                        top = legendY,
-                        sizePt = 10f,
-                        band = band
-                    )
+                if (!isRtl) {
                     canvas.drawText(
-                        text = label,
-                        x = swatchX + 13f,
+                        text = strings.setsPerWeek(),
+                        x = left,
                         y = legendY + 1f,
-                        maxWidthPt = 44f,
+                        maxWidthPt = 48f,
                         textSizePt = 8f,
-                        isBold = false,
+                        isBold = true,
                         colorArgb = COLOR_INK
                     )
-                    swatchX += 60f
+                    var swatchX = left + 50f
+                    for ((band, label) in PdfReportConstants.BAND_LEGEND_ITEMS) {
+                        canvas.drawBandLegendSwatch(
+                            left = swatchX,
+                            top = legendY,
+                            sizePt = 10f,
+                            band = band
+                        )
+                        canvas.drawText(
+                            text = label,
+                            x = swatchX + 13f,
+                            y = legendY + 1f,
+                            maxWidthPt = 44f,
+                            textSizePt = 8f,
+                            isBold = false,
+                            colorArgb = COLOR_INK
+                        )
+                        swatchX += 60f
+                    }
+                    canvas.drawText(
+                        text = strings.muscleHeuristicLabel(),
+                        x = right - 140f,
+                        y = legendY + 1f,
+                        maxWidthPt = 140f,
+                        textSizePt = 8f,
+                        isBold = false,
+                        colorArgb = COLOR_MUTED,
+                        alignRight = true
+                    )
+                } else {
+                    canvas.drawText(
+                        text = strings.setsPerWeek(),
+                        x = left,
+                        y = legendY + 1f,
+                        maxWidthPt = 74f,
+                        textSizePt = 8f,
+                        isBold = true,
+                        colorArgb = COLOR_INK
+                    )
+                    var swatchX = left + 76f
+                    for ((band, label) in PdfReportConstants.BAND_LEGEND_ITEMS) {
+                        canvas.drawBandLegendSwatch(
+                            left = swatchX,
+                            top = legendY,
+                            sizePt = 10f,
+                            band = band
+                        )
+                        canvas.drawText(
+                            text = PdfBidiHelper.wrapLtrRun(label),
+                            x = swatchX + 13f,
+                            y = legendY + 1f,
+                            maxWidthPt = 40f,
+                            textSizePt = 8f,
+                            isBold = false,
+                            colorArgb = COLOR_INK
+                        )
+                        swatchX += 58f
+                    }
+                    canvas.drawText(
+                        text = strings.muscleHeuristicLabel(),
+                        x = right - 152f,
+                        y = legendY + 1f,
+                        maxWidthPt = 152f,
+                        textSizePt = 8f,
+                        isBold = false,
+                        colorArgb = COLOR_MUTED,
+                        alignRight = true
+                    )
                 }
-                canvas.drawText(
-                    text = strings.muscleHeuristicLabel(),
-                    x = right - 140f,
-                    y = legendY + 1f,
-                    maxWidthPt = 140f,
-                    textSizePt = 8f,
-                    isBold = false,
-                    colorArgb = COLOR_MUTED,
-                    alignRight = true
-                )
             }
         }
     }

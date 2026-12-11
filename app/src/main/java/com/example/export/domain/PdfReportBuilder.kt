@@ -239,10 +239,20 @@ class PdfNutritionAccumulator(
                 unit = acc.unit,
                 reportedDays = acc.reportedDays
             )
-            val targetText = resolved.target?.let {
+            val rawTargetText = resolved.target?.let {
                 "${PdfReportFormatter.formatDayReportNumber(it)} ${acc.unit}"
             } ?: ""
-            val percentText = PdfReportFormatter.formatPercent(avgEval.percent)
+            val targetText = if (strings.isRtl && rawTargetText.isNotEmpty()) {
+                PdfBidiHelper.wrapLtrRun(rawTargetText)
+            } else {
+                rawTargetText
+            }
+            val rawPercentText = PdfReportFormatter.formatPercent(avgEval.percent)
+            val percentText = if (strings.isRtl && rawPercentText.isNotEmpty()) {
+                PdfBidiHelper.wrapLtrRun(rawPercentText)
+            } else {
+                rawPercentText
+            }
             val daysOverMaxText = strings.formatDaysOverMax(
                 daysOverMax = acc.daysOverMax,
                 reportedDays = acc.reportedDays,
@@ -257,7 +267,7 @@ class PdfNutritionAccumulator(
 
             val row = PdfNutrientRow(
                 nutrientKey = acc.key,
-                nameWithUnit = acc.name,
+                nameWithUnit = strings.nutrientName(acc.key, acc.name),
                 dailyAvgText = avgText,
                 targetText = targetText,
                 percentText = percentText,
@@ -273,7 +283,7 @@ class PdfNutritionAccumulator(
             if (!items.isNullOrEmpty()) {
                 orderedGroups.add(
                     PdfNutrientCategoryGroup(
-                        categoryName = cat,
+                        categoryName = strings.nutrientGroupName(cat),
                         rows = items.sortedBy { it.first }.map { it.second }
                     )
                 )
@@ -285,7 +295,7 @@ class PdfNutritionAccumulator(
             if (!items.isNullOrEmpty()) {
                 orderedGroups.add(
                     PdfNutrientCategoryGroup(
-                        categoryName = cat,
+                        categoryName = strings.nutrientGroupName(cat),
                         rows = items.sortedBy { it.first }.map { it.second }
                     )
                 )
@@ -315,12 +325,23 @@ class PdfNutritionAccumulator(
         unit: String,
         target: Double?
     ): PdfMacroSummaryRow {
-        val avgText = "${PdfReportFormatter.formatDayReportNumber(avgValue)} $unit"
-        val targetText = target?.let { "${PdfReportFormatter.formatDayReportNumber(it)} $unit" } ?: ""
-        val percentText = if (target != null && target > 0.0) {
+        val rawAvgText = "${PdfReportFormatter.formatDayReportNumber(avgValue)} $unit"
+        val avgText = if (strings.isRtl) PdfBidiHelper.wrapLtrRun(rawAvgText) else rawAvgText
+        val rawTargetText = target?.let { "${PdfReportFormatter.formatDayReportNumber(it)} $unit" } ?: ""
+        val targetText = if (strings.isRtl && rawTargetText.isNotEmpty()) {
+            PdfBidiHelper.wrapLtrRun(rawTargetText)
+        } else {
+            rawTargetText
+        }
+        val rawPercentText = if (target != null && target > 0.0) {
             PdfReportFormatter.formatPercent((avgValue / target) * 100.0)
         } else {
             ""
+        }
+        val percentText = if (strings.isRtl && rawPercentText.isNotEmpty()) {
+            PdfBidiHelper.wrapLtrRun(rawPercentText)
+        } else {
+            rawPercentText
         }
         return PdfMacroSummaryRow(
             label = label,

@@ -11,11 +11,12 @@ import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Pure-JVM verification for Phase 44A Part 7A:
+ * Pure-JVM verification for Phase 44A Part 7A/7B:
  * 1. PdfLocaleResolver 2x2 matrix + AppLanguage.SYSTEM resolution.
  * 2. Character-for-character identity between the old hardcoded English PDF strings,
  *    the migrated values/strings.xml entries, and EnglishPdfStringProvider.
- * 3. Ensuring the 49 pending PDF report keys are not yet placed in values-ar/.
+ * 3. Ensuring the 49 translatable PDF report keys are placed in values-ar/pdf_report_strings.xml
+ *    while the 2 no-letter headers (% and #) stay omitted per skip list.
  */
 class ArabicPdfLocaleAndStringsTest {
 
@@ -208,19 +209,20 @@ class ArabicPdfLocaleAndStringsTest {
     }
 
     @Test
-    fun newPdfReportKeysAreNotYetTranslatedInValuesAr() {
+    fun pdfReportKeysAreTranslatedInValuesArAndNoLetterHeadersAreOmitted() {
         val arStrings = loadStringsXml("values-ar/strings.xml")
+        val arPdfReport = loadStringsXml("values-ar/pdf_report_strings.xml")
         val arPdfObs = loadStringsXml("values-ar/pdf_observations.xml")
-        val arAll = arStrings.keys + arPdfObs.keys
+        val arAll = arStrings.keys + arPdfReport.keys + arPdfObs.keys
 
-        // Pre-existing or UI keys ARE in values-ar/strings.xml:
-        assertTrue("export_pdf_section_observations" in arAll)
-        assertTrue("export_pdf_english_only_note" in arAll)
-        assertTrue("developer_setting_arabic_pdf" in arAll)
-        assertTrue("developer_setting_arabic_pdf_desc" in arAll)
+        // UI / pre-existing keys are in values-ar/strings.xml:
+        assertTrue("export_pdf_section_observations" in arStrings)
+        assertTrue("export_pdf_english_only_note" in arStrings)
+        assertTrue("developer_setting_arabic_pdf" in arStrings)
+        assertTrue("developer_setting_arabic_pdf_desc" in arStrings)
 
-        // All 51 newly migrated report keys are held back for Part 7B:
-        val pendingReportKeys = listOf(
+        // All 49 translatable report keys are now in values-ar/pdf_report_strings.xml:
+        val translatedPdfReportKeys = listOf(
             "export_pdf_report_title",
             "export_pdf_app_name_footer",
             "export_pdf_section_summary",
@@ -241,11 +243,9 @@ class ArabicPdfLocaleAndStringsTest {
             "export_pdf_header_metric",
             "export_pdf_header_daily_avg",
             "export_pdf_header_target",
-            "export_pdf_header_percent",
             "export_pdf_header_nutrient",
             "export_pdf_header_days_over_max",
             "export_pdf_header_flag",
-            "export_pdf_header_number_sign",
             "export_pdf_header_exercise",
             "export_pdf_header_sessions",
             "export_pdf_header_sets",
@@ -273,9 +273,15 @@ class ArabicPdfLocaleAndStringsTest {
             "export_pdf_figure_back",
             "export_pdf_sets_per_week"
         )
-        for (key in pendingReportKeys) {
-            assertFalse("Key '$key' must not be translated in values-ar/ during Part 7A", key in arAll)
+        assertEquals(49, translatedPdfReportKeys.size)
+        assertEquals(49, arPdfReport.size)
+        for (key in translatedPdfReportKeys) {
+            assertTrue("Missing key '$key' in values-ar/pdf_report_strings.xml", key in arPdfReport)
         }
+
+        // No-letter headers stay omitted in values-ar/:
+        assertFalse("export_pdf_header_percent" in arAll)
+        assertFalse("export_pdf_header_number_sign" in arAll)
     }
 
     private fun loadStringsXml(relPath: String): Map<String, String> {

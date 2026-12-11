@@ -2,8 +2,14 @@ package com.example.export.domain
 
 import android.content.Context
 import com.example.R
+import com.example.util.NutrientDisplayNames
 
 interface PdfStringProvider {
+    val isRtl: Boolean get() = false
+
+    fun nutrientName(key: String, fallback: String): String = fallback
+    fun nutrientGroupName(group: String, fallback: String = group): String = fallback
+
     fun reportTitle(): String
     fun appNameFooter(): String
 
@@ -64,7 +70,8 @@ interface PdfStringProvider {
 
     fun formatDateRange(range: ExportDateRange): String =
         if (range.startDate == range.endDate) {
-            range.startDate.toString()
+            val single = range.startDate.toString()
+            if (isRtl) PdfBidiHelper.wrapLtrRun(single) else single
         } else {
             dateRangeTo(range.startDate.toString(), range.endDate.toString())
         }
@@ -162,11 +169,32 @@ class AndroidPdfStringProvider(
     private val resolvePdfLanguage: () -> PdfLanguage
 ) : PdfStringProvider {
 
+    override val isRtl: Boolean
+        get() = resolvePdfLanguage() == PdfLanguage.AR
+
     private fun pdfContext(): Context =
         PdfLocaleResolver.createPdfResourceContext(baseContext, resolvePdfLanguage())
 
+    override fun nutrientName(key: String, fallback: String): String =
+        if (isRtl) {
+            PdfBidiHelper.wrapRtlContext(NutrientDisplayNames.nutrientName(pdfContext().resources, key, fallback))
+        } else {
+            fallback
+        }
+
+    override fun nutrientGroupName(group: String, fallback: String): String =
+        if (isRtl) {
+            PdfBidiHelper.wrapRtlContext(NutrientDisplayNames.groupName(pdfContext().resources, group, fallback))
+        } else {
+            fallback
+        }
+
     override fun reportTitle(): String = pdfContext().getString(R.string.export_pdf_report_title)
-    override fun appNameFooter(): String = pdfContext().getString(R.string.export_pdf_app_name_footer)
+
+    override fun appNameFooter(): String {
+        val text = pdfContext().getString(R.string.export_pdf_app_name_footer)
+        return if (isRtl) PdfBidiHelper.wrapLtrRun(text) else text
+    }
 
     override fun sectionSummary(): String = pdfContext().getString(R.string.export_pdf_section_summary)
     override fun sectionNutritionSummary(): String = pdfContext().getString(R.string.export_pdf_section_nutrition_summary)
@@ -184,7 +212,11 @@ class AndroidPdfStringProvider(
     override fun supplementNote(): String = pdfContext().getString(R.string.export_pdf_supplement_note)
     override fun muscleHeuristicLabel(): String = pdfContext().getString(R.string.export_pdf_muscle_heuristic_label)
     override fun flagOverMax(): String = pdfContext().getString(R.string.export_pdf_flag_over_max)
-    override fun flagAboveCdrr(): String = pdfContext().getString(R.string.export_pdf_flag_above_cdrr)
+
+    override fun flagAboveCdrr(): String {
+        val text = pdfContext().getString(R.string.export_pdf_flag_above_cdrr)
+        return if (isRtl) PdfBidiHelper.wrapRtlContext(text) else text
+    }
 
     override fun headerMetric(): String = pdfContext().getString(R.string.export_pdf_header_metric)
     override fun headerDailyAvg(): String = pdfContext().getString(R.string.export_pdf_header_daily_avg)
@@ -207,17 +239,30 @@ class AndroidPdfStringProvider(
     override fun macroCarbs(): String = pdfContext().getString(R.string.export_pdf_macro_carbs)
     override fun macroFat(): String = pdfContext().getString(R.string.export_pdf_macro_fat)
 
-    override fun nutrientAvgValue(amountText: String, unit: String, reportedDays: Int): String =
-        pdfContext().getString(R.string.export_pdf_nutrient_avg_value, amountText, unit, reportedDays)
+    override fun nutrientAvgValue(amountText: String, unit: String, reportedDays: Int): String {
+        val raw = pdfContext().getString(R.string.export_pdf_nutrient_avg_value, amountText, unit, reportedDays)
+        return if (isRtl) PdfBidiHelper.wrapLtrRuns(raw, "$amountText $unit") else raw
+    }
 
     override fun daysOverMaxFormat(daysOverMax: Int, reportedDays: Int): String =
         pdfContext().getString(R.string.export_pdf_days_over_max_format, daysOverMax, reportedDays)
 
-    override fun dateRangeTo(startText: String, endText: String): String =
-        pdfContext().getString(R.string.export_pdf_date_range_to, startText, endText)
+    override fun dateRangeTo(startText: String, endText: String): String {
+        return if (isRtl) {
+            pdfContext().getString(
+                R.string.export_pdf_date_range_to,
+                PdfBidiHelper.wrapLtrRun(startText),
+                PdfBidiHelper.wrapLtrRun(endText)
+            )
+        } else {
+            pdfContext().getString(R.string.export_pdf_date_range_to, startText, endText)
+        }
+    }
 
-    override fun summaryRangeSubtitle(dateRangeText: String): String =
-        pdfContext().getString(R.string.export_pdf_summary_range_subtitle, dateRangeText)
+    override fun summaryRangeSubtitle(dateRangeText: String): String {
+        val arg = if (isRtl) PdfBidiHelper.wrapRtlContext(dateRangeText) else dateRangeText
+        return pdfContext().getString(R.string.export_pdf_summary_range_subtitle, arg)
+    }
 
     override fun loggedDays(days: Int): String =
         pdfContext().getString(R.string.export_pdf_logged_days, days)
@@ -225,20 +270,33 @@ class AndroidPdfStringProvider(
     override fun orphanEntriesWarning(count: Int): String =
         pdfContext().getString(R.string.export_pdf_orphan_entries_warning, count)
 
-    override fun workoutSummaryLine(sessions: Int, sets: Int, volumeText: String): String =
-        pdfContext().getString(R.string.export_pdf_workout_summary_line, sessions, sets, volumeText)
+    override fun workoutSummaryLine(sessions: Int, sets: Int, volumeText: String): String {
+        val arg = if (isRtl) PdfBidiHelper.wrapLtrRun(volumeText) else volumeText
+        return pdfContext().getString(R.string.export_pdf_workout_summary_line, sessions, sets, arg)
+    }
 
     override fun nutrientSubtitle(): String =
         pdfContext().getString(R.string.export_pdf_nutrient_subtitle)
 
-    override fun muscleWindow7Day(startDateText: String, endDateText: String): String =
-        pdfContext().getString(R.string.export_pdf_7_day_window, startDateText, endDateText)
+    override fun muscleWindow7Day(startDateText: String, endDateText: String): String {
+        return if (isRtl) {
+            pdfContext().getString(
+                R.string.export_pdf_7_day_window,
+                PdfBidiHelper.wrapLtrRun(startDateText),
+                PdfBidiHelper.wrapLtrRun(endDateText)
+            )
+        } else {
+            pdfContext().getString(R.string.export_pdf_7_day_window, startDateText, endDateText)
+        }
+    }
 
     override fun unattributedSets(count: Int): String =
         pdfContext().getString(R.string.export_pdf_unattributed_sets, count)
 
-    override fun dateRangePrefix(dateRangeText: String): String =
-        pdfContext().getString(R.string.export_pdf_date_range_prefix, dateRangeText)
+    override fun dateRangePrefix(dateRangeText: String): String {
+        val arg = if (isRtl) PdfBidiHelper.wrapRtlContext(dateRangeText) else dateRangeText
+        return pdfContext().getString(R.string.export_pdf_date_range_prefix, arg)
+    }
 
     override fun pageNumber(page: Int, total: Int): String =
         pdfContext().getString(R.string.export_pdf_report_page_number, page, total)

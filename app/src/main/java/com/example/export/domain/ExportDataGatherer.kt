@@ -70,7 +70,10 @@ class ExportDataGatherer(
     private val recipeRepository: RecipeRepository? = null,
     private val foodSuggestionSource: FoodSuggestionSource? = null,
     private val observationTextResolver: PdfObservationTextResolver? = null,
-    private val pdfStringProvider: PdfStringProvider = EnglishPdfStringProvider
+    private val pdfStringProvider: PdfStringProvider = EnglishPdfStringProvider,
+    private val englishObservationTextResolver: PdfObservationTextResolver? = null,
+    private val englishPdfStringProvider: PdfStringProvider = EnglishPdfStringProvider,
+    private val pdfFontLoader: (() -> PdfTypefaceSet?)? = null
 ) {
 
     val appLanguageFlow: StateFlow<AppLanguage> get() = appSettings.appLanguage
@@ -240,6 +243,16 @@ class ExportDataGatherer(
 
     suspend fun gatherPdfReportSnapshot(
         range: ExportDateRange
+    ): PdfReportSnapshot = gatherPdfReportSnapshot(
+        range = range,
+        strings = pdfStringProvider,
+        obsResolver = observationTextResolver
+    )
+
+    private suspend fun gatherPdfReportSnapshot(
+        range: ExportDateRange,
+        strings: PdfStringProvider,
+        obsResolver: PdfObservationTextResolver?
     ): PdfReportSnapshot = withContext(ioDispatcher) {
         currentCoroutineContext().ensureActive()
         val customCalorieTarget = appSettings.calorieTargetKcal.value
@@ -286,7 +299,7 @@ class ExportDataGatherer(
             effectiveCalorieTarget = effectiveCalorieTarget,
             macroResult = macroResult,
             hasConfiguredMacroTargets = hasConfiguredMacroTargets,
-            strings = pdfStringProvider
+            strings = strings
         )
 
         val loggedNutritionEpochDays = ArrayList<Long>()
@@ -374,7 +387,7 @@ class ExportDataGatherer(
 
         val nutritionResult = nutritionAccum.build()
         val workoutResult = workoutAccum.build(exerciseNamesByKey)
-        val observations = observationTextResolver?.let { resolver ->
+        val observations = obsResolver?.let { resolver ->
             PdfObservationsGatherer.gatherOrNull(
                 isCompletelyEmpty = nutritionResult.loggedNutritionDays == 0 && workoutResult.workoutSessionCount == 0 && nutritionResult.totalNutritionEntries == 0,
                 range = range, today = currentToday, loggedNutritionDays = nutritionResult.loggedNutritionDays,
@@ -408,13 +421,50 @@ class ExportDataGatherer(
                 totalEstimatedRows = 0
             )
         )
-        val snapshot = gatherPdfReportSnapshot(request.resolvedRange)
+        val requestedRtl = pdfStringProvider.isRtl
+        val arabicFonts: PdfTypefaceSet? = if (requestedRtl) {
+            pdfFontLoader?.invoke()
+        } else {
+            null
+        }
+        val effectiveLanguage = PdfArabicFonts.resolveEffectiveLanguage(
+            requested = if (requestedRtl) PdfLanguage.AR else PdfLanguage.EN,
+            fontsAvailable = arabicFonts != null
+        )
+        val useArabicPdf = effectiveLanguage == PdfLanguage.AR
+        val fellBackToEnglish = requestedRtl && !useArabicPdf
+        if (fellBackToEnglish) {
+            android.util.Log.w(
+                PdfArabicFonts.TAG,
+                "Arabic PDF requested but Noto Sans Arabic fonts could not be loaded; falling back to English PDF."
+            )
+        }
+        val effectiveStrings = if (fellBackToEnglish) englishPdfStringProvider else pdfStringProvider
+        val effectiveObsResolver = if (fellBackToEnglish) {
+            englishObservationTextResolver ?: observationTextResolver
+        } else {
+            observationTextResolver
+        }
+
+        val snapshot = gatherPdfReportSnapshot(
+            range = request.resolvedRange,
+            strings = effectiveStrings,
+            obsResolver = effectiveObsResolver
+        )
         val resolvedTargetFactory = pdfTargetFactory ?: {
-            AndroidPdfDocumentTarget(PdfMuscleFigureRenderer(figureJsonLoader))
+            AndroidPdfDocumentTarget(
+                figureRenderer = PdfMuscleFigureRenderer(figureJsonLoader),
+                isRtl = useArabicPdf,
+                typefaces = arabicFonts
+            )
         }
         val writer = PdfReportWriter(
+            measurer = AndroidPdfTextMeasurer(
+                isRtl = useArabicPdf,
+                typefaces = arabicFonts
+            ),
             targetFactory = resolvedTargetFactory,
-            strings = pdfStringProvider
+            strings = effectiveStrings
         )
         val pageCount = writer.write(snapshot, outputStream) { currentPage, totalPages ->
             onProgress(
