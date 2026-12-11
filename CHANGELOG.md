@@ -1,6 +1,9 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 45A — Release Hygiene Audit (Read-Only)
+Completed a read-only release hygiene audit of the merged release manifest (`processReleaseMainManifest`, 9 app components and 11 library-merged components with zero unexported violations), all 21 merged permissions (19 app-declared and 2 library-merged, all verified against production callers), ML Kit barcode bundling (`com.google.mlkit:barcode-scanning:17.3.0` bundled model plus transitive `datatransport` telemetry/network components), single-host Open Food Facts networking gated by `onlineBarcodeLookupEnabled`, `Log.d`/`Log.v`/`println`/`printStackTrace` output (2 benign `Log.d` calls logging no user PII), and the compile-only Phase 44A Robolectric/Compose UI test inventory; no manifest, permission, logging, or behavioral changes were made.
+
 ## Phase 44A Part 7B — Arabic + RTL PDF Rendering Behind Switch
 Added
 - `app/src/main/res/values-ar/pdf_report_strings.xml`: copied byte-for-byte from user-provided Arabic PDF report translations (49 `export_pdf_*` strings; non-letter `%` and `#` headers omitted per skip list).
