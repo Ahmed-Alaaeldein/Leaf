@@ -389,8 +389,606 @@
     <string name="helper_serving_weight_supplement">وزن كبسولة/قرص/مكيال واحد بالغرام. إذا كان غير معروف، فإن 1 g قيمة افتراضية معقولة</string>
     <string name="label_supplement_form">صيغة المكمل الغذائي</string>
     <string name="hint_supplement_form">مثل magnesium glycinate</string>
-    <string name="helper_supplement_micronutrients">أدخل الكميات المدوّنة على ملصق الحقائق التكميلية. المغذيات التي تتركها فارغة لن تُدرج</string>
+    <string name="helper_supplement_micronutrients">أدخل الكميات المدوّنة على ملصق «حقائق المكمل الغذائي». المغذيات التي تتركها فارغة لن تُدرج</string>
     <string name="default_supplement_category">مكمل غذائي</string>
     <string name="default_supplement_portion_label">1 حصة</string>
     <string name="badge_supplement">مكمل غذائي</string>
+    <string name="food_detail_source_supplement_format">طعام مخصص · مكمل غذائي · %1$s</string>
+    <string name="food_detail_source_supplement_no_form">طعام مخصص · مكمل غذائي</string>
+    <string name="filter_all_foods">الكل</string>
+    <string name="filter_supplements_only">المكملات الغذائية</string>
+    <string name="day_report_supplement_subtotal_with_ul">المكملات الغذائية: %1$s %2$s (%3$d%% من حد المكملات %4$s %2$s)</string>
+    <string name="day_report_supplement_above_ul">فوق الحد الأعلى للمكملات الغذائية</string>
+    <string name="day_report_folate_supplement_note">ينطبق حد الفولات على حمض الفوليك الصناعي من المكملات الغذائية والأطعمة المدعّمة، وليس الفولات الطبيعي في الطعام.</string>
+    <string name="day_report_supplement_subtotal_plain">المكملات الغذائية: %1$s %2$s</string>
+    <string name="day_report_supplement_no_supplements_note">ينطبق الحد الأعلى على المكملات الغذائية فقط: لم تُسجَّل مكملات اليوم</string>
+    <string name="day_report_breakdown_portion_multiplier">%1$s &#215; %2$s (%3$s g)</string>
+    <string name="day_report_breakdown_portion_standard">%1$s %2$s (%3$s g)</string>
+    <string name="helper_choline_supplement">أدخل الكولين العنصري. يحتوي ثنائي طرطرات الكولين على نحو 41% كولين بالوزن (مثلاً 500 mg ثنائي طرطرات &#8776; 205 mg كولين).</string>
+    <string name="helper_folate_supplement">يُدخل الفولات بوحدة &#181;g DFE. إذا ظهر &#181;g DFE على الملصق فأدخل هذا الرقم. وإذا ظهر حمض الفوليك فقط: مع الطعام، 1 &#181;g حمض فوليك &#8776; 1.7 &#181;g DFE؛ وعلى معدة فارغة، 2 &#181;g DFE.</string>
+
+    <!-- Phase 9A Exercise Library Strings -->
+    <string name="search_exercises_placeholder">بحث عن التمارين</string>
+    <string name="filter_source_label">المصدر: %1$s</string>
+    <string name="filter_source_label_with_count">المصدر: %1$s (%2$d)</string>
+    <string name="filter_source_button_all">المصدر: الكل</string>
+    <string name="filter_source_all_with_count">المصدر: الكل (%1$d)</string>
+    <string name="filter_source_all">الكل</string>
+    <string name="filter_muscle_label">العضلة: %1$s</string>
+    <string name="filter_muscle_button_all">العضلة: الكل</string>
+    <string name="filter_muscle_all">كل العضلات</string>
+    <string name="filter_equipment_label">المعدات: %1$s</string>
+    <string name="filter_equipment_button_all">المعدات: الكل</string>
+    <string name="filter_equipment_all">كل المعدات</string>
+    <string name="action_clear_filters">مسح التصفية</string>
+    <string name="action_clear_search">مسح البحث</string>
+    <string name="exercise_count_plural">%1$d تمارين</string>
+    <string name="exercise_count_singular">%1$d تمرين</string>
+    <string name="exercise_empty_matches">لا توجد تمارين مطابقة</string>
+    <string name="exercise_importing_title">جارٍ تجهيز التمارين…</string>
+    <string name="exercise_import_error">تعذر تجهيز مكتبة التمارين</string>
+    <string name="exercise_not_found">التمرين غير موجود</string>
+    <string name="exercise_no_animation">لا تتوفر حركة توضيحية</string>
+    <string name="exercise_media_error_title">تعذر تحميل وسائط التمرين</string>
+    <string name="exercise_media_error_hint">تعذر فتح ملف الوسائط هذا أو تشغيله.</string>
+    <string name="exercise_detail_primary_muscles">الأساسية: %1$s</string>
+    <string name="exercise_detail_secondary_muscles">الثانوية: %1$s</string>
+    <string name="exercise_detail_equipment">المعدات: %1$s</string>
+    <string name="exercise_detail_equipment_raw">المعدات (كما وردت): %1$s</string>
+    <string name="exercise_detail_category">الفئة: %1$s</string>
+    <string name="exercise_detail_level">المستوى: %1$s</string>
+    <string name="exercise_detail_instructions_header">التعليمات</string>
+    <string name="exercise_detail_footer_notice">تأتي وسائط التمارين من مجموعات خارجية وهي للاستخدام الشخصي فقط.</string>
+    <string name="content_desc_exercise_media">حركة توضيحية للتمرين</string>
+    <string name="content_desc_exercise_thumbnail">صورة مصغرة للتمرين</string>
+
+    <!-- Phase 9B Workout Logging Strings -->
+    <string name="tab_mode_library">المكتبة</string>
+    <string name="tab_mode_workout">التمرين</string>
+    <string name="workout_empty_title">لا توجد تمارين مسجلة اليوم</string>
+    <string name="workout_empty_subtitle">أضف تمارين لتسجيل المجموعات والأوزان والتكرارات.</string>
+    <string name="action_add_exercise">إضافة تمرين</string>
+    <string name="action_add_set">إضافة مجموعة</string>
+    <string name="action_delete_workout">حذف التمرين</string>
+    <string name="action_remove_exercise">إزالة التمرين</string>
+    <string name="action_use_duration">استخدام المدة</string>
+    <string name="label_set_number">مجموعة</string>
+    <string name="label_reps_input">تكرارات</string>
+    <string name="label_duration_sec">ث</string>
+    <string name="label_exercise_note">ملاحظة التمرين (اختياري)</string>
+    <string name="label_workout_note">ملاحظة الحصة التدريبية (اختياري)</string>
+    <string name="dialog_delete_workout_title">حذف التمرين؟</string>
+    <string name="dialog_delete_workout_confirm">حذف</string>
+    <string name="dialog_delete_exercise_title">إزالة التمرين؟</string>
+    <string name="dialog_delete_exercise_confirm">إزالة</string>
+    <string name="action_add_to_workout">أضف إلى تمرين اليوم</string>
+    <string name="msg_added_to_today_workout">تمت الإضافة إلى تمرين اليوم</string>
+    <string name="msg_already_in_today_workout">موجود بالفعل في تمرين اليوم</string>
+    <string name="action_open">فتح</string>
+    <string name="action_view_exercise_details">عرض التفاصيل</string>
+    <string name="workout_last_time_format">المرة السابقة: %1$s &#183; %2$s &#183; أول %3$s</string>
+    <string name="workout_last_time_reps_only">%1$d تكرارات</string>
+    <string name="workout_last_time_duration_only">%1$d ث</string>
+    <string name="workout_last_time_weight_duration">%1$s %2$s &#183; %3$d ث</string>
+    <string name="error_weight_range_1000">يجب أن يكون الوزن بين 0 و1,000</string>
+    <string name="error_reps_range_999">يجب أن تكون التكرارات بين 1 و999</string>
+    <string name="error_duration_range_86400">يجب أن تكون المدة بين 1 و86,400 ثانية</string>
+    <string name="error_set_needs_reps_or_duration">أدخل التكرارات أو المدة</string>
+    <string name="content_desc_delete_set">حذف المجموعة</string>
+    <string name="content_desc_exercise_menu">خيارات التمرين</string>
+
+    <!-- Phase 9C: Workout Routines -->
+    <string name="tab_mode_routines">الروتينات</string>
+    <string name="routines_empty_title">لا توجد روتينات بعد</string>
+    <string name="routines_empty_subtitle">أنشئ قوالب تمارين قابلة لإعادة الاستخدام بتمارينك المفضلة والمجموعات المخططة.</string>
+    <string name="action_create_routine">إنشاء روتين</string>
+    <string name="action_start_routine">ابدأ</string>
+    <string name="action_start_a_routine">بدء روتين</string>
+    <string name="action_save_as_routine">حفظ كروتين</string>
+    <string name="action_rename_routine">إعادة التسمية</string>
+    <string name="action_duplicate_routine">تكرار</string>
+    <string name="action_delete_routine">حذف</string>
+    <string name="action_plan">خطة</string>
+    <string name="action_clear">مسح</string>
+    <string name="action_move_up">نقل لأعلى</string>
+    <string name="action_move_down">نقل لأسفل</string>
+    <string name="dialog_create_routine_title">روتين جديد</string>
+    <string name="dialog_rename_routine_title">إعادة تسمية الروتين</string>
+    <string name="dialog_delete_routine_title">حذف الروتين؟</string>
+    <string name="dialog_save_workout_routine_title">حفظ التمرين كروتين</string>
+    <string name="dialog_select_routine_title">اختر روتيناً</string>
+    <string name="dialog_plan_title">خطة التمرين</string>
+    <string name="label_routine_name">اسم الروتين</string>
+    <string name="label_routine_note">ملاحظة الروتين (اختياري)</string>
+    <string name="label_plan_prefix">الخطة: %1$s</string>
+    <string name="label_planned_sets">المجموعات المخططة (1–20)</string>
+    <string name="label_planned_reps">التكرارات المخططة (1–999)</string>
+    <string name="label_planned_weight">الوزن المخطط (%1$s)</string>
+    <string name="label_planned_duration">المدة المخططة (بالثواني)</string>
+    <string name="error_routine_name_empty">أدخل اسم الروتين</string>
+    <string name="error_routine_name_too_long">يجب أن يكون الاسم 60 حرفاً أو أقل</string>
+    <string name="error_routine_name_duplicate">يوجد روتين بهذا الاسم بالفعل</string>
+    <string name="error_routine_empty_workout">لا يحتوي التمرين على تمارين لحفظها</string>
+    <string name="error_plan_sets_range">يجب أن تكون المجموعات بين 1 و20</string>
+    <string name="error_plan_reps_range">يجب أن تكون التكرارات بين 1 و999</string>
+    <string name="error_plan_weight_range">يجب أن يكون الوزن بين 0 و1,000</string>
+    <string name="error_plan_duration_range">يجب أن تكون المدة بين 1 و86,400 ثانية</string>
+    <string name="format_routine_copy_suffix">نسخة</string>
+    <string name="msg_routine_started_today">بدأ %1$s: أُضيف %2$d، و%3$d موجود بالفعل في تمرين اليوم</string>
+    <string name="msg_routine_started_day">بدأ %1$s: أُضيف %2$d، و%3$d موجود بالفعل في التمرين</string>
+    <string name="msg_routine_started_result">بدأ %1$s: %2$s، %3$s، %4$s</string>
+    <string name="content_desc_routine_menu">خيارات الروتين</string>
+    <string name="dialog_create_routine_confirm">إنشاء</string>
+    <string name="dialog_start_routine_conflict_title">إضافة الروتين إلى التمرين؟</string>
+    <string name="action_start_routine_add">أضف إلى هذا التمرين</string>
+    <string name="action_start_routine_replace_unlogged">استبدال التمارين غير المسجلة</string>
+
+    <!-- Phase 9D: Muscle Map & Licenses Strings -->
+    <string name="title_muscle_map">خريطة العضلات</string>
+    <string name="action_toggle_front">الأمام</string>
+    <string name="action_toggle_back">الخلف</string>
+    <string name="action_include_secondary_muscles">تضمين العضلات الثانوية</string>
+    <string name="action_clear_region">مسح تحديد العضلة</string>
+    <string name="content_desc_muscle_map_front">خريطة العضلات، المنظر الأمامي</string>
+    <string name="content_desc_muscle_map_back">خريطة العضلات، المنظر الخلفي</string>
+    <string name="content_desc_muscle_map_selected">%1$s، تم اختيار %2$s</string>
+    <string name="content_desc_expand_muscle_map">توسيع خريطة العضلات</string>
+    <string name="content_desc_collapse_muscle_map">طي خريطة العضلات</string>
+    <string name="legend_primary_muscles">أساسية</string>
+    <string name="legend_secondary_muscles">ثانوية</string>
+    <string name="legend_stretched_muscles">ممدّدة</string>
+    <string name="legend_stabilisers">مثبّتة</string>
+    <string name="legend_estimate_shading_note">الظل الأفتح = تقدير</string>
+    <string name="title_trained_muscles">العضلات المُدرَّبة</string>
+    <string name="error_figure_load_fallback">خريطة الجسم غير متوفرة</string>
+    <string name="settings_row_licenses">التراخيص مفتوحة المصدر</string>
+    <string name="title_licenses">التراخيص مفتوحة المصدر</string>
+    <string name="license_body_highlighter_name">react-native-body-highlighter</string>
+    <string name="license_body_highlighter_author">حقوق النشر © 2022 ELABBASSI Hicham</string>
+    <string name="license_font_space_grotesk_name">Space Grotesk</string>
+    <string name="license_font_commissioner_name">Commissioner</string>
+    <string name="license_font_space_mono_name">Space Mono</string>
+    <string name="license_font_noto_sans_arabic_name">Noto Sans Arabic</string>
+
+    <!-- Phase 10A Item 1 & Item 2 Strings -->
+    <string name="format_total_bmr_multiplier">الإجمالي = BMR &#215; %1$s</string>
+    <string name="format_total_bmr_plus">الإجمالي = BMR + %1$d</string>
+    <string name="format_total_bmr_plus_custom">الإجمالي = BMR + مخصص</string>
+    <string name="format_kcal_per_day">%1$d kcal/يوم</string>
+    <string name="label_rate_per_week">المعدل أسبوعياً</string>
+    <string name="format_kcal_int">%1$d kcal</string>
+    <string name="format_goal_adjustment_plus_kcal">+%1$d kcal</string>
+    <string name="breakdown_bmr_mifflin">BMR = (10 &#215; %1$s) + (6.25 &#215; %2$s) - (5 &#215; %3$d) %4$s = %5$s kcal</string>
+    <string name="breakdown_lbm_katch">LBM = %1$s &#215; (1 - %2$s/100) = %3$s kg</string>
+    <string name="breakdown_bmr_katch">BMR = 370 + (21.6 &#215; %1$s) = %2$s kcal</string>
+    <string name="breakdown_total_custom">الإجمالي = BMR + %1$d = %2$d kcal</string>
+    <string name="breakdown_total_multiplier">الإجمالي = BMR &#215; %1$s = %2$d kcal</string>
+    <string name="breakdown_goal_maintain">الهدف: تثبيت الوزن (دون تعديل)</string>
+    <string name="breakdown_goal_gain">تعديل الهدف: +%1$d kcal</string>
+    <string name="breakdown_goal_lose">تعديل الهدف: %1$d kcal</string>
+    <string name="breakdown_daily_target">الهدف اليومي = %1$d kcal</string>
+    <string name="action_add_food_meal">+ إضافة طعام</string>
+    <string name="foods_add_mode_meal_only">الإضافة إلى %1$s</string>
+    <string name="foods_add_mode_banner">الإضافة إلى %1$s &#183; %2$s</string>
+
+    <!-- Phase 10A Item 3: Quick Add -->
+    <string name="action_quick_add">إضافة سريعة</string>
+    <string name="quick_add_sheet_title">إضافة سريعة</string>
+    <string name="quick_add_log_food">تسجيل طعام</string>
+    <string name="quick_add_log_food_subtitle">إلى %1$s &#183; %2$s</string>
+    <string name="quick_add_log_exercise">تسجيل تمرين</string>
+    <string name="quick_add_log_exercise_subtitle">أضف إلى التمرين &#183; %1$s</string>
+    <string name="quick_add_create_food">إنشاء طعام مخصص</string>
+    <string name="quick_add_create_food_subtitle">احفظ طعاماً شخصياً أو مكملاً غذائياً</string>
+    <string name="quick_add_start_routine">بدء روتين</string>
+    <string name="quick_add_start_routine_subtitle">افتح قوالب التمارين المحفوظة</string>
+    <string name="label_quick_add_today">اليوم</string>
+
+    <!-- Phase 10B Step 1: Custom Food Barcode -->
+    <string name="label_custom_food_barcode">الباركود (اختياري)</string>
+    <string name="hint_custom_food_barcode">EAN-13 أو UPC-A أو EAN-8 أو UPC-E أو QR</string>
+    <string name="action_scan_barcode">مسح</string>
+    <string name="action_clear_barcode">مسح الباركود</string>
+    <string name="error_duplicate_barcode">هذا الباركود محفوظ بالفعل على %1$s.</string>
+
+    <!-- Phase 10B Step 2: Offline Barcode Scanner -->
+    <string name="quick_add_scan_barcode">مسح الباركود</string>
+    <string name="quick_add_scan_barcode_subtitle">ابحث في الأطعمة المحفوظة أو عبر الإنترنت</string>
+    <string name="title_barcode_scanner">مسح الباركود</string>
+    <string name="content_desc_close_scanner">إغلاق الماسح</string>
+    <string name="content_desc_toggle_torch">تبديل المصباح</string>
+    <string name="scanner_framing_hint">وجّه الكاميرا نحو ملصق الباركود أو رمز QR</string>
+    <string name="scanner_camera_unavailable">معاينة الكاميرا غير متوفرة على هذا الجهاز. أدخل الباركود يدوياً أدناه.</string>
+    <string name="scanner_looking_up">جارٍ البحث عن %1$s&#8230;</string>
+    <string name="scanner_rationale_title">إذن الكاميرا لمسح الباركود</string>
+    <string name="scanner_rationale_body">اسمح بالوصول إلى الكاميرا لمسح ملصقات الطعام EAN-13 أو UPC-A أو EAN-8 أو UPC-E أو QR على جهازك.</string>
+    <string name="action_allow_camera">السماح بالكاميرا</string>
+    <string name="scanner_denied_title">مطلوب إذن الكاميرا</string>
+    <string name="scanner_denied_body">تم رفض الوصول إلى الكاميرا. فعّل إذن الكاميرا من الإعدادات لمسح الملصقات، أو أدخل الباركود يدوياً أدناه.</string>
+    <string name="action_open_settings">فتح الإعدادات</string>
+    <string name="action_try_again">حاول مجدداً</string>
+    <string name="scanner_manual_label">إدخال الباركود يدوياً</string>
+    <string name="scanner_manual_hint">اكتب EAN-13 أو UPC-A أو EAN-8 أو الرمز</string>
+    <string name="scanner_manual_error_empty">أدخل الباركود أولاً.</string>
+    <string name="scanner_manual_error_check_digit">رقم التحقق للباركود غير صالح. راجع الأرقام وحاول مجدداً.</string>
+    <string name="action_use_barcode">استخدام الباركود</string>
+    <string name="action_find_barcode">بحث</string>
+    <string name="scanner_not_found_title">لا يوجد طعام بهذا الباركود بعد</string>
+    <string name="scanner_not_found_body">الباركود الممسوح: %1$s\n\nلا تحتوي قاعدة بيانات الأطعمة المدمجة على رموز باركود — لا يمكن العثور إلا على الأطعمة التي تحفظها مع باركود. البحث عبر الإنترنت معطّل في الإعدادات.</string>
+    <string name="scanner_not_found_online_body">الباركود الممسوح: %1$s\n\nغير موجود في Open Food Facts أيضاً.</string>
+    <string name="action_create_custom_food_short">إنشاء طعام مخصص</string>
+    <string name="action_scan_again">مسح مجدداً</string>
+
+    <!-- Phase 10D Step 2: Online Barcode Lookup (Open Food Facts) -->
+    <string name="settings_section_barcode_scanner">ماسح الباركود</string>
+    <string name="settings_online_barcode_title">البحث عن رموز الباركود غير المعروفة عبر الإنترنت</string>
+    <string name="settings_online_barcode_subtitle">ابحث في Open Food Facts عندما لا يوجد الباركود الممسوح في أطعمتك المحفوظة</string>
+    <string name="license_open_food_facts_name">Open Food Facts</string>
+    <string name="license_open_food_facts_author">مساهمو Open Food Facts &#183; world.openfoodfacts.org</string>
+    <string name="action_cancel_lookup">إلغاء</string>
+    <string name="action_retry_cooldown">إعادة المحاولة (%1$d ث)</string>
+    <string name="scanner_online_error_title">تعذر البحث عن الباركود</string>
+    <string name="scanner_online_error_no_connection">لا يوجد اتصال بالإنترنت أثناء فحص الباركود %1$s. تحقق من اتصالك أو أنشئ طعاماً مخصصاً يدوياً.</string>
+    <string name="scanner_online_error_timeout">انتهت مهلة Open Food Facts أثناء فحص الباركود %1$s. حاول مجدداً أو أنشئ طعاماً مخصصاً يدوياً.</string>
+    <string name="scanner_online_error_rate_limited">يقيّد Open Food Facts عدد الطلبات حالياً (%1$s). يُرجى الانتظار دقيقة قبل المحاولة مجدداً.</string>
+    <string name="scanner_online_error_server">أرجع Open Food Facts خطأً من الخادم أثناء فحص الباركود %1$s. حاول لاحقاً أو أنشئ طعاماً مخصصاً يدوياً.</string>
+    <string name="scanner_online_error_invalid">تعذرت قراءة استجابة Open Food Facts للباركود %1$s. يمكنك إعادة المحاولة أو إنشاء طعام مخصص يدوياً.</string>
+    <string name="title_off_preview">تم العثور على المنتج</string>
+    <string name="off_preview_basis_per_100g">القيم لكل 100 g</string>
+    <string name="off_preview_basis_per_100ml">القيم لكل 100 ml</string>
+    <string name="off_preview_basis_badge_100g">لكل 100 g</string>
+    <string name="off_preview_basis_badge_100ml">لكل 100 ml</string>
+    <string name="off_preview_liquid_note">محفوظ على مقياس الحصة 100 g في التطبيق (بافتراض ~1 g/ml).</string>
+    <string name="off_preview_incomplete_title">قد تكون البيانات غير مكتملة</string>
+    <string name="off_preview_incomplete_missing_body">بعض القيم الغذائية الأساسية مفقودة في Open Food Facts. تُترك الحقول المفقودة فارغة (لا تُعدّ صفراً).</string>
+    <string name="off_preview_incomplete_inconsistent_body">تتجاوز القيم الغذائية المُبلَغ عنها الحدود المتوقعة لكل 100 g. راجع ملصق العبوة قبل الاعتماد على هذه الإجماليات.</string>
+    <string name="off_preview_section_macros">الطاقة والمغذيات الكبرى</string>
+    <string name="off_preview_section_other_nutrients">مغذيات أخرى مُبلَغ عنها</string>
+    <string name="off_preview_section_portions">أحجام الحصص</string>
+    <string name="off_preview_label_energy">الطاقة</string>
+    <string name="off_preview_label_protein">البروتين</string>
+    <string name="off_preview_label_carbs">الكربوهيدرات</string>
+    <string name="off_preview_label_fat">الدهون</string>
+    <string name="off_preview_value_kcal">%1$s kcal</string>
+    <string name="off_preview_value_grams">%1$s g</string>
+    <string name="off_preview_portion_grams">%1$s g</string>
+    <string name="off_preview_attribution_footer">البيانات من Open Food Facts (ODbL) &#183; محفوظة بخصوصية على جهازك عند التأكيد</string>
+    <string name="action_save_and_log">حفظ وتسجيل الطعام</string>
+    <string name="action_saving">جارٍ الحفظ&#8230;</string>
+    <string name="action_open_existing_food">فتح الطعام الموجود</string>
+    <string name="off_preview_save_failed_message">تعذر حفظ هذا الطعام على الجهاز. يُرجى المحاولة مجدداً.</string>
+
+    <!-- Phase 10E: Salt Equivalent Display -->
+    <string name="label_salt_equivalent">الملح (المكافئ)</string>
+    <string name="label_salt_from_label_g">الملح من الملصق (g)</string>
+    <string name="helper_salt_from_label">يملأ الصوديوم تلقائياً؛ يُحفظ الصوديوم فقط</string>
+    <string name="error_salt_label_invalid_number">أدخل كمية ملح صالحة بالغرام</string>
+    <string name="error_salt_label_negative">لا يمكن أن تكون كمية الملح سالبة</string>
+    <string name="error_salt_label_too_large">لا يمكن أن تتجاوز كمية الملح %1$s g</string>
+
+    <!-- Phase 9E: 3D Muscle Test Lab -->
+    <string name="settings_row_muscle_3d_lab">اختبار العضلات 3D (تجريبي)</string>
+    <string name="title_muscle_3d_lab">اختبار العضلات 3D</string>
+    <string name="muscle_3d_loading">جارٍ تحميل نموذج العضلات 3D&#8230;</string>
+    <string name="muscle_3d_action_reset_camera">إعادة ضبط الكاميرا</string>
+    <string name="muscle_3d_gesture_hint">اسحب للتدوير &#183; قارب بالإصبعين للتكبير &#183; اسحب بإصبعين للتحريك &#183; انقر مرتين لإعادة الضبط &#183; انقر على مجسم للاختيار</string>
+    <string name="muscle_3d_metrics_line">التحميل: %1$d مللي ث &#183; المجسمات: %2$d &#183; المثلثات: %3$d &#183; الإطار (متوسط 120): %4$s مللي ث &#183; الذاكرة: +%5$s MB</string>
+    <string name="muscle_3d_debug_line">اللمس D:%1$d M:%2$d U:%3$d P:%4$d &#183; الانحراف:%5$s&#176; الميل:%6$s&#176; المسافة:%7$s &#183; التحريك:%8$s,%9$s &#183; إعادة الضبط:%10$d &#183; مربوط %11$d / %12$d</string>
+    <string name="muscle_3d_selected_label">المحدد: %1$s</string>
+    <string name="muscle_3d_selected_none">لا شيء</string>
+    <string name="muscle_3d_unnamed_mesh">مجسم دون اسم #%1$d</string>
+    <string name="muscle_3d_toggle_isolate">عزل المحدد</string>
+    <string name="muscle_3d_toggle_hide">إخفاء المحدد</string>
+    <string name="muscle_3d_action_show_all">إظهار الكل</string>
+    <string name="muscle_3d_mesh_list_header">المجسمات (%1$d)</string>
+    <string name="muscle_3d_mesh_list_shown_of_total">%1$d من %2$d مجسم</string>
+    <string name="muscle_3d_mesh_search_label">بحث في المجسمات</string>
+    <string name="muscle_3d_mesh_search_hint">تصفية حسب الاسم الخام للمجسم</string>
+    <string name="muscle_3d_mesh_search_clear">مسح البحث</string>
+    <string name="muscle_3d_side_all">الكل</string>
+    <string name="muscle_3d_side_left">يسار (.l)</string>
+    <string name="muscle_3d_side_right">يمين (.r)</string>
+    <string name="muscle_3d_mesh_no_matches">لا توجد مجسمات تطابق التصفية الحالية</string>
+    <string name="muscle_3d_mesh_hidden_badge">مخفي</string>
+    <string name="muscle_3d_error_missing_title">ملف النموذج 3D غير موجود</string>
+    <string name="muscle_3d_error_missing_body">ضع ملف GLB محلياً في app/src/main/assets/%1$s وأعد البناء لتشغيل اختبار العضلات 3D.</string>
+    <string name="muscle_3d_error_invalid_title">ملف النموذج 3D غير صالح</string>
+    <string name="muscle_3d_error_invalid_body">تعذر تحليل ملف GLB. تأكد من أنه ملف glTF 2.0 binary (.glb) صالح.</string>
+    <string name="muscle_3d_error_unsupported_compression_title">ضغط مجسمات GLB غير مدعوم</string>
+    <string name="muscle_3d_error_unsupported_compression_body">يتطلب ملف GLB هذا ضغط مجسمات غير مدعوم (%1$s). أعد التصدير دون ضغط Draco أو meshopt.</string>
+    <string name="muscle_3d_error_load_failed_title">تعذر تحميل النموذج 3D</string>
+    <string name="muscle_3d_error_load_failed_body">حدث خطأ غير متوقع أثناء تحميل نموذج العضلات 3D.</string>
+    <string name="muscle_3d_extensions_required_line">الامتدادات المطلوبة (extensionsRequired): %1$s</string>
+    <string name="muscle_3d_extensions_used_line">الامتدادات المستخدمة (extensionsUsed): %1$s</string>
+    <string name="muscle_3d_extensions_summary_line">الامتدادات: %1$s</string>
+    <string name="license_muscles_3d_name">Z-Anatomy (MuscularSystem30)</string>
+
+    <!-- Phase 9F: Linked 3D Muscle Map -->
+    <string name="muscle_map_mode_2d">2D</string>
+    <string name="muscle_map_mode_3d">3D</string>
+    <string name="muscle_3d_map_orbit_hint">اسحب للتدوير &#183; قارب بالإصبعين للتكبير &#183; حرّك بإصبعين &#183; انقر على عضلة للتصفية</string>
+    <string name="muscle_3d_detail_orbit_hint">اسحب للتدوير &#183; قارب بالإصبعين للتكبير &#183; حرّك بإصبعين &#183; انقر على عضلة للفحص</string>
+    <string name="muscle_3d_fallback_model_missing">النموذج 3D غير متوفر &#8212; جارٍ عرض خريطة 2D</string>
+    <string name="muscle_3d_fallback_model_invalid">ملف النموذج 3D غير صالح &#8212; جارٍ عرض خريطة 2D</string>
+    <string name="muscle_3d_fallback_map_missing">بيانات خريطة العضلات 3D غير موجودة &#8212; جارٍ عرض خريطة 2D</string>
+    <string name="muscle_3d_fallback_map_invalid">بيانات خريطة العضلات 3D غير صالحة &#8212; جارٍ عرض خريطة 2D</string>
+    <string name="muscle_3d_fallback_load_failed">تعذر تحميل العرض 3D &#8212; جارٍ عرض خريطة 2D</string>
+    <string name="content_desc_muscle_3d_view">خريطة العضلات 3D</string>
+
+    <!-- Phase 9G: 3D Polish -->
+    <string name="muscle_3d_action_isolate">عزل</string>
+    <string name="muscle_3d_action_hide">إخفاء</string>
+    <string name="muscle_3d_peeled_note">مُقشَّر: %1$s</string>
+    <string name="muscle_3d_peeled_switch_content_desc">تبديل الطبقة المغطّية المُقشَّرة %1$s</string>
+    <string name="exercise_detail_muscles_in_group_title">العضلات في هذه المجموعة</string>
+    <string name="exercise_detail_muscles_in_group_note">العضلات التشريحية المنتمية إلى هذه المجموعات العضلية (وليست درجة تفعيل كل تمرين).</string>
+    <string name="exercise_detail_show_more_muscles">إظهار %1$d أكثر</string>
+    <string name="exercise_detail_show_less_muscles">إظهار أقل</string>
+    <string name="content_desc_expand_anatomy_group">توسيع العضلات في هذه المجموعة</string>
+    <string name="content_desc_collapse_anatomy_group">طي العضلات في هذه المجموعة</string>
+    <string name="muscle_3d_coverage_title">تغطية المناطق (تصحيح)</string>
+    <string name="muscle_3d_coverage_summary">التمارين: %1$d &#183; دون بيانات عضلات: %2$d</string>
+    <string name="muscle_3d_coverage_col_region">المنطقة</string>
+    <string name="muscle_3d_coverage_col_primary">أساسية</string>
+    <string name="muscle_3d_coverage_col_secondary">ثانوية</string>
+    <string name="muscle_3d_coverage_primary_value">أساسية: %1$d</string>
+    <string name="muscle_3d_coverage_secondary_value">ثانوية: %1$d</string>
+    <string name="content_desc_expand_coverage">توسيع جدول تغطية المناطق</string>
+    <string name="content_desc_collapse_coverage">طي جدول تغطية المناطق</string>
+
+    <!-- Phase 10F: Hard-coded UI string cleanup -->
+    <string name="highlighted_filter_placeholder">تصفية المغذيات&#8230;</string>
+    <string name="action_done">تم</string>
+    <string name="action_close">إغلاق</string>
+    <string name="targets_no_target">بلا هدف</string>
+    <string name="targets_help_for_nutrient">مساعدة حول %1$s</string>
+
+    <!-- Phase 11: Weekly Muscle Volume (Progress tab) -->
+    <string name="progress_weekly_volume_title">حجم التمرين العضلي الأسبوعي</string>
+    <string name="progress_window_last_7_days">آخر 7 أيام</string>
+    <string name="progress_empty_week_title">لا توجد تمارين خلال آخر 7 أيام</string>
+    <string name="progress_empty_week_subtitle">سجّل مجموعات في تمرين لعرض حجم التمرين العضلي الأسبوعي هنا.</string>
+    <string name="progress_exercise_data_loading">جارٍ تحميل بيانات التمارين</string>
+    <string name="progress_exercise_data_loading_subtitle">سيظهر ربط العضلات تلقائياً بمجرد اكتمال تحميل مكتبة التمارين.</string>
+    <string name="progress_unattributed_sets_notice">مجموعات غير منسوبة: %1$d</string>
+    <string name="progress_unattributed_sets_hint">بعض التمارين المسجلة لا تحتوي على مجموعات عضلية مربوطة في المكتبة.</string>
+    <string name="progress_volume_orbit_hint">اسحب للتدوير &#183; قارب بالإصبعين للتكبير &#183; انقر على عضلة لمعاينة الحجم</string>
+    <string name="progress_volume_legend_title">المجموعات الفعلية الموزونة (آخر 7 أيام)</string>
+    <string name="progress_region_weighted_sets">المجموعات الموزونة: %1$s</string>
+    <string name="progress_region_sets_value">%1$s مجموعات</string>
+    <string name="progress_top_exercises_title">أكثر التمارين مساهمة</string>
+    <string name="progress_region_no_sets">لم تُسجَّل مجموعات لهذه المجموعة العضلية خلال آخر 7 أيام.</string>
+    <string name="progress_tap_hint">انقر على عضلة في النموذج أو اختر مجموعة أدناه لعرض التمارين المساهمة.</string>
+    <string name="progress_volume_list_title">الحجم حسب المجموعة العضلية</string>
+    <string name="progress_action_clear_selection">مسح التحديد</string>
+    <string name="progress_content_desc_volume_swatch">لون نطاق الحجم لـ %1$s</string>
+    <string name="progress_content_desc_legend_swatch">لون وسيلة الإيضاح لـ %1$s مجموعات</string>
+
+    <!-- Phase 12A: Detailed Muscle Mapping -->
+    <string name="settings_section_muscle_mapping">ربط العضلات</string>
+    <string name="settings_muscle_mapping_subtitle">بدّل بين المجموعات العضلية الرئيسية وربط العضلات الفرعية التفصيلي (تجريبي، قيد التوسيع).</string>
+    <string name="settings_muscle_mapping_groups">المجموعات (الحالي)</string>
+    <string name="settings_muscle_mapping_detailed">التفصيلي (تجريبي)</string>
+    <string name="workouts_submuscle_fallback_notice">لا يستهدف أي تمرين هذه العضلة تحديداً. يتم عرض تمارين %1$s.</string>
+    <string name="exercise_detail_submuscle_primary">المجموعات العضلية الأساسية: %1$s</string>
+    <string name="exercise_detail_submuscle_secondary">المجموعات العضلية الثانوية: %1$s</string>
+    <string name="muscle_3d_submuscle_coverage_title">تغطية العضلات الفرعية التفصيلية</string>
+    <string name="muscle_3d_submuscle_coverage_summary">النطاق: %1$s &#183; التمارين المربوطة: %2$d</string>
+    <string name="muscle_3d_submuscle_coverage_unmatched">مفاتيح الخريطة غير الموجودة في التمارين المستوردة: %1$d من %2$d</string>
+    <string name="muscle_3d_submuscle_coverage_unmatched_list">المفاتيح المفقودة (أول %1$d): %2$s</string>
+    <string name="muscle_3d_submuscle_coverage_confidence">الدقة &#183; عالية: %1$d &#183; متوسطة: %2$d &#183; منخفضة: %3$d</string>
+    <string name="muscle_3d_submuscle_pack_counts">%1$s: %2$d أساسية / %3$d ثانوية</string>
+    <string name="content_desc_expand_submuscle_coverage">توسيع جدول تغطية العضلات الفرعية التفصيلية</string>
+    <string name="content_desc_collapse_submuscle_coverage">طي جدول تغطية العضلات الفرعية التفصيلية</string>
+
+    <!-- Phase 12D: Per-mesh detailed coverage -->
+    <string name="muscle_3d_mesh_coverage_title">التغطية لكل مجسم</string>
+    <string name="muscle_3d_mesh_coverage_summary">مربوط: %1$d من %2$d مجسم</string>
+    <string name="muscle_3d_mesh_coverage_note">تأتي الأعداد من الخريطة التفصيلية فقط (بصرف النظر عن قاعدة بياناتك المستوردة).</string>
+    <string name="content_desc_expand_mesh_coverage">توسيع تقرير التغطية لكل مجسم</string>
+    <string name="content_desc_collapse_mesh_coverage">طي تقرير التغطية لكل مجسم</string>
+    <string name="muscle_3d_mesh_sort_by_region">حسب المنطقة</string>
+    <string name="muscle_3d_mesh_sort_exercises_desc">التمارين (من الأعلى للأدنى)</string>
+    <string name="muscle_3d_mesh_sort_name_asc">الاسم A&#8211;Z</string>
+    <string name="muscle_3d_mesh_sort_unmapped_first">غير المربوطة أولاً</string>
+    <string name="muscle_3d_mesh_region_unassigned">غير معيّن</string>
+    <string name="muscle_3d_mesh_region_header_counts">%1$s (%2$d / %3$d مربوط)</string>
+    <string name="content_desc_expand_mesh_region">توسيع المجسمات في %1$s</string>
+    <string name="content_desc_collapse_mesh_region">طي المجسمات في %1$s</string>
+    <string name="muscle_3d_mesh_status_mapped">مربوط</string>
+    <string name="muscle_3d_mesh_status_unmapped">غير مربوط</string>
+    <string name="muscle_3d_mesh_exercise_counts">%1$d تمارين (%2$d أساسية / %3$d ثانوية)</string>
+
+    <!-- Phase 12E: Muscle Info Card -->
+    <string name="title_about_muscle">حول هذه العضلة</string>
+    <string name="muscle_info_origin_label">المنشأ</string>
+    <string name="muscle_info_insertion_label">المرتكز</string>
+    <string name="muscle_info_action_label">الوظيفة</string>
+    <string name="muscle_info_disclaimer">معلومات تشريحية عامة، وليست نصيحة طبية.</string>
+    <string name="license_muscles_info_attribution">كُتبت أوصاف العضلات لهذا التطبيق من مراجع تشريحية قياسية.</string>
+    <string name="content_desc_expand_muscle_info">توسيع معلومات حول هذه العضلة</string>
+    <string name="content_desc_collapse_muscle_info">طي معلومات حول هذه العضلة</string>
+    <string name="state_desc_muscle_info_expanded">موسّع</string>
+    <string name="state_desc_muscle_info_collapsed">مطوي</string>
+
+    <!-- Phase 12F: Detailed Muscle Dropdown -->
+    <string name="content_desc_filter_muscle_selected">تصفية العضلة: %1$s</string>
+    <string name="filter_muscle_region_other">أخرى</string>
+
+    <!-- Phase 13A: Data Export -->
+    <string name="settings_section_data">البيانات</string>
+    <string name="settings_row_export_data">تصدير البيانات</string>
+    <string name="settings_row_export_data_subtitle">حفظ سجلات التغذية والتمارين كملفات CSV</string>
+    <string name="title_export_data">تصدير البيانات</string>
+    <string name="export_section_date_range">النطاق الزمني</string>
+    <string name="export_preset_today">اليوم</string>
+    <string name="export_preset_last_7_days">آخر 7 أيام</string>
+    <string name="export_preset_last_30_days">آخر 30 يوماً</string>
+    <string name="export_preset_all_time">كل الوقت</string>
+    <string name="export_preset_custom">مخصص</string>
+    <string name="export_resolved_range">النطاق المحدد: %1$s إلى %2$s</string>
+    <string name="export_resolved_single_day">التاريخ المحدد: %1$s</string>
+    <string name="export_custom_start_label">البداية: %1$s</string>
+    <string name="export_custom_end_label">النهاية: %1$s</string>
+    <string name="export_error_invalid_range">يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساوياً له.</string>
+    <string name="export_picker_start_title">اختر تاريخ البداية</string>
+    <string name="export_picker_end_title">اختر تاريخ النهاية</string>
+    <string name="export_action_ok">موافق</string>
+    <string name="export_empty_range_title">لا يوجد شيء مسجل في هذا النطاق</string>
+    <string name="export_empty_range_body">لم يُعثر على إدخالات تغذية أو سجلات تمارين بين هذين التاريخين. جرّب نطاقاً زمنياً أوسع.</string>
+    <string name="export_section_nutrition">يومية التغذية</string>
+    <string name="export_nutrition_count">%1$d إدخالات في النطاق المحدد</string>
+    <string name="export_nutrition_empty">لا توجد إدخالات تغذية في النطاق المحدد</string>
+    <string name="export_action_nutrition_entries">تصدير إدخالات الطعام CSV</string>
+    <string name="export_action_nutrition_daily_totals">تصدير الإجماليات اليومية CSV</string>
+    <string name="export_include_empty_days_title">تضمين الأيام الفارغة</string>
+    <string name="export_include_empty_days_subtitle">إضافة صفوف بإجماليات فارغة للأيام التي لم يُسجَّل فيها طعام</string>
+    <string name="export_f2_targets_note">تعكس الأهداف في الإجماليات اليومية ملفك الشخصي وأهداف المغذيات الحالية مطبّقة على كل يوم.</string>
+    <string name="export_section_workouts">سجل التمارين</string>
+    <string name="export_workouts_count">%1$d حصص &#183; %2$d مجموعات في النطاق المحدد</string>
+    <string name="export_workouts_empty">لا توجد تمارين في النطاق المحدد</string>
+    <string name="export_action_workout_sessions">تصدير حصص التمرين CSV</string>
+    <string name="export_action_workout_sets">تصدير مجموعات التمرين CSV</string>
+    <string name="export_progress_title">جارٍ تصدير %1$s</string>
+    <string name="export_progress_rows">%1$d من %2$d صف</string>
+    <string name="export_progress_preparing">جارٍ تجهيز التصدير&#8230;</string>
+    <string name="export_status_success">تم حفظ %1$s (%2$d صفاً).</string>
+    <string name="export_status_missing_foods">أشار %1$d من الإدخالات المسجلة إلى أطعمة محذوفة وله إجماليات مغذيات فارغة.</string>
+    <string name="export_status_cancelled">أُلغي التصدير لـ %1$s.</string>
+    <string name="export_status_cancelled_partial">أُلغي التصدير لـ %1$s. تعذر حذف الملف الجزئي تلقائياً.</string>
+    <string name="export_status_failure">تعذر تصدير %1$s.</string>
+    <string name="export_status_failure_partial">تعذر تصدير %1$s. تعذر حذف الملف الجزئي تلقائياً.</string>
+    <string name="export_content_desc_dismiss_status">إغلاق حالة التصدير</string>
+    <string name="export_exit_dialog_title">إيقاف التصدير؟</string>
+    <string name="export_exit_dialog_body">هل تريد إيقاف التصدير وحذف الملف الجزئي؟</string>
+    <string name="export_exit_dialog_continue">متابعة</string>
+    <string name="export_exit_dialog_stop">إيقاف</string>
+    <string name="export_section_pdf">تقرير قابل للطباعة (PDF)</string>
+    <string name="export_pdf_description">ملخص A4 لمتوسطات التغذية وأبرز التمارين وأشكال حجم التمرين العضلي خلال 7 أيام لهذا النطاق.</string>
+    <string name="export_action_create_pdf">إنشاء تقرير PDF</string>
+    <string name="export_pdf_empty_hint">سجّل إدخالات تغذية أو تمارين في هذا النطاق لإنشاء تقرير PDF.</string>
+    <string name="export_pdf_progress_pages">صفحة %1$d من %2$d</string>
+    <string name="export_pdf_status_success">تم حفظ %1$s (%2$d صفحات).</string>
+    <string name="export_pdf_status_success_single">تم حفظ %1$s (صفحة واحدة).</string>
+
+    <!-- Phase 14A: Health Connect -->
+    <string name="settings_row_health_connect">Health Connect</string>
+    <string name="settings_row_health_connect_subtitle">تحقق من خطوات اليوم والسعرات النشطة</string>
+    <string name="title_health_connect">Health Connect</string>
+    <string name="health_connect_action_refresh">تحديث</string>
+    <string name="health_connect_action_retry">إعادة المحاولة</string>
+    <string name="health_connect_action_connect">اتصال</string>
+    <string name="health_connect_action_connect_again">الاتصال مجدداً</string>
+    <string name="health_connect_action_install_or_update">تثبيت أو تحديث Health Connect</string>
+    <string name="health_connect_action_open_settings">فتح إعدادات Health Connect</string>
+    <string name="health_connect_action_done">تم</string>
+    <string name="health_connect_unavailable_title">غير متوفر على هذا الجهاز</string>
+    <string name="health_connect_unavailable_body">يتطلب Health Connect نظام Android 9 أو أحدث وهو غير متوفر على هذا الجهاز. تستمر يومية الطعام وسجلات التمارين في العمل بشكل طبيعي.</string>
+    <string name="health_connect_update_required_title">يجب تثبيت Health Connect أو تحديثه</string>
+    <string name="health_connect_update_required_body">ثبّت تطبيق Health Connect أو حدّثه لقراءة ملخص النشاط اليومي على هذا الهاتف.</string>
+    <string name="health_connect_play_store_unavailable">تعذر فتح متجر Google Play على هذا الجهاز.</string>
+    <string name="health_connect_settings_unavailable">تعذر فتح إعدادات Health Connect على هذا الجهاز.</string>
+    <string name="health_connect_rationale_title">كيف يستخدم هذا التطبيق Health Connect</string>
+    <string name="health_connect_rationale_body">لا يطلب هذا التطبيق إلا إذن القراءة لأنواع بيانات Health Connect التي تختار تفعيلها: الخطوات، السعرات النشطة المحروقة، المسافة، حصص التمارين، إجمالي السعرات المحروقة، النوم، معدل ضربات القلب، معدل ضربات القلب أثناء الراحة، تقلب معدل ضربات القلب (HRV)، تشبع الأكسجين، معدل التنفس، درجة حرارة الجسم، ضغط الدم، وسكر الدم. لا يُرفع أي شيء أو يُحفظ في قاعدة بيانات التطبيق أو النسخ الاحتياطية، ولا يُستخدم لتقديم نصيحة طبية أو تعديل أهدافك الغذائية.</string>
+    <string name="health_connect_permission_denied_title">لم يُمنح الإذن</string>
+    <string name="health_connect_permission_denied_missing_label">الأذونات المفقودة: %1$s</string>
+    <string name="health_connect_permission_denied_body">امنح إذن القراءة لكي تعرض هذه الشاشة خطوات اليوم والسعرات النشطة. إذا لم تعد نافذة النظام تظهر بعد الرفض المتكرر، افتح إعدادات Health Connect لتفعيل الأذونات.</string>
+    <string name="health_connect_permission_steps">الخطوات</string>
+    <string name="health_connect_permission_active_calories">السعرات النشطة المحروقة</string>
+    <string name="health_connect_today_summary_title">نشاط اليوم</string>
+    <string name="health_connect_steps_label">خطوات اليوم</string>
+    <string name="health_connect_active_calories_label">السعرات النشطة المحروقة</string>
+    <string name="health_connect_active_calories_value">%1$s kcal</string>
+    <string name="health_connect_updated_at">تحديث في %1$s</string>
+    <string name="health_connect_sources_caption">المصادر: %1$s</string>
+    <string name="health_connect_no_data_title">لا توجد بيانات مسجلة لليوم بعد</string>
+    <string name="health_connect_no_data_body">تطبيق Health Connect متصل، لكن لم تُسجَّل خطوات أو سعرات نشطة منذ منتصف الليل. تأكد من مزامنة جهاز التتبع أو تطبيقه المرافق مع Health Connect، ثم حدّث.</string>
+    <string name="health_connect_error_title">تعذرت قراءة Health Connect</string>
+    <string name="health_connect_error_body">لم يُرجع Health Connect إجماليات اليوم. يُرجى المحاولة مجدداً بعد لحظة.</string>
+    <string name="health_connect_privacy_title">وصول للقراءة فقط على الجهاز</string>
+    <string name="health_connect_privacy_body">تُقرأ البيانات مباشرة على هاتفك عند الحاجة للعرض فقط، مع ذاكرة مؤقتة قصيرة في الذاكرة. لا تُكتب القياسات أبداً إلى Health Connect، ولا تُحفظ في قاعدة بيانات التطبيق أو النسخة الاحتياطية، ولا تُرسل إلى أي خادم، وتظل أهداف السعرات أو المغذيات كما هي. يمكنك سحب الإذن في أي وقت من إعدادات Health Connect.</string>
+
+    <!-- Phase 14E: Diagnostics Screen Title -->
+    <string name="title_diagnostics">التشخيص</string>
+    <string name="settings_row_diagnostics">التشخيص</string>
+    <string name="settings_row_diagnostics_subtitle">قياس أداء التبديل بين علامات التبويب وتوقيتات الإطارات</string>
+
+    <!-- Phase 15A: Backup & Restore -->
+    <string name="title_backup_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_row_backup_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_row_backup_restore_no_backup">حفظ أو استعادة جميع السجلات والأطعمة المخصصة والإعدادات</string>
+    <string name="settings_row_backup_restore_last_backup">آخر نسخة احتياطية: %1$s</string>
+    <string name="backup_warning_unencrypted_title">ملف نسخة احتياطية غير مشفّر</string>
+    <string name="backup_warning_unencrypted_body">ملفات النسخ الاحتياطية (.fitbak) غير مشفّرة وتحتوي على يومية الطعام وسجل التمارين والأطعمة المخصصة والملف الشخصي والأهداف. احتفظ بملفاتك المحفوظة في مجلد خاص أو سحابة موثوقة.</string>
+    <string name="backup_status_card_title">حالة النسخة الاحتياطية</string>
+    <string name="backup_last_date_label">آخر نسخة احتياطية: %1$s</string>
+    <string name="backup_last_date_never">لم تُنشأ نسخة احتياطية على هذا الجهاز بعد</string>
+    <string name="backup_includes_note">تشمل يومية الطعام والتمارين والروتينات والأطعمة المخصصة والمكملات الغذائية والأهداف وإعدادات الملف الشخصي. وتستثني الأطعمة والتمارين المرجعية المدمجة وملفات الوسائط.</string>
+    <string name="backup_action_now">إنشاء نسخة احتياطية الآن</string>
+    <string name="backup_action_restore">استعادة من ملف</string>
+    <string name="backup_undo_card_title">التراجع عن آخر استعادة</string>
+    <string name="backup_undo_card_body">لا تزال نسخة احتياطية آمنة من بياناتك السابقة محفوظة في التخزين الخاص للتطبيق. يمكنك العودة إليها أو حذفها لتوفير المساحة.</string>
+    <string name="backup_action_undo_restore">التراجع عن الاستعادة</string>
+    <string name="backup_action_clear_undo_copy">مسح نسخة التراجع</string>
+    <string name="backup_action_undo_cleared">أُزيلت نسخة التراجع المحفوظة من التخزين الخاص.</string>
+    <string name="backup_progress_creating_snapshot">جارٍ تجهيز لقطة قاعدة البيانات&#8230;</string>
+    <string name="backup_progress_writing_archive">جارٍ كتابة أرشيف النسخة الاحتياطية (%1$d%%)&#8230;</string>
+    <string name="backup_progress_reading_file">جارٍ قراءة ملف النسخة الاحتياطية والتحقق منه&#8230;</string>
+    <string name="backup_progress_creating_safety_copy">جارٍ حفظ نسخة آمنة قبل الاستعادة&#8230;</string>
+    <string name="backup_progress_staging_restore">جارٍ تجهيز الاستعادة وإعادة تشغيل التطبيق&#8230;</string>
+    <string name="backup_progress_preparing_undo">جارٍ تجهيز نسخة التراجع وإعادة تشغيل التطبيق&#8230;</string>
+    <string name="backup_status_success">حُفظت النسخة الاحتياطية في %1$s</string>
+    <string name="backup_status_cancelled">أُلغي النسخ الاحتياطي. بياناتك لم تتغير.</string>
+    <string name="backup_status_cancelled_partial">أُلغي النسخ الاحتياطي. تعذر حذف الملف الوجهة الجزئي تلقائياً.</string>
+    <string name="backup_confirm_dialog_title">استبدال البيانات الحالية؟</string>
+    <string name="backup_confirm_dialog_warning">يستبدل هذا جميع إدخالات اليومية والتمارين والروتينات والأطعمة المخصصة والمكملات الغذائية والأهداف والإعدادات الحالية بالنسخة الاحتياطية المختارة، ثم يعيد تشغيل التطبيق.</string>
+    <string name="backup_confirm_summary_file">الملف: %1$s</string>
+    <string name="backup_confirm_summary_created">تاريخ الإنشاء: %1$s</string>
+    <string name="backup_confirm_summary_version">إصدار التطبيق: %1$s (الرمز %2$d)</string>
+    <string name="backup_confirm_summary_diary">إدخالات اليومية: %1$d</string>
+    <string name="backup_confirm_summary_workouts">حصص التمرين: %1$d | المجموعات: %2$d</string>
+    <string name="backup_confirm_summary_routines">الروتينات: %1$d</string>
+    <string name="backup_confirm_summary_custom_foods">الأطعمة المخصصة والمكملات: %1$d</string>
+    <string name="backup_confirm_action">استبدال واستعادة</string>
+    <string name="backup_undo_confirm_title">التراجع عن آخر استعادة؟</string>
+    <string name="backup_undo_confirm_body">يستبدل هذا بياناتك الحالية بالنسخة الآمنة المحفوظة قبل آخر استعادة ويعيد تشغيل التطبيق.</string>
+    <string name="backup_undo_confirm_action">تراجع وإعادة تشغيل</string>
+    <string name="backup_exit_confirm_title">إيقاف النسخ الاحتياطي أو الاستعادة؟</string>
+    <string name="backup_exit_confirm_body">هناك عملية قيد التشغيل حالياً. المغادرة الآن ستلغيها دون تغيير بياناتك الحالية.</string>
+    <string name="backup_exit_keep_running">متابعة التشغيل</string>
+    <string name="backup_exit_stop">إيقاف ومغادرة</string>
+    <string name="backup_error_insufficient_storage">لا توجد مساحة تخزين حرة كافية لإتمام ذلك بأمان. أفرغ بضعة ميغابايت وحاول مجدداً.</string>
+    <string name="backup_error_database_busy">قاعدة البيانات مشغولة مؤقتاً. انتظر لحظة وحاول مجدداً.</string>
+    <string name="backup_error_invalid_format">هذا الملف ليس نسخة احتياطية صالحة (.fitbak).</string>
+    <string name="backup_error_wrong_app">أُنشئت هذه النسخة الاحتياطية لتطبيق مختلف ولا يمكن استعادتها هنا.</string>
+    <string name="backup_error_newer_version">أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من التطبيق. حدّث التطبيق قبل استعادتها.</string>
+    <string name="backup_error_corrupt">يبدو ملف النسخة الاحتياطية تالفاً أو غير مكتمل. لم تتغير بياناتك الحالية.</string>
+    <string name="backup_error_io">تعذرت قراءة الملف المحدد أو كتابته. تحقق من أذونات المجلد وحاول مجدداً.</string>
+    <string name="backup_error_safety_missing">لا تتوفر نسخة أمان صالحة للتراجع.</string>
+    <string name="backup_restore_result_restored">تمت استعادة النسخة الاحتياطية.</string>
+    <string name="backup_restore_result_undone">تم التراجع عن الاستعادة. عادت بياناتك السابقة.</string>
+    <string name="backup_restore_result_interrupted_recovered">انقطعت الاستعادة السابقة بأمان وتمت استعادة بياناتك السابقة.</string>
+    <string name="backup_restore_result_rolled_back">فشلت الاستعادة بأمان؛ تم الإبقاء على بياناتك السابقة.</string>
+    <string name="backup_restore_result_rollback_failed">تعذر إكمال الاستعادة والاسترداد التلقائي. راجع النسخ الاحتياطي والاستعادة.</string>
+
+    <!-- Phase 15B: Recent & Frequent Foods, Copy Meal, Copy Day -->
+    <string name="foods_frequent_header">المتكررة</string>
+    <string name="foods_last_serving_format">الأخير: %1$s %2$s</string>
+    <string name="foods_last_value_format">الأخير: %1$s</string>
+    <string name="action_copy_meal">نسخ الوجبة&#8230;</string>
+    <string name="action_copy_day">نسخ اليوم إلى&#8230;</string>
+    <string name="meal_actions_content_description">إجراءات الوجبة</string>
+    <string name="diary_actions_content_description">إجراءات اليومية</string>
+    <string name="copy_meal_disabled_empty">لا توجد إدخالات للنسخ</string>
+    <string name="copy_day_disabled_empty">لا توجد إدخالات في هذا اليوم</string>
+    <string name="copy_meal_dialog_title">نسخ %1$s</string>
+    <string name="copy_day_dialog_title">نسخ اليوم</string>
+    <string name="copy_destination_meal_label">الوجبة الوجهة</string>
+    <string name="copy_destination_date_label">التاريخ الوجهة</string>
+    <string name="copy_meal_confirm_summary">ستُضاف %1$d إدخالات إلى %2$s في %3$s.</string>
+    <string name="copy_meal_confirm_summary_single">سيُضاف 1 إدخال إلى %1$s في %2$s.</string>
+    <string name="copy_day_confirm_summary">ستُضاف %1$d إدخالات إلى %2$s.</string>
+    <string name="copy_day_confirm_summary_single">سيُضاف 1 إدخال إلى %1$s.</string>
+    <string name="copy_meal_duplicate_warning">ستتكرر هذه الوجبة: ستُضاف %1$d إدخالات إلى %2$s في %3$s، وهي تحتوي عليها بالفعل.</string>
+    <string name="copy_meal_duplicate_warning_single">ستتكرر هذه الوجبة: سيُضاف 1 إدخال إلى %1$s في %2$s، وهي تحتوي عليه بالفعل.</string>
 </resources>

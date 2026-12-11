@@ -1,6 +1,21 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 6D — Arabic Strings Batch 4 (300 Keys) & Safety Audit
+Added
+- `app/src/main/res/values-ar/strings.xml`: translated the next 300 translatable `<string>` keys in file order (`error_salt_label_negative` through `copy_meal_duplicate_warning_single`; cumulative `900`), skipping `license_muscles_3d_text`, `diagnostics_*` (25 keys), and no-letter/format-only keys (13 keys).
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: updated minimum Arabic string count check to `900`.
+
+## Phase 44A Part 6C — Arabic Strings Batch 3 (250 Keys) & Safety Audit
+Added
+- `app/src/main/res/values-ar/strings.xml`: translated the next 250 translatable `<string>` keys in file order (`food_detail_source_supplement_format` through `error_salt_label_invalid_number`; cumulative `600`), skipping `<plurals>`, `muscle_region_*`, `license_ofl_1_1`, `license_open_food_facts_text`, and no-letter/format-only strings (`format_serving_multiplier_no_grams`, `format_serving_standard_no_grams`, `label_set_row_number`, `workout_summary_line`, `workout_summary_no_volume`, `workout_last_time_weight_reps`, `format_label_with_unit`, `off_preview_value_missing`).
+
+Changed
+- `app/src/main/res/values-ar/strings.xml`: updated `helper_supplement_micronutrients` wording (`«حقائق المكمل الغذائي»`).
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: updated minimum Arabic string count check to `600`.
+
 ## Phase 44A Part 6B — Arabic Strings Batch 2 (200 Keys), Rules Doc & Parity Negative Tests
 Added
 - `docs/ARABIC_TRANSLATION_RULES.md`: saved verbatim Arabic UI translation rules and glossary for batch continuity.
