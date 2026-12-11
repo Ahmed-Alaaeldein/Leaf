@@ -117,6 +117,7 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_goal_rate", PrefValueType.FLOAT),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_weight_unit", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_height_unit", PrefValueType.STRING),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "arabic_pdf_enabled", PrefValueType.BOOLEAN),
 
         // app_settings — EXPLICITLY EXCLUDED keys (3 keys)
         BackupPrefClassification.Excluded(

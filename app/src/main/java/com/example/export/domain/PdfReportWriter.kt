@@ -176,11 +176,13 @@ class AndroidPdfDocumentTarget(
 
 class PdfReportWriter(
     private val measurer: PdfTextMeasurer = AndroidPdfTextMeasurer(),
-    private val targetFactory: () -> PdfDocumentTarget
+    private val targetFactory: () -> PdfDocumentTarget,
+    private val strings: PdfStringProvider = EnglishPdfStringProvider
 ) {
     constructor(figureJsonLoader: (FigureGender, FigureSide) -> String?) : this(
         measurer = AndroidPdfTextMeasurer(),
-        targetFactory = { AndroidPdfDocumentTarget(PdfMuscleFigureRenderer(figureJsonLoader)) }
+        targetFactory = { AndroidPdfDocumentTarget(PdfMuscleFigureRenderer(figureJsonLoader)) },
+        strings = EnglishPdfStringProvider
     )
 
     suspend fun write(
@@ -189,7 +191,7 @@ class PdfReportWriter(
         onPageProgress: (currentPage: Int, totalPages: Int) -> Unit = { _, _ -> }
     ): Int {
         currentCoroutineContext().ensureActive()
-        val plannedPages = PdfReportPaginator.paginate(snapshot, measurer)
+        val plannedPages = PdfReportPaginator.paginate(snapshot, measurer, strings)
         val totalPages = plannedPages.size
 
         targetFactory().use { target ->
@@ -228,7 +230,7 @@ class PdfReportWriter(
 
         if (page.pageNumber == 1) {
             canvas.drawText(
-                text = PdfReportConstants.REPORT_TITLE,
+                text = strings.reportTitle(),
                 x = left,
                 y = top,
                 maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
@@ -237,7 +239,7 @@ class PdfReportWriter(
                 colorArgb = COLOR_INK
             )
             canvas.drawText(
-                text = "Date range: ${page.rangeFooterText.substringAfter(" · ")}",
+                text = strings.dateRangePrefix(page.rangeFooterText.substringAfter(" · ")),
                 x = left,
                 y = top + 20f,
                 maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
@@ -247,7 +249,7 @@ class PdfReportWriter(
             )
         } else {
             canvas.drawText(
-                text = "${PdfReportConstants.REPORT_TITLE} — ${page.sectionContext}",
+                text = "${strings.reportTitle()} — ${page.sectionContext}",
                 x = left,
                 y = top + 12f,
                 maxWidthPt = PdfPageSpec.CONTENT_WIDTH_PT,
@@ -294,7 +296,7 @@ class PdfReportWriter(
             colorArgb = COLOR_MUTED
         )
         canvas.drawText(
-            text = "Page ${page.pageNumber} of ${page.totalPages}",
+            text = strings.pageNumber(page.pageNumber, page.totalPages),
             x = right - 140f,
             y = textY,
             maxWidthPt = 140f,
@@ -456,7 +458,7 @@ class PdfReportWriter(
                 val figureHeight = 282f
 
                 canvas.drawText(
-                    text = "Front",
+                    text = strings.figureFront(),
                     x = frontLeft,
                     y = y + 2f,
                     maxWidthPt = colWidth,
@@ -465,7 +467,7 @@ class PdfReportWriter(
                     colorArgb = COLOR_INK
                 )
                 canvas.drawText(
-                    text = "Back",
+                    text = strings.figureBack(),
                     x = backLeft,
                     y = y + 2f,
                     maxWidthPt = colWidth,
@@ -496,7 +498,7 @@ class PdfReportWriter(
                 // Color + grayscale-safe legend bar below figures
                 val legendY = figureTop + figureHeight + 8f
                 canvas.drawText(
-                    text = "Sets/wk:",
+                    text = strings.setsPerWeek(),
                     x = left,
                     y = legendY + 1f,
                     maxWidthPt = 48f,
@@ -524,7 +526,7 @@ class PdfReportWriter(
                     swatchX += 60f
                 }
                 canvas.drawText(
-                    text = PdfReportConstants.MUSCLE_HEURISTIC_LABEL,
+                    text = strings.muscleHeuristicLabel(),
                     x = right - 140f,
                     y = legendY + 1f,
                     maxWidthPt = 140f,

@@ -223,6 +223,10 @@ interface AppSettings {
         get() = MutableStateFlow(false)
     fun setDeveloperOptionsUnlocked(unlocked: Boolean) {}
 
+    val arabicPdfEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setArabicPdfEnabled(enabled: Boolean) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -563,6 +567,17 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putBoolean(KEY_DEVELOPER_OPTIONS_UNLOCKED, unlocked).apply()
     }
 
+    private val _arabicPdfEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_ARABIC_PDF_ENABLED, false)
+    )
+    override val arabicPdfEnabled: StateFlow<Boolean> = _arabicPdfEnabled.asStateFlow()
+
+    override fun setArabicPdfEnabled(enabled: Boolean) {
+        if (_arabicPdfEnabled.value == enabled) return
+        _arabicPdfEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_ARABIC_PDF_ENABLED, enabled).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -730,6 +745,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_DISTANCE_UNIT = "distance_unit"
         private const val KEY_REMINDERS_CONFIG = "reminders_config"
         private const val KEY_DEVELOPER_OPTIONS_UNLOCKED = "developer_options_unlocked"
+        private const val KEY_ARABIC_PDF_ENABLED = "arabic_pdf_enabled"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

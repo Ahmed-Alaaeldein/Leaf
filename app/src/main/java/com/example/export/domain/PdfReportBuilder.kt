@@ -41,7 +41,8 @@ class PdfNutritionAccumulator(
     private val storedTargets: TargetStorageData,
     private val effectiveCalorieTarget: Double,
     private val macroResult: MacroCalculationResult,
-    private val hasConfiguredMacroTargets: Boolean
+    private val hasConfiguredMacroTargets: Boolean,
+    private val strings: PdfStringProvider = EnglishPdfStringProvider
 ) {
     private data class NutrientAccum(
         val key: String,
@@ -192,25 +193,25 @@ class PdfNutritionAccumulator(
 
             listOf(
                 buildMacroRow(
-                    label = "Calories",
+                    label = strings.macroCalories(),
                     avgValue = avgCal,
                     unit = "kcal",
                     target = if (hasConfiguredMacroTargets) effectiveCalorieTarget else null
                 ),
                 buildMacroRow(
-                    label = "Protein",
+                    label = strings.macroProtein(),
                     avgValue = avgPro,
                     unit = "g",
                     target = if (hasConfiguredMacroTargets) macroResult.proteinGrams else null
                 ),
                 buildMacroRow(
-                    label = "Carbs",
+                    label = strings.macroCarbs(),
                     avgValue = avgCarbs,
                     unit = "g",
                     target = if (hasConfiguredMacroTargets) macroResult.carbsGrams else null
                 ),
                 buildMacroRow(
-                    label = "Fat",
+                    label = strings.macroFat(),
                     avgValue = avgFat,
                     unit = "g",
                     target = if (hasConfiguredMacroTargets) macroResult.fatGrams else null
@@ -233,19 +234,23 @@ class PdfNutritionAccumulator(
                 partialCoverage = acc.anyPartialCoverage
             )
 
-            val avgText = "${PdfReportFormatter.formatDayReportNumber(avgAmount)} ${acc.unit} (${acc.reportedDays} d)"
+            val avgText = strings.nutrientAvgValue(
+                amountText = PdfReportFormatter.formatDayReportNumber(avgAmount),
+                unit = acc.unit,
+                reportedDays = acc.reportedDays
+            )
             val targetText = resolved.target?.let {
                 "${PdfReportFormatter.formatDayReportNumber(it)} ${acc.unit}"
             } ?: ""
             val percentText = PdfReportFormatter.formatPercent(avgEval.percent)
-            val daysOverMaxText = PdfReportFormatter.formatDaysOverMax(
+            val daysOverMaxText = strings.formatDaysOverMax(
                 daysOverMax = acc.daysOverMax,
                 reportedDays = acc.reportedDays,
                 hasMax = resolved.max != null
             )
             val anyOverMax = avgEval.status == NutrientStatus.OVER_MAX || acc.daysOverMax >= 1
             val flagText = if (anyOverMax) {
-                if (resolved.isCdrr) PdfReportConstants.FLAG_ABOVE_CDRR else PdfReportConstants.FLAG_OVER_MAX
+                if (resolved.isCdrr) strings.flagAboveCdrr() else strings.flagOverMax()
             } else {
                 ""
             }

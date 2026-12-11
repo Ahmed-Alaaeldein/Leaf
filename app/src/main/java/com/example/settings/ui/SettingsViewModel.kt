@@ -82,6 +82,7 @@ class SettingsViewModel(
     val distanceUnit: StateFlow<DistanceUnit> = appSettings.distanceUnit
     val remindersConfig: StateFlow<RemindersConfig> = appSettings.remindersConfig
     val developerOptionsUnlocked: StateFlow<Boolean> = appSettings.developerOptionsUnlocked
+    val arabicPdfEnabled: StateFlow<Boolean> = appSettings.arabicPdfEnabled
 
     private val _reminderPermissionBannerState = MutableStateFlow(ReminderPermissionBannerState.NONE)
     val reminderPermissionBannerState: StateFlow<ReminderPermissionBannerState> =
@@ -180,6 +181,10 @@ class SettingsViewModel(
             TabSwitchDiagnosticsTracker.setEnabled(false)
             TabSwitchDiagnosticsTracker.setStackSamplerEnabled(false)
         }
+    }
+
+    fun setArabicPdfEnabled(enabled: Boolean) {
+        appSettings.setArabicPdfEnabled(enabled)
     }
 
     fun setRestTimerAutoStart(enabled: Boolean) {

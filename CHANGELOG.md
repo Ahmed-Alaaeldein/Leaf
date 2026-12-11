@@ -1,6 +1,20 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 44A Part 7A — Arabic PDF Switch, Locale Rule & PDF String Migration
+Added
+- `app/src/main/java/com/example/export/domain/PdfLocaleResolver.kt`: single source of truth (`PdfLanguage { EN, AR }`) resolving `AR` only when resolved app language is `"ar"` AND `arabic_pdf_enabled` is ON, with `createPdfResourceContext` returning `ar-u-nu-latn` + RTL or `Locale.ENGLISH`.
+- `app/src/main/java/com/example/export/domain/PdfStringProvider.kt`: `PdfStringProvider` interface, `EnglishPdfStringProvider` default/test implementation preserving exact English literals, and `AndroidPdfStringProvider` backed by `PdfLocaleResolver.createPdfResourceContext`.
+- `app/src/main/res/values/strings.xml`: added `developer_setting_arabic_pdf`, `developer_setting_arabic_pdf_desc`, `export_pdf_english_only_note`, and 51 `export_pdf_*` PDF report keys (49 translatable + 2 non-letter headers `export_pdf_header_percent` and `export_pdf_header_number_sign`); Arabic PDF report translations held for Part 7B.
+- `app/src/test/java/com/example/export/domain/ArabicPdfLocaleAndStringsTest.kt`: pure-JVM tests for the 2x2 locale switch matrix, Latin numeral pinning, character-for-character English string migration parity, and Part 7A pending `values-ar/` exclusion checks.
+
+Changed
+- `AppSettings.kt`, `BackupModels.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`: added persisted boolean `arabic_pdf_enabled` ("Arabic PDF (experimental)", default `false`, included in `BackupPreferenceRegistry`, gated under `developerOptionsUnlocked`).
+- `AndroidPdfObservationTextResolver.kt`, `PdfReportBuilder.kt`, `PdfReportPaginator.kt`, `PdfReportWriter.kt`, `ExportDataGatherer.kt`, `AppContainer.kt`: wired `PdfLocaleResolver` and `PdfStringProvider` across all hardcoded English PDF report strings while pinning `MuscleRegion.titleRes` (`muscle_region_*`) to English and leaving PDF layout/geometry untouched.
+- `ExportViewModel.kt` & `ExportScreen.kt`: added `showPdfEnglishOnlyNote` (`export_pdf_english_only_note`) displayed in the PDF export card only when app language is Arabic and `arabic_pdf_enabled` is OFF.
+- `values-ar/strings.xml` & `ArabicStringsParityTest.kt`: added Arabic strings for `developer_setting_arabic_pdf`, `developer_setting_arabic_pdf_desc`, and `export_pdf_english_only_note` (`>= 1363`); tracked the 49 pending PDF keys; stripped `\uXXXX` and backslash escapes in `hasTranslatableLetters`.
+- `AppVisualThemeSettingsTest.kt`, `AppVisualThemeBackupTest.kt`, `ExportViewModelTest.kt`: added pure-JVM persistence/backup tests and Robolectric `showPdfEnglishOnlyNote` state tests for `arabicPdfEnabled`.
+
 ## Phase 44A Part 7 Addition — Arabic Nutrient & PDF Observations Resources
 Added
 - `app/src/main/res/values-ar/nutrient_names.xml` (104 strings: `98 nutrient_name_*` + `6 category_*`) and `app/src/main/res/values-ar/pdf_observations.xml` (24 `export_pdf_obs_*` strings + 4 `export_pdf_obs_*` plurals), copied byte-for-byte with zero edits.
@@ -8,6 +22,7 @@ Added
 
 Changed
 - `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: extended all parity checks (XML/escaping, file-placement rules, duplicate-key detection across files, placeholder sets, 5 plural quantities `one/two/few/many/other`, Latin digits only) across `values-ar/strings.xml` (`>= 1360`), `values-ar/nutrient_names.xml` (`98 + 6`), and `values-ar/pdf_observations.xml` (`24 + 4`).
+- `app/src/test/java/com/example/util/LocaleWrapRobolectricTest.kt`: replaced stale English fallback `"5 exercises"` assertion with Arabic letter + ASCII digit checks (`no U+0660..U+0669 / U+06F0..U+06F9`) and added Arabic plural assertions for quantities `two` (2) and `few` (3).
 
 ## Phase 44A Part 6G — Plurals, Stored-Label Display Mapping & Arrow Strings
 Added

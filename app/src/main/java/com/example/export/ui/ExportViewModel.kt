@@ -15,6 +15,8 @@ import com.example.export.domain.ExportDateRange
 import com.example.export.domain.ExportOutcome
 import com.example.export.domain.ExportProgress
 import com.example.export.domain.PendingExportRequest
+import com.example.settings.data.AppLanguage
+import com.example.util.LocaleHelper
 import com.example.workouts.ui.bodymap.loadFigureAsset
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -24,6 +26,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,7 +93,8 @@ data class ExportUiState(
     val availability: ExportAvailability = ExportAvailability(isLoading = true),
     val activeProgress: ExportProgress? = null,
     val pendingRequest: PendingExportRequest? = null,
-    val lastOutcome: ExportOutcome = ExportOutcome.Idle
+    val lastOutcome: ExportOutcome = ExportOutcome.Idle,
+    val showPdfEnglishOnlyNote: Boolean = false
 ) {
     val isExporting: Boolean
         get() = activeProgress != null
@@ -126,7 +130,11 @@ class ExportViewModel(
             customStartDate = initialToday.minusDays(29),
             customEndDate = initialToday,
             effectiveRange = ExportDateRange(initialToday.minusDays(29), initialToday),
-            availability = ExportAvailability(isLoading = true)
+            availability = ExportAvailability(isLoading = true),
+            showPdfEnglishOnlyNote = computeShowPdfEnglishOnlyNote(
+                gatherer.appLanguageFlow.value,
+                gatherer.arabicPdfEnabledFlow.value
+            )
         )
     )
     val uiState: StateFlow<ExportUiState> = _uiState.asStateFlow()
@@ -136,6 +144,25 @@ class ExportViewModel(
 
     init {
         refreshAvailability()
+        viewModelScope.launch {
+            combine(
+                gatherer.appLanguageFlow,
+                gatherer.arabicPdfEnabledFlow
+            ) { appLanguage, arabicPdfEnabled ->
+                computeShowPdfEnglishOnlyNote(appLanguage, arabicPdfEnabled)
+            }.collect { showNote ->
+                _uiState.update { it.copy(showPdfEnglishOnlyNote = showNote) }
+            }
+        }
+    }
+
+    private fun computeShowPdfEnglishOnlyNote(
+        appLanguage: AppLanguage,
+        arabicPdfEnabled: Boolean
+    ): Boolean {
+        val systemLocale = LocaleHelper.resolveSystemLocale(application)
+        val isAppArabic = LocaleHelper.resolveLocale(appLanguage, systemLocale).effectiveLanguageTag == "ar"
+        return isAppArabic && !arabicPdfEnabled
     }
 
     fun selectPreset(preset: ExportDatePreset) {

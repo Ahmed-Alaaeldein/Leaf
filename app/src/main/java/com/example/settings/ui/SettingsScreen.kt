@@ -1366,6 +1366,37 @@ fun SettingsScreen(
                             testTag = "settings_row_diagnostics"
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        val arabicPdfEnabled by viewModel.arabicPdfEnabled.collectAsStateWithLifecycle()
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = MinTouchTarget)
+                                .clickable { viewModel.setArabicPdfEnabled(!arabicPdfEnabled) }
+                                .padding(vertical = Spacing4)
+                                .testTag("settings_row_arabic_pdf")
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.developer_setting_arabic_pdf),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(R.string.developer_setting_arabic_pdf_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = arabicPdfEnabled,
+                                onCheckedChange = { viewModel.setArabicPdfEnabled(it) },
+                                colors = appSwitchColors(),
+                                thumbContent = appSwitchThumbContent(arabicPdfEnabled),
+                                modifier = Modifier.testTag("settings_arabic_pdf_switch")
+                            )
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         SettingsNavigationRow(
                             title = stringResource(R.string.action_hide_developer_options),
                             value = "",

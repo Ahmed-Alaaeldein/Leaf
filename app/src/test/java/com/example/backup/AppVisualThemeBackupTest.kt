@@ -62,4 +62,16 @@ class AppVisualThemeBackupTest {
         )
         assertTrue("app_language" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
     }
+
+    @Test
+    fun arabicPdfEnabledRegisteredInBackup() {
+        val entry = BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "arabic_pdf_enabled")
+        assertTrue(entry is BackupPrefClassification.Included)
+        assertEquals(PrefValueType.BOOLEAN, (entry as BackupPrefClassification.Included).valueType)
+        assertEquals(
+            PrefValueType.BOOLEAN,
+            BackupPreferenceRegistry.expectedType(PrefStore.APP_SETTINGS, "arabic_pdf_enabled")
+        )
+        assertTrue("arabic_pdf_enabled" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
+    }
 }

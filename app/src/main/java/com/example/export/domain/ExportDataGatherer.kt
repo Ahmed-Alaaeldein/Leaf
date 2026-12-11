@@ -11,6 +11,7 @@ import com.example.foods.data.FoodMacros
 import com.example.foods.data.FoodNutrientAmount
 import com.example.foods.data.FoodsRepository
 import com.example.foods.data.NutrientEntity
+import com.example.settings.data.AppLanguage
 import com.example.settings.data.AppSettings
 import com.example.settings.domain.WeightUnit
 import com.example.settings.domain.resolveEffectiveProfile
@@ -40,6 +41,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
 import java.time.Clock
@@ -67,8 +69,12 @@ class ExportDataGatherer(
     private val customFoodsRepository: CustomFoodsRepository? = null,
     private val recipeRepository: RecipeRepository? = null,
     private val foodSuggestionSource: FoodSuggestionSource? = null,
-    private val observationTextResolver: PdfObservationTextResolver? = null
+    private val observationTextResolver: PdfObservationTextResolver? = null,
+    private val pdfStringProvider: PdfStringProvider = EnglishPdfStringProvider
 ) {
+
+    val appLanguageFlow: StateFlow<AppLanguage> get() = appSettings.appLanguage
+    val arabicPdfEnabledFlow: StateFlow<Boolean> get() = appSettings.arabicPdfEnabled
 
     fun today(): LocalDate = LocalDate.now(clock)
 
@@ -279,7 +285,8 @@ class ExportDataGatherer(
             storedTargets = targetData,
             effectiveCalorieTarget = effectiveCalorieTarget,
             macroResult = macroResult,
-            hasConfiguredMacroTargets = hasConfiguredMacroTargets
+            hasConfiguredMacroTargets = hasConfiguredMacroTargets,
+            strings = pdfStringProvider
         )
 
         val loggedNutritionEpochDays = ArrayList<Long>()
@@ -405,7 +412,10 @@ class ExportDataGatherer(
         val resolvedTargetFactory = pdfTargetFactory ?: {
             AndroidPdfDocumentTarget(PdfMuscleFigureRenderer(figureJsonLoader))
         }
-        val writer = PdfReportWriter(targetFactory = resolvedTargetFactory)
+        val writer = PdfReportWriter(
+            targetFactory = resolvedTargetFactory,
+            strings = pdfStringProvider
+        )
         val pageCount = writer.write(snapshot, outputStream) { currentPage, totalPages ->
             onProgress(
                 ExportProgress(

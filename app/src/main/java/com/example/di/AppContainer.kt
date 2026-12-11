@@ -178,6 +178,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     override val exportDataGatherer: com.example.export.domain.ExportDataGatherer by lazy {
+        val resolvePdfLanguage = {
+            com.example.export.domain.PdfLocaleResolver.resolveLanguage(
+                appLanguage = appSettings.appLanguage.value,
+                systemLocale = com.example.util.LocaleHelper.resolveSystemLocale(context),
+                arabicPdfEnabled = appSettings.arabicPdfEnabled.value
+            )
+        }
         com.example.export.domain.ExportDataGatherer(
             diaryRepository = diaryRepository,
             foodsRepository = foodsRepository,
@@ -194,7 +201,14 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             foodSuggestionSource = com.example.export.domain.RoomFoodSuggestionSource(
                 diaryRepository, foodsRepository, customFoodsRepository, recipeRepository
             ),
-            observationTextResolver = com.example.export.domain.AndroidPdfObservationTextResolver(context)
+            observationTextResolver = com.example.export.domain.AndroidPdfObservationTextResolver(
+                context = context,
+                resolvePdfLanguage = resolvePdfLanguage
+            ),
+            pdfStringProvider = com.example.export.domain.AndroidPdfStringProvider(
+                baseContext = context,
+                resolvePdfLanguage = resolvePdfLanguage
+            )
         )
     }
 

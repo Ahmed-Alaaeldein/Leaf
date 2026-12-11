@@ -7,10 +7,21 @@ import com.example.util.LocaleHelper
 import com.example.workouts.domain.MuscleRegion
 
 class AndroidPdfObservationTextResolver(
-    private val context: Context
+    private val context: Context,
+    private val resolvePdfLanguage: () -> PdfLanguage = {
+        PdfLocaleResolver.resolveLanguage(
+            appLanguage = LocaleHelper.readSavedLanguage(context),
+            systemLocale = LocaleHelper.resolveSystemLocale(context),
+            arabicPdfEnabled = false
+        )
+    }
 ) : PdfObservationTextResolver {
 
-    private fun localized(): Context = LocaleHelper.localized(context)
+    private fun localized(): Context =
+        PdfLocaleResolver.createPdfResourceContext(context, resolvePdfLanguage())
+
+    private fun englishContext(): Context =
+        PdfLocaleResolver.createPdfResourceContext(context, PdfLanguage.EN)
 
     override fun sectionTitle(): String =
         localized().getString(R.string.export_pdf_section_observations)
@@ -166,7 +177,7 @@ class AndroidPdfObservationTextResolver(
         localized().getString(R.string.export_pdf_obs_workouts_region_stat, regionLabel, weeklySetsText)
 
     override fun regionLabel(region: MuscleRegion): String =
-        localized().getString(region.titleRes)
+        englishContext().getString(region.titleRes)
 
     override fun weightUnitLabel(unit: WeightUnit): String = when (unit) {
         WeightUnit.KG -> localized().getString(R.string.unit_kg)

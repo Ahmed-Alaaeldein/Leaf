@@ -1853,4 +1853,62 @@
     <string name="food_category_supplement">Supplement</string>
     <string name="food_category_recipe">Recipe</string>
     <string name="food_portion_one_serving">1 serving</string>
+
+    <!-- Phase 44A Part 7A: Developer setting and export note -->
+    <string name="developer_setting_arabic_pdf">Arabic PDF (experimental)</string>
+    <string name="developer_setting_arabic_pdf_desc">Export PDF report in Arabic and RTL layout when app language is Arabic.</string>
+    <string name="export_pdf_english_only_note">The PDF report is exported in English.</string>
+
+    <!-- Phase 44A Part 7A: PDF Report Strings (pending Arabic translation in 7B) -->
+    <string name="export_pdf_report_title">Fitness &amp; Nutrition Report</string>
+    <string name="export_pdf_app_name_footer">Workout &amp; Fitness</string>
+    <string name="export_pdf_section_summary">Summary</string>
+    <string name="export_pdf_section_nutrition_summary">Nutrition Summary</string>
+    <string name="export_pdf_section_workout_summary">Workout Summary</string>
+    <string name="export_pdf_section_nutrient_averages">Daily Nutrient Averages</string>
+    <string name="export_pdf_section_top_exercises">Workouts &amp; Top Exercises</string>
+    <string name="export_pdf_section_muscle_volume">Muscle Volume</string>
+    <string name="export_pdf_no_data_in_range">No data in this range.</string>
+    <string name="export_pdf_no_nutrition_data">Nutrition: No data in this range.</string>
+    <string name="export_pdf_no_workout_data">Workouts: No data in this range.</string>
+    <string name="export_pdf_no_reportable_nutrients">No reportable nutrient data in this range.</string>
+    <string name="export_pdf_no_muscle_sets_window">No sets logged in this 7-day window.</string>
+    <string name="export_pdf_supplement_note">Totals include supplements; supplement-only upper limits are checked separately on the Day Report.</string>
+    <string name="export_pdf_muscle_heuristic_label">Heuristic, not clinical</string>
+    <string name="export_pdf_flag_over_max">Over max</string>
+    <string name="export_pdf_flag_above_cdrr">Above CDRR</string>
+    <string name="export_pdf_header_metric">Metric</string>
+    <string name="export_pdf_header_daily_avg">Daily Avg</string>
+    <string name="export_pdf_header_target">Target</string>
+    <string name="export_pdf_header_percent" formatted="false">%</string>
+    <string name="export_pdf_header_nutrient">Nutrient</string>
+    <string name="export_pdf_header_days_over_max">Days over max</string>
+    <string name="export_pdf_header_flag">Flag</string>
+    <string name="export_pdf_header_number_sign">#</string>
+    <string name="export_pdf_header_exercise">Exercise</string>
+    <string name="export_pdf_header_sessions">Sessions</string>
+    <string name="export_pdf_header_sets">Sets</string>
+    <string name="export_pdf_header_volume">Volume</string>
+    <string name="export_pdf_header_muscle_region">Muscle Region</string>
+    <string name="export_pdf_header_weighted_sets">Weighted Sets</string>
+    <string name="export_pdf_header_band">Band</string>
+    <string name="export_pdf_macro_calories">Calories</string>
+    <string name="export_pdf_macro_protein">Protein</string>
+    <string name="export_pdf_macro_carbs">Carbs</string>
+    <string name="export_pdf_macro_fat">Fat</string>
+    <string name="export_pdf_nutrient_avg_value">%1$s %2$s (%3$d d)</string>
+    <string name="export_pdf_days_over_max_format">%1$d of %2$d days</string>
+    <string name="export_pdf_date_range_to">%1$s to %2$s</string>
+    <string name="export_pdf_summary_range_subtitle">Range: %1$s</string>
+    <string name="export_pdf_logged_days">%1$d logged days</string>
+    <string name="export_pdf_orphan_entries_warning">%1$d logged entries reference deleted foods and were excluded from nutrition averages.</string>
+    <string name="export_pdf_workout_summary_line">%1$d sessions · %2$d sets · %3$s</string>
+    <string name="export_pdf_nutrient_subtitle">Daily average per reporting day across logged days</string>
+    <string name="export_pdf_7_day_window">7-Day Window (%1$s to %2$s)</string>
+    <string name="export_pdf_unattributed_sets">%1$d unattributed sets</string>
+    <string name="export_pdf_date_range_prefix">Date range: %1$s</string>
+    <string name="export_pdf_report_page_number">Page %1$d of %2$d</string>
+    <string name="export_pdf_figure_front">Front</string>
+    <string name="export_pdf_figure_back">Back</string>
+    <string name="export_pdf_sets_per_week">Sets/wk:</string>
 </resources>

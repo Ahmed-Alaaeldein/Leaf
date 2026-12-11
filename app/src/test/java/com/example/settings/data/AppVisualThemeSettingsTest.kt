@@ -184,4 +184,34 @@ class AppVisualThemeSettingsTest {
         assertEquals(MuscleMapLook.STUDIO, reloaded.muscleMapLook.value)
         assertEquals(AppLanguage.ARABIC, reloaded.appLanguage.value)
     }
+
+    @Test
+    fun defaultArabicPdfEnabledIsFalse() {
+        val settings = DefaultAppSettings(InMemoryPrefs())
+        assertEquals(false, settings.arabicPdfEnabled.value)
+    }
+
+    @Test
+    fun arabicPdfEnabledPersistsAndReloads() {
+        val prefs = InMemoryPrefs()
+        val first = DefaultAppSettings(prefs)
+        first.setArabicPdfEnabled(true)
+        assertEquals(true, first.arabicPdfEnabled.value)
+
+        val reloaded = DefaultAppSettings(prefs)
+        assertEquals(true, reloaded.arabicPdfEnabled.value)
+
+        reloaded.setArabicPdfEnabled(false)
+        val reloadedAgain = DefaultAppSettings(prefs)
+        assertEquals(false, reloadedAgain.arabicPdfEnabled.value)
+    }
+
+    @Test
+    fun olderBackupDefaultsToArabicPdfDisabled() {
+        val prefs = InMemoryPrefs()
+        prefs.edit().putString("app_language", AppLanguage.ARABIC.name).commit()
+        val settings = DefaultAppSettings(prefs)
+        assertEquals(AppLanguage.ARABIC, settings.appLanguage.value)
+        assertEquals(false, settings.arabicPdfEnabled.value)
+    }
 }

@@ -726,6 +726,16 @@ fun ExportScreenContent(
                         modifier = Modifier.testTag("export_pdf_hint_text")
                     )
 
+                    if (uiState.showPdfEnglishOnlyNote) {
+                        Spacer(modifier = Modifier.height(Spacing4))
+                        Text(
+                            text = stringResource(R.string.export_pdf_english_only_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("export_pdf_english_only_note")
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(Spacing12))
 
                     Button(

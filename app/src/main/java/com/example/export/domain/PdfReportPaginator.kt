@@ -92,50 +92,60 @@ object PdfReportPaginator {
     private const val NOTE_TEXT_PT = 8f
     private const val FIGURES_AND_LEGEND_HEIGHT_PT = 334f
 
-    private val MACRO_COLS_WITH_TARGETS = listOf(
-        PdfTableColumnSpec("Metric", 183f, alignRight = false),
-        PdfTableColumnSpec("Daily Avg", 120f, alignRight = true),
-        PdfTableColumnSpec("Target", 120f, alignRight = true),
-        PdfTableColumnSpec("%", 100f, alignRight = true)
+    private fun macroColsWithTargets(strings: PdfStringProvider) = listOf(
+        PdfTableColumnSpec(strings.headerMetric(), 183f, alignRight = false),
+        PdfTableColumnSpec(strings.headerDailyAvg(), 120f, alignRight = true),
+        PdfTableColumnSpec(strings.headerTarget(), 120f, alignRight = true),
+        PdfTableColumnSpec(strings.headerPercent(), 100f, alignRight = true)
     )
 
-    private val MACRO_COLS_NO_TARGETS = listOf(
-        PdfTableColumnSpec("Metric", 260f, alignRight = false),
-        PdfTableColumnSpec("Daily Avg", 263f, alignRight = true)
+    private fun macroColsNoTargets(strings: PdfStringProvider) = listOf(
+        PdfTableColumnSpec(strings.headerMetric(), 260f, alignRight = false),
+        PdfTableColumnSpec(strings.headerDailyAvg(), 263f, alignRight = true)
     )
 
-    private val NUTRIENT_COLS = listOf(
-        PdfTableColumnSpec("Nutrient", 165f, alignRight = false),
-        PdfTableColumnSpec("Daily Avg", 94f, alignRight = true),
-        PdfTableColumnSpec("Target", 76f, alignRight = true),
-        PdfTableColumnSpec("%", 42f, alignRight = true),
-        PdfTableColumnSpec("Days over max", 84f, alignRight = true),
-        PdfTableColumnSpec("Flag", 62f, alignRight = true)
+    private fun nutrientCols(strings: PdfStringProvider) = listOf(
+        PdfTableColumnSpec(strings.headerNutrient(), 165f, alignRight = false),
+        PdfTableColumnSpec(strings.headerDailyAvg(), 94f, alignRight = true),
+        PdfTableColumnSpec(strings.headerTarget(), 76f, alignRight = true),
+        PdfTableColumnSpec(strings.headerPercent(), 42f, alignRight = true),
+        PdfTableColumnSpec(strings.headerDaysOverMax(), 84f, alignRight = true),
+        PdfTableColumnSpec(strings.headerFlag(), 62f, alignRight = true)
     )
 
-    private val EXERCISE_COLS = listOf(
-        PdfTableColumnSpec("#", 28f, alignRight = false),
-        PdfTableColumnSpec("Exercise", 240f, alignRight = false),
-        PdfTableColumnSpec("Sessions", 58f, alignRight = true),
-        PdfTableColumnSpec("Sets", 52f, alignRight = true),
-        PdfTableColumnSpec("Volume", 145f, alignRight = true)
+    private fun exerciseCols(strings: PdfStringProvider) = listOf(
+        PdfTableColumnSpec(strings.headerNumberSign(), 28f, alignRight = false),
+        PdfTableColumnSpec(strings.headerExercise(), 240f, alignRight = false),
+        PdfTableColumnSpec(strings.headerSessions(), 58f, alignRight = true),
+        PdfTableColumnSpec(strings.headerSets(), 52f, alignRight = true),
+        PdfTableColumnSpec(strings.headerVolume(), 145f, alignRight = true)
     )
 
-    private val MUSCLE_REGION_COLS = listOf(
-        PdfTableColumnSpec("Muscle Region", 253f, alignRight = false),
-        PdfTableColumnSpec("Weighted Sets", 135f, alignRight = true),
-        PdfTableColumnSpec("Band", 135f, alignRight = true)
+    private fun muscleRegionCols(strings: PdfStringProvider) = listOf(
+        PdfTableColumnSpec(strings.headerMuscleRegion(), 253f, alignRight = false),
+        PdfTableColumnSpec(strings.headerWeightedSets(), 135f, alignRight = true),
+        PdfTableColumnSpec(strings.headerBand(), 135f, alignRight = true)
     )
 
     fun paginate(
         snapshot: PdfReportSnapshot,
-        measurer: PdfTextMeasurer
+        measurer: PdfTextMeasurer,
+        strings: PdfStringProvider = EnglishPdfStringProvider
     ): List<PdfPlannedPage> {
         val pages = mutableListOf<MutableList<PdfPlacedElement>>()
         val pageContexts = mutableListOf<String>()
 
+        val summarySection = strings.sectionSummary()
+        val nutrientSection = strings.sectionNutrientAverages()
+        val workoutSection = strings.sectionTopExercises()
+        val muscleSection = strings.sectionMuscleVolume()
+
+        val nutrientColsList = nutrientCols(strings)
+        val exerciseColsList = exerciseCols(strings)
+        val muscleRegionColsList = muscleRegionCols(strings)
+
         var currentElements = mutableListOf<PdfPlacedElement>()
-        var currentContext = PdfReportConstants.SECTION_SUMMARY
+        var currentContext = summarySection
         var cursorY = PdfPageSpec.CONTENT_TOP_PT
 
         fun startNewPage(nextContext: String) {
@@ -165,27 +175,28 @@ object PdfReportPaginator {
         // ============================================================
         // 1. SUMMARY SECTION (Page 1)
         // ============================================================
+        val formattedRangeText = strings.formatDateRange(snapshot.range)
         val summaryTitle = makeSectionTitle(
-            title = PdfReportConstants.SECTION_SUMMARY,
-            subtitle = "Range: ${PdfReportFormatter.formatDateRangeText(snapshot.range)}",
+            title = summarySection,
+            subtitle = strings.summaryRangeSubtitle(formattedRangeText),
             measurer = measurer
         )
-        addElement(summaryTitle, PdfReportConstants.SECTION_SUMMARY)
+        addElement(summaryTitle, summarySection)
 
         if (snapshot.isCompletelyEmpty) {
             addElement(
-                makeParagraph(PdfReportConstants.NO_DATA_IN_RANGE, false, measurer),
-                PdfReportConstants.SECTION_SUMMARY
+                makeParagraph(strings.noDataInRange(), false, measurer),
+                summarySection
             )
         } else {
             // Nutrition Summary sub-block
             addElement(
                 makeKeyValueLine(
-                    label = PdfReportConstants.SECTION_NUTRITION_SUMMARY,
+                    label = strings.sectionNutritionSummary(),
                     value = if (snapshot.hasNutritionData) {
-                        "${snapshot.loggedNutritionDays} logged days"
+                        strings.loggedDays(snapshot.loggedNutritionDays)
                     } else {
-                        PdfReportConstants.NO_NUTRITION_DATA
+                        strings.noNutritionData()
                     },
                     measurer = measurer
                 )
@@ -193,9 +204,9 @@ object PdfReportPaginator {
 
             if (snapshot.hasNutritionData && snapshot.macroRows.isNotEmpty()) {
                 val macroCols = if (snapshot.hasConfiguredMacroTargets) {
-                    MACRO_COLS_WITH_TARGETS
+                    macroColsWithTargets(strings)
                 } else {
-                    MACRO_COLS_NO_TARGETS
+                    macroColsNoTargets(strings)
                 }
                 val macroHeader = makeTableHeader(macroCols, measurer)
                 val macroRowElements = snapshot.macroRows.map { row ->
@@ -217,12 +228,12 @@ object PdfReportPaginator {
 
                 ensureSpace(
                     macroHeader.heightPt + (macroRowElements.firstOrNull()?.heightPt ?: 0f),
-                    PdfReportConstants.SECTION_SUMMARY
+                    summarySection
                 )
                 addElement(macroHeader)
                 for (r in macroRowElements) {
                     if (cursorY + r.heightPt > PdfPageSpec.CONTENT_BOTTOM_PT) {
-                        startNewPage(PdfReportConstants.SECTION_SUMMARY)
+                        startNewPage(summarySection)
                         addElement(macroHeader)
                     }
                     addElement(r)
@@ -232,7 +243,7 @@ object PdfReportPaginator {
             if (snapshot.orphanNutritionEntries > 0) {
                 addElement(
                     makeParagraph(
-                        "${snapshot.orphanNutritionEntries} logged entries reference deleted foods and were excluded from nutrition averages.",
+                        strings.orphanEntriesWarning(snapshot.orphanNutritionEntries),
                         isItalicOrMuted = true,
                         measurer = measurer
                     )
@@ -244,11 +255,15 @@ object PdfReportPaginator {
             // Workout Summary sub-block
             addElement(
                 makeKeyValueLine(
-                    label = PdfReportConstants.SECTION_WORKOUT_SUMMARY,
+                    label = strings.sectionWorkoutSummary(),
                     value = if (snapshot.hasWorkoutData) {
-                        "${snapshot.workoutSessionCount} sessions · ${snapshot.workoutTotalSets} sets · ${snapshot.workoutTotalVolumeText}"
+                        strings.workoutSummaryLine(
+                            snapshot.workoutSessionCount,
+                            snapshot.workoutTotalSets,
+                            snapshot.workoutTotalVolumeText
+                        )
                     } else {
-                        PdfReportConstants.NO_WORKOUT_DATA
+                        strings.noWorkoutData()
                     },
                     measurer = measurer
                 )
@@ -260,30 +275,30 @@ object PdfReportPaginator {
         // ============================================================
         addElement(PdfDrawElement.SpacerBlock(12f))
         val nutrientSectionTitle = makeSectionTitle(
-            title = PdfReportConstants.SECTION_NUTRIENT_AVERAGES,
-            subtitle = "Daily average per reporting day across logged days",
+            title = nutrientSection,
+            subtitle = strings.nutrientSubtitle(),
             measurer = measurer
         )
-        val nutrientTableHeader = makeTableHeader(NUTRIENT_COLS, measurer)
+        val nutrientTableHeader = makeTableHeader(nutrientColsList, measurer)
 
         if (!snapshot.hasNutritionData || snapshot.nutrientGroups.isEmpty()) {
             val emptyMsg = if (!snapshot.hasNutritionData) {
-                PdfReportConstants.NO_NUTRITION_DATA
+                strings.noNutritionData()
             } else {
-                PdfReportConstants.NO_REPORTABLE_NUTRIENTS
+                strings.noReportableNutrients()
             }
             val emptyPara = makeParagraph(emptyMsg, false, measurer)
             ensureSpace(
                 nutrientSectionTitle.heightPt + emptyPara.heightPt,
-                PdfReportConstants.SECTION_NUTRIENT_AVERAGES
+                nutrientSection
             )
-            currentContext = PdfReportConstants.SECTION_NUTRIENT_AVERAGES
-            addElement(nutrientSectionTitle, PdfReportConstants.SECTION_NUTRIENT_AVERAGES)
-            addElement(emptyPara, PdfReportConstants.SECTION_NUTRIENT_AVERAGES)
+            currentContext = nutrientSection
+            addElement(nutrientSectionTitle, nutrientSection)
+            addElement(emptyPara, nutrientSection)
         } else {
             val firstGroup = snapshot.nutrientGroups.first()
             val firstGroupHeader = makeCategoryHeader(firstGroup.categoryName, measurer)
-            val firstRowEl = makeNutrientRowElement(firstGroup.rows.first(), measurer)
+            val firstRowEl = makeNutrientRowElement(firstGroup.rows.first(), nutrientColsList, measurer)
 
             // Never orphan section title, table header, or category header without >= 1 row
             val minStartNeeded = nutrientSectionTitle.heightPt +
@@ -291,21 +306,21 @@ object PdfReportPaginator {
                 firstGroupHeader.heightPt +
                 firstRowEl.heightPt
 
-            ensureSpace(minStartNeeded, PdfReportConstants.SECTION_NUTRIENT_AVERAGES)
-            currentContext = PdfReportConstants.SECTION_NUTRIENT_AVERAGES
-            addElement(nutrientSectionTitle, PdfReportConstants.SECTION_NUTRIENT_AVERAGES)
-            addElement(nutrientTableHeader, PdfReportConstants.SECTION_NUTRIENT_AVERAGES)
+            ensureSpace(minStartNeeded, nutrientSection)
+            currentContext = nutrientSection
+            addElement(nutrientSectionTitle, nutrientSection)
+            addElement(nutrientTableHeader, nutrientSection)
 
             for (group in snapshot.nutrientGroups) {
                 if (group.rows.isEmpty()) continue
                 val catHeader = makeCategoryHeader(group.categoryName, measurer)
-                val rowElements = group.rows.map { makeNutrientRowElement(it, measurer) }
+                val rowElements = group.rows.map { makeNutrientRowElement(it, nutrientColsList, measurer) }
 
                 // Category header must never be orphaned at page bottom without its first row
                 if (cursorY + catHeader.heightPt + rowElements.first().heightPt > PdfPageSpec.CONTENT_BOTTOM_PT &&
                     currentElements.isNotEmpty()
                 ) {
-                    startNewPage(PdfReportConstants.SECTION_NUTRIENT_AVERAGES)
+                    startNewPage(nutrientSection)
                     addElement(nutrientTableHeader)
                 }
                 addElement(catHeader)
@@ -314,7 +329,7 @@ object PdfReportPaginator {
                     if (cursorY + rowEl.heightPt > PdfPageSpec.CONTENT_BOTTOM_PT &&
                         currentElements.isNotEmpty()
                     ) {
-                        startNewPage(PdfReportConstants.SECTION_NUTRIENT_AVERAGES)
+                        startNewPage(nutrientSection)
                         addElement(nutrientTableHeader)
                     }
                     addElement(rowEl)
@@ -324,11 +339,11 @@ object PdfReportPaginator {
             addElement(PdfDrawElement.SpacerBlock(4f))
             addElement(
                 makeParagraph(
-                    text = PdfReportConstants.SUPPLEMENT_NOTE,
+                    text = strings.supplementNote(),
                     isItalicOrMuted = true,
                     measurer = measurer
                 ),
-                PdfReportConstants.SECTION_NUTRIENT_AVERAGES
+                nutrientSection
             )
         }
 
@@ -337,9 +352,13 @@ object PdfReportPaginator {
         // ============================================================
         addElement(PdfDrawElement.SpacerBlock(14f))
         val workoutsTitle = makeSectionTitle(
-            title = PdfReportConstants.SECTION_TOP_EXERCISES,
+            title = workoutSection,
             subtitle = if (snapshot.hasWorkoutData) {
-                "${snapshot.workoutSessionCount} sessions · ${snapshot.workoutTotalSets} sets · ${snapshot.workoutTotalVolumeText}"
+                strings.workoutSummaryLine(
+                    snapshot.workoutSessionCount,
+                    snapshot.workoutTotalSets,
+                    snapshot.workoutTotalVolumeText
+                )
             } else {
                 null
             },
@@ -347,24 +366,24 @@ object PdfReportPaginator {
         )
 
         if (!snapshot.hasWorkoutData || snapshot.topExercises.isEmpty()) {
-            val emptyWorkoutPara = makeParagraph(PdfReportConstants.NO_WORKOUT_DATA, false, measurer)
+            val emptyWorkoutPara = makeParagraph(strings.noWorkoutData(), false, measurer)
             ensureSpace(
                 workoutsTitle.heightPt + emptyWorkoutPara.heightPt,
-                PdfReportConstants.SECTION_TOP_EXERCISES
+                workoutSection
             )
-            currentContext = PdfReportConstants.SECTION_TOP_EXERCISES
-            addElement(workoutsTitle, PdfReportConstants.SECTION_TOP_EXERCISES)
-            addElement(emptyWorkoutPara, PdfReportConstants.SECTION_TOP_EXERCISES)
+            currentContext = workoutSection
+            addElement(workoutsTitle, workoutSection)
+            addElement(emptyWorkoutPara, workoutSection)
         } else {
-            val exerciseHeader = makeTableHeader(EXERCISE_COLS, measurer)
+            val exerciseHeader = makeTableHeader(exerciseColsList, measurer)
             val exerciseRowElements = snapshot.topExercises.map { row ->
                 makeTableRow(
                     cells = listOf(
-                        PdfTableCell(row.rank.toString(), EXERCISE_COLS[0].widthPt, alignRight = false),
-                        PdfTableCell(row.exerciseName, EXERCISE_COLS[1].widthPt, alignRight = false, isBold = true),
-                        PdfTableCell(row.sessionsCount.toString(), EXERCISE_COLS[2].widthPt, alignRight = true),
-                        PdfTableCell(row.setsCount.toString(), EXERCISE_COLS[3].widthPt, alignRight = true),
-                        PdfTableCell(row.volumeText, EXERCISE_COLS[4].widthPt, alignRight = true)
+                        PdfTableCell(row.rank.toString(), exerciseColsList[0].widthPt, alignRight = false),
+                        PdfTableCell(row.exerciseName, exerciseColsList[1].widthPt, alignRight = false, isBold = true),
+                        PdfTableCell(row.sessionsCount.toString(), exerciseColsList[2].widthPt, alignRight = true),
+                        PdfTableCell(row.setsCount.toString(), exerciseColsList[3].widthPt, alignRight = true),
+                        PdfTableCell(row.volumeText, exerciseColsList[4].widthPt, alignRight = true)
                     ),
                     measurer = measurer,
                     highlightFlag = false
@@ -373,17 +392,17 @@ object PdfReportPaginator {
 
             ensureSpace(
                 workoutsTitle.heightPt + exerciseHeader.heightPt + exerciseRowElements.first().heightPt,
-                PdfReportConstants.SECTION_TOP_EXERCISES
+                workoutSection
             )
-            currentContext = PdfReportConstants.SECTION_TOP_EXERCISES
-            addElement(workoutsTitle, PdfReportConstants.SECTION_TOP_EXERCISES)
-            addElement(exerciseHeader, PdfReportConstants.SECTION_TOP_EXERCISES)
+            currentContext = workoutSection
+            addElement(workoutsTitle, workoutSection)
+            addElement(exerciseHeader, workoutSection)
 
             for (rowEl in exerciseRowElements) {
                 if (cursorY + rowEl.heightPt > PdfPageSpec.CONTENT_BOTTOM_PT &&
                     currentElements.isNotEmpty()
                 ) {
-                    startNewPage(PdfReportConstants.SECTION_TOP_EXERCISES)
+                    startNewPage(workoutSection)
                     addElement(exerciseHeader)
                 }
                 addElement(rowEl)
@@ -396,13 +415,14 @@ object PdfReportPaginator {
         val windowStartDate = java.time.LocalDate.ofEpochDay(snapshot.muscleWindow.startEpochDay)
         val windowEndDate = java.time.LocalDate.ofEpochDay(snapshot.muscleWindow.endEpochDay)
         val muscleSubtitle = buildString {
-            append("7-Day Window ($windowStartDate to $windowEndDate)")
+            append(strings.muscleWindow7Day(windowStartDate.toString(), windowEndDate.toString()))
             if (snapshot.muscleVolumeSummary.unattributedSets > 0) {
-                append(" · ${snapshot.muscleVolumeSummary.unattributedSets} unattributed sets")
+                append(" · ")
+                append(strings.unattributedSets(snapshot.muscleVolumeSummary.unattributedSets))
             }
         }
         val muscleTitle = makeSectionTitle(
-            title = PdfReportConstants.SECTION_MUSCLE_VOLUME,
+            title = muscleSection,
             subtitle = muscleSubtitle,
             measurer = measurer
         )
@@ -412,32 +432,32 @@ object PdfReportPaginator {
             bandByRegion = bandByRegion,
             heightPt = FIGURES_AND_LEGEND_HEIGHT_PT
         )
-        val muscleTableHeader = makeTableHeader(MUSCLE_REGION_COLS, measurer)
+        val muscleTableHeader = makeTableHeader(muscleRegionColsList, measurer)
 
         val muscleBlockMinHeight = muscleTitle.heightPt + figuresBlock.heightPt + muscleTableHeader.heightPt + 32f
         if (cursorY + muscleBlockMinHeight > PdfPageSpec.CONTENT_BOTTOM_PT && currentElements.isNotEmpty()) {
-            startNewPage(PdfReportConstants.SECTION_MUSCLE_VOLUME)
+            startNewPage(muscleSection)
         } else {
             addElement(PdfDrawElement.SpacerBlock(12f))
         }
-        currentContext = PdfReportConstants.SECTION_MUSCLE_VOLUME
-        addElement(muscleTitle, PdfReportConstants.SECTION_MUSCLE_VOLUME)
+        currentContext = muscleSection
+        addElement(muscleTitle, muscleSection)
 
         if (snapshot.muscleVolumeSummary.isEmpty) {
             addElement(
-                makeParagraph(PdfReportConstants.NO_MUSCLE_SETS_WINDOW, isItalicOrMuted = true, measurer = measurer),
-                PdfReportConstants.SECTION_MUSCLE_VOLUME
+                makeParagraph(strings.noMuscleSetsWindow(), isItalicOrMuted = true, measurer = measurer),
+                muscleSection
             )
         }
 
-        addElement(figuresBlock, PdfReportConstants.SECTION_MUSCLE_VOLUME)
+        addElement(figuresBlock, muscleSection)
 
         val muscleRows = snapshot.muscleRegionRows.map { row ->
             makeTableRow(
                 cells = listOf(
-                    PdfTableCell(row.label, MUSCLE_REGION_COLS[0].widthPt, alignRight = false, isBold = true),
-                    PdfTableCell(row.weightedSetsText, MUSCLE_REGION_COLS[1].widthPt, alignRight = true),
-                    PdfTableCell(row.bandLabel, MUSCLE_REGION_COLS[2].widthPt, alignRight = true)
+                    PdfTableCell(row.label, muscleRegionColsList[0].widthPt, alignRight = false, isBold = true),
+                    PdfTableCell(row.weightedSetsText, muscleRegionColsList[1].widthPt, alignRight = true),
+                    PdfTableCell(row.bandLabel, muscleRegionColsList[2].widthPt, alignRight = true)
                 ),
                 measurer = measurer,
                 highlightFlag = false
@@ -445,13 +465,13 @@ object PdfReportPaginator {
         }
 
         if (muscleRows.isNotEmpty()) {
-            ensureSpace(muscleTableHeader.heightPt + muscleRows.first().heightPt, PdfReportConstants.SECTION_MUSCLE_VOLUME)
-            addElement(muscleTableHeader, PdfReportConstants.SECTION_MUSCLE_VOLUME)
+            ensureSpace(muscleTableHeader.heightPt + muscleRows.first().heightPt, muscleSection)
+            addElement(muscleTableHeader, muscleSection)
             for (rowEl in muscleRows) {
                 if (cursorY + rowEl.heightPt > PdfPageSpec.CONTENT_BOTTOM_PT &&
                     currentElements.isNotEmpty()
                 ) {
-                    startNewPage(PdfReportConstants.SECTION_MUSCLE_VOLUME)
+                    startNewPage(muscleSection)
                     addElement(muscleTableHeader)
                 }
                 addElement(rowEl)
@@ -494,7 +514,7 @@ object PdfReportPaginator {
         }
 
         val totalPages = pages.size
-        val footerRange = "${PdfReportConstants.APP_NAME_FOOTER} · ${PdfReportFormatter.formatDateRangeText(snapshot.range)}"
+        val footerRange = "${strings.appNameFooter()} · $formattedRangeText"
         return pages.mapIndexed { index, elements ->
             PdfPlannedPage(
                 pageNumber = index + 1,
@@ -610,17 +630,18 @@ object PdfReportPaginator {
 
     private fun makeNutrientRowElement(
         row: PdfNutrientRow,
+        nutrientCols: List<PdfTableColumnSpec>,
         measurer: PdfTextMeasurer
     ): PdfDrawElement.TableRow {
         val hasFlag = row.flagText.isNotEmpty()
         return makeTableRow(
             cells = listOf(
-                PdfTableCell(row.nameWithUnit, NUTRIENT_COLS[0].widthPt, alignRight = false),
-                PdfTableCell(row.dailyAvgText, NUTRIENT_COLS[1].widthPt, alignRight = true),
-                PdfTableCell(row.targetText, NUTRIENT_COLS[2].widthPt, alignRight = true),
-                PdfTableCell(row.percentText, NUTRIENT_COLS[3].widthPt, alignRight = true),
-                PdfTableCell(row.daysOverMaxText, NUTRIENT_COLS[4].widthPt, alignRight = true),
-                PdfTableCell(row.flagText, NUTRIENT_COLS[5].widthPt, alignRight = true, isBold = hasFlag)
+                PdfTableCell(row.nameWithUnit, nutrientCols[0].widthPt, alignRight = false),
+                PdfTableCell(row.dailyAvgText, nutrientCols[1].widthPt, alignRight = true),
+                PdfTableCell(row.targetText, nutrientCols[2].widthPt, alignRight = true),
+                PdfTableCell(row.percentText, nutrientCols[3].widthPt, alignRight = true),
+                PdfTableCell(row.daysOverMaxText, nutrientCols[4].widthPt, alignRight = true),
+                PdfTableCell(row.flagText, nutrientCols[5].widthPt, alignRight = true, isBold = hasFlag)
             ),
             measurer = measurer,
             highlightFlag = hasFlag
