@@ -2021,4 +2021,31 @@
         <item quantity="other">%1$d readings were skipped because they were outside valid limits.</item>
     </plurals>
     <string name="health_connect_rationale_body_measurements_note">Body Measurements also optionally reads weight, height, body fat, lean body mass, bone mass, body water mass, and basal metabolic rate only when enabled. Height, body fat, and BMR never change your nutrition targets; weight updates your Weight Log only if you choose Adopt.</string>
+    <string name="body_meas_card_content_desc">Open Body Measurements</string>
+    <string name="body_meas_action_open">Open</string>
+    <string name="body_meas_action_add">Add</string>
+    <string name="body_meas_profile_unchanged_note">Recorded measurement only; does not change your profile or calorie target.</string>
+    <string name="body_meas_weight_link_subtitle">Managed in Weight Log. Tap to view or log weight.</string>
+    <string name="body_meas_weight_redirect_note">Need to log body weight? Open Weight Log.</string>
+    <string name="body_meas_action_open_weight_log">Open Weight Log</string>
+    <string name="body_meas_unusual_adopt_title">Adopt unusual measurement?</string>
+    <string name="body_meas_unusual_adopt_body">This %1$s reading (%2$s) is outside the typical range (%3$s – %4$s). Adopt anyway?</string>
+    <string name="body_meas_action_adopt_anyway">Adopt anyway</string>
+    <string name="body_meas_hc_disabled_note">Enable Health Connect import to check permissions and sync scale or body composition data.</string>
+    <string name="body_meas_hc_missing_types_format">Missing permissions: %1$s</string>
+    <string name="body_meas_hc_all_granted">All body measurement permissions are granted.</string>
+    <string name="body_meas_hc_denied_title">Health Connect permissions needed</string>
+    <string name="body_meas_hc_denied_body">Some permissions were denied. Grant access again or open Health Connect settings to enable them.</string>
+    <string name="body_meas_hc_sync_failed">Could not read Health Connect measurements. Try again.</string>
+    <string name="body_meas_hc_sync_partial_failed">Synced available types, but some Health Connect types could not be read.</string>
+    <string name="body_meas_adopt_all_result">Adopted %1$d measurements.</string>
+    <string name="body_meas_history_show_more">History (%1$d)</string>
+    <string name="body_meas_history_hide">Hide history</string>
+    <string name="body_meas_ft_in_display_format">%1$d %2$s %3$s %4$s</string>
+    <string name="body_meas_value_with_unit_format">%1$s %2$s</string>
+    <string name="body_meas_date_and_source_format">%1$s · %2$s</string>
+    <string name="body_meas_circumference_unit_helper">Saved for circumference measurements.</string>
+    <string name="body_meas_warning_unusual_title">Unusual value</string>
+    <string name="body_meas_error_impossible_range_no_unit">Value is outside the valid range (%1$s – %2$s).</string>
+    <string name="body_meas_warning_unusual_range_no_unit">This value is outside the typical range (%1$s – %2$s). Save anyway?</string>
 </resources>

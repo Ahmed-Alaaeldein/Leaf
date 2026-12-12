@@ -286,6 +286,24 @@ object AppViewModelProvider {
                 foodsRepository = app.container.foodsRepository
             )
         }
+        initializer {
+            val app = workoutFitnessApplication()
+            com.example.bodymeasurements.ui.ProgressBodyMeasurementsCardViewModel(
+                repository = app.container.bodyMeasurementRepository,
+                appSettings = app.container.appSettings
+            )
+        }
+        initializer {
+            val app = workoutFitnessApplication()
+            com.example.bodymeasurements.ui.BodyMeasurementsViewModel(
+                bodyMeasurementRepository = app.container.bodyMeasurementRepository,
+                weightEntryRepository = app.container.weightEntryRepository,
+                gateway = app.container.healthConnectGateway,
+                syncUseCase = app.container.bodyMeasurementSyncUseCase,
+                adoptionManager = app.container.bodyMeasurementAdoptionManager,
+                appSettings = app.container.appSettings
+            )
+        }
     }
 }
 

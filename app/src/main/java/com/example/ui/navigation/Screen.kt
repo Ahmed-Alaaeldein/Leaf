@@ -291,6 +291,10 @@ sealed class Screen(
         const val route = "weight_log"
     }
 
+    object BodyMeasurements {
+        const val route = "body_measurements"
+    }
+
     object NutritionTrends {
         const val route = "nutrition_trends"
     }

@@ -40,12 +40,14 @@ import com.example.vitals.domain.ProgressVitalsUiState
 import com.example.workouts.ui.bodymap.MUSCLE_3D_VIEWPORT_MAX_HEIGHT_DP
 import com.example.workouts.ui.bodymap.computeMuscle3dViewportHeight
 import com.example.weight.ui.ProgressBodyWeightCard
+import com.example.bodymeasurements.ui.ProgressBodyMeasurementsCard
 import com.example.nutritiontrend.ui.ProgressNutritionTrendsRow
 
 @Composable
 fun ProgressScreen(
     viewModel: ProgressViewModel,
     onOpenWeightLog: () -> Unit = {},
+    onOpenBodyMeasurements: () -> Unit = {},
     onOpenNutritionTrends: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -141,6 +143,7 @@ fun ProgressScreen(
                         is24HourOverride = is24Hour
                     )
                     ProgressBodyWeightCard(onOpenWeightLog = onOpenWeightLog)
+                    ProgressBodyMeasurementsCard(onOpenBodyMeasurements = onOpenBodyMeasurements)
                     ProgressNutritionTrendsRow(onOpenNutritionTrends = onOpenNutritionTrends)
                     ProgressStatusBanners(uiState = uiState)
                     ProgressSelectedRegionCard(
@@ -193,6 +196,8 @@ fun ProgressScreen(
                     )
 
                     ProgressBodyWeightCard(onOpenWeightLog = onOpenWeightLog)
+
+                    ProgressBodyMeasurementsCard(onOpenBodyMeasurements = onOpenBodyMeasurements)
 
                     ProgressNutritionTrendsRow(onOpenNutritionTrends = onOpenNutritionTrends)
 

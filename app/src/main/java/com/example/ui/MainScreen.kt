@@ -297,6 +297,7 @@ fun MainScreen(
         navBackStackEntry?.destination?.route == Screen.ExportData.route ||
         navBackStackEntry?.destination?.route == Screen.BackupRestore.route ||
         navBackStackEntry?.destination?.route == Screen.WeightLog.route ||
+        navBackStackEntry?.destination?.route == Screen.BodyMeasurements.route ||
         navBackStackEntry?.destination?.route == Screen.NutritionTrends.route ||
         navBackStackEntry?.destination?.route == Screen.RecipeEditor.route
 
@@ -1120,6 +1121,9 @@ fun MainScreen(
                         onOpenWeightLog = {
                             navController.navigate(Screen.WeightLog.route)
                         },
+                        onOpenBodyMeasurements = {
+                            navController.navigate(Screen.BodyMeasurements.route)
+                        },
                         onOpenNutritionTrends = {
                             navController.navigate(Screen.NutritionTrends.route)
                         },
@@ -1135,6 +1139,15 @@ fun MainScreen(
                 com.example.weight.ui.WeightLogScreen(
                     viewModel = viewModel,
                     onNavigateBack = { navController.popBackStack() }
+                )
+            }
+            composable(Screen.BodyMeasurements.route) {
+                val viewModel: com.example.bodymeasurements.ui.BodyMeasurementsViewModel =
+                    viewModel(factory = AppViewModelProvider.Factory)
+                com.example.bodymeasurements.ui.BodyMeasurementsScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenWeightLog = { navController.navigate(Screen.WeightLog.route) }
                 )
             }
             composable(Screen.NutritionTrends.route) {

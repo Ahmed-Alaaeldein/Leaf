@@ -151,7 +151,31 @@ class ArabicStringsParityTest {
         "body_meas_hc_update_required",
         "body_meas_sync_result_imported",
         "body_meas_sync_result_up_to_date",
-        "health_connect_rationale_body_measurements_note"
+        "health_connect_rationale_body_measurements_note",
+        "body_meas_card_content_desc",
+        "body_meas_action_open",
+        "body_meas_action_add",
+        "body_meas_profile_unchanged_note",
+        "body_meas_weight_link_subtitle",
+        "body_meas_weight_redirect_note",
+        "body_meas_action_open_weight_log",
+        "body_meas_unusual_adopt_title",
+        "body_meas_unusual_adopt_body",
+        "body_meas_action_adopt_anyway",
+        "body_meas_hc_disabled_note",
+        "body_meas_hc_missing_types_format",
+        "body_meas_hc_all_granted",
+        "body_meas_hc_denied_title",
+        "body_meas_hc_denied_body",
+        "body_meas_hc_sync_failed",
+        "body_meas_hc_sync_partial_failed",
+        "body_meas_adopt_all_result",
+        "body_meas_history_show_more",
+        "body_meas_history_hide",
+        "body_meas_circumference_unit_helper",
+        "body_meas_warning_unusual_title",
+        "body_meas_error_impossible_range_no_unit",
+        "body_meas_warning_unusual_range_no_unit"
     )
 
     private val pendingPhase25Plurals = setOf(
