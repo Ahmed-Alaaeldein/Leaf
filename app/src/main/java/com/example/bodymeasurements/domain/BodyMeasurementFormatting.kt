@@ -56,9 +56,10 @@ object BodyMeasurementFormatting {
     ): String {
         val display = toDisplayNumber(metricType, canonicalValue, unitConfig)
         return when (metricType) {
-            BodyMeasurementMetricType.BASAL_METABOLIC_RATE,
-            BodyMeasurementMetricType.VISCERAL_FAT_LEVEL ->
+            BodyMeasurementMetricType.BASAL_METABOLIC_RATE ->
                 PinnedLocaleFormatters.formatInteger(display.roundToInt())
+            BodyMeasurementMetricType.VISCERAL_FAT_LEVEL ->
+                PinnedLocaleFormatters.formatDecimal(display, decimals = 1, trimTrailingZero = true)
             BodyMeasurementMetricType.BONE_MASS ->
                 PinnedLocaleFormatters.formatDecimal(display, decimals = 2, trimTrailingZero = true)
             else ->
@@ -80,12 +81,15 @@ object BodyMeasurementFormatting {
             return "${PinnedLocaleFormatters.formatInteger(feet)} $ftLabel $inchesStr $inLabel"
         }
         val numStr = formatSingleNumber(metricType, canonicalValue, unitConfig)
-        return if (metricType == BodyMeasurementMetricType.BODY_FAT) {
-            "$numStr%"
-        } else {
-            "$numStr $unitLabel"
+        return when (metricType) {
+            BodyMeasurementMetricType.BODY_FAT -> "$numStr%"
+            BodyMeasurementMetricType.VISCERAL_FAT_LEVEL -> numStr
+            else -> "$numStr $unitLabel"
         }
     }
+
+    fun formatWaistToHipRatio(ratio: Double): String =
+        PinnedLocaleFormatters.formatDecimal(ratio, decimals = 2, trimTrailingZero = false)
 
     fun toDisplayNumber(
         metricType: BodyMeasurementMetricType,

@@ -2048,4 +2048,13 @@
     <string name="body_meas_warning_unusual_title">Unusual value</string>
     <string name="body_meas_error_impossible_range_no_unit">Value is outside the valid range (%1$s – %2$s).</string>
     <string name="body_meas_warning_unusual_range_no_unit">This value is outside the typical range (%1$s – %2$s). Save anyway?</string>
+    <string name="body_meas_field_source">Source / device (optional)</string>
+    <string name="body_meas_source_label_hint">InBody, Smart Scale, Tape measure, etc.</string>
+    <string name="body_meas_source_manual_with_label">Manual (%1$s)</string>
+    <string name="body_meas_empty_manual_composition">No additional composition measurements logged yet.</string>
+    <string name="body_meas_empty_circumferences">No circumferences logged yet.</string>
+    <string name="body_meas_adopt_metric_content_desc">Adopt %1$s</string>
+    <string name="body_meas_dismiss_metric_content_desc">Dismiss %1$s</string>
+    <string name="body_meas_add_metric_content_desc">Add %1$s</string>
+    <string name="body_meas_delete_entry_content_desc">Delete %1$s entry</string>
 </resources>

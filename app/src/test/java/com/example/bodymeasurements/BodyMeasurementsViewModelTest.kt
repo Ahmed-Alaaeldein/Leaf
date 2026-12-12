@@ -1,18 +1,21 @@
 package com.example.bodymeasurements
 
 import com.example.bodymeasurements.domain.BodyMeasurementAdoptionManager
+import com.example.bodymeasurements.domain.BodyMeasurementFormatting
 import com.example.bodymeasurements.domain.BodyMeasurementImportStatus
 import com.example.bodymeasurements.domain.BodyMeasurementInputError
 import com.example.bodymeasurements.domain.BodyMeasurementMetricType
 import com.example.bodymeasurements.domain.BodyMeasurementRecord
 import com.example.bodymeasurements.domain.BodyMeasurementSourceType
 import com.example.bodymeasurements.domain.BodyMeasurementSyncUseCase
+import com.example.bodymeasurements.domain.BodyMeasurementUnitConverter
 import com.example.bodymeasurements.domain.RawBodyMeasurementRecord
 import com.example.bodymeasurements.domain.RawBodyMeasurementSnapshot
 import com.example.bodymeasurements.domain.UnitMixupHint
 import com.example.bodymeasurements.domain.WeightConflictChoice
 import com.example.bodymeasurements.ui.BodyMeasurementsHcBannerState
 import com.example.bodymeasurements.ui.BodyMeasurementsUiEvent
+import com.example.bodymeasurements.ui.BodyMeasurementsUiState
 import com.example.bodymeasurements.ui.BodyMeasurementsViewModel
 import com.example.bodymeasurements.ui.ProgressBodyMeasurementsCardViewModel
 import com.example.healthconnect.domain.HealthConnectAvailability
@@ -501,5 +504,171 @@ class BodyMeasurementsViewModelTest {
             assertEquals(BodyMeasurementImportStatus.DISMISSED, repo.getByIdSync(insertedHc.id)?.importStatus)
 
             c.cancel()
+        }
+
+    @Test
+    fun `manual only metrics include skeletal muscle visceral fat with source label and reset on switch`() =
+        runTest(testDispatcher) {
+            val (vm, repo, _) = createVm(
+                initialProfile = ProfileSettings(weightUnit = WeightUnit.LB)
+            )
+            val c = backgroundScope.launch { vm.uiState.collect {} }
+
+            assertEquals(BodyMeasurementsUiState.ALL_LOGGABLE_METRICS, vm.uiState.value.availableManualMetrics)
+            assertEquals(14, vm.uiState.value.availableManualMetrics.size)
+            assertFalse(BodyMeasurementMetricType.WEIGHT in vm.uiState.value.availableManualMetrics)
+
+            vm.openManualEntryDialog(BodyMeasurementMetricType.VISCERAL_FAT_LEVEL)
+            vm.onManualValueChanged("12")
+            vm.onManualSourceLabelChanged("  InBody 770  ")
+            vm.onManualNoteChanged("Morning scan")
+
+            // Switching metrics clears value and sourceLabelInput
+            vm.selectManualMetric(BodyMeasurementMetricType.SKELETAL_MUSCLE_MASS)
+            assertEquals("", vm.uiState.value.manualEntryDialog?.sourceLabelInput)
+
+            // Skeletal muscle mass in LB converts to canonical kg
+            vm.onManualValueChanged("75")
+            vm.submitManualEntry(confirmUnusual = false)
+            assertNull(vm.uiState.value.manualEntryDialog)
+            val muscle = repo.allRecords().single { it.metricType == BodyMeasurementMetricType.SKELETAL_MUSCLE_MASS }
+            assertEquals(BodyMeasurementUnitConverter.lbToKg(75.0), muscle.valueCanonical, 0.01)
+            assertNull(muscle.sourceLabel)
+
+            // Visceral fat level saves plain value + trimmed sourceLabel and formats without units
+            vm.openManualEntryDialog(BodyMeasurementMetricType.VISCERAL_FAT_LEVEL)
+            vm.onManualValueChanged("12.5")
+            vm.onManualSourceLabelChanged("  InBody 770  ")
+            vm.submitManualEntry(confirmUnusual = false)
+            val visceral = repo.allRecords().single { it.metricType == BodyMeasurementMetricType.VISCERAL_FAT_LEVEL }
+            assertEquals(12.5, visceral.valueCanonical, 0.001)
+            assertEquals("InBody 770", visceral.sourceLabel)
+            assertEquals(
+                "12.5",
+                BodyMeasurementFormatting.formatDisplayValue(
+                    metricType = BodyMeasurementMetricType.VISCERAL_FAT_LEVEL,
+                    canonicalValue = visceral.valueCanonical,
+                    unitConfig = vm.uiState.value.unitConfig,
+                    unitLabel = "level"
+                )
+            )
+
+            // Blank source label stores null
+            vm.openManualEntryDialog(BodyMeasurementMetricType.VISCERAL_FAT_LEVEL)
+            vm.onManualValueChanged("9")
+            vm.onManualSourceLabelChanged("   ")
+            vm.submitManualEntry(confirmUnusual = false)
+            val blankSourceRecord = repo.allRecords()
+                .filter { it.metricType == BodyMeasurementMetricType.VISCERAL_FAT_LEVEL }
+                .maxBy { it.id }
+            assertNull(blankSourceRecord.sourceLabel)
+
+            c.cancel()
+        }
+
+    @Test
+    fun `circumferences convert cm and in surface mixup hints and compute waist to hip ratio`() =
+        runTest(testDispatcher) {
+            val (vm, repo, _) = createVm()
+            val c = backgroundScope.launch { vm.uiState.collect {} }
+
+            assertNull(vm.uiState.value.waistToHipRatio)
+
+            // Enter waist in CM mode that looks like IN -> mixup hint
+            vm.openManualEntryDialog(BodyMeasurementMetricType.WAIST_CIRCUMFERENCE)
+            vm.onManualValueChanged("32")
+            vm.submitManualEntry(confirmUnusual = false)
+            assertEquals(BodyMeasurementInputError.IMPOSSIBLE_RANGE, vm.uiState.value.manualEntryDialog?.inputError)
+            assertEquals(
+                UnitMixupHint.CIRCUMFERENCE_IN_LIKELY_ENTERED_IN_CM_MODE,
+                vm.uiState.value.manualEntryDialog?.unitMixupHint
+            )
+
+            // Valid waist in CM -> still no WHR without Hip
+            vm.onManualValueChanged("80")
+            vm.submitManualEntry(confirmUnusual = false)
+            assertNull(vm.uiState.value.waistToHipRatio)
+
+            // Switch to IN mode and enter cm-sized value -> mixup hint
+            vm.setCircumferenceUnit(CircumferenceUnit.IN)
+            assertEquals(CircumferenceUnit.IN, vm.uiState.value.unitConfig.circumferenceUnit)
+            vm.openManualEntryDialog(BodyMeasurementMetricType.HIP_CIRCUMFERENCE)
+            vm.onManualValueChanged("100")
+            vm.submitManualEntry(confirmUnusual = false)
+            assertEquals(BodyMeasurementInputError.IMPOSSIBLE_RANGE, vm.uiState.value.manualEntryDialog?.inputError)
+            assertEquals(
+                UnitMixupHint.CIRCUMFERENCE_CM_LIKELY_ENTERED_IN_IN_MODE,
+                vm.uiState.value.manualEntryDialog?.unitMixupHint
+            )
+
+            // Valid Hip in IN (39.37 in ~= 100.0 cm) -> computes WHR ~ 0.80
+            vm.onManualValueChanged("39.37")
+            vm.submitManualEntry(confirmUnusual = false)
+            val hipRecord = repo.allRecords().single { it.metricType == BodyMeasurementMetricType.HIP_CIRCUMFERENCE }
+            assertEquals(100.0, hipRecord.valueCanonical, 0.05)
+            assertEquals(0.80, vm.uiState.value.waistToHipRatio!!, 0.01)
+            assertEquals("0.85", BodyMeasurementFormatting.formatWaistToHipRatio(0.85))
+
+            // Deleting Hip removes WHR again
+            vm.requestDeleteRecord(hipRecord)
+            vm.confirmDeleteRecord()
+            assertNull(vm.uiState.value.waistToHipRatio)
+
+            c.cancel()
+        }
+
+    @Test
+    fun `progress card includes manual only metrics among up to 3 latest non-weight entries`() =
+        runTest(testDispatcher) {
+            val today = fixedDate.toEpochDay()
+            val t = fixedInstant.toEpochMilli()
+            val repo = FakeBodyMeasurementRepository(
+                listOf(
+                    BodyMeasurementRecord(
+                        id = 1, metricType = BodyMeasurementMetricType.WEIGHT, valueCanonical = 75.0,
+                        measuredAtMs = t, epochDay = today,
+                        sourceType = BodyMeasurementSourceType.MANUAL,
+                        importStatus = BodyMeasurementImportStatus.ADOPTED, createdAt = t
+                    ),
+                    BodyMeasurementRecord(
+                        id = 2, metricType = BodyMeasurementMetricType.VISCERAL_FAT_LEVEL, valueCanonical = 10.0,
+                        measuredAtMs = t - 1_000, epochDay = today,
+                        sourceType = BodyMeasurementSourceType.MANUAL,
+                        sourceLabel = "InBody",
+                        importStatus = BodyMeasurementImportStatus.ADOPTED, createdAt = t
+                    ),
+                    BodyMeasurementRecord(
+                        id = 3, metricType = BodyMeasurementMetricType.WAIST_CIRCUMFERENCE, valueCanonical = 81.0,
+                        measuredAtMs = t - 2_000, epochDay = today,
+                        sourceType = BodyMeasurementSourceType.MANUAL,
+                        importStatus = BodyMeasurementImportStatus.ADOPTED, createdAt = t
+                    ),
+                    BodyMeasurementRecord(
+                        id = 4, metricType = BodyMeasurementMetricType.SKELETAL_MUSCLE_MASS, valueCanonical = 35.0,
+                        measuredAtMs = t - 3_000, epochDay = today,
+                        sourceType = BodyMeasurementSourceType.MANUAL,
+                        importStatus = BodyMeasurementImportStatus.ADOPTED, createdAt = t
+                    ),
+                    BodyMeasurementRecord(
+                        id = 5, metricType = BodyMeasurementMetricType.BODY_FAT, valueCanonical = 18.0,
+                        measuredAtMs = t - 4_000, epochDay = today,
+                        sourceType = BodyMeasurementSourceType.MANUAL,
+                        importStatus = BodyMeasurementImportStatus.ADOPTED, createdAt = t
+                    )
+                )
+            )
+            val cardVm = ProgressBodyMeasurementsCardViewModel(repo, FakeBodyMeasurementAppSettings(), fixedClock)
+            val job = backgroundScope.launch { cardVm.uiState.collect {} }
+
+            val metrics = cardVm.uiState.value.recentMetrics.map { it.metricType }
+            assertEquals(
+                listOf(
+                    BodyMeasurementMetricType.VISCERAL_FAT_LEVEL,
+                    BodyMeasurementMetricType.WAIST_CIRCUMFERENCE,
+                    BodyMeasurementMetricType.SKELETAL_MUSCLE_MASS
+                ),
+                metrics
+            )
+            job.cancel()
         }
 }

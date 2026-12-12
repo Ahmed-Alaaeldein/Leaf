@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bodymeasurements.data.BodyMeasurementRepository
+import com.example.bodymeasurements.data.DefaultBodyMeasurementRepository
 import com.example.bodymeasurements.domain.AdoptSingleOutcome
 import com.example.bodymeasurements.domain.BodyMeasurementAdoptionManager
 import com.example.bodymeasurements.domain.BodyMeasurementInputError
@@ -12,6 +13,7 @@ import com.example.bodymeasurements.domain.BodyMeasurementMetricType
 import com.example.bodymeasurements.domain.BodyMeasurementRecord
 import com.example.bodymeasurements.domain.BodyMeasurementSyncError
 import com.example.bodymeasurements.domain.BodyMeasurementSyncUseCase
+import com.example.bodymeasurements.domain.BodyMeasurementUnitConverter
 import com.example.bodymeasurements.domain.BodyMeasurementValidationResult
 import com.example.bodymeasurements.domain.BodyMeasurementValidator
 import com.example.bodymeasurements.domain.MeasurementDisplayUnitConfig
@@ -46,7 +48,7 @@ class BodyMeasurementsViewModel(
     private val syncUseCase: BodyMeasurementSyncUseCase,
     private val adoptionManager: BodyMeasurementAdoptionManager,
     private val appSettings: AppSettings,
-    private val loggableMetrics: List<BodyMeasurementMetricType> = BodyMeasurementsUiState.PART3_LOGGABLE_METRICS,
+    private val loggableMetrics: List<BodyMeasurementMetricType> = BodyMeasurementsUiState.ALL_LOGGABLE_METRICS,
     private val clock: Clock = Clock.systemDefaultZone(),
     private val zoneIdProvider: () -> ZoneId = { clock.zone }
 ) : ViewModel() {
@@ -117,6 +119,13 @@ class BodyMeasurementsViewModel(
         } else {
             interaction.hcBannerState
         }
+        val latestWaistCm = repo.adoptedByMetric[BodyMeasurementMetricType.WAIST_CIRCUMFERENCE]?.firstOrNull()?.valueCanonical
+        val latestHipCm = repo.adoptedByMetric[BodyMeasurementMetricType.HIP_CIRCUMFERENCE]?.firstOrNull()?.valueCanonical
+        val waistToHipRatio = if (latestWaistCm != null && latestHipCm != null) {
+            BodyMeasurementUnitConverter.computeWaistToHipRatio(latestWaistCm, latestHipCm)
+        } else {
+            null
+        }
         BodyMeasurementsUiState(
             unitConfig = settings.unitConfig,
             todayEpochDay = LocalDate.now(clock).toEpochDay(),
@@ -128,6 +137,7 @@ class BodyMeasurementsViewModel(
             pendingRecords = repo.pendingRecords,
             latestWeightEntry = repo.latestWeightEntry,
             adoptedByMetric = repo.adoptedByMetric,
+            waistToHipRatio = waistToHipRatio,
             expandedMetrics = interaction.expandedMetrics,
             availableManualMetrics = loggableMetrics.filter { it != BodyMeasurementMetricType.WEIGHT },
             manualEntryDialog = interaction.manualEntryDialog,
@@ -339,6 +349,7 @@ class BodyMeasurementsViewModel(
                     valueInput = "",
                     feetInput = "",
                     inchesInput = "",
+                    sourceLabelInput = "",
                     inputError = null,
                     unitMixupHint = null,
                     unusualConfirmCanonicalValue = null
@@ -402,6 +413,17 @@ class BodyMeasurementsViewModel(
                 manualEntryDialog = dialog.copy(
                     selectedEpochDay = epochDay,
                     dateError = dateErr
+                )
+            )
+        }
+    }
+
+    fun onManualSourceLabelChanged(sourceLabel: String) {
+        _interactionState.update { state ->
+            val dialog = state.manualEntryDialog ?: return@update state
+            state.copy(
+                manualEntryDialog = dialog.copy(
+                    sourceLabelInput = sourceLabel.take(DefaultBodyMeasurementRepository.MAX_SOURCE_LABEL_LENGTH)
                 )
             )
         }
@@ -482,7 +504,8 @@ class BodyMeasurementsViewModel(
                         measuredAtMs = measuredAtMs,
                         epochDay = dialog.selectedEpochDay,
                         note = note,
-                        createdAt = nowMs
+                        createdAt = nowMs,
+                        sourceLabel = dialog.sourceLabelInput
                     )
                     _interactionState.update { it.copy(manualEntryDialog = null) }
                     _events.send(BodyMeasurementsUiEvent.ManualEntrySaved)

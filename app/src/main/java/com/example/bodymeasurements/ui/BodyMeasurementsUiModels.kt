@@ -31,6 +31,7 @@ data class ManualEntryDialogState(
     val feetInput: String = "",
     val inchesInput: String = "",
     val selectedEpochDay: Long,
+    val sourceLabelInput: String = "",
     val noteInput: String = "",
     val inputError: BodyMeasurementInputError? = null,
     val unitMixupHint: UnitMixupHint? = null,
@@ -49,8 +50,9 @@ data class BodyMeasurementsUiState(
     val pendingRecords: List<BodyMeasurementRecord> = emptyList(),
     val latestWeightEntry: WeightEntryEntity? = null,
     val adoptedByMetric: Map<BodyMeasurementMetricType, List<BodyMeasurementRecord>> = emptyMap(),
+    val waistToHipRatio: Double? = null,
     val expandedMetrics: Set<BodyMeasurementMetricType> = emptySet(),
-    val availableManualMetrics: List<BodyMeasurementMetricType> = PART3_LOGGABLE_METRICS,
+    val availableManualMetrics: List<BodyMeasurementMetricType> = ALL_LOGGABLE_METRICS,
     val manualEntryDialog: ManualEntryDialogState? = null,
     val unusualAdoptDialog: BodyMeasurementRecord? = null,
     val weightConflictDialog: BodyMeasurementWeightConflictState? = null,
@@ -58,10 +60,29 @@ data class BodyMeasurementsUiState(
     val deleteConfirmRecord: BodyMeasurementRecord? = null
 ) {
     companion object {
-        val PART3_DISPLAY_METRICS: List<BodyMeasurementMetricType> =
+        val HC_DISPLAY_METRICS: List<BodyMeasurementMetricType> =
             BodyMeasurementMetricType.HEALTH_CONNECT_METRICS.filter { it != BodyMeasurementMetricType.WEIGHT }
 
-        val PART3_LOGGABLE_METRICS: List<BodyMeasurementMetricType> = PART3_DISPLAY_METRICS
+        val MANUAL_COMPOSITION_METRICS: List<BodyMeasurementMetricType> = listOf(
+            BodyMeasurementMetricType.SKELETAL_MUSCLE_MASS,
+            BodyMeasurementMetricType.VISCERAL_FAT_LEVEL
+        )
+
+        val CIRCUMFERENCE_METRICS: List<BodyMeasurementMetricType> = listOf(
+            BodyMeasurementMetricType.WAIST_CIRCUMFERENCE,
+            BodyMeasurementMetricType.HIP_CIRCUMFERENCE,
+            BodyMeasurementMetricType.NECK_CIRCUMFERENCE,
+            BodyMeasurementMetricType.CHEST_CIRCUMFERENCE,
+            BodyMeasurementMetricType.UPPER_ARM_CIRCUMFERENCE,
+            BodyMeasurementMetricType.THIGH_CIRCUMFERENCE
+        )
+
+        val PART3_DISPLAY_METRICS: List<BodyMeasurementMetricType> = HC_DISPLAY_METRICS
+
+        val PART3_LOGGABLE_METRICS: List<BodyMeasurementMetricType> = HC_DISPLAY_METRICS
+
+        val ALL_LOGGABLE_METRICS: List<BodyMeasurementMetricType> =
+            HC_DISPLAY_METRICS + MANUAL_COMPOSITION_METRICS + CIRCUMFERENCE_METRICS
     }
 }
 

@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -233,6 +235,8 @@ internal fun BodyMeasurementsImportedSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
+                    val adoptContentDesc = stringResource(R.string.body_meas_adopt_metric_content_desc, metricName)
+                    val dismissContentDesc = stringResource(R.string.body_meas_dismiss_metric_content_desc, metricName)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(Spacing8),
                         verticalArrangement = Arrangement.spacedBy(Spacing4),
@@ -244,6 +248,7 @@ internal fun BodyMeasurementsImportedSection(
                             colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
+                                .semantics { contentDescription = adoptContentDesc }
                                 .testTag("body_meas_adopt_${record.id}")
                         ) {
                             Text(text = stringResource(R.string.body_meas_action_adopt))
@@ -255,6 +260,7 @@ internal fun BodyMeasurementsImportedSection(
                             border = leafPick(ButtonDefaults.outlinedButtonBorder(true)) { leafOutlinedButtonBorder() },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
+                                .semantics { contentDescription = dismissContentDesc }
                                 .testTag("body_meas_dismiss_${record.id}")
                         ) {
                             Text(text = stringResource(R.string.body_meas_action_dismiss))

@@ -175,7 +175,16 @@ class ArabicStringsParityTest {
         "body_meas_circumference_unit_helper",
         "body_meas_warning_unusual_title",
         "body_meas_error_impossible_range_no_unit",
-        "body_meas_warning_unusual_range_no_unit"
+        "body_meas_warning_unusual_range_no_unit",
+        "body_meas_field_source",
+        "body_meas_source_label_hint",
+        "body_meas_source_manual_with_label",
+        "body_meas_empty_manual_composition",
+        "body_meas_empty_circumferences",
+        "body_meas_adopt_metric_content_desc",
+        "body_meas_dismiss_metric_content_desc",
+        "body_meas_add_metric_content_desc",
+        "body_meas_delete_entry_content_desc"
     )
 
     private val pendingPhase25Plurals = setOf(

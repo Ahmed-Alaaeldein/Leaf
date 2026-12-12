@@ -22,7 +22,8 @@ interface BodyMeasurementRepository {
         measuredAtMs: Long,
         epochDay: Long,
         note: String?,
-        createdAt: Long
+        createdAt: Long,
+        sourceLabel: String? = null
     ): Long
 
     suspend fun insertPendingImportsIgnore(records: List<BodyMeasurementRecord>): List<Long>
@@ -63,12 +64,14 @@ class DefaultBodyMeasurementRepository(
         measuredAtMs: Long,
         epochDay: Long,
         note: String?,
-        createdAt: Long
+        createdAt: Long,
+        sourceLabel: String?
     ): Long {
         val tier = BodyMeasurementValidator.classifyCanonical(metricType, canonicalValue)
         require(tier != PlausibilityTier.IMPOSSIBLE) {
             "Cannot insert impossible value $canonicalValue for $metricType"
         }
+        val sanitizedSourceLabel = sourceLabel?.trim()?.take(MAX_SOURCE_LABEL_LENGTH)?.ifEmpty { null }
         val entity = BodyMeasurementEntity(
             metricType = metricType.dbKey,
             valueCanonical = canonicalValue,
@@ -77,7 +80,7 @@ class DefaultBodyMeasurementRepository(
             epochDay = epochDay,
             sourceType = BodyMeasurementSourceType.MANUAL.dbValue,
             sourcePackage = null,
-            sourceLabel = null,
+            sourceLabel = sanitizedSourceLabel,
             hcRecordId = null,
             importStatus = BodyMeasurementImportStatus.ADOPTED.dbValue,
             isUnusual = tier == PlausibilityTier.UNUSUAL,
@@ -128,6 +131,7 @@ class DefaultBodyMeasurementRepository(
 
     companion object {
         private const val SQLITE_MAX_BIND_PARAMS = 900
+        const val MAX_SOURCE_LABEL_LENGTH = 60
     }
 }
 
@@ -145,7 +149,8 @@ object NoOpBodyMeasurementRepository : BodyMeasurementRepository {
         measuredAtMs: Long,
         epochDay: Long,
         note: String?,
-        createdAt: Long
+        createdAt: Long,
+        sourceLabel: String?
     ): Long = 0L
 
     override suspend fun insertPendingImportsIgnore(records: List<BodyMeasurementRecord>): List<Long> = emptyList()

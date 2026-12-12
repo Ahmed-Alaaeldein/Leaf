@@ -172,6 +172,7 @@ fun BodyMeasurementsScreen(
         onManualFeetChanged = viewModel::onManualFeetChanged,
         onManualInchesChanged = viewModel::onManualInchesChanged,
         onManualDateSelected = viewModel::onManualDateSelected,
+        onManualSourceLabelChanged = viewModel::onManualSourceLabelChanged,
         onManualNoteChanged = viewModel::onManualNoteChanged,
         onSubmitManualEntry = { viewModel.submitManualEntry(confirmUnusual = false) },
         onConfirmManualUnusualSave = { viewModel.submitManualEntry(confirmUnusual = true) },
@@ -214,6 +215,7 @@ fun BodyMeasurementsScreenContent(
     onManualFeetChanged: (String) -> Unit = {},
     onManualInchesChanged: (String) -> Unit = {},
     onManualDateSelected: (Long) -> Unit = {},
+    onManualSourceLabelChanged: (String) -> Unit = {},
     onManualNoteChanged: (String) -> Unit = {},
     onSubmitManualEntry: () -> Unit = {},
     onConfirmManualUnusualSave: () -> Unit = {},
@@ -230,6 +232,16 @@ fun BodyMeasurementsScreenContent(
     modifier: Modifier = Modifier
 ) {
     val dateFormatter = remember { PinnedLocaleFormatters.dateOfPattern("MMM d, yyyy") }
+    val hasManualCompositionEntries = remember(uiState.adoptedByMetric) {
+        BodyMeasurementsUiState.MANUAL_COMPOSITION_METRICS.any {
+            !uiState.adoptedByMetric[it].isNullOrEmpty()
+        }
+    }
+    val hasCircumferenceEntries = remember(uiState.adoptedByMetric) {
+        BodyMeasurementsUiState.CIRCUMFERENCE_METRICS.any {
+            !uiState.adoptedByMetric[it].isNullOrEmpty()
+        }
+    }
 
     uiState.manualEntryDialog?.let { dialogState ->
         BodyMeasurementsManualEntryDialog(
@@ -243,6 +255,7 @@ fun BodyMeasurementsScreenContent(
             onFeetChanged = onManualFeetChanged,
             onInchesChanged = onManualInchesChanged,
             onDateSelected = onManualDateSelected,
+            onSourceLabelChanged = onManualSourceLabelChanged,
             onNoteChanged = onManualNoteChanged,
             onSaveClick = onSubmitManualEntry,
             onDismiss = onDismissManualDialog,
@@ -413,7 +426,7 @@ fun BodyMeasurementsScreenContent(
                 }
 
                 items(
-                    items = BodyMeasurementsUiState.PART3_DISPLAY_METRICS,
+                    items = BodyMeasurementsUiState.HC_DISPLAY_METRICS,
                     key = { "metric_${it.dbKey}" }
                 ) { metric ->
                     val records = uiState.adoptedByMetric[metric].orEmpty()
@@ -429,10 +442,86 @@ fun BodyMeasurementsScreenContent(
                     )
                 }
 
+                item(key = "manual_composition_header") {
+                    Text(
+                        text = stringResource(R.string.body_meas_section_manual_composition),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.testTag("body_meas_manual_composition_section_title")
+                    )
+                }
+
+                if (!hasManualCompositionEntries) {
+                    item(key = "manual_composition_empty") {
+                        BodyMeasurementsSectionEmptyNote(
+                            text = stringResource(R.string.body_meas_empty_manual_composition),
+                            testTag = "body_meas_manual_composition_empty"
+                        )
+                    }
+                }
+
+                items(
+                    items = BodyMeasurementsUiState.MANUAL_COMPOSITION_METRICS,
+                    key = { "metric_${it.dbKey}" }
+                ) { metric ->
+                    val records = uiState.adoptedByMetric[metric].orEmpty()
+                    BodyMeasurementMetricCard(
+                        metricType = metric,
+                        records = records,
+                        unitConfig = uiState.unitConfig,
+                        isExpanded = metric in uiState.expandedMetrics,
+                        dateFormatter = dateFormatter,
+                        onAddClick = { onOpenManualDialog(metric) },
+                        onToggleExpand = { onToggleMetricExpanded(metric) },
+                        onDeleteRecord = onDeleteRecord
+                    )
+                }
+
+                item(key = "circumferences_header") {
+                    Text(
+                        text = stringResource(R.string.body_meas_section_circumferences),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.testTag("body_meas_circumferences_section_title")
+                    )
+                }
+
                 item(key = "circumference_unit_card") {
                     BodyMeasurementsCircumferenceUnitCard(
                         selectedUnit = uiState.unitConfig.circumferenceUnit,
                         onSelectUnit = onSelectCircumferenceUnit
+                    )
+                }
+
+                uiState.waistToHipRatio?.let { ratio ->
+                    item(key = "waist_to_hip_ratio_card") {
+                        BodyMeasurementsWaistToHipRatioCard(ratio = ratio)
+                    }
+                }
+
+                if (!hasCircumferenceEntries) {
+                    item(key = "circumferences_empty") {
+                        BodyMeasurementsSectionEmptyNote(
+                            text = stringResource(R.string.body_meas_empty_circumferences),
+                            testTag = "body_meas_circumferences_empty"
+                        )
+                    }
+                }
+
+                items(
+                    items = BodyMeasurementsUiState.CIRCUMFERENCE_METRICS,
+                    key = { "metric_${it.dbKey}" }
+                ) { metric ->
+                    val records = uiState.adoptedByMetric[metric].orEmpty()
+                    BodyMeasurementMetricCard(
+                        metricType = metric,
+                        records = records,
+                        unitConfig = uiState.unitConfig,
+                        isExpanded = metric in uiState.expandedMetrics,
+                        dateFormatter = dateFormatter,
+                        onAddClick = { onOpenManualDialog(metric) },
+                        onToggleExpand = { onToggleMetricExpanded(metric) },
+                        onDeleteRecord = onDeleteRecord
                     )
                 }
 

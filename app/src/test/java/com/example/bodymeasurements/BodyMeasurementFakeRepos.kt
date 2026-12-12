@@ -56,11 +56,13 @@ internal class FakeBodyMeasurementRepository(
         measuredAtMs: Long,
         epochDay: Long,
         note: String?,
-        createdAt: Long
+        createdAt: Long,
+        sourceLabel: String?
     ): Long {
         val tier = BodyMeasurementValidator.classifyCanonical(metricType, canonicalValue)
         require(tier != PlausibilityTier.IMPOSSIBLE) { "Impossible value $canonicalValue" }
         val id = nextId++
+        val sanitizedSource = sourceLabel?.trim()?.take(60)?.ifEmpty { null }
         val record = BodyMeasurementRecord(
             id = id,
             metricType = metricType,
@@ -69,6 +71,7 @@ internal class FakeBodyMeasurementRepository(
             measuredAtMs = measuredAtMs,
             epochDay = epochDay,
             sourceType = BodyMeasurementSourceType.MANUAL,
+            sourceLabel = sanitizedSource,
             importStatus = BodyMeasurementImportStatus.ADOPTED,
             isUnusual = tier == PlausibilityTier.UNUSUAL,
             note = note?.let { BodyMeasurementValidator.sanitizeNote(it) },

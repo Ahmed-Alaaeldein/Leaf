@@ -40,6 +40,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -213,10 +215,12 @@ internal fun BodyMeasurementMetricCard(
     val inLabel = stringResource(R.string.body_meas_unit_in)
     val latest = records.firstOrNull()
 
+    val addContentDesc = stringResource(R.string.body_meas_add_metric_content_desc, metricName)
     val disclaimerResId: Int? = when (metricType) {
         BodyMeasurementMetricType.HEIGHT,
         BodyMeasurementMetricType.BODY_FAT -> R.string.body_meas_profile_unchanged_note
         BodyMeasurementMetricType.BASAL_METABOLIC_RATE -> R.string.body_meas_bmr_note
+        BodyMeasurementMetricType.VISCERAL_FAT_LEVEL -> R.string.body_meas_visceral_fat_helper
         else -> null
     }
 
@@ -295,6 +299,7 @@ internal fun BodyMeasurementMetricCard(
                             border = leafPick(ButtonDefaults.outlinedButtonBorder(true)) { leafOutlinedButtonBorder() },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
+                                .semantics { contentDescription = addContentDesc }
                                 .testTag("body_meas_add_${metricType.dbKey}")
                         ) {
                             Icon(imageVector = Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -316,6 +321,7 @@ internal fun BodyMeasurementMetricCard(
                             border = leafPick(ButtonDefaults.outlinedButtonBorder(true)) { leafOutlinedButtonBorder() },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
+                                .semantics { contentDescription = addContentDesc }
                                 .testTag("body_meas_add_${metricType.dbKey}")
                         ) {
                             Icon(imageVector = Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -430,7 +436,7 @@ internal fun BodyMeasurementMetricCard(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Filled.Delete,
-                                        contentDescription = stringResource(R.string.body_meas_action_delete),
+                                        contentDescription = stringResource(R.string.body_meas_delete_entry_content_desc, metricName),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -446,7 +452,14 @@ internal fun BodyMeasurementMetricCard(
 @Composable
 private fun formatSourceLabel(record: BodyMeasurementRecord): String =
     when (record.sourceType) {
-        BodyMeasurementSourceType.MANUAL -> stringResource(R.string.body_meas_source_manual)
+        BodyMeasurementSourceType.MANUAL -> {
+            val label = record.sourceLabel
+            if (!label.isNullOrBlank()) {
+                stringResource(R.string.body_meas_source_manual_with_label, label)
+            } else {
+                stringResource(R.string.body_meas_source_manual)
+            }
+        }
         BodyMeasurementSourceType.HEALTH_CONNECT -> {
             val label = record.sourceLabel
             if (!label.isNullOrBlank()) {

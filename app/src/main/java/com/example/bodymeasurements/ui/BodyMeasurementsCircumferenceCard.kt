@@ -18,7 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import com.example.R
+import com.example.bodymeasurements.domain.BodyMeasurementFormatting
 import com.example.settings.data.CircumferenceUnit
 import com.example.ui.theme.CardBorderWidth
 import com.example.ui.theme.CardElevation
@@ -103,3 +105,62 @@ internal fun BodyMeasurementsCircumferenceUnitCard(
         }
     }
 }
+
+@Composable
+internal fun BodyMeasurementsWaistToHipRatioCard(
+    ratio: Double
+) {
+    Card(
+        shape = leafPick(CardShape) { leafCardShape() },
+        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outlineVariant)) { leafCardBorder() },
+        elevation = leafPick(CardDefaults.cardElevation(defaultElevation = CardElevation)) {
+            CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation)
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("body_meas_whr_card")
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing8),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing16)
+        ) {
+            Text(
+                text = stringResource(R.string.body_meas_metric_waist_to_hip_ratio),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = BodyMeasurementFormatting.formatWaistToHipRatio(ratio),
+                style = leafPick(MaterialTheme.typography.titleLarge) { LocalLeafTokens.current.monoLg },
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("body_meas_whr_value")
+            )
+            Text(
+                text = stringResource(R.string.body_meas_whr_helper),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("body_meas_whr_helper")
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BodyMeasurementsSectionEmptyNote(
+    text: String,
+    testTag: String
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(testTag)
+    )
+}
+

@@ -99,6 +99,7 @@ internal fun BodyMeasurementsManualEntryDialog(
     onFeetChanged: (String) -> Unit,
     onInchesChanged: (String) -> Unit,
     onDateSelected: (Long) -> Unit,
+    onSourceLabelChanged: (String) -> Unit,
     onNoteChanged: (String) -> Unit,
     onSaveClick: () -> Unit,
     onDismiss: () -> Unit,
@@ -196,7 +197,12 @@ internal fun BodyMeasurementsManualEntryDialog(
                         FilterChip(
                             selected = selected,
                             onClick = { onSelectMetric(metric) },
-                            label = { Text(stringResource(BodyMeasurementFormatting.metricNameResId(metric))) },
+                            label = {
+                                Text(
+                                    text = stringResource(BodyMeasurementFormatting.metricNameResId(metric)),
+                                    softWrap = true
+                                )
+                            },
                             shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
                             colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
                             border = leafPick(
@@ -316,6 +322,15 @@ internal fun BodyMeasurementsManualEntryDialog(
                     )
                 }
 
+                if (dialogState.selectedMetric == BodyMeasurementMetricType.VISCERAL_FAT_LEVEL) {
+                    Text(
+                        text = stringResource(R.string.body_meas_visceral_fat_helper),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("body_meas_manual_visceral_helper")
+                    )
+                }
+
                 if (errorMessage != null) {
                     Text(
                         text = errorMessage,
@@ -356,6 +371,19 @@ internal fun BodyMeasurementsManualEntryDialog(
                         modifier = Modifier.testTag("body_meas_manual_date_error_text")
                     )
                 }
+
+                OutlinedTextField(
+                    value = dialogState.sourceLabelInput,
+                    onValueChange = onSourceLabelChanged,
+                    label = { Text(stringResource(R.string.body_meas_field_source)) },
+                    placeholder = { Text(stringResource(R.string.body_meas_source_label_hint)) },
+                    singleLine = true,
+                    shape = leafPick(OutlinedTextFieldDefaults.shape) { leafTextFieldShape() },
+                    colors = leafPick(OutlinedTextFieldDefaults.colors()) { leafTextFieldColors() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("body_meas_manual_source_field")
+                )
 
                 OutlinedTextField(
                     value = dialogState.noteInput,

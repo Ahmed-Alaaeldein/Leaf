@@ -42,6 +42,18 @@ Changed
 - `Screen.kt`, `ProgressScreen.kt`, `MainScreen.kt`, `AppViewModelProvider.kt`: added `Screen.BodyMeasurements` (`"body_measurements"`, hiding bottom bar & navigation rail), placed `ProgressBodyMeasurementsCard` below `ProgressBodyWeightCard` on `ProgressScreen`, and registered `ProgressBodyMeasurementsCardViewModel` & `BodyMeasurementsViewModel`.
 - `values/strings.xml` & `ArabicStringsParityTest.kt`: added 27 new English UI strings and registered them in `pendingPhase25Keys` (zero Arabic translation added).
 
+### Part 4 — Manual-Only Metrics, Waist-to-Hip Ratio & Accessibility Polish
+Added
+- `app/src/main/java/com/example/bodymeasurements/ui/BodyMeasurementsCircumferenceCard.kt`: added neutral `BodyMeasurementsWaistToHipRatioCard` (plain 2-decimal ratio via `formatWaistToHipRatio` with `body_meas_whr_helper`, shown only when both latest Waist and Hip entries exist, no thresholds or status colors) and `BodyMeasurementsSectionEmptyNote`.
+- `app/src/test/java/com/example/bodymeasurements/BodyMeasurementsViewModelTest.kt` & `BodyMeasurementsLayoutTest.kt`: added pure-JVM tests for Skeletal Muscle Mass, Visceral Fat Level + optional `sourceLabel`, cm/in circumference conversion & mix-up hints, WHR computation/deletion, and Progress card manual-only inclusion, plus Robolectric layout coverage for empty states, WHR card, `CircumferenceUnit.IN`, `VISCERAL_FAT_LEVEL`, and the `Source / device (optional)` field at `320.dp`, `2.0x` font scale, and RTL.
+
+Changed
+- `BodyMeasurementRepository.kt` & `BodyMeasurementFakeRepos.kt`: added optional `sourceLabel: String? = null` (trimmed/capped to 60 chars) to `insertManual`.
+- `BodyMeasurementFormatting.kt`: formatted `VISCERAL_FAT_LEVEL` as a plain number (`level, not area` helper shown separately) and added `formatWaistToHipRatio`.
+- `BodyMeasurementsUiModels.kt` & `BodyMeasurementsViewModel.kt`: enabled `ALL_LOGGABLE_METRICS` (14 non-weight metrics), added `sourceLabelInput` to `ManualEntryDialogState`, computed `waistToHipRatio` in `uiState`, and cleared `sourceLabelInput` when switching metrics.
+- `BodyMeasurementsScreen.kt`, `BodyMeasurementsManualDialog.kt`, `BodyMeasurementsMetricCards.kt`, `BodyMeasurementsImportedCard.kt`: added **Additional Composition** (`SKELETAL_MUSCLE_MASS`, `VISCERAL_FAT_LEVEL`) and **Circumferences** (`WAIST`, `HIP`, `NECK`, `CHEST`, `UPPER_ARM`, `THIGH`) sections with section empty notes, optional `Source / device (optional)` input rendered as `Manual (<label>)` on cards and history rows, `level, not area` helper on Visceral Fat Level, `softWrap = true` metric chips, and metric-specific `contentDescription` semantics on `Adopt`, `Dismiss`, `Add`, and `Delete` controls.
+- `values/strings.xml` & `ArabicStringsParityTest.kt`: added 9 Part 4 English strings and registered them in `pendingPhase25Keys` (zero Arabic translation added).
+
 ## Phase 45A — Release Hygiene Audit (Read-Only)
 Completed a read-only release hygiene audit of the merged release manifest (`processReleaseMainManifest`, 9 app components and 11 library-merged components with zero unexported violations), all 21 merged permissions (19 app-declared and 2 library-merged, all verified against production callers), ML Kit barcode bundling (`com.google.mlkit:barcode-scanning:17.3.0` bundled model plus transitive `datatransport` telemetry/network components), single-host Open Food Facts networking gated by `onlineBarcodeLookupEnabled`, `Log.d`/`Log.v`/`println`/`printStackTrace` output (2 benign `Log.d` calls logging no user PII), and the compile-only Phase 44A Robolectric/Compose UI test inventory; no manifest, permission, logging, or behavioral changes were made.
 

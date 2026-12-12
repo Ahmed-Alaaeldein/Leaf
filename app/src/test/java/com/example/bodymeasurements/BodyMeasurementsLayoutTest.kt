@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -33,6 +34,7 @@ import com.example.bodymeasurements.ui.ProgressBodyMeasurementSummaryItem
 import com.example.bodymeasurements.ui.ProgressBodyMeasurementsCardContent
 import com.example.bodymeasurements.ui.ProgressBodyMeasurementsCardUiState
 import com.example.settings.data.AppVisualTheme
+import com.example.settings.data.CircumferenceUnit
 import com.example.settings.data.ThemeMode
 import com.example.settings.domain.HeightUnit
 import com.example.settings.domain.WeightUnit
@@ -235,7 +237,7 @@ class BodyMeasurementsLayoutTest {
                                 inputError = BodyMeasurementInputError.IMPOSSIBLE_RANGE,
                                 unitMixupHint = UnitMixupHint.HEIGHT_METERS_ENTERED_AS_CM
                             ),
-                            availableMetrics = BodyMeasurementsUiState.PART3_LOGGABLE_METRICS,
+                            availableMetrics = BodyMeasurementsUiState.ALL_LOGGABLE_METRICS,
                             unitConfig = MeasurementDisplayUnitConfig(heightUnit = HeightUnit.FT_IN),
                             todayEpochDay = today,
                             dateFormatter = PinnedLocaleFormatters.dateOfPattern("MMM d, yyyy"),
@@ -244,6 +246,7 @@ class BodyMeasurementsLayoutTest {
                             onFeetChanged = {},
                             onInchesChanged = {},
                             onDateSelected = {},
+                            onSourceLabelChanged = {},
                             onNoteChanged = {},
                             onSaveClick = {},
                             onDismiss = {},
@@ -259,6 +262,174 @@ class BodyMeasurementsLayoutTest {
         composeRule.onNodeWithTag("body_meas_manual_inches_field").assertIsDisplayed()
         composeRule.onNodeWithTag("body_meas_manual_error_text").assertIsDisplayed()
         composeRule.onNodeWithTag("body_meas_manual_mixup_hint").assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_source_field").assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_save_button").assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun `screen renders empty manual composition and circumferences without WHR card`() {
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = 1f, fontScale = 2.0f),
+                LocalLayoutDirection provides LayoutDirection.Rtl
+            ) {
+                WorkoutFitnessTheme(
+                    themeMode = ThemeMode.LIGHT,
+                    visualTheme = AppVisualTheme.CLASSIC
+                ) {
+                    Box(modifier = Modifier.width(320.dp)) {
+                        BodyMeasurementsScreenContent(
+                            uiState = sampleState(),
+                            zoneId = ZoneOffset.UTC
+                        )
+                    }
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("body_meas_list")
+            .performScrollToNode(hasTestTag("body_meas_manual_composition_empty"))
+        composeRule.onNodeWithTag("body_meas_manual_composition_empty").assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_list")
+            .performScrollToNode(hasTestTag("body_meas_circumferences_empty"))
+        composeRule.onNodeWithTag("body_meas_circumferences_empty").assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_whr_card").assertDoesNotExist()
+    }
+
+    @Test
+    fun `screen renders WHR card visceral source label and circumference IN metrics at 320dp 2x font scale RTL`() {
+        val part4Adopted = mapOf(
+            BodyMeasurementMetricType.SKELETAL_MUSCLE_MASS to listOf(
+                BodyMeasurementRecord(
+                    id = 301L,
+                    metricType = BodyMeasurementMetricType.SKELETAL_MUSCLE_MASS,
+                    valueCanonical = 34.5,
+                    measuredAtMs = sampleTimeMs,
+                    epochDay = today,
+                    sourceType = BodyMeasurementSourceType.MANUAL,
+                    importStatus = BodyMeasurementImportStatus.ADOPTED,
+                    createdAt = sampleTimeMs
+                )
+            ),
+            BodyMeasurementMetricType.VISCERAL_FAT_LEVEL to listOf(
+                BodyMeasurementRecord(
+                    id = 302L,
+                    metricType = BodyMeasurementMetricType.VISCERAL_FAT_LEVEL,
+                    valueCanonical = 11.0,
+                    measuredAtMs = sampleTimeMs,
+                    epochDay = today,
+                    sourceType = BodyMeasurementSourceType.MANUAL,
+                    sourceLabel = "Clinic InBody",
+                    importStatus = BodyMeasurementImportStatus.ADOPTED,
+                    createdAt = sampleTimeMs
+                )
+            ),
+            BodyMeasurementMetricType.WAIST_CIRCUMFERENCE to listOf(
+                BodyMeasurementRecord(
+                    id = 303L,
+                    metricType = BodyMeasurementMetricType.WAIST_CIRCUMFERENCE,
+                    valueCanonical = 85.0,
+                    measuredAtMs = sampleTimeMs,
+                    epochDay = today,
+                    sourceType = BodyMeasurementSourceType.MANUAL,
+                    importStatus = BodyMeasurementImportStatus.ADOPTED,
+                    createdAt = sampleTimeMs
+                )
+            ),
+            BodyMeasurementMetricType.HIP_CIRCUMFERENCE to listOf(
+                BodyMeasurementRecord(
+                    id = 304L,
+                    metricType = BodyMeasurementMetricType.HIP_CIRCUMFERENCE,
+                    valueCanonical = 100.0,
+                    measuredAtMs = sampleTimeMs,
+                    epochDay = today,
+                    sourceType = BodyMeasurementSourceType.MANUAL,
+                    importStatus = BodyMeasurementImportStatus.ADOPTED,
+                    createdAt = sampleTimeMs
+                )
+            )
+        )
+        val state = BodyMeasurementsUiState(
+            unitConfig = MeasurementDisplayUnitConfig(
+                weightUnit = WeightUnit.LB,
+                heightUnit = HeightUnit.CM,
+                circumferenceUnit = CircumferenceUnit.IN
+            ),
+            todayEpochDay = today,
+            adoptedByMetric = part4Adopted,
+            waistToHipRatio = 0.85,
+            expandedMetrics = setOf(BodyMeasurementMetricType.VISCERAL_FAT_LEVEL)
+        )
+
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = 1f, fontScale = 2.0f),
+                LocalLayoutDirection provides LayoutDirection.Rtl
+            ) {
+                WorkoutFitnessTheme(
+                    themeMode = ThemeMode.DARK,
+                    visualTheme = AppVisualTheme.EDITORIAL
+                ) {
+                    Box(modifier = Modifier.width(320.dp)) {
+                        BodyMeasurementsScreenContent(
+                            uiState = state,
+                            zoneId = ZoneOffset.UTC
+                        )
+                    }
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("body_meas_list")
+            .performScrollToNode(hasTestTag("body_meas_metric_card_VISCERAL_FAT_LEVEL"))
+        composeRule.onNodeWithTag("body_meas_metric_card_VISCERAL_FAT_LEVEL").assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_composition_empty").assertDoesNotExist()
+        composeRule.onNodeWithTag("body_meas_list")
+            .performScrollToNode(hasTestTag("body_meas_whr_card"))
+        composeRule.onNodeWithTag("body_meas_whr_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_whr_value").assertTextEquals("0.85")
+        composeRule.onNodeWithTag("body_meas_circumferences_empty").assertDoesNotExist()
+        composeRule.onNodeWithTag("body_meas_list")
+            .performScrollToNode(hasTestTag("body_meas_metric_card_THIGH_CIRCUMFERENCE"))
+        composeRule.onNodeWithTag("body_meas_metric_card_THIGH_CIRCUMFERENCE").assertIsDisplayed()
+    }
+
+    @Test
+    fun `manual entry dialog renders visceral fat helper and optional source field`() {
+        composeRule.setContent {
+            WorkoutFitnessTheme(
+                themeMode = ThemeMode.LIGHT,
+                visualTheme = AppVisualTheme.CLASSIC
+            ) {
+                Box(modifier = Modifier.width(320.dp)) {
+                    BodyMeasurementsManualEntryDialog(
+                        dialogState = ManualEntryDialogState(
+                            selectedMetric = BodyMeasurementMetricType.VISCERAL_FAT_LEVEL,
+                            valueInput = "11",
+                            selectedEpochDay = today,
+                            sourceLabelInput = "InBody 770"
+                        ),
+                        availableMetrics = BodyMeasurementsUiState.ALL_LOGGABLE_METRICS,
+                        unitConfig = MeasurementDisplayUnitConfig(),
+                        todayEpochDay = today,
+                        dateFormatter = PinnedLocaleFormatters.dateOfPattern("MMM d, yyyy"),
+                        onSelectMetric = {},
+                        onValueChanged = {},
+                        onFeetChanged = {},
+                        onInchesChanged = {},
+                        onDateSelected = {},
+                        onSourceLabelChanged = {},
+                        onNoteChanged = {},
+                        onSaveClick = {},
+                        onDismiss = {},
+                        onOpenWeightLog = {}
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("body_meas_manual_visceral_helper").assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_source_field").assertIsDisplayed()
         composeRule.onNodeWithTag("body_meas_manual_save_button").assertHeightIsAtLeast(48.dp)
     }
 }
