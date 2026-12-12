@@ -16,6 +16,7 @@ Changed
 - `PdfReportPaginator.kt` & `PdfReportWriter.kt`: when `strings.isRtl` is true, applied Noto Sans Arabic typefaces, `FIRSTSTRONG_RTL`, right-aligned headings/paragraphs/categories/captions, mirrored table columns/cells (preserving Flag alert tint at index 0), mirrored footer & key-value positions, LTR-pinned body figures & swatch legend (`0.5-3.5`..`16+`), and wider RTL legend bounds while keeping the English PDF path byte-identical.
 - `ExportDataGatherer.kt` & `AppContainer.kt`: wired `pdfFontLoader`, `englishPdfStringProvider`, and `englishObservationTextResolver`, falling back cleanly to the full English PDF if Noto Sans Arabic fails to load.
 - `ArabicStringsParityTest.kt` & `ArabicPdfLocaleAndStringsTest.kt`: extended parity checks across `values-ar/pdf_report_strings.xml` (`49` keys) and removed the temporary 7A pending-key list.
+- `ArabicPdfRenderingFallbackTest.kt`: updated stale `"فيتامين C"` assertions to `"فيتامين ج"` (exact equality) and added `"فيتامين د"` assertion to match `values-ar/nutrient_names.xml`.
 
 ## Phase 44A Part 7A — Arabic PDF Switch, Locale Rule & PDF String Migration
 Added

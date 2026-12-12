@@ -137,7 +137,8 @@ class ArabicPdfRenderingFallbackTest {
         val arProvider = AndroidPdfStringProvider(context) { PdfLanguage.AR }
         assertTrue(arProvider.isRtl)
         assertEquals("تقرير اللياقة والتغذية", arProvider.reportTitle())
-        assertTrue(arProvider.nutrientName("vitamin_c_mg", "Vitamin C").contains("فيتامين C"))
+        assertEquals("فيتامين ج", arProvider.nutrientName("vitamin_c_mg", "Vitamin C"))
+        assertEquals("فيتامين د", arProvider.nutrientName("vitamin_d_ug", "Vitamin D"))
         assertEquals("الفيتامينات", arProvider.nutrientGroupName("Vitamins"))
         val pageOneOfThree = arProvider.pageNumber(1, 3)
         assertTrue(pageOneOfThree.contains("1") && pageOneOfThree.contains("3"))
@@ -201,7 +202,7 @@ class ArabicPdfRenderingFallbackTest {
         assertTrue(drawnCalls.contains("Summary"))
         assertTrue(drawnCalls.contains("Vitamin C"))
         assertFalse(drawnCalls.contains("تقرير اللياقة والتغذية"))
-        assertFalse(drawnCalls.any { it.contains("فيتامين C") })
+        assertFalse(drawnCalls.any { it.contains("فيتامين ج") })
     }
 
     @Test
@@ -288,7 +289,7 @@ class ArabicPdfRenderingFallbackTest {
         assertTrue(nutrientHeader.alignRight)
 
         // Arabic nutrient name, English exercise name, English muscle region
-        assertTrue(textCalls.any { it.text.contains("فيتامين C") })
+        assertTrue(textCalls.any { it.text.contains("فيتامين ج") })
         assertTrue(textCalls.any { it.text.contains("Barbell Bench Press") })
         assertTrue(textCalls.any { it.text.contains("Chest") })
 
