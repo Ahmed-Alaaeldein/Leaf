@@ -54,6 +54,9 @@ Changed
 - `BodyMeasurementsScreen.kt`, `BodyMeasurementsManualDialog.kt`, `BodyMeasurementsMetricCards.kt`, `BodyMeasurementsImportedCard.kt`: added **Additional Composition** (`SKELETAL_MUSCLE_MASS`, `VISCERAL_FAT_LEVEL`) and **Circumferences** (`WAIST`, `HIP`, `NECK`, `CHEST`, `UPPER_ARM`, `THIGH`) sections with section empty notes, optional `Source / device (optional)` input rendered as `Manual (<label>)` on cards and history rows, `level, not area` helper on Visceral Fat Level, `softWrap = true` metric chips, and metric-specific `contentDescription` semantics on `Adopt`, `Dismiss`, `Add`, and `Delete` controls.
 - `values/strings.xml` & `ArabicStringsParityTest.kt`: added 9 Part 4 English strings and registered them in `pendingPhase25Keys` (zero Arabic translation added).
 
+### Part 5 — Arabic Strings Placement & Cleanup
+- Placed `app/src/main/res/values-ar/body_measurements_strings.xml` byte-for-byte (`122` strings + `1` plural), deleted the `6` unused `body_meas_*` keys from `values/strings.xml`, and removed Phase 25 pending lists from `ArabicStringsParityTest` with full parity checks.
+
 ## Phase 45A — Release Hygiene Audit (Read-Only)
 Completed a read-only release hygiene audit of the merged release manifest (`processReleaseMainManifest`, 9 app components and 11 library-merged components with zero unexported violations), all 21 merged permissions (19 app-declared and 2 library-merged, all verified against production callers), ML Kit barcode bundling (`com.google.mlkit:barcode-scanning:17.3.0` bundled model plus transitive `datatransport` telemetry/network components), single-host Open Food Facts networking gated by `onlineBarcodeLookupEnabled`, `Log.d`/`Log.v`/`println`/`printStackTrace` output (2 benign `Log.d` calls logging no user PII), and the compile-only Phase 44A Robolectric/Compose UI test inventory; no manifest, permission, logging, or behavioral changes were made.
 

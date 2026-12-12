@@ -1940,7 +1940,6 @@
     <string name="body_meas_section_manual_composition">Additional Composition</string>
     <string name="body_meas_section_circumferences">Circumferences</string>
     <string name="body_meas_section_pending_imports">Imported from Health Connect</string>
-    <string name="body_meas_section_history">History</string>
 
     <string name="body_meas_unit_kg">kg</string>
     <string name="body_meas_unit_lb">lb</string>
@@ -1961,7 +1960,6 @@
     <string name="body_meas_source_health_connect">Health Connect</string>
     <string name="body_meas_source_via_format">via %1$s</string>
     <string name="body_meas_badge_unusual">Unusual value</string>
-    <string name="body_meas_imported_review_hint">Review imported measurements before adding them to your history.</string>
     <string name="body_meas_import_window_note">Health Connect imports cover the last 30 days (up to 200 readings per metric).</string>
     <string name="body_meas_last_synced_format">Last synced: %1$s</string>
     <string name="body_meas_never_synced">Not synced yet</string>
@@ -1973,7 +1971,6 @@
     <string name="body_meas_action_save">Save</string>
     <string name="body_meas_action_save_anyway">Save anyway</string>
     <string name="body_meas_action_cancel">Cancel</string>
-    <string name="body_meas_action_edit">Edit</string>
 
     <string name="body_meas_field_metric">Metric</string>
     <string name="body_meas_field_value">Value</string>
@@ -2005,7 +2002,6 @@
     <string name="body_meas_hint_bmr_watts">Looks like watts? Enter BMR in kcal/day (for example, 1650).</string>
 
     <string name="body_meas_empty_history">No measurements logged yet.</string>
-    <string name="body_meas_empty_pending">No pending imports from Health Connect.</string>
     <string name="body_meas_hc_toggle_title">Import from Health Connect</string>
     <string name="body_meas_hc_toggle_desc">Read scale and body composition records across connected apps.</string>
     <string name="body_meas_hc_grant_permissions">Grant Health Connect access</string>
@@ -2041,8 +2037,6 @@
     <string name="body_meas_adopt_all_result">Adopted %1$d measurements.</string>
     <string name="body_meas_history_show_more">History (%1$d)</string>
     <string name="body_meas_history_hide">Hide history</string>
-    <string name="body_meas_ft_in_display_format">%1$d %2$s %3$s %4$s</string>
-    <string name="body_meas_value_with_unit_format">%1$s %2$s</string>
     <string name="body_meas_date_and_source_format">%1$s · %2$s</string>
     <string name="body_meas_circumference_unit_helper">Saved for circumference measurements.</string>
     <string name="body_meas_warning_unusual_title">Unusual value</string>

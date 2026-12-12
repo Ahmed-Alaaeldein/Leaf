@@ -58,146 +58,14 @@ class ArabicStringsParityTest {
         "other"
     )
 
-    private val pendingPhase25Keys = setOf(
-        "body_meas_screen_title",
-        "body_meas_nav_subtitle",
-        "body_meas_log_action",
-        "body_meas_sync_action",
-        "body_meas_syncing",
-        "body_meas_metric_weight",
-        "body_meas_metric_height",
-        "body_meas_metric_body_fat",
-        "body_meas_metric_lean_body_mass",
-        "body_meas_metric_bone_mass",
-        "body_meas_metric_body_water_mass",
-        "body_meas_metric_bmr",
-        "body_meas_metric_skeletal_muscle_mass",
-        "body_meas_metric_visceral_fat_level",
-        "body_meas_metric_waist",
-        "body_meas_metric_hip",
-        "body_meas_metric_neck",
-        "body_meas_metric_chest",
-        "body_meas_metric_upper_arm",
-        "body_meas_metric_thigh",
-        "body_meas_metric_waist_to_hip_ratio",
-        "body_meas_section_health_connect_metrics",
-        "body_meas_section_manual_composition",
-        "body_meas_section_circumferences",
-        "body_meas_section_pending_imports",
-        "body_meas_section_history",
-        "body_meas_unit_kg",
-        "body_meas_unit_lb",
-        "body_meas_unit_cm",
-        "body_meas_unit_in",
-        "body_meas_unit_ft",
-        "body_meas_unit_kcal_day",
-        "body_meas_unit_level",
-        "body_meas_visceral_fat_helper",
-        "body_meas_bmr_note",
-        "body_meas_whr_helper",
-        "body_meas_circumference_unit_label",
-        "body_meas_circumference_unit_cm_option",
-        "body_meas_circumference_unit_in_option",
-        "body_meas_source_manual",
-        "body_meas_source_health_connect",
-        "body_meas_source_via_format",
-        "body_meas_badge_unusual",
-        "body_meas_imported_review_hint",
-        "body_meas_import_window_note",
-        "body_meas_last_synced_format",
-        "body_meas_never_synced",
-        "body_meas_action_adopt",
-        "body_meas_action_adopt_all",
-        "body_meas_action_dismiss",
-        "body_meas_action_delete",
-        "body_meas_action_save",
-        "body_meas_action_save_anyway",
-        "body_meas_action_cancel",
-        "body_meas_action_edit",
-        "body_meas_field_metric",
-        "body_meas_field_value",
-        "body_meas_field_feet",
-        "body_meas_field_inches",
-        "body_meas_field_date",
-        "body_meas_field_note",
-        "body_meas_note_hint",
-        "body_meas_weight_conflict_title",
-        "body_meas_weight_conflict_body",
-        "body_meas_weight_conflict_replace",
-        "body_meas_weight_conflict_keep",
-        "body_meas_adopt_all_summary",
-        "body_meas_delete_confirm_title",
-        "body_meas_delete_confirm_body",
-        "body_meas_error_empty",
-        "body_meas_error_invalid_number",
-        "body_meas_error_future_date",
-        "body_meas_error_impossible_range",
-        "body_meas_warning_unusual_range",
-        "body_meas_hint_height_meters_in_cm",
-        "body_meas_hint_body_fat_decimal",
-        "body_meas_hint_weight_lb_in_kg",
-        "body_meas_hint_weight_kg_in_lb",
-        "body_meas_hint_circ_in_in_cm",
-        "body_meas_hint_circ_cm_in_in",
-        "body_meas_hint_bmr_watts",
-        "body_meas_empty_history",
-        "body_meas_empty_pending",
-        "body_meas_hc_toggle_title",
-        "body_meas_hc_toggle_desc",
-        "body_meas_hc_grant_permissions",
-        "body_meas_hc_manage_permissions",
-        "body_meas_hc_partial_permissions",
-        "body_meas_hc_unavailable",
-        "body_meas_hc_update_required",
-        "body_meas_sync_result_imported",
-        "body_meas_sync_result_up_to_date",
-        "health_connect_rationale_body_measurements_note",
-        "body_meas_card_content_desc",
-        "body_meas_action_open",
-        "body_meas_action_add",
-        "body_meas_profile_unchanged_note",
-        "body_meas_weight_link_subtitle",
-        "body_meas_weight_redirect_note",
-        "body_meas_action_open_weight_log",
-        "body_meas_unusual_adopt_title",
-        "body_meas_unusual_adopt_body",
-        "body_meas_action_adopt_anyway",
-        "body_meas_hc_disabled_note",
-        "body_meas_hc_missing_types_format",
-        "body_meas_hc_all_granted",
-        "body_meas_hc_denied_title",
-        "body_meas_hc_denied_body",
-        "body_meas_hc_sync_failed",
-        "body_meas_hc_sync_partial_failed",
-        "body_meas_adopt_all_result",
-        "body_meas_history_show_more",
-        "body_meas_history_hide",
-        "body_meas_circumference_unit_helper",
-        "body_meas_warning_unusual_title",
-        "body_meas_error_impossible_range_no_unit",
-        "body_meas_warning_unusual_range_no_unit",
-        "body_meas_field_source",
-        "body_meas_source_label_hint",
-        "body_meas_source_manual_with_label",
-        "body_meas_empty_manual_composition",
-        "body_meas_empty_circumferences",
-        "body_meas_adopt_metric_content_desc",
-        "body_meas_dismiss_metric_content_desc",
-        "body_meas_add_metric_content_desc",
-        "body_meas_delete_entry_content_desc"
-    )
-
-    private val pendingPhase25Plurals = setOf(
-        "body_meas_imported_skipped_count"
-    )
-
     @Test
     fun arabicXmlWellFormedAndEscapingValid() {
         val paths = listOf(
             "values-ar/strings.xml",
             "values-ar/nutrient_names.xml",
             "values-ar/pdf_observations.xml",
-            "values-ar/pdf_report_strings.xml"
+            "values-ar/pdf_report_strings.xml",
+            "values-ar/body_measurements_strings.xml"
         )
         for (relPath in paths) {
             val file = resolveResFile(relPath)
@@ -213,15 +81,18 @@ class ArabicStringsParityTest {
         val nutrientNamesFile = resolveResFile("values-ar/nutrient_names.xml")
         val pdfObsFile = resolveResFile("values-ar/pdf_observations.xml")
         val pdfReportFile = resolveResFile("values-ar/pdf_report_strings.xml")
+        val bodyMeasFile = resolveResFile("values-ar/body_measurements_strings.xml")
         assertTrue("Missing ${nutrientNamesFile.path}", nutrientNamesFile.isFile)
         assertTrue("Missing ${pdfObsFile.path}", pdfObsFile.isFile)
         assertTrue("Missing ${pdfReportFile.path}", pdfReportFile.isFile)
+        assertTrue("Missing ${bodyMeasFile.path}", bodyMeasFile.isFile)
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(parseDocument(arStringsFile), "values-ar/strings.xml")
         val nutrientList = extractStringsWithDuplicateCheck(parseDocument(nutrientNamesFile), "values-ar/nutrient_names.xml")
         val pdfObsList = extractStringsWithDuplicateCheck(parseDocument(pdfObsFile), "values-ar/pdf_observations.xml")
         val pdfReportList = extractStringsWithDuplicateCheck(parseDocument(pdfReportFile), "values-ar/pdf_report_strings.xml")
+        val bodyMeasList = extractStringsWithDuplicateCheck(parseDocument(bodyMeasFile), "values-ar/body_measurements_strings.xml")
 
         assertTrue("Expected at least 1363 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1363)
         assertEquals("←", arList.firstOrNull { it.name == "foods_my_foods_arrow" }?.value)
@@ -233,6 +104,7 @@ class ArabicStringsParityTest {
         assertEquals(104, nutrientList.size)
         assertEquals(24, pdfObsList.size)
         assertEquals(49, pdfReportList.size)
+        assertEquals(122, bodyMeasList.size)
 
         val violations = mutableListOf<String>()
 
@@ -281,12 +153,28 @@ class ArabicStringsParityTest {
             }
         }
 
+        for (entry in bodyMeasList) {
+            val en = enStrings[entry.name]
+            if (en == null) {
+                violations.add("[body_measurements_strings.xml] Key '${entry.name}' does not exist in values/strings.xml")
+                continue
+            }
+            if (!entry.name.startsWith("body_meas_") && entry.name != "health_connect_rationale_body_measurements_note") {
+                violations.add("[body_measurements_strings.xml] Only Phase 25 body measurement keys are allowed here: '${entry.name}'")
+            }
+            val skipReason = skipReasonFor(en)
+            if (skipReason != null) {
+                violations.add("[body_measurements_strings.xml] Key '${entry.name}' must be skipped ($skipReason)")
+            }
+        }
+
         val allSeen = HashMap<String, String>()
         for ((fileLabel, list) in listOf(
             "values-ar/strings.xml" to arList,
             "values-ar/nutrient_names.xml" to nutrientList,
             "values-ar/pdf_observations.xml" to pdfObsList,
-            "values-ar/pdf_report_strings.xml" to pdfReportList
+            "values-ar/pdf_report_strings.xml" to pdfReportList,
+            "values-ar/body_measurements_strings.xml" to bodyMeasList
         )) {
             for (item in list) {
                 val prev = allSeen.put(item.name, fileLabel)
@@ -298,17 +186,12 @@ class ArabicStringsParityTest {
 
         for ((key, enEntry) in enStrings) {
             if (skipReasonFor(enEntry) != null) continue
-            if (key in pendingPhase25Keys) continue
             if (key !in allSeen) {
-                violations.add("Translatable key '$key' is missing from values-ar/")
-            }
-        }
-        for (pending in pendingPhase25Keys) {
-            val enEntry = enStrings[pending]
-            if (enEntry == null) {
-                violations.add("Pending Phase 25 key '$pending' does not exist in values/strings.xml")
-            } else if (skipReasonFor(enEntry) != null) {
-                violations.add("Pending Phase 25 key '$pending' is non-translatable and does not belong in pendingPhase25Keys")
+                if (key.startsWith("body_meas_")) {
+                    violations.add("Translatable body_meas_* key '$key' is missing from values-ar/")
+                } else {
+                    violations.add("Translatable key '$key' is missing from values-ar/")
+                }
             }
         }
 
@@ -324,7 +207,8 @@ class ArabicStringsParityTest {
             parseDocument(resolveResFile("values-ar/strings.xml")),
             parseDocument(resolveResFile("values-ar/nutrient_names.xml")),
             parseDocument(resolveResFile("values-ar/pdf_observations.xml")),
-            parseDocument(resolveResFile("values-ar/pdf_report_strings.xml"))
+            parseDocument(resolveResFile("values-ar/pdf_report_strings.xml")),
+            parseDocument(resolveResFile("values-ar/body_measurements_strings.xml"))
         )
         for (arDoc in arDocs) {
             assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)
@@ -370,6 +254,7 @@ class ArabicStringsParityTest {
         val enDoc = parseDocument(resolveResFile("values/strings.xml"))
         val arStringsPlurals = extractPlurals(parseDocument(resolveResFile("values-ar/strings.xml")))
         val pdfObsPlurals = extractPlurals(parseDocument(resolveResFile("values-ar/pdf_observations.xml")))
+        val bodyMeasPlurals = extractPlurals(parseDocument(resolveResFile("values-ar/body_measurements_strings.xml")))
 
         val enPlurals = extractPlurals(enDoc).associateBy { it.name }
         val violations = mutableListOf<String>()
@@ -385,8 +270,14 @@ class ArabicStringsParityTest {
                 violations.add("[pdf_observations.xml] Only export_pdf_obs_* plurals are allowed here: '${pdfPlural.name}'")
             }
         }
+        assertEquals(1, bodyMeasPlurals.size)
+        for (bodyMeasPlural in bodyMeasPlurals) {
+            if (!bodyMeasPlural.name.startsWith("body_meas_")) {
+                violations.add("[body_measurements_strings.xml] Only body_meas_* plurals are allowed here: '${bodyMeasPlural.name}'")
+            }
+        }
 
-        val allArPlurals = arStringsPlurals + pdfObsPlurals
+        val allArPlurals = arStringsPlurals + pdfObsPlurals + bodyMeasPlurals
         val seenPluralNames = HashSet<String>()
         for (p in allArPlurals) {
             if (!seenPluralNames.add(p.name)) {
@@ -394,13 +285,9 @@ class ArabicStringsParityTest {
             }
         }
 
-        val missingPlurals = enPlurals.keys - seenPluralNames - pendingPhase25Plurals
+        val missingPlurals = enPlurals.keys - seenPluralNames
         if (missingPlurals.isNotEmpty()) {
             violations.add("Missing plurals across values-ar/: $missingPlurals")
-        }
-        val unknownPendingPlurals = pendingPhase25Plurals - enPlurals.keys
-        if (unknownPendingPlurals.isNotEmpty()) {
-            violations.add("Pending Phase 25 plurals missing from values/strings.xml: $unknownPendingPlurals")
         }
 
         for (arPlural in allArPlurals) {
