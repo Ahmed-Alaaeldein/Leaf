@@ -1,6 +1,10 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 46A — Remove Duplicate 3D Session Creation on Tab Entry
+Changed
+- `FilamentMuscleRenderer.kt`: in `FilamentMuscleViewportFactory.Render`, created `SurfaceView` once via `remember { SurfaceView(context) }` using `LocalContext.current` and passed it directly to `AndroidView(factory = { surfaceView })`, eliminating the nullable `MutableState<SurfaceView?>` key transition (`null -> view`) and dead null checks that previously triggered a duplicate `HIT` and premature `session_init` / `destroy_rest` cycle on warm tab entries; preserved all touch gesture, surface callback, session coordinator, and memory trim behaviors untouched.
+
 ## Phase 25 — Body Measurements (Any Source)
 ### Part 1 — Data Layer, Status Model, Validation, Migration & Backup
 Added

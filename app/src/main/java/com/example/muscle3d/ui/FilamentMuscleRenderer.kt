@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.muscle3d.domain.AndroidMemorySnapshotProvider
@@ -334,15 +335,12 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
     ) {
         val latestState by rememberUpdatedState(state)
         val latestCallbacks by rememberUpdatedState(callbacks)
-        var surfaceView by remember { mutableStateOf<SurfaceView?>(null) }
+        val context = LocalContext.current
+        val surfaceView = remember { SurfaceView(context) }
         var session by remember { mutableStateOf<FilamentMuscleSession?>(null) }
 
         AndroidView(
-            factory = { context ->
-                SurfaceView(context).also { view ->
-                    surfaceView = view
-                }
-            },
+            factory = { surfaceView },
             modifier = modifier
                 .fillMaxSize()
                 .testTag("muscle_3d_filament_surface")
@@ -358,7 +356,7 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
 
         // Single creation path: reuse held Engine+asset immediately on HIT, or read GLB bytes off-main on MISS.
         LaunchedEffect(surfaceView) {
-            val view = surfaceView ?: return@LaunchedEffect
+            val view = surfaceView
             val initial = latestState
             val isHit = Muscle3dEngineHolder.isHitFor(initial)
             val fromSuffix = Muscle3dEngineHolder.perfFromSuffix()
@@ -419,7 +417,7 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
             state.initialYawRad
         ) {
             val activeSession = session ?: return@LaunchedEffect
-            val view = surfaceView ?: return@LaunchedEffect
+            val view = surfaceView
             if (activeSession.needsAssetReload(state)) {
                 val reloaded = try {
                     loadGlbDirectBufferOffMain(view.context.applicationContext, state)
