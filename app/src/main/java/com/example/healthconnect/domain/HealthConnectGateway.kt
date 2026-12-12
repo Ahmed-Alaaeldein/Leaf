@@ -4,6 +4,8 @@ import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
 import com.example.activityextras.domain.ActivityExtraMetric
 import com.example.activityextras.domain.RawActivityExtrasSnapshot
+import com.example.bodymeasurements.domain.BodyMeasurementMetricType
+import com.example.bodymeasurements.domain.RawBodyMeasurementSnapshot
 import com.example.vitals.domain.RawVitalsSnapshot
 import com.example.vitals.domain.VitalsMetricType
 import java.time.Instant
@@ -20,6 +22,8 @@ interface HealthConnectGateway {
     fun vitalsPermissions(): Set<String> = vitalsPermissionsMap().values.toSet()
     fun activityExtrasPermissionsMap(): Map<ActivityExtraMetric, String> = DEFAULT_ACTIVITY_EXTRAS_PERMISSIONS
     fun activityExtrasPermissions(): Set<String> = activityExtrasPermissionsMap().values.toSet()
+    fun bodyMeasurementPermissionsMap(): Map<BodyMeasurementMetricType, String> = DEFAULT_BODY_MEASUREMENT_PERMISSIONS
+    fun bodyMeasurementPermissions(): Set<String> = bodyMeasurementPermissionsMap().values.toSet()
     fun createPermissionRequestContract(): ActivityResultContract<Set<String>, Set<String>>
     fun createHealthConnectSettingsIntent(): Intent
     suspend fun getAvailability(): HealthConnectAvailability
@@ -37,6 +41,11 @@ interface HealthConnectGateway {
         windowEnd: Instant,
         grantedPermissions: Set<String>
     ): RawActivityExtrasSnapshot? = null
+    suspend fun readBodyMeasurements(
+        startTime: Instant,
+        endTime: Instant,
+        grantedPermissions: Set<String>
+    ): RawBodyMeasurementSnapshot = RawBodyMeasurementSnapshot()
 
     companion object {
         val DEFAULT_VITALS_PERMISSIONS: Map<VitalsMetricType, String> = mapOf(
@@ -55,6 +64,16 @@ interface HealthConnectGateway {
             ActivityExtraMetric.DISTANCE to "android.permission.health.READ_DISTANCE",
             ActivityExtraMetric.EXERCISE to "android.permission.health.READ_EXERCISE",
             ActivityExtraMetric.TOTAL_CALORIES to "android.permission.health.READ_TOTAL_CALORIES_BURNED"
+        )
+
+        val DEFAULT_BODY_MEASUREMENT_PERMISSIONS: Map<BodyMeasurementMetricType, String> = mapOf(
+            BodyMeasurementMetricType.WEIGHT to "android.permission.health.READ_WEIGHT",
+            BodyMeasurementMetricType.HEIGHT to "android.permission.health.READ_HEIGHT",
+            BodyMeasurementMetricType.BODY_FAT to "android.permission.health.READ_BODY_FAT",
+            BodyMeasurementMetricType.LEAN_BODY_MASS to "android.permission.health.READ_LEAN_BODY_MASS",
+            BodyMeasurementMetricType.BONE_MASS to "android.permission.health.READ_BONE_MASS",
+            BodyMeasurementMetricType.BODY_WATER_MASS to "android.permission.health.READ_BODY_WATER_MASS",
+            BodyMeasurementMetricType.BASAL_METABOLIC_RATE to "android.permission.health.READ_BASAL_METABOLIC_RATE"
         )
     }
 }

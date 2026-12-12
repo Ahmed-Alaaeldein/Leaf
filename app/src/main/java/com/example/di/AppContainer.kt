@@ -65,6 +65,21 @@ interface AppContainer {
         get() = com.example.reminders.domain.ReminderNavTargetHolder()
     val lastKnownTrackerEnergyStore: com.example.widget.domain.LastKnownTrackerEnergyStore
         get() = com.example.widget.domain.NoOpLastKnownTrackerEnergyStore
+    val bodyMeasurementRepository: com.example.bodymeasurements.data.BodyMeasurementRepository
+        get() = com.example.bodymeasurements.data.NoOpBodyMeasurementRepository
+    val bodyMeasurementSyncUseCase: com.example.bodymeasurements.domain.BodyMeasurementSyncUseCase
+        get() = com.example.bodymeasurements.domain.BodyMeasurementSyncUseCase(
+            gateway = healthConnectGateway,
+            bodyMeasurementRepository = bodyMeasurementRepository,
+            weightEntryRepository = weightEntryRepository,
+            appSettings = appSettings
+        )
+    val bodyMeasurementAdoptionManager: com.example.bodymeasurements.domain.BodyMeasurementAdoptionManager
+        get() = com.example.bodymeasurements.domain.BodyMeasurementAdoptionManager(
+            bodyMeasurementRepository = bodyMeasurementRepository,
+            weightEntryRepository = weightEntryRepository,
+            appSettings = appSettings
+        )
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -312,5 +327,37 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val lastKnownTrackerEnergyStore: com.example.widget.domain.LastKnownTrackerEnergyStore by lazy {
         com.example.widget.domain.SharedPrefsLastKnownTrackerEnergyStore(context)
+    }
+
+    override val bodyMeasurementRepository: com.example.bodymeasurements.data.BodyMeasurementRepository by lazy {
+        com.example.bodymeasurements.data.DefaultBodyMeasurementRepository(
+            dao = userDatabase.bodyMeasurementDao()
+        )
+    }
+
+    override val bodyMeasurementSyncUseCase: com.example.bodymeasurements.domain.BodyMeasurementSyncUseCase by lazy {
+        val pm = context.packageManager
+        com.example.bodymeasurements.domain.BodyMeasurementSyncUseCase(
+            gateway = healthConnectGateway,
+            bodyMeasurementRepository = bodyMeasurementRepository,
+            weightEntryRepository = weightEntryRepository,
+            appSettings = appSettings,
+            appLabelLookup = { pkg ->
+                try {
+                    val appInfo = pm.getApplicationInfo(pkg, 0)
+                    pm.getApplicationLabel(appInfo).toString()
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        )
+    }
+
+    override val bodyMeasurementAdoptionManager: com.example.bodymeasurements.domain.BodyMeasurementAdoptionManager by lazy {
+        com.example.bodymeasurements.domain.BodyMeasurementAdoptionManager(
+            bodyMeasurementRepository = bodyMeasurementRepository,
+            weightEntryRepository = weightEntryRepository,
+            appSettings = appSettings
+        )
     }
 }

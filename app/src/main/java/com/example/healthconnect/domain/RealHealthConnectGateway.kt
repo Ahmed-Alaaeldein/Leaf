@@ -7,13 +7,19 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.BodyWaterMassRecord
+import androidx.health.connect.client.records.BoneMassRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.HeightRecord
+import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RespiratoryRateRecord
@@ -21,6 +27,7 @@ import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -30,6 +37,8 @@ import com.example.activityextras.domain.ExerciseTypeCategory
 import com.example.activityextras.domain.MAX_RAW_EXERCISE_RECORDS_PER_DAY
 import com.example.activityextras.domain.RawActivityExtrasSnapshot
 import com.example.activityextras.domain.RawExerciseSession
+import com.example.bodymeasurements.domain.BodyMeasurementMetricType
+import com.example.bodymeasurements.domain.RawBodyMeasurementSnapshot
 import com.example.vitals.domain.MAX_VITALS_SAMPLES_PER_DAY
 import com.example.vitals.domain.RawBloodPressureSample
 import com.example.vitals.domain.RawHeartRateAggregate
@@ -84,6 +93,16 @@ class RealHealthConnectGateway(
         ActivityExtraMetric.DISTANCE to distancePermission(),
         ActivityExtraMetric.EXERCISE to exercisePermission(),
         ActivityExtraMetric.TOTAL_CALORIES to totalCaloriesPermission()
+    )
+
+    override fun bodyMeasurementPermissionsMap(): Map<BodyMeasurementMetricType, String> = mapOf(
+        BodyMeasurementMetricType.WEIGHT to HealthPermission.getReadPermission(WeightRecord::class),
+        BodyMeasurementMetricType.HEIGHT to HealthPermission.getReadPermission(HeightRecord::class),
+        BodyMeasurementMetricType.BODY_FAT to HealthPermission.getReadPermission(BodyFatRecord::class),
+        BodyMeasurementMetricType.LEAN_BODY_MASS to HealthPermission.getReadPermission(LeanBodyMassRecord::class),
+        BodyMeasurementMetricType.BONE_MASS to HealthPermission.getReadPermission(BoneMassRecord::class),
+        BodyMeasurementMetricType.BODY_WATER_MASS to HealthPermission.getReadPermission(BodyWaterMassRecord::class),
+        BodyMeasurementMetricType.BASAL_METABOLIC_RATE to HealthPermission.getReadPermission(BasalMetabolicRateRecord::class)
     )
 
     override fun createPermissionRequestContract(): ActivityResultContract<Set<String>, Set<String>> =
@@ -538,6 +557,29 @@ class RealHealthConnectGateway(
             totalCaloriesOrigins = totalCaloriesOrigins,
             failedMetrics = failedMetrics.toSet(),
             revokedMetrics = revokedMetrics.toSet()
+        )
+    }
+
+    override suspend fun readBodyMeasurements(
+        startTime: Instant,
+        endTime: Instant,
+        grantedPermissions: Set<String>
+    ): RawBodyMeasurementSnapshot = withContext(ioDispatcher) {
+        if (!endTime.isAfter(startTime)) {
+            return@withContext RawBodyMeasurementSnapshot()
+        }
+        val requestedMetrics = bodyMeasurementPermissionsMap()
+            .filterValues { it in grantedPermissions }
+            .keys
+        if (requestedMetrics.isEmpty()) {
+            return@withContext RawBodyMeasurementSnapshot()
+        }
+        val client = HealthConnectClient.getOrCreate(context)
+        RealHealthConnectBodyMeasurementsReader.read(
+            client = client,
+            startTime = startTime,
+            endTime = endTime,
+            grantedMetrics = requestedMetrics
         )
     }
 

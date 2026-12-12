@@ -118,6 +118,8 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_weight_unit", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "profile_height_unit", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "arabic_pdf_enabled", PrefValueType.BOOLEAN),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "body_measurements_hc_enabled", PrefValueType.BOOLEAN),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "circumference_unit", PrefValueType.STRING),
 
         // app_settings — EXPLICITLY EXCLUDED keys (3 keys)
         BackupPrefClassification.Excluded(
@@ -134,6 +136,11 @@ object BackupPreferenceRegistry {
             PrefStore.APP_SETTINGS,
             "developer_options_unlocked",
             "Developer options unlock state must not transfer via backup to other devices."
+        ),
+        BackupPrefClassification.Excluded(
+            PrefStore.APP_SETTINGS,
+            "body_measurements_last_sync_ms",
+            "Device-local Health Connect sync timestamp; a restored device must sync cleanly against its own Health Connect store."
         ),
 
         // nutrient_targets — INCLUDED key (1 key)

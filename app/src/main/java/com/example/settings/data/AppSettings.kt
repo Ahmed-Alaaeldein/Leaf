@@ -81,6 +81,11 @@ enum class DistanceUnit {
     MILES
 }
 
+enum class CircumferenceUnit {
+    CM,
+    IN
+}
+
 
 data class ProfileSettings(
     val sex: Sex = Sex.MALE,
@@ -226,6 +231,18 @@ interface AppSettings {
     val arabicPdfEnabled: StateFlow<Boolean>
         get() = MutableStateFlow(false)
     fun setArabicPdfEnabled(enabled: Boolean) {}
+
+    val bodyMeasurementsHcEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setBodyMeasurementsHcEnabled(enabled: Boolean) {}
+
+    val circumferenceUnit: StateFlow<CircumferenceUnit>
+        get() = MutableStateFlow(CircumferenceUnit.CM)
+    fun setCircumferenceUnit(unit: CircumferenceUnit) {}
+
+    val bodyMeasurementsLastSyncMs: StateFlow<Long?>
+        get() = MutableStateFlow(null)
+    fun setBodyMeasurementsLastSyncMs(timestampMs: Long?) {}
 
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
@@ -578,6 +595,52 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putBoolean(KEY_ARABIC_PDF_ENABLED, enabled).apply()
     }
 
+    private val _bodyMeasurementsHcEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_BODY_MEASUREMENTS_HC_ENABLED, false)
+    )
+    override val bodyMeasurementsHcEnabled: StateFlow<Boolean> =
+        _bodyMeasurementsHcEnabled.asStateFlow()
+
+    override fun setBodyMeasurementsHcEnabled(enabled: Boolean) {
+        if (_bodyMeasurementsHcEnabled.value == enabled) return
+        _bodyMeasurementsHcEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_BODY_MEASUREMENTS_HC_ENABLED, enabled).apply()
+    }
+
+    private val initialCircumferenceUnit: CircumferenceUnit = run {
+        val saved = prefs.getString(KEY_CIRCUMFERENCE_UNIT, CircumferenceUnit.CM.name)
+        try {
+            CircumferenceUnit.valueOf(saved ?: CircumferenceUnit.CM.name)
+        } catch (_: Exception) {
+            CircumferenceUnit.CM
+        }
+    }
+    private val _circumferenceUnit = MutableStateFlow(initialCircumferenceUnit)
+    override val circumferenceUnit: StateFlow<CircumferenceUnit> = _circumferenceUnit.asStateFlow()
+
+    override fun setCircumferenceUnit(unit: CircumferenceUnit) {
+        if (_circumferenceUnit.value == unit) return
+        _circumferenceUnit.value = unit
+        prefs.edit().putString(KEY_CIRCUMFERENCE_UNIT, unit.name).apply()
+    }
+
+    private val _bodyMeasurementsLastSyncMs = MutableStateFlow(
+        prefs.getLong(KEY_BODY_MEASUREMENTS_LAST_SYNC_MS, -1L).let { if (it > 0L) it else null }
+    )
+    override val bodyMeasurementsLastSyncMs: StateFlow<Long?> =
+        _bodyMeasurementsLastSyncMs.asStateFlow()
+
+    override fun setBodyMeasurementsLastSyncMs(timestampMs: Long?) {
+        val normalized = timestampMs?.takeIf { it > 0L }
+        if (_bodyMeasurementsLastSyncMs.value == normalized) return
+        _bodyMeasurementsLastSyncMs.value = normalized
+        if (normalized != null) {
+            prefs.edit().putLong(KEY_BODY_MEASUREMENTS_LAST_SYNC_MS, normalized).apply()
+        } else {
+            prefs.edit().remove(KEY_BODY_MEASUREMENTS_LAST_SYNC_MS).apply()
+        }
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -746,6 +809,9 @@ class DefaultAppSettings internal constructor(
         private const val KEY_REMINDERS_CONFIG = "reminders_config"
         private const val KEY_DEVELOPER_OPTIONS_UNLOCKED = "developer_options_unlocked"
         private const val KEY_ARABIC_PDF_ENABLED = "arabic_pdf_enabled"
+        private const val KEY_BODY_MEASUREMENTS_HC_ENABLED = "body_measurements_hc_enabled"
+        private const val KEY_CIRCUMFERENCE_UNIT = "circumference_unit"
+        private const val KEY_BODY_MEASUREMENTS_LAST_SYNC_MS = "body_measurements_last_sync_ms"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

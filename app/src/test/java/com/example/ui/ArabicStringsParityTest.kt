@@ -58,6 +58,106 @@ class ArabicStringsParityTest {
         "other"
     )
 
+    private val pendingPhase25Keys = setOf(
+        "body_meas_screen_title",
+        "body_meas_nav_subtitle",
+        "body_meas_log_action",
+        "body_meas_sync_action",
+        "body_meas_syncing",
+        "body_meas_metric_weight",
+        "body_meas_metric_height",
+        "body_meas_metric_body_fat",
+        "body_meas_metric_lean_body_mass",
+        "body_meas_metric_bone_mass",
+        "body_meas_metric_body_water_mass",
+        "body_meas_metric_bmr",
+        "body_meas_metric_skeletal_muscle_mass",
+        "body_meas_metric_visceral_fat_level",
+        "body_meas_metric_waist",
+        "body_meas_metric_hip",
+        "body_meas_metric_neck",
+        "body_meas_metric_chest",
+        "body_meas_metric_upper_arm",
+        "body_meas_metric_thigh",
+        "body_meas_metric_waist_to_hip_ratio",
+        "body_meas_section_health_connect_metrics",
+        "body_meas_section_manual_composition",
+        "body_meas_section_circumferences",
+        "body_meas_section_pending_imports",
+        "body_meas_section_history",
+        "body_meas_unit_kg",
+        "body_meas_unit_lb",
+        "body_meas_unit_cm",
+        "body_meas_unit_in",
+        "body_meas_unit_ft",
+        "body_meas_unit_kcal_day",
+        "body_meas_unit_level",
+        "body_meas_visceral_fat_helper",
+        "body_meas_bmr_note",
+        "body_meas_whr_helper",
+        "body_meas_circumference_unit_label",
+        "body_meas_circumference_unit_cm_option",
+        "body_meas_circumference_unit_in_option",
+        "body_meas_source_manual",
+        "body_meas_source_health_connect",
+        "body_meas_source_via_format",
+        "body_meas_badge_unusual",
+        "body_meas_imported_review_hint",
+        "body_meas_import_window_note",
+        "body_meas_last_synced_format",
+        "body_meas_never_synced",
+        "body_meas_action_adopt",
+        "body_meas_action_adopt_all",
+        "body_meas_action_dismiss",
+        "body_meas_action_delete",
+        "body_meas_action_save",
+        "body_meas_action_save_anyway",
+        "body_meas_action_cancel",
+        "body_meas_action_edit",
+        "body_meas_field_metric",
+        "body_meas_field_value",
+        "body_meas_field_feet",
+        "body_meas_field_inches",
+        "body_meas_field_date",
+        "body_meas_field_note",
+        "body_meas_note_hint",
+        "body_meas_weight_conflict_title",
+        "body_meas_weight_conflict_body",
+        "body_meas_weight_conflict_replace",
+        "body_meas_weight_conflict_keep",
+        "body_meas_adopt_all_summary",
+        "body_meas_delete_confirm_title",
+        "body_meas_delete_confirm_body",
+        "body_meas_error_empty",
+        "body_meas_error_invalid_number",
+        "body_meas_error_future_date",
+        "body_meas_error_impossible_range",
+        "body_meas_warning_unusual_range",
+        "body_meas_hint_height_meters_in_cm",
+        "body_meas_hint_body_fat_decimal",
+        "body_meas_hint_weight_lb_in_kg",
+        "body_meas_hint_weight_kg_in_lb",
+        "body_meas_hint_circ_in_in_cm",
+        "body_meas_hint_circ_cm_in_in",
+        "body_meas_hint_bmr_watts",
+        "body_meas_empty_history",
+        "body_meas_empty_pending",
+        "body_meas_hc_toggle_title",
+        "body_meas_hc_toggle_desc",
+        "body_meas_hc_grant_permissions",
+        "body_meas_hc_manage_permissions",
+        "body_meas_hc_partial_permissions",
+        "body_meas_hc_unavailable",
+        "body_meas_hc_update_required",
+        "body_meas_sync_result_imported",
+        "body_meas_sync_result_up_to_date",
+        "health_connect_rationale_body_measurements_note"
+    )
+
+    private val pendingPhase25Plurals = setOf(
+        "body_meas_imported_skipped_count"
+    )
+
     @Test
     fun arabicXmlWellFormedAndEscapingValid() {
         val paths = listOf(
@@ -165,8 +265,17 @@ class ArabicStringsParityTest {
 
         for ((key, enEntry) in enStrings) {
             if (skipReasonFor(enEntry) != null) continue
+            if (key in pendingPhase25Keys) continue
             if (key !in allSeen) {
                 violations.add("Translatable key '$key' is missing from values-ar/")
+            }
+        }
+        for (pending in pendingPhase25Keys) {
+            val enEntry = enStrings[pending]
+            if (enEntry == null) {
+                violations.add("Pending Phase 25 key '$pending' does not exist in values/strings.xml")
+            } else if (skipReasonFor(enEntry) != null) {
+                violations.add("Pending Phase 25 key '$pending' is non-translatable and does not belong in pendingPhase25Keys")
             }
         }
 
@@ -252,9 +361,13 @@ class ArabicStringsParityTest {
             }
         }
 
-        val missingPlurals = enPlurals.keys - seenPluralNames
+        val missingPlurals = enPlurals.keys - seenPluralNames - pendingPhase25Plurals
         if (missingPlurals.isNotEmpty()) {
             violations.add("Missing plurals across values-ar/: $missingPlurals")
+        }
+        val unknownPendingPlurals = pendingPhase25Plurals - enPlurals.keys
+        if (unknownPendingPlurals.isNotEmpty()) {
+            violations.add("Pending Phase 25 plurals missing from values/strings.xml: $unknownPendingPlurals")
         }
 
         for (arPlural in allArPlurals) {

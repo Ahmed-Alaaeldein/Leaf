@@ -1,6 +1,33 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 25 — Body Measurements (Any Source)
+### Part 1 — Data Layer, Status Model, Validation, Migration & Backup
+Added
+- `app/src/main/java/com/example/bodymeasurements/domain/BodyMeasurementModels.kt`: domain models (`BodyMeasurementRecord`, 15 `BodyMeasurementMetricType` entries covering 7 Health Connect and 8 manual-only metrics, `BodyMeasurementSourceType`, `BodyMeasurementImportStatus` `PENDING`/`ADOPTED`/`DISMISSED`, `PlausibilityTier`) and unit converters including `hcPowerToKcalPerDay`, `powerWattsToKcalPerDay`, `metersToCm`, and `computeWaistToHipRatio`.
+- `app/src/main/java/com/example/bodymeasurements/domain/BodyMeasurementValidation.kt`: two-level plausibility table (`IMPOSSIBLE`/`UNUSUAL`/`TYPICAL`) across all 15 metrics (with Visceral Fat Level `0..30` typical and `>30..60` unusual), Arabic-Indic numeral normalization, 2-decimal enforcement, unit mix-up hints, ft/in height validation, and future-date checks.
+- `app/src/main/java/com/example/bodymeasurements/data/`: `BodyMeasurementEntity` (`body_measurements` table with `(metric_type, epoch_day)`, `(import_status, measured_at_ms)`, and unique `(metric_type, hc_record_id)` indices), `BodyMeasurementDao`, and `BodyMeasurementRepository` (`DefaultBodyMeasurementRepository` + `NoOpBodyMeasurementRepository`).
+- `app/schemas/com.example.diary.data.UserDatabase/6.json`: exported Room schema v6 (`identityHash = a39d77b0c35f95bcc028ecbe4d286a5b`) with `weight_entries` untouched.
+- `app/src/test/java/com/example/bodymeasurements/`: pure-JVM tests (`BodyMeasurementValidationTest`, `BodyMeasurementSchemaAndBackupTest`) and compile-only Robolectric migration/restore test (`BodyMeasurementBackupAndMigrationTest`).
+
+Changed
+- `UserDatabase.kt` & `AppContainer.kt`: bumped `UserDatabase` `5 -> 6` via `AutoMigration(from = 5, to = 6)` adding `BodyMeasurementEntity` without modifying `weight_entries`, and wired `bodyMeasurementRepository`.
+- `AppSettings.kt` & `BackupModels.kt`: added `CircumferenceUnit { CM, IN }`, `body_measurements_hc_enabled` (Included, `BOOLEAN`), `circumference_unit` (Included, `STRING`), and `body_measurements_last_sync_ms` (Excluded, device-local Health Connect sync watermark).
+- `BackupRestoreEngine.kt`: registered `6 to "a39d77b0c35f95bcc028ecbe4d286a5b"` in `KNOWN_USER_DB_SCHEMA_HASHES`.
+- `values/strings.xml` & `ArabicStringsParityTest.kt`: added all Phase 25 English strings and `body_meas_imported_skipped_count` `<plurals>` and registered them in `pendingPhase25Keys`/`pendingPhase25Plurals` (zero Arabic translation added).
+
+### Part 2 — Health Connect Import, De-Duplication, Adopt/Dismiss & Exclusion Proofs
+Added
+- `app/src/main/java/com/example/bodymeasurements/domain/BodyMeasurementSyncModels.kt`: neutral domain models (`RawBodyMeasurementRecord`, `RawBodyMeasurementSnapshot`, `BodyMeasurementSyncResult`, `BodyMeasurementSyncError`, `BodyMeasurementMetricPermissionState`), `BodyMeasurementHealthConnectConversions` (meters→cm, Mass→kg, Percentage, Power→kcal/day), and `BodyMeasurementDuplicateMatcher` (+/-60s tolerance & 1-decimal weight match).
+- `app/src/main/java/com/example/healthconnect/domain/RealHealthConnectBodyMeasurementsReader.kt`: paginated (30-day window, max 200/type), per-type fail-soft reader across all 7 Health Connect records (`Weight`, `Height`, `BodyFat`, `LeanBodyMass`, `BoneMass`, `BodyWaterMass`, `BasalMetabolicRate`).
+- `app/src/main/java/com/example/bodymeasurements/domain/BodyMeasurementSyncUseCase.kt`: pure-Kotlin all-origin importer resolving `source_label` via `appLabelLookup` (package-name fallback), dropping `IMPOSSIBLE` reads without storing, flagging `UNUSUAL`, preserving idempotency across `PENDING`/`ADOPTED`/`DISMISSED`, suppressing duplicates into `DISMISSED` (including same-date 1-decimal `weight_entries` matches), gating on `body_measurements_hc_enabled`, and updating `body_measurements_last_sync_ms`.
+- `app/src/main/java/com/example/bodymeasurements/domain/BodyMeasurementAdoptionManager.kt`: UI-agnostic `adoptSingle`, `resolveWeightConflict`, `adoptAllTypical`, `dismissPending`, and `deleteRecord` mirroring `WeightLogViewModel` (`WeightLogViewModel.kt:233-251`) and `WeightProfileLinkHelper`.
+- `app/src/test/java/com/example/bodymeasurements/`: pure-JVM `BodyMeasurementSyncAndConversionsTest` and `BodyMeasurementAdoptAndExclusionTest` proving sync rules, partial grants, weight conflict/calorie-link parity, and exclusion of `PENDING`/`DISMISSED` rows from Weight Log, Trend, PDF observations, Diary, and Targets.
+
+Changed
+- `AndroidManifest.xml`, `values/strings.xml`, `ArabicStringsParityTest.kt`, & `PermissionsRationaleActivity.kt`: declared the 7 read-only `android.permission.health.READ_*` body measurement permissions (no writes) and displayed `health_connect_rationale_body_measurements_note` (pending Arabic translation).
+- `HealthConnectGateway.kt`, `RealHealthConnectGateway.kt`, & `AppContainer.kt`: added default-implemented body measurement permission & read methods and wired `bodyMeasurementSyncUseCase` / `bodyMeasurementAdoptionManager`.
+
 ## Phase 45A — Release Hygiene Audit (Read-Only)
 Completed a read-only release hygiene audit of the merged release manifest (`processReleaseMainManifest`, 9 app components and 11 library-merged components with zero unexported violations), all 21 merged permissions (19 app-declared and 2 library-merged, all verified against production callers), ML Kit barcode bundling (`com.google.mlkit:barcode-scanning:17.3.0` bundled model plus transitive `datatransport` telemetry/network components), single-host Open Food Facts networking gated by `onlineBarcodeLookupEnabled`, `Log.d`/`Log.v`/`println`/`printStackTrace` output (2 benign `Log.d` calls logging no user PII), and the compile-only Phase 44A Robolectric/Compose UI test inventory; no manifest, permission, logging, or behavioral changes were made.
 

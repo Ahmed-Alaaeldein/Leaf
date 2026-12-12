@@ -1911,4 +1911,114 @@
     <string name="export_pdf_figure_front">Front</string>
     <string name="export_pdf_figure_back">Back</string>
     <string name="export_pdf_sets_per_week">Sets/wk:</string>
+
+    <!-- Phase 25: Body Measurements (any source; pending Arabic translation) -->
+    <string name="body_meas_screen_title">Body Measurements</string>
+    <string name="body_meas_nav_subtitle">Track composition, circumferences, and scale imports</string>
+    <string name="body_meas_log_action">Log measurement</string>
+    <string name="body_meas_sync_action">Sync Health Connect</string>
+    <string name="body_meas_syncing">Syncing…</string>
+
+    <string name="body_meas_metric_weight">Weight</string>
+    <string name="body_meas_metric_height">Height</string>
+    <string name="body_meas_metric_body_fat">Body Fat</string>
+    <string name="body_meas_metric_lean_body_mass">Lean Body Mass</string>
+    <string name="body_meas_metric_bone_mass">Bone Mass</string>
+    <string name="body_meas_metric_body_water_mass">Body Water Mass</string>
+    <string name="body_meas_metric_bmr">Basal Metabolic Rate</string>
+    <string name="body_meas_metric_skeletal_muscle_mass">Skeletal Muscle Mass</string>
+    <string name="body_meas_metric_visceral_fat_level">Visceral Fat Level</string>
+    <string name="body_meas_metric_waist">Waist</string>
+    <string name="body_meas_metric_hip">Hip</string>
+    <string name="body_meas_metric_neck">Neck</string>
+    <string name="body_meas_metric_chest">Chest</string>
+    <string name="body_meas_metric_upper_arm">Upper Arm</string>
+    <string name="body_meas_metric_thigh">Thigh</string>
+    <string name="body_meas_metric_waist_to_hip_ratio">Waist-to-Hip Ratio</string>
+
+    <string name="body_meas_section_health_connect_metrics">Body Composition &amp; Biometrics</string>
+    <string name="body_meas_section_manual_composition">Additional Composition</string>
+    <string name="body_meas_section_circumferences">Circumferences</string>
+    <string name="body_meas_section_pending_imports">Imported from Health Connect</string>
+    <string name="body_meas_section_history">History</string>
+
+    <string name="body_meas_unit_kg">kg</string>
+    <string name="body_meas_unit_lb">lb</string>
+    <string name="body_meas_unit_cm">cm</string>
+    <string name="body_meas_unit_in">in</string>
+    <string name="body_meas_unit_ft">ft</string>
+    <string name="body_meas_unit_percent" formatted="false">%</string>
+    <string name="body_meas_unit_kcal_day">kcal/day</string>
+    <string name="body_meas_unit_level">level</string>
+    <string name="body_meas_visceral_fat_helper">level, not area</string>
+    <string name="body_meas_bmr_note">Recorded measurement only; does not change your calorie target.</string>
+    <string name="body_meas_whr_helper">Computed from latest waist and hip entries.</string>
+    <string name="body_meas_circumference_unit_label">Circumference unit</string>
+    <string name="body_meas_circumference_unit_cm_option">Centimeters (cm)</string>
+    <string name="body_meas_circumference_unit_in_option">Inches (in)</string>
+
+    <string name="body_meas_source_manual">Manual</string>
+    <string name="body_meas_source_health_connect">Health Connect</string>
+    <string name="body_meas_source_via_format">via %1$s</string>
+    <string name="body_meas_badge_unusual">Unusual value</string>
+    <string name="body_meas_imported_review_hint">Review imported measurements before adding them to your history.</string>
+    <string name="body_meas_import_window_note">Health Connect imports cover the last 30 days (up to 200 readings per metric).</string>
+    <string name="body_meas_last_synced_format">Last synced: %1$s</string>
+    <string name="body_meas_never_synced">Not synced yet</string>
+
+    <string name="body_meas_action_adopt">Adopt</string>
+    <string name="body_meas_action_adopt_all">Adopt all</string>
+    <string name="body_meas_action_dismiss">Dismiss</string>
+    <string name="body_meas_action_delete">Delete</string>
+    <string name="body_meas_action_save">Save</string>
+    <string name="body_meas_action_save_anyway">Save anyway</string>
+    <string name="body_meas_action_cancel">Cancel</string>
+    <string name="body_meas_action_edit">Edit</string>
+
+    <string name="body_meas_field_metric">Metric</string>
+    <string name="body_meas_field_value">Value</string>
+    <string name="body_meas_field_feet">Feet</string>
+    <string name="body_meas_field_inches">Inches</string>
+    <string name="body_meas_field_date">Date</string>
+    <string name="body_meas_field_note">Note (optional)</string>
+    <string name="body_meas_note_hint">Clinic scan, morning check-in, etc.</string>
+
+    <string name="body_meas_weight_conflict_title">Replace existing weight?</string>
+    <string name="body_meas_weight_conflict_body">A weight entry of %1$s already exists for %2$s. Replace it with %3$s or keep your existing entry?</string>
+    <string name="body_meas_weight_conflict_replace">Replace</string>
+    <string name="body_meas_weight_conflict_keep">Keep existing</string>
+    <string name="body_meas_adopt_all_summary">Adopts typical measurements only. Unusual readings remain in Imported for manual review, and existing weight days are kept.</string>
+    <string name="body_meas_delete_confirm_title">Delete measurement?</string>
+    <string name="body_meas_delete_confirm_body">Remove this %1$s entry (%2$s) from history?</string>
+
+    <string name="body_meas_error_empty">Enter a value.</string>
+    <string name="body_meas_error_invalid_number">Enter a valid number with up to 2 decimal places.</string>
+    <string name="body_meas_error_future_date">Future dates are not allowed.</string>
+    <string name="body_meas_error_impossible_range">Value is outside the valid range (%1$s – %2$s %3$s).</string>
+    <string name="body_meas_warning_unusual_range">This value is outside the typical range (%1$s – %2$s %3$s). Save anyway?</string>
+    <string name="body_meas_hint_height_meters_in_cm">Entered in meters? Please enter height in cm (for example, 175).</string>
+    <string name="body_meas_hint_body_fat_decimal">Entered as a decimal? Enter body fat as a percentage (for example, 18.5).</string>
+    <string name="body_meas_hint_weight_lb_in_kg">Looks like pounds while units are set to kg.</string>
+    <string name="body_meas_hint_weight_kg_in_lb">Looks like kilograms while units are set to lb.</string>
+    <string name="body_meas_hint_circ_in_in_cm">Looks like inches while circumference units are set to cm.</string>
+    <string name="body_meas_hint_circ_cm_in_in">Looks like centimeters while circumference units are set to in.</string>
+    <string name="body_meas_hint_bmr_watts">Looks like watts? Enter BMR in kcal/day (for example, 1650).</string>
+
+    <string name="body_meas_empty_history">No measurements logged yet.</string>
+    <string name="body_meas_empty_pending">No pending imports from Health Connect.</string>
+    <string name="body_meas_hc_toggle_title">Import from Health Connect</string>
+    <string name="body_meas_hc_toggle_desc">Read scale and body composition records across connected apps.</string>
+    <string name="body_meas_hc_grant_permissions">Grant Health Connect access</string>
+    <string name="body_meas_hc_manage_permissions">Manage Health Connect permissions</string>
+    <string name="body_meas_hc_partial_permissions">Some measurement types do not have Health Connect permission yet.</string>
+    <string name="body_meas_hc_unavailable">Health Connect is not available on this device.</string>
+    <string name="body_meas_hc_update_required">Health Connect requires an update to sync measurements.</string>
+    <string name="body_meas_sync_result_imported">Imported %1$d new measurements.</string>
+    <string name="body_meas_sync_result_up_to_date">All recent Health Connect measurements are already imported.</string>
+
+    <plurals name="body_meas_imported_skipped_count">
+        <item quantity="one">%1$d reading was skipped because it was outside valid limits.</item>
+        <item quantity="other">%1$d readings were skipped because they were outside valid limits.</item>
+    </plurals>
+    <string name="health_connect_rationale_body_measurements_note">Body Measurements also optionally reads weight, height, body fat, lean body mass, bone mass, body water mass, and basal metabolic rate only when enabled. Height, body fat, and BMR never change your nutrition targets; weight updates your Weight Log only if you choose Adopt.</string>
 </resources>
