@@ -23,6 +23,9 @@ import com.example.workouts.data.DefaultExerciseRepository
 import com.example.workouts.data.ExerciseDatabase
 import com.example.workouts.data.ExerciseImporter
 import com.example.workouts.data.ExerciseRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 interface AppContainer {
     val exerciseRepository: ExerciseRepository
@@ -82,9 +85,13 @@ interface AppContainer {
         )
     val nutritionSyncRepository: com.example.healthconnect.nutrition.data.NutritionSyncRepository
         get() = com.example.healthconnect.nutrition.data.NoOpNutritionSyncRepository
+    val nutritionSyncCoordinator: com.example.healthconnect.nutrition.domain.NutritionSyncCoordinator
+        get() = com.example.healthconnect.nutrition.domain.NoOpNutritionSyncCoordinator
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
+
+    private val nutritionSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val exerciseDatabase: ExerciseDatabase by lazy {
         ExerciseDatabase.getDatabase(context)
@@ -370,6 +377,17 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val nutritionSyncRepository: com.example.healthconnect.nutrition.data.NutritionSyncRepository by lazy {
         com.example.healthconnect.nutrition.data.DefaultNutritionSyncRepository(
             dao = healthConnectSyncDatabase.nutritionSyncDao()
+        )
+    }
+
+    override val nutritionSyncCoordinator: com.example.healthconnect.nutrition.domain.NutritionSyncCoordinator by lazy {
+        com.example.healthconnect.nutrition.domain.DefaultNutritionSyncCoordinator(
+            gateway = healthConnectGateway,
+            diaryRepository = diaryRepository,
+            foodsRepository = foodsRepository,
+            nutritionSyncRepository = nutritionSyncRepository,
+            appSettings = appSettings,
+            scope = nutritionSyncScope
         )
     }
 }

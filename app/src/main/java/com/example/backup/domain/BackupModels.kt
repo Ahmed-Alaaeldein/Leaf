@@ -120,8 +120,9 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "arabic_pdf_enabled", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "body_measurements_hc_enabled", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "circumference_unit", PrefValueType.STRING),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hc_nutrition_write_enabled", PrefValueType.BOOLEAN),
 
-        // app_settings — EXPLICITLY EXCLUDED keys (3 keys)
+        // app_settings — EXPLICITLY EXCLUDED keys (5 keys)
         BackupPrefClassification.Excluded(
             PrefStore.APP_SETTINGS,
             "workouts_tab_mode",
@@ -141,6 +142,11 @@ object BackupPreferenceRegistry {
             PrefStore.APP_SETTINGS,
             "body_measurements_last_sync_ms",
             "Device-local Health Connect sync timestamp; a restored device must sync cleanly against its own Health Connect store."
+        ),
+        BackupPrefClassification.Excluded(
+            PrefStore.APP_SETTINGS,
+            "hc_nutrition_last_write_ms",
+            "Device-local Health Connect nutrition last write timestamp; local sync state must remain per-device."
         ),
 
         // nutrient_targets — INCLUDED key (1 key)

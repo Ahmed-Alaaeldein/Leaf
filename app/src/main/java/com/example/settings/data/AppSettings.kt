@@ -244,6 +244,14 @@ interface AppSettings {
         get() = MutableStateFlow(null)
     fun setBodyMeasurementsLastSyncMs(timestampMs: Long?) {}
 
+    val hcNutritionWriteEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setHcNutritionWriteEnabled(enabled: Boolean) {}
+
+    val hcNutritionLastWriteMs: StateFlow<Long?>
+        get() = MutableStateFlow(null)
+    fun setHcNutritionLastWriteMs(timestampMs: Long?) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -641,6 +649,35 @@ class DefaultAppSettings internal constructor(
         }
     }
 
+    private val _hcNutritionWriteEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_HC_NUTRITION_WRITE_ENABLED, false)
+    )
+    override val hcNutritionWriteEnabled: StateFlow<Boolean> =
+        _hcNutritionWriteEnabled.asStateFlow()
+
+    override fun setHcNutritionWriteEnabled(enabled: Boolean) {
+        if (_hcNutritionWriteEnabled.value == enabled) return
+        _hcNutritionWriteEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_HC_NUTRITION_WRITE_ENABLED, enabled).apply()
+    }
+
+    private val _hcNutritionLastWriteMs = MutableStateFlow(
+        prefs.getLong(KEY_HC_NUTRITION_LAST_WRITE_MS, -1L).let { if (it > 0L) it else null }
+    )
+    override val hcNutritionLastWriteMs: StateFlow<Long?> =
+        _hcNutritionLastWriteMs.asStateFlow()
+
+    override fun setHcNutritionLastWriteMs(timestampMs: Long?) {
+        val normalized = timestampMs?.takeIf { it > 0L }
+        if (_hcNutritionLastWriteMs.value == normalized) return
+        _hcNutritionLastWriteMs.value = normalized
+        if (normalized != null) {
+            prefs.edit().putLong(KEY_HC_NUTRITION_LAST_WRITE_MS, normalized).apply()
+        } else {
+            prefs.edit().remove(KEY_HC_NUTRITION_LAST_WRITE_MS).apply()
+        }
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -812,6 +849,8 @@ class DefaultAppSettings internal constructor(
         private const val KEY_BODY_MEASUREMENTS_HC_ENABLED = "body_measurements_hc_enabled"
         private const val KEY_CIRCUMFERENCE_UNIT = "circumference_unit"
         private const val KEY_BODY_MEASUREMENTS_LAST_SYNC_MS = "body_measurements_last_sync_ms"
+        private const val KEY_HC_NUTRITION_WRITE_ENABLED = "hc_nutrition_write_enabled"
+        private const val KEY_HC_NUTRITION_LAST_WRITE_MS = "hc_nutrition_last_write_ms"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

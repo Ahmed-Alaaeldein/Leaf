@@ -67,6 +67,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        (application as? WorkoutFitnessApplication)?.container?.nutritionSyncCoordinator
+            ?.requestSync(com.example.healthconnect.nutrition.domain.NutritionSyncTrigger.APP_RESUME)
+    }
+
     override fun onStop() {
         super.onStop()
         com.example.widget.data.TodayWidgetUpdater.updateAllAsync(applicationContext)

@@ -20,6 +20,7 @@ import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
+import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RespiratoryRateRecord
@@ -39,6 +40,12 @@ import com.example.activityextras.domain.RawActivityExtrasSnapshot
 import com.example.activityextras.domain.RawExerciseSession
 import com.example.bodymeasurements.domain.BodyMeasurementMetricType
 import com.example.bodymeasurements.domain.RawBodyMeasurementSnapshot
+import com.example.healthconnect.nutrition.domain.MappedNutritionRecord
+import com.example.healthconnect.nutrition.domain.NUTRITION_WRITE_BATCH_SIZE
+import com.example.healthconnect.nutrition.domain.NutritionBatchOutcome
+import com.example.healthconnect.nutrition.domain.NutritionDeleteResult
+import com.example.healthconnect.nutrition.domain.NutritionRecordHealthConnectAdapter
+import com.example.healthconnect.nutrition.domain.NutritionWriteResult
 import com.example.vitals.domain.MAX_VITALS_SAMPLES_PER_DAY
 import com.example.vitals.domain.RawBloodPressureSample
 import com.example.vitals.domain.RawHeartRateAggregate
@@ -583,6 +590,127 @@ class RealHealthConnectGateway(
         )
     }
 
+    override fun nutritionWritePermission(): String =
+        HealthPermission.getWritePermission(NutritionRecord::class)
+
+    override suspend fun hasNutritionWritePermission(): Boolean = withContext(ioDispatcher) {
+        try {
+            if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
+                return@withContext false
+            }
+            val client = HealthConnectClient.getOrCreate(context)
+            nutritionWritePermission() in client.permissionController.getGrantedPermissions()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    override suspend fun writeNutritionRecords(
+        records: List<MappedNutritionRecord>,
+        versions: Map<Long, Long>
+    ): NutritionWriteResult = withContext(ioDispatcher) {
+        if (records.isEmpty()) {
+            return@withContext NutritionWriteResult.Completed(emptyList())
+        }
+        val client = getAvailableClientOrNull()
+            ?: return@withContext NutritionWriteResult.Unavailable
+
+        val outcomes = ArrayList<NutritionBatchOutcome<MappedNutritionRecord>>()
+        for (batch in records.chunked(NUTRITION_WRITE_BATCH_SIZE)) {
+            val hcRecords = batch.map { mapped ->
+                val versionMs = versions[mapped.entryId]
+                    ?: error("Missing clientRecordVersion for entryId=${mapped.entryId}")
+                NutritionRecordHealthConnectAdapter.toHealthConnectRecord(
+                    mapped = mapped,
+                    clientRecordVersionMs = versionMs
+                )
+            }
+            try {
+                client.insertRecords(hcRecords)
+                outcomes.add(NutritionBatchOutcome(items = batch, error = null))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SecurityException) {
+                return@withContext NutritionWriteResult.PermissionRevoked(
+                    completedBatches = outcomes.toList()
+                )
+            } catch (e: Exception) {
+                outcomes.add(NutritionBatchOutcome(items = batch, error = e))
+            }
+        }
+        NutritionWriteResult.Completed(outcomes)
+    }
+
+    override suspend fun deleteNutritionByClientIds(
+        clientRecordIds: List<String>
+    ): NutritionDeleteResult = withContext(ioDispatcher) {
+        if (clientRecordIds.isEmpty()) {
+            return@withContext NutritionDeleteResult.Completed(emptyList())
+        }
+        val client = getAvailableClientOrNull()
+            ?: return@withContext NutritionDeleteResult.Unavailable
+
+        val outcomes = ArrayList<NutritionBatchOutcome<String>>()
+        for (batch in clientRecordIds.chunked(NUTRITION_WRITE_BATCH_SIZE)) {
+            try {
+                client.deleteRecords(
+                    recordType = NutritionRecord::class,
+                    recordIdsList = emptyList(),
+                    clientRecordIdsList = batch
+                )
+                outcomes.add(NutritionBatchOutcome(items = batch, error = null))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SecurityException) {
+                return@withContext NutritionDeleteResult.PermissionRevoked(
+                    completedBatches = outcomes.toList()
+                )
+            } catch (e: Exception) {
+                outcomes.add(NutritionBatchOutcome(items = batch, error = e))
+            }
+        }
+        NutritionDeleteResult.Completed(outcomes)
+    }
+
+    override suspend fun deleteAllOwnNutritionRecords(): NutritionDeleteResult =
+        withContext(ioDispatcher) {
+            val client = getAvailableClientOrNull()
+                ?: return@withContext NutritionDeleteResult.Unavailable
+
+            try {
+                val endTime = clock.instant().plusSeconds(ALL_TIME_FUTURE_SECONDS)
+                client.deleteRecords(
+                    recordType = NutritionRecord::class,
+                    timeRangeFilter = TimeRangeFilter.between(Instant.EPOCH, endTime)
+                )
+                NutritionDeleteResult.Completed(emptyList())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SecurityException) {
+                NutritionDeleteResult.PermissionRevoked()
+            } catch (e: Exception) {
+                NutritionDeleteResult.Completed(
+                    listOf(NutritionBatchOutcome(items = emptyList(), error = e))
+                )
+            }
+        }
+
+    private fun getAvailableClientOrNull(): HealthConnectClient? {
+        return try {
+            if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
+                null
+            } else {
+                HealthConnectClient.getOrCreate(context)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private suspend inline fun <T> runActivityMetricRead(
         metric: ActivityExtraMetric,
         failedMetrics: MutableSet<ActivityExtraMetric>,
@@ -631,5 +759,6 @@ class RealHealthConnectGateway(
 
     companion object {
         private const val PAGE_SIZE = 1000
+        private const val ALL_TIME_FUTURE_SECONDS = 36_500L * 86_400L
     }
 }

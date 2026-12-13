@@ -6,6 +6,9 @@ import com.example.activityextras.domain.ActivityExtraMetric
 import com.example.activityextras.domain.RawActivityExtrasSnapshot
 import com.example.bodymeasurements.domain.BodyMeasurementMetricType
 import com.example.bodymeasurements.domain.RawBodyMeasurementSnapshot
+import com.example.healthconnect.nutrition.domain.MappedNutritionRecord
+import com.example.healthconnect.nutrition.domain.NutritionDeleteResult
+import com.example.healthconnect.nutrition.domain.NutritionWriteResult
 import com.example.vitals.domain.RawVitalsSnapshot
 import com.example.vitals.domain.VitalsMetricType
 import java.time.Instant
@@ -47,7 +50,25 @@ interface HealthConnectGateway {
         grantedPermissions: Set<String>
     ): RawBodyMeasurementSnapshot = RawBodyMeasurementSnapshot()
 
+    fun nutritionWritePermission(): String = DEFAULT_NUTRITION_WRITE_PERMISSION
+
+    suspend fun hasNutritionWritePermission(): Boolean = false
+
+    suspend fun writeNutritionRecords(
+        records: List<MappedNutritionRecord>,
+        versions: Map<Long, Long>
+    ): NutritionWriteResult = NutritionWriteResult.Unavailable
+
+    suspend fun deleteNutritionByClientIds(
+        clientRecordIds: List<String>
+    ): NutritionDeleteResult = NutritionDeleteResult.Unavailable
+
+    suspend fun deleteAllOwnNutritionRecords(): NutritionDeleteResult =
+        NutritionDeleteResult.Unavailable
+
     companion object {
+        const val DEFAULT_NUTRITION_WRITE_PERMISSION = "android.permission.health.WRITE_NUTRITION"
+
         val DEFAULT_VITALS_PERMISSIONS: Map<VitalsMetricType, String> = mapOf(
             VitalsMetricType.SLEEP to "android.permission.health.READ_SLEEP",
             VitalsMetricType.HEART_RATE to "android.permission.health.READ_HEART_RATE",
