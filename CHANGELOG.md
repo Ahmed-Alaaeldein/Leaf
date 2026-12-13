@@ -1,6 +1,19 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 26 — Write Food Diary Nutrition to Health Connect
+### Part 1 — Domain Mapping, Content Hashing, Sync Database & Reconciler
+Added
+- `app/src/main/java/com/example/healthconnect/nutrition/domain/NutritionNutrientCatalogMapping.kt`: complete 98-nutrient catalog partition mapping 38 catalog keys to Health Connect `NutritionRecord` fields (`mappedFieldByCatalogKey`) and listing all 60 unmapped catalog keys (`unmappedCatalogKeys`), leaving derived (`energyFromFat`, `unsaturatedFat`) and uncatalogued (`chloride`, `folicAcid`) fields unpopulated, with inline comments on `folate_ug` (µg DFE vs plain `Mass`), `vitamin_a_ug` (µg RAE), and `vitamin_e_mg` (mg alpha-tocopherol).
+- `app/src/main/java/com/example/healthconnect/nutrition/domain/NutritionRecordMapper.kt`: `NutritionRecordMapper` mapping `DiaryEntryEntity` + scaled `FoodNutrientWithMeta` rows into `MappedNutritionRecord` (`clientRecordId = "fit_diary_<entry id>"`, no zeros for missing nutrients, deterministic SHA-256 `contentHash`, `loggedAt` timestamp when on `entry.date` or local synthetic meal times `08:00`/`12:30`/`15:30`/`19:00` + `endTime = startTime + 1s` with zone offsets).
+- `app/src/main/java/com/example/healthconnect/nutrition/domain/NutritionRecordHealthConnectAdapter.kt`: thin adapter converting `MappedNutritionRecord` to `androidx.health.connect.client.records.NutritionRecord` with `Metadata.manualEntry(clientRecordId, clientRecordVersionMs)` (epoch millis).
+- `app/src/main/java/com/example/healthconnect/nutrition/domain/NutritionSyncReconciler.kt`: pure reconciler comparing in-scope diary entries (`date >= today - 30 days`) against sync state (`toUpsert`, `toDelete`, `unchanged`), monotonic `nextVersionMs`, and retry `pending` transition helpers without a tombstone table.
+- `app/src/main/java/com/example/healthconnect/nutrition/data/`: dedicated device-local `HealthConnectSyncDatabase` (`health_connect_sync.db`, schema `app/schemas/com.example.healthconnect.nutrition.data.HealthConnectSyncDatabase/1.json`, `identityHash = 69cc84ce15a56366640442cfe3aee826`), `NutritionSyncEntity` (`hc_nutrition_sync_state`), `NutritionSyncDao`, and `NutritionSyncRepository` (`DefaultNutritionSyncRepository` / `NoOpNutritionSyncRepository`).
+- `app/src/test/java/com/example/healthconnect/nutrition/`: pure-JVM tests (`NutritionNutrientCatalogMappingTest`, `NutritionRecordMapperTest`, `NutritionSyncReconcilerTest`) and Robolectric DAO & `.fitbak` archive-exclusion test (`HealthConnectSyncDatabaseAndBackupExclusionTest`).
+
+Changed
+- `app/src/main/java/com/example/di/AppContainer.kt`: added `nutritionSyncRepository` (`NoOpNutritionSyncRepository` default) and lazy `healthConnectSyncDatabase` + `DefaultNutritionSyncRepository` (`health_connect_sync.db`); `UserDatabase.kt` (`v6`), `diary_entries`, `weight_entries`, `.fitbak` backup/restore, `AndroidManifest.xml`, and `values/strings.xml` left untouched.
+
 ## Phase 46A — Remove Duplicate 3D Session Creation on Tab Entry
 Changed
 - `FilamentMuscleRenderer.kt`: in `FilamentMuscleViewportFactory.Render`, created `SurfaceView` once via `remember { SurfaceView(context) }` using `LocalContext.current` and passed it directly to `AndroidView(factory = { surfaceView })`, eliminating the nullable `MutableState<SurfaceView?>` key transition (`null -> view`) and dead null checks that previously triggered a duplicate `HIT` and premature `session_init` / `destroy_rest` cycle on warm tab entries; preserved all touch gesture, surface callback, session coordinator, and memory trim behaviors untouched.

@@ -1,0 +1,96 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "69cc84ce15a56366640442cfe3aee826",
+    "entities": [
+      {
+        "tableName": "hc_nutrition_sync_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`entry_id` INTEGER NOT NULL, `client_record_id` TEXT NOT NULL, `entry_epoch_day` INTEGER NOT NULL, `content_hash` TEXT NOT NULL, `last_written_version_ms` INTEGER NOT NULL, `last_synced_at` INTEGER NOT NULL, `pending` INTEGER NOT NULL, PRIMARY KEY(`entry_id`))",
+        "fields": [
+          {
+            "fieldPath": "entryId",
+            "columnName": "entry_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "clientRecordId",
+            "columnName": "client_record_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entryEpochDay",
+            "columnName": "entry_epoch_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contentHash",
+            "columnName": "content_hash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastWrittenVersionMs",
+            "columnName": "last_written_version_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSyncedAt",
+            "columnName": "last_synced_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pending",
+            "columnName": "pending",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "entry_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_hc_nutrition_sync_state_client_record_id",
+            "unique": true,
+            "columnNames": [
+              "client_record_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_hc_nutrition_sync_state_client_record_id` ON `${TABLE_NAME}` (`client_record_id`)"
+          },
+          {
+            "name": "index_hc_nutrition_sync_state_entry_epoch_day",
+            "unique": false,
+            "columnNames": [
+              "entry_epoch_day"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_hc_nutrition_sync_state_entry_epoch_day` ON `${TABLE_NAME}` (`entry_epoch_day`)"
+          },
+          {
+            "name": "index_hc_nutrition_sync_state_pending",
+            "unique": false,
+            "columnNames": [
+              "pending"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_hc_nutrition_sync_state_pending` ON `${TABLE_NAME}` (`pending`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '69cc84ce15a56366640442cfe3aee826')"
+    ]
+  }
+}

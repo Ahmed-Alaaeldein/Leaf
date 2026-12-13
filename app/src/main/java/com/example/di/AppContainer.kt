@@ -80,6 +80,8 @@ interface AppContainer {
             weightEntryRepository = weightEntryRepository,
             appSettings = appSettings
         )
+    val nutritionSyncRepository: com.example.healthconnect.nutrition.data.NutritionSyncRepository
+        get() = com.example.healthconnect.nutrition.data.NoOpNutritionSyncRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -98,6 +100,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     private val customFoodDatabase: CustomFoodDatabase by lazy {
         CustomFoodDatabase.getDatabase(context)
+    }
+
+    private val healthConnectSyncDatabase: com.example.healthconnect.nutrition.data.HealthConnectSyncDatabase by lazy {
+        com.example.healthconnect.nutrition.data.HealthConnectSyncDatabase.getDatabase(context)
     }
 
     override val exerciseRepository: ExerciseRepository by lazy {
@@ -358,6 +364,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             bodyMeasurementRepository = bodyMeasurementRepository,
             weightEntryRepository = weightEntryRepository,
             appSettings = appSettings
+        )
+    }
+
+    override val nutritionSyncRepository: com.example.healthconnect.nutrition.data.NutritionSyncRepository by lazy {
+        com.example.healthconnect.nutrition.data.DefaultNutritionSyncRepository(
+            dao = healthConnectSyncDatabase.nutritionSyncDao()
         )
     }
 }
