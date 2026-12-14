@@ -245,7 +245,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
                 baseContext = context,
                 resolvePdfLanguage = { com.example.export.domain.PdfLanguage.EN }
             ),
-            pdfFontLoader = { com.example.export.domain.PdfArabicFonts.loadOrNull(context) }
+            pdfFontLoader = { com.example.export.domain.PdfArabicFonts.loadOrNull(context) },
+            bodyMeasurementRepository = bodyMeasurementRepository
         )
     }
 

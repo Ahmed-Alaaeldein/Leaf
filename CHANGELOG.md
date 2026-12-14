@@ -1,6 +1,16 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 47A — Body Measurements in CSV Export
+Added
+- `app/src/main/java/com/example/export/domain/BodyMeasurementsCsvExporter.kt`: exports non-dismissed (`ADOPTED` and `PENDING`) rows from `body_measurements` within the selected date range as `body_measurements_<date>.csv` / `body_measurements_<start>_<end>.csv` (UTF-8 BOM, CRLF, RFC 4180 escaping, Locale-independent ASCII formatting), with columns `date,time,metric,value,unit,source,status,is_unusual`. Converts mass/circumference/height values to the user's configured display units (`kg`/`lb`, `cm`/`in`, `%`, `kcal/day`, `level`), omits derived waist-to-hip ratio and `weight_entries`, and writes header-only on empty ranges matching existing CSV exports.
+- `app/src/test/java/com/example/export/domain/BodyMeasurementsCsvExportTest.kt`: 6 pure-JVM tests verifying column order/header and UTF-8 BOM, `ADOPTED`+`PENDING` inclusion with `DISMISSED`/`weight_entries`/WHR exclusion, date-range and `ALL_TIME` bounds, unit conversions under `ar-EG` locale, RFC 4180 comma/quote escaping in `source`, and empty-range header-only output.
+
+Changed
+- `app/src/main/java/com/example/export/domain/ExportModels.kt`, `ExportDataGatherer.kt`, `AppContainer.kt`: added `ExportDatasetType.BODY_MEASUREMENTS`, `ExportAvailability` body-measurement count/date bounds, `BODY_MEASUREMENTS_HEADER`, wired `bodyMeasurementRepository`, and checked that no separate weight CSV exists (`weight_entries` is not exported as CSV).
+- `app/src/main/java/com/example/export/ui/ExportViewModel.kt` & `ExportScreen.kt`: enabled `BODY_MEASUREMENTS` in `canExport`/`ALL_TIME`/`hasAnyData` and added the Body measurements CSV export card reusing the existing SAF `CreateDocument` flow and date presets.
+- `app/src/main/res/values/strings.xml` & `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: added 5 English-only `export_csv_body_*` strings registered in `pendingPhase47AKeys` (`values-ar/` untouched); `UserDatabase`, `.fitbak` backup format, and permissions untouched.
+
 ## Phase 26 — Write Food Diary Nutrition to Health Connect
 ### Part 1 — Domain Mapping, Content Hashing, Sync Database & Reconciler
 Added

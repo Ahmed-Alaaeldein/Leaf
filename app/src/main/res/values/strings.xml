@@ -2079,4 +2079,11 @@
     <string name="hc_nutrition_remove_result_unavailable">Health Connect is unavailable on this device.</string>
     <string name="hc_nutrition_remove_result_error">Could not remove exported nutrition records. Try again.</string>
     <string name="hc_nutrition_remove_also_off_note">This also turns off writing nutrition to Health Connect so the records are not written again.</string>
+
+    <!-- Phase 47A: Body Measurements CSV Export (pending Arabic translation) -->
+    <string name="export_csv_body_section">Body measurements</string>
+    <string name="export_csv_body_count">%1$d measurements in selected range</string>
+    <string name="export_csv_body_empty">No body measurements in selected range</string>
+    <string name="export_csv_body_action">Export body measurements CSV</string>
+    <string name="export_csv_body_note">Includes adopted and pending measurements in your current units; dismissed imports and daily weight log entries are excluded.</string>
 </resources>

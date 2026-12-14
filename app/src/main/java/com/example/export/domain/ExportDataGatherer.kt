@@ -25,6 +25,7 @@ import com.example.progress.domain.LoggedExerciseSets
 import com.example.progress.domain.WeeklyMuscleVolumeCalculator
 import com.example.progress.domain.WeeklyVolumeWindow
 import com.example.workoutlog.data.WorkoutLogRepository
+import com.example.bodymeasurements.data.BodyMeasurementRepository
 import com.example.customfoods.data.CustomFoodsRepository
 import com.example.energy.data.TrackerEnergyRepository
 import com.example.healthconnect.domain.HealthConnectGateway
@@ -73,7 +74,8 @@ class ExportDataGatherer(
     private val pdfStringProvider: PdfStringProvider = EnglishPdfStringProvider,
     private val englishObservationTextResolver: PdfObservationTextResolver? = null,
     private val englishPdfStringProvider: PdfStringProvider = EnglishPdfStringProvider,
-    private val pdfFontLoader: (() -> PdfTypefaceSet?)? = null
+    private val pdfFontLoader: (() -> PdfTypefaceSet?)? = null,
+    private val bodyMeasurementRepository: BodyMeasurementRepository? = null
 ) {
 
     val appLanguageFlow: StateFlow<AppLanguage> get() = appSettings.appLanguage
@@ -113,6 +115,7 @@ class ExportDataGatherer(
                 availability.earliestWorkoutDate
             ).minOrNull()
             datasetType.isNutrition -> availability.earliestNutritionDate
+            datasetType.isBodyMeasurement -> availability.earliestBodyMeasurementDate
             else -> availability.earliestWorkoutDate
         }
         val latest = when {
@@ -121,6 +124,7 @@ class ExportDataGatherer(
                 availability.latestWorkoutDate
             ).maxOrNull()
             datasetType.isNutrition -> availability.latestNutritionDate
+            datasetType.isBodyMeasurement -> availability.latestBodyMeasurementDate
             else -> availability.latestWorkoutDate
         }
         val startDate = earliest ?: currentToday
@@ -144,11 +148,17 @@ class ExportDataGatherer(
         val latestWorkout = workoutLogRepository.getLatestSessionEpochDay()?.let(LocalDate::ofEpochDay)
 
         currentCoroutineContext().ensureActive()
+        val bodyMeasurementRecords = BodyMeasurementsCsvExporter.loadNonDismissed(bodyMeasurementRepository)
+        val bodyMeasurementBounds = BodyMeasurementsCsvExporter.computeBounds(bodyMeasurementRecords)
+
+        currentCoroutineContext().ensureActive()
         val baseAvailability = ExportAvailability(
             earliestNutritionDate = earliestNutrition,
             latestNutritionDate = latestNutrition,
             earliestWorkoutDate = earliestWorkout,
             latestWorkoutDate = latestWorkout,
+            earliestBodyMeasurementDate = bodyMeasurementBounds.earliestDate,
+            latestBodyMeasurementDate = bodyMeasurementBounds.latestDate,
             isLoading = false
         )
 
@@ -161,6 +171,13 @@ class ExportDataGatherer(
         )
         val workoutRange = resolveDatasetRange(
             datasetType = ExportDatasetType.WORKOUT_SESSIONS,
+            preset = preset,
+            customStart = customStart,
+            customEnd = customEnd,
+            availability = baseAvailability
+        )
+        val bodyMeasurementRange = resolveDatasetRange(
+            datasetType = ExportDatasetType.BODY_MEASUREMENTS,
             preset = preset,
             customStart = customStart,
             customEnd = customEnd,
@@ -192,10 +209,21 @@ class ExportDataGatherer(
             0 to 0
         }
 
+        val bodyMeasurementCount = if (bodyMeasurementRange.isValid && (preset != ExportDatePreset.ALL_TIME || bodyMeasurementBounds.earliestDate != null)) {
+            BodyMeasurementsCsvExporter.countInRange(
+                records = bodyMeasurementRecords,
+                startEpochDay = bodyMeasurementRange.startEpochDay,
+                endEpochDay = bodyMeasurementRange.endEpochDay
+            )
+        } else {
+            0
+        }
+
         baseAvailability.copy(
             nutritionEntryCount = nutritionCount,
             workoutSessionCount = sessionCount,
             workoutSetCount = setCount,
+            bodyMeasurementCount = bodyMeasurementCount,
             isLoading = false
         )
     }
@@ -235,6 +263,14 @@ class ExportDataGatherer(
             ExportDatasetType.NUTRITION_DAILY_TOTALS -> exportNutritionDailyTotals(request, csvWriter, onProgress)
             ExportDatasetType.WORKOUT_SESSIONS -> exportWorkoutSessions(request, csvWriter, onProgress)
             ExportDatasetType.WORKOUT_SETS -> exportWorkoutSets(request, csvWriter, onProgress)
+            ExportDatasetType.BODY_MEASUREMENTS -> BodyMeasurementsCsvExporter.export(
+                request = request,
+                repository = bodyMeasurementRepository,
+                appSettings = appSettings,
+                clock = clock,
+                csvWriter = csvWriter,
+                onProgress = onProgress
+            )
             ExportDatasetType.PRINTABLE_PDF_REPORT -> error("Handled above")
         }
         csvWriter.flush()

@@ -469,8 +469,10 @@ fun ExportScreenContent(
                 )
             }
 
-            // Empty range notice when neither dataset has logs in range
-            val hasAnyData = uiState.availability.hasNutritionEntries || uiState.availability.hasWorkoutSessions
+            // Empty range notice when no dataset has logs in range
+            val hasAnyData = uiState.availability.hasNutritionEntries ||
+                uiState.availability.hasWorkoutSessions ||
+                uiState.availability.hasBodyMeasurements
             if (!uiState.availability.isLoading && !uiState.isCustomRangeInvalid && !hasAnyData) {
                 Spacer(modifier = Modifier.height(Spacing16))
                 Card(
@@ -690,6 +692,68 @@ fun ExportScreenContent(
                     ) {
                         Text(text = stringResource(R.string.export_action_workout_sets))
                     }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // Body measurements export card
+            Card(
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("export_body_measurements_card")
+            ) {
+                Column(modifier = Modifier.padding(Spacing16)) {
+                    Text(
+                        text = stringResource(R.string.export_csv_body_section),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(modifier = Modifier.height(Spacing4))
+
+                    val bodyMeasCountText = if (uiState.availability.bodyMeasurementCount > 0) {
+                        stringResource(
+                            R.string.export_csv_body_count,
+                            uiState.availability.bodyMeasurementCount
+                        )
+                    } else {
+                        stringResource(R.string.export_csv_body_empty)
+                    }
+                    Text(
+                        text = bodyMeasCountText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("export_body_measurements_count_text")
+                    )
+
+                    Spacer(modifier = Modifier.height(Spacing12))
+
+                    Button(
+                        onClick = { onExportClick(ExportDatasetType.BODY_MEASUREMENTS) },
+                        enabled = uiState.canExport(ExportDatasetType.BODY_MEASUREMENTS),
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = MinTouchTarget)
+                            .testTag("export_body_measurements_button")
+                    ) {
+                        Text(text = stringResource(R.string.export_csv_body_action))
+                    }
+
+                    Spacer(modifier = Modifier.height(Spacing8))
+
+                    Text(
+                        text = stringResource(R.string.export_csv_body_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("export_body_measurements_note")
+                    )
                 }
             }
 

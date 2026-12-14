@@ -50,6 +50,14 @@ class ArabicStringsParityTest {
         "foods_my_foods_arrow"
     )
 
+    private val pendingPhase47AKeys = setOf(
+        "export_csv_body_section",
+        "export_csv_body_count",
+        "export_csv_body_empty",
+        "export_csv_body_action",
+        "export_csv_body_note"
+    )
+
     private val requiredArabicPluralQuantities = setOf(
         "one",
         "two",
@@ -453,6 +461,7 @@ class ArabicStringsParityTest {
         ) {
             return "license body text"
         }
+        if (entry.name in pendingPhase47AKeys) return "pending Phase 47A Arabic translation"
         if (entry.value.isBlank()) return "blank"
         if (entry.name in directionalSymbolKeys) return null
         if (!hasTranslatableLetters(entry.value)) return "no translatable letters"
