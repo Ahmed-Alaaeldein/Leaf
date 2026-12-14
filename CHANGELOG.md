@@ -14,16 +14,26 @@ Added
 Changed
 - `app/src/main/java/com/example/di/AppContainer.kt`: added `nutritionSyncRepository` (`NoOpNutritionSyncRepository` default) and lazy `healthConnectSyncDatabase` + `DefaultNutritionSyncRepository` (`health_connect_sync.db`); `UserDatabase.kt` (`v6`), `diary_entries`, `weight_entries`, `.fitbak` backup/restore, `AndroidManifest.xml`, and `values/strings.xml` left untouched.
 
+### Part 4 — Arabic Strings Placement & Fix R
+Added
+- `app/src/main/res/values-ar/hc_nutrition_strings.xml`: placed all 26 `hc_nutrition_*` Arabic strings byte-for-byte from the approved source (`SHA-256: 282b758154262c8bd1303a8fcfc23584fd8cd327f59ce59682c27150be9011a2`, 29 lines).
+
+Changed
+- `app/src/main/java/com/example/settings/ui/SettingsViewModel.kt` (`onRemoveExportedNutritionClick`, lines 609–612): when `hc_nutrition_write_enabled` is `true`, sets it to `false` before calling `nutritionSyncCoordinator.removeAllExportedRecords()`, keeping the `SYNCING`/`_isRemovingExportedNutrition` guard and coordinator `Mutex` serialization intact so subsequent triggers do not re-export records.
+- `app/src/main/java/com/example/settings/ui/NutritionHealthConnectSection.kt` & `app/src/main/res/values/strings.xml`: added `hc_nutrition_remove_also_off_note` and displayed it as a second paragraph in the remove confirmation dialog only when the write switch is ON.
+- `app/src/test/java/com/example/settings/ui/SettingsNutritionSyncVmTest.kt`: added event-order and zero-sync assertions for Fix R (`removeAll` while ON sets `hc_nutrition_write_enabled` to `false` before `removeAllExportedRecords()` and triggers no sync; `removeAll` while OFF leaves setting untouched and triggers no sync).
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase26Keys` completely and added `values-ar/hc_nutrition_strings.xml` to XML well-formedness, key parity (asserting 26 entries), and placeholder/formatting checks.
+
 ### Part 3 — Settings Health Connect UI, Permission Flow & Remove Exported Action
 Added
 - `app/src/main/java/com/example/settings/ui/NutritionHealthConnectSection.kt`: modular Compose section placed inside the existing Settings Data / Health Connect card (`settings_data_card`), featuring the `"Write nutrition to Health Connect"` switch (default OFF), 30-day/other-app/OFF-behavior help line, neutral `"Permission removed in Health Connect. Nothing is being written."` banner with re-request button when ON + `NO_PERMISSION`, status row (all 6 states, formatted `hc_nutrition_last_write_ms` / `"Not synced yet"`, `PinnedLocaleFormatters`-pinned `exported`/`pending` counts, `"Sync now"` disabled when OFF or `SYNCING`), and `"Remove exported records"` (available even when OFF) with 3-point confirmation dialog.
-- `app/src/test/java/com/example/settings/ui/SettingsNutritionSyncVmTest.kt`: 9 pure-JVM ViewModel tests verifying `WRITE_NUTRITION` permission grant/deny flows, already-granted fast path, unavailable handling, OFF preservation, `"Sync now"` disabled gating while OFF/`SYNCING`, `"Remove exported records"` when OFF + all 4 snackbar outcomes, and `NO_PERMISSION` banner gating strictly to ON + `NO_PERMISSION`.
+- `app/src/test/java/com/example/settings/ui/SettingsNutritionSyncVmTest.kt`: pure-JVM ViewModel tests verifying `WRITE_NUTRITION` permission grant/deny flows, already-granted fast path, unavailable handling, OFF preservation, `"Sync now"` disabled gating while OFF/`SYNCING`, `"Remove exported records"` when OFF/ON + all 4 snackbar outcomes, and `NO_PERMISSION` banner gating strictly to ON + `NO_PERMISSION`.
 - `app/src/test/java/com/example/healthconnect/nutrition/NutritionSyncCoordinatorTest.kt`: added 14th pure-JVM test verifying debounced sync fires on updates (higher version) and deletes of non-newest `diary_entries` rows (older `date`, `id`, and `loggedAt`).
 
 Changed
 - `app/src/main/java/com/example/settings/ui/SettingsViewModel.kt` & `AppViewModelProvider.kt`: added `NutritionExportUiState`, `NutritionExportSnackbarResult`, `PendingHcRequest.NUTRITION` (reusing the single `SettingsScreen` HC permission contract), toggle/re-request/`Sync now`/`Remove exported records` handlers, and wired `nutritionSyncCoordinator` + `nutritionSyncRepository`.
 - `app/src/main/java/com/example/settings/ui/SettingsScreen.kt` & `MainScreen.kt`: embedded `NutritionHealthConnectSection` inside `settings_data_card` below `settings_row_health_connect` and connected result snackbars to `MainShell`'s `SnackbarHostState` via `onShowMessage`.
-- `app/src/main/res/values/strings.xml` & `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: added 25 English `hc_nutrition_*` string keys registered in `pendingPhase26Keys` (`values-ar/` left untouched).
+- `app/src/main/res/values/strings.xml` & `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: added 25 English `hc_nutrition_*` string keys (plus `hc_nutrition_remove_also_off_note` in Part 4 / Fix R).
 
 ### Part 2 — Health Connect Write Gateway, Sync Coordinator, Manifest & Settings
 Added

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hc_nutrition_section_subtitle">تصدير التغذية</string>
+    <string name="hc_nutrition_switch_title">كتابة بيانات التغذية في Health Connect</string>
+    <string name="hc_nutrition_switch_help">يكتب الأطعمة المسجَّلة مع عناصرها الغذائية (سجل واحد لكل إدخال في اليوميات، لآخر 30 يومًا فقط). يمكن للتطبيقات الأخرى التي لديها الإذن قراءتها. إيقاف هذا الخيار يوقف الكتابة دون حذف السجلات المكتوبة بالفعل.</string>
+    <string name="hc_nutrition_permission_denied_note">لم يتم منح الإذن. تبقى كتابة بيانات التغذية في Health Connect متوقفة.</string>
+    <string name="hc_nutrition_banner_permission_removed">تمت إزالة الإذن في Health Connect. لا تتم كتابة أي بيانات.</string>
+    <string name="hc_nutrition_action_rerequest_permission">منح الإذن</string>
+    <string name="hc_nutrition_status_label">الحالة: %1$s</string>
+    <string name="hc_nutrition_status_disabled">متوقف</string>
+    <string name="hc_nutrition_status_no_permission">الإذن مطلوب</string>
+    <string name="hc_nutrition_status_unavailable">غير متاح</string>
+    <string name="hc_nutrition_status_idle">محدَّث</string>
+    <string name="hc_nutrition_status_syncing">جارٍ المزامنة…</string>
+    <string name="hc_nutrition_status_error">المزامنة غير مكتملة</string>
+    <string name="hc_nutrition_last_export_format">آخر تصدير: %1$s</string>
+    <string name="hc_nutrition_last_export_never">لم تتم المزامنة بعد</string>
+    <string name="hc_nutrition_counts_format">تم تصديره: %1$s · قيد الانتظار: %2$s</string>
+    <string name="hc_nutrition_action_sync_now">مزامنة الآن</string>
+    <string name="hc_nutrition_action_remove_exported">إزالة السجلات المصدَّرة</string>
+    <string name="hc_nutrition_remove_confirm_title">إزالة السجلات المصدَّرة؟</string>
+    <string name="hc_nutrition_remove_confirm_body">تؤدي هذه الخطوة إلى إزالة سجلات التغذية التي كتبها هذا التطبيق في Health Connect.\n\n• لا تتغير اليوميات في هذا التطبيق.\n• لا تتأثر السجلات المكتوبة من تطبيقات أخرى.</string>
+    <string name="hc_nutrition_remove_confirm_action">إزالة</string>
+    <string name="hc_nutrition_remove_result_success">تمت إزالة سجلات التغذية المصدَّرة من Health Connect.</string>
+    <string name="hc_nutrition_remove_result_no_permission">يلزم الإذن في Health Connect لإزالة سجلات التغذية المصدَّرة.</string>
+    <string name="hc_nutrition_remove_result_unavailable">Health Connect غير متاح على هذا الجهاز.</string>
+    <string name="hc_nutrition_remove_result_error">تعذّرت إزالة سجلات التغذية المصدَّرة. حاول مرة أخرى.</string>
+    <string name="hc_nutrition_remove_also_off_note">سيؤدي هذا أيضًا إلى إيقاف كتابة بيانات التغذية في Health Connect حتى لا تُكتب السجلات مرة أخرى.</string>
+</resources>

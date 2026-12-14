@@ -276,10 +276,18 @@ internal fun NutritionHealthConnectSection(
                 Text(text = stringResource(R.string.hc_nutrition_remove_confirm_title))
             },
             text = {
-                Text(
-                    text = stringResource(R.string.hc_nutrition_remove_confirm_body),
-                    modifier = Modifier.testTag("settings_hc_nutrition_remove_confirm_body")
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing12)) {
+                    Text(
+                        text = stringResource(R.string.hc_nutrition_remove_confirm_body),
+                        modifier = Modifier.testTag("settings_hc_nutrition_remove_confirm_body")
+                    )
+                    if (uiState.writeEnabled) {
+                        Text(
+                            text = stringResource(R.string.hc_nutrition_remove_also_off_note),
+                            modifier = Modifier.testTag("settings_hc_nutrition_remove_also_off_note")
+                        )
+                    }
+                }
             },
             confirmButton = {
                 TextButton(

@@ -50,34 +50,6 @@ class ArabicStringsParityTest {
         "foods_my_foods_arrow"
     )
 
-    private val pendingPhase26Keys = setOf(
-        "hc_nutrition_section_subtitle",
-        "hc_nutrition_switch_title",
-        "hc_nutrition_switch_help",
-        "hc_nutrition_permission_denied_note",
-        "hc_nutrition_banner_permission_removed",
-        "hc_nutrition_action_rerequest_permission",
-        "hc_nutrition_status_label",
-        "hc_nutrition_status_disabled",
-        "hc_nutrition_status_no_permission",
-        "hc_nutrition_status_unavailable",
-        "hc_nutrition_status_idle",
-        "hc_nutrition_status_syncing",
-        "hc_nutrition_status_error",
-        "hc_nutrition_last_export_format",
-        "hc_nutrition_last_export_never",
-        "hc_nutrition_counts_format",
-        "hc_nutrition_action_sync_now",
-        "hc_nutrition_action_remove_exported",
-        "hc_nutrition_remove_confirm_title",
-        "hc_nutrition_remove_confirm_body",
-        "hc_nutrition_remove_confirm_action",
-        "hc_nutrition_remove_result_success",
-        "hc_nutrition_remove_result_no_permission",
-        "hc_nutrition_remove_result_unavailable",
-        "hc_nutrition_remove_result_error"
-    )
-
     private val requiredArabicPluralQuantities = setOf(
         "one",
         "two",
@@ -93,7 +65,8 @@ class ArabicStringsParityTest {
             "values-ar/nutrient_names.xml",
             "values-ar/pdf_observations.xml",
             "values-ar/pdf_report_strings.xml",
-            "values-ar/body_measurements_strings.xml"
+            "values-ar/body_measurements_strings.xml",
+            "values-ar/hc_nutrition_strings.xml"
         )
         for (relPath in paths) {
             val file = resolveResFile(relPath)
@@ -110,10 +83,12 @@ class ArabicStringsParityTest {
         val pdfObsFile = resolveResFile("values-ar/pdf_observations.xml")
         val pdfReportFile = resolveResFile("values-ar/pdf_report_strings.xml")
         val bodyMeasFile = resolveResFile("values-ar/body_measurements_strings.xml")
+        val hcNutritionFile = resolveResFile("values-ar/hc_nutrition_strings.xml")
         assertTrue("Missing ${nutrientNamesFile.path}", nutrientNamesFile.isFile)
         assertTrue("Missing ${pdfObsFile.path}", pdfObsFile.isFile)
         assertTrue("Missing ${pdfReportFile.path}", pdfReportFile.isFile)
         assertTrue("Missing ${bodyMeasFile.path}", bodyMeasFile.isFile)
+        assertTrue("Missing ${hcNutritionFile.path}", hcNutritionFile.isFile)
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(parseDocument(arStringsFile), "values-ar/strings.xml")
@@ -121,6 +96,7 @@ class ArabicStringsParityTest {
         val pdfObsList = extractStringsWithDuplicateCheck(parseDocument(pdfObsFile), "values-ar/pdf_observations.xml")
         val pdfReportList = extractStringsWithDuplicateCheck(parseDocument(pdfReportFile), "values-ar/pdf_report_strings.xml")
         val bodyMeasList = extractStringsWithDuplicateCheck(parseDocument(bodyMeasFile), "values-ar/body_measurements_strings.xml")
+        val hcNutritionList = extractStringsWithDuplicateCheck(parseDocument(hcNutritionFile), "values-ar/hc_nutrition_strings.xml")
 
         assertTrue("Expected at least 1363 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1363)
         assertEquals("←", arList.firstOrNull { it.name == "foods_my_foods_arrow" }?.value)
@@ -133,6 +109,7 @@ class ArabicStringsParityTest {
         assertEquals(24, pdfObsList.size)
         assertEquals(49, pdfReportList.size)
         assertEquals(122, bodyMeasList.size)
+        assertEquals(26, hcNutritionList.size)
 
         val violations = mutableListOf<String>()
 
@@ -196,13 +173,29 @@ class ArabicStringsParityTest {
             }
         }
 
+        for (entry in hcNutritionList) {
+            val en = enStrings[entry.name]
+            if (en == null) {
+                violations.add("[hc_nutrition_strings.xml] Key '${entry.name}' does not exist in values/strings.xml")
+                continue
+            }
+            if (!entry.name.startsWith("hc_nutrition_")) {
+                violations.add("[hc_nutrition_strings.xml] Only Phase 26 hc_nutrition_* keys are allowed here: '${entry.name}'")
+            }
+            val skipReason = skipReasonFor(en)
+            if (skipReason != null) {
+                violations.add("[hc_nutrition_strings.xml] Key '${entry.name}' must be skipped ($skipReason)")
+            }
+        }
+
         val allSeen = HashMap<String, String>()
         for ((fileLabel, list) in listOf(
             "values-ar/strings.xml" to arList,
             "values-ar/nutrient_names.xml" to nutrientList,
             "values-ar/pdf_observations.xml" to pdfObsList,
             "values-ar/pdf_report_strings.xml" to pdfReportList,
-            "values-ar/body_measurements_strings.xml" to bodyMeasList
+            "values-ar/body_measurements_strings.xml" to bodyMeasList,
+            "values-ar/hc_nutrition_strings.xml" to hcNutritionList
         )) {
             for (item in list) {
                 val prev = allSeen.put(item.name, fileLabel)
@@ -214,12 +207,6 @@ class ArabicStringsParityTest {
 
         for ((key, enEntry) in enStrings) {
             if (skipReasonFor(enEntry) != null) continue
-            if (key in pendingPhase26Keys) {
-                if (key in allSeen) {
-                    violations.add("Pending Phase 26 key '$key' already exists in values-ar/; remove it from pendingPhase26Keys")
-                }
-                continue
-            }
             if (key !in allSeen) {
                 if (key.startsWith("body_meas_")) {
                     violations.add("Translatable body_meas_* key '$key' is missing from values-ar/")
@@ -242,7 +229,8 @@ class ArabicStringsParityTest {
             parseDocument(resolveResFile("values-ar/nutrient_names.xml")),
             parseDocument(resolveResFile("values-ar/pdf_observations.xml")),
             parseDocument(resolveResFile("values-ar/pdf_report_strings.xml")),
-            parseDocument(resolveResFile("values-ar/body_measurements_strings.xml"))
+            parseDocument(resolveResFile("values-ar/body_measurements_strings.xml")),
+            parseDocument(resolveResFile("values-ar/hc_nutrition_strings.xml"))
         )
         for (arDoc in arDocs) {
             assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)

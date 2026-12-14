@@ -601,9 +601,14 @@ class SettingsViewModel(
         ) {
             return
         }
+        nutritionCheckJob?.cancel()
+        _nutritionPermissionDeniedMessage.value = false
         viewModelScope.launch {
             _isRemovingExportedNutrition.value = true
             try {
+                if (appSettings.hcNutritionWriteEnabled.value) {
+                    appSettings.setHcNutritionWriteEnabled(false)
+                }
                 val result = nutritionSyncCoordinator.removeAllExportedRecords()
                 _nutritionSnackbarResult.value = when (result.state) {
                     NutritionSyncStateStatus.NO_PERMISSION ->

@@ -2078,4 +2078,5 @@
     <string name="hc_nutrition_remove_result_no_permission">Permission needed in Health Connect to remove exported nutrition records.</string>
     <string name="hc_nutrition_remove_result_unavailable">Health Connect is unavailable on this device.</string>
     <string name="hc_nutrition_remove_result_error">Could not remove exported nutrition records. Try again.</string>
+    <string name="hc_nutrition_remove_also_off_note">This also turns off writing nutrition to Health Connect so the records are not written again.</string>
 </resources>

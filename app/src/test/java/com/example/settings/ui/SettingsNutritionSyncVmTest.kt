@@ -177,18 +177,25 @@ class SettingsNutritionSyncVmTest {
     }
 
     @Test
-    fun `Remove exported records works even when switch OFF and emits result snackbars`() = runTest {
+    fun `Remove exported records works even when switch OFF without touching setting and triggers no sync`() = runTest {
         val env = TestEnv(initialEnabled = false, permissionGranted = true)
         env.settings.setHcNutritionLastWriteMs(1_765_000_000_000L)
         env.repo.syncedCount.value = 12
         env.repo.pendingCount.value = 2
         val vm = env.createViewModel()
         advanceUntilIdle()
+        env.events.clear()
 
         assertTrue(vm.nutritionExportUiState.value.canRemoveExported)
         vm.onRemoveExportedNutritionClick()
         advanceUntilIdle()
 
+        assertEquals(listOf("removeAll"), env.events)
+        assertEquals(0, env.settings.setEnabledCalls)
+        assertFalse(env.settings.hcNutritionWriteEnabled.value)
+        assertEquals(0, env.coordinator.syncNowCalls)
+        assertEquals(0, env.coordinator.runCalls)
+        assertTrue(env.coordinator.requestedTriggers.isEmpty())
         assertEquals(1, env.coordinator.removeAllCalls)
         assertEquals(NutritionExportSnackbarResult.REMOVED_SUCCESS, vm.nutritionSnackbarResult.value)
         vm.consumeNutritionSnackbarResult()
@@ -213,6 +220,37 @@ class SettingsNutritionSyncVmTest {
         vm.onRemoveExportedNutritionClick()
         advanceUntilIdle()
         assertEquals(NutritionExportSnackbarResult.REMOVE_ERROR, vm.nutritionSnackbarResult.value)
+    }
+
+    @Test
+    fun `Remove exported records while switch ON disables setting BEFORE removeAll and triggers no sync`() = runTest {
+        val env = TestEnv(initialEnabled = true, permissionGranted = true)
+        env.settings.setHcNutritionLastWriteMs(1_765_000_000_000L)
+        val vm = env.createViewModel()
+        advanceUntilIdle()
+        env.events.clear()
+
+        assertTrue(vm.nutritionExportUiState.value.writeEnabled)
+        vm.onRemoveExportedNutritionClick()
+        advanceUntilIdle()
+
+        assertEquals(listOf("setEnabled(false)", "removeAll"), env.events)
+        assertEquals(1, env.settings.setEnabledCalls)
+        assertFalse(env.settings.hcNutritionWriteEnabled.value)
+        assertFalse(vm.nutritionExportUiState.value.writeEnabled)
+        assertEquals(NutritionSyncStateStatus.DISABLED, vm.nutritionExportUiState.value.syncStatus.state)
+        assertEquals(1, env.coordinator.removeAllCalls)
+        assertEquals(0, env.coordinator.syncNowCalls)
+        assertEquals(0, env.coordinator.runCalls)
+        assertTrue(env.coordinator.requestedTriggers.isEmpty())
+        assertEquals(NutritionExportSnackbarResult.REMOVED_SUCCESS, vm.nutritionSnackbarResult.value)
+
+        // Even resuming Settings afterward triggers no sync because setting is now OFF
+        vm.onSettingsResumed()
+        advanceUntilIdle()
+        assertTrue(env.coordinator.requestedTriggers.isEmpty())
+        assertEquals(0, env.coordinator.syncNowCalls)
+        assertEquals(0, env.coordinator.runCalls)
     }
 
     @Test
@@ -283,9 +321,10 @@ class SettingsNutritionSyncVmTest {
         initialEnabled: Boolean = false,
         permissionGranted: Boolean = false
     ) {
-        val settings = FakeSettings(initialEnabled)
+        val events = mutableListOf<String>()
+        val settings = FakeSettings(initialEnabled, events)
         val gateway = FakeGateway(permissionGranted)
-        val coordinator = FakeCoordinator(initialEnabled)
+        val coordinator = FakeCoordinator(initialEnabled, events)
         val repo = FakeSyncRepo()
 
         fun createViewModel(): SettingsViewModel = SettingsViewModel(
@@ -296,10 +335,16 @@ class SettingsNutritionSyncVmTest {
         )
     }
 
-    private class FakeSettings(initialEnabled: Boolean) : AppSettings {
+    private class FakeSettings(
+        initialEnabled: Boolean,
+        private val events: MutableList<String>
+    ) : AppSettings {
+        var setEnabledCalls = 0
         private val _writeEnabled = MutableStateFlow(initialEnabled)
         override val hcNutritionWriteEnabled: StateFlow<Boolean> = _writeEnabled.asStateFlow()
         override fun setHcNutritionWriteEnabled(enabled: Boolean) {
+            setEnabledCalls++
+            events.add("setEnabled($enabled)")
             _writeEnabled.value = enabled
         }
 
@@ -351,7 +396,10 @@ class SettingsNutritionSyncVmTest {
         override suspend fun hasNutritionWritePermission(): Boolean = permissionGranted
     }
 
-    private class FakeCoordinator(initialEnabled: Boolean) : NutritionSyncCoordinator {
+    private class FakeCoordinator(
+        initialEnabled: Boolean,
+        private val events: MutableList<String>
+    ) : NutritionSyncCoordinator {
         val mutableStatus = MutableStateFlow(
             NutritionSyncStatus(
                 state = if (initialEnabled) NutritionSyncStateStatus.IDLE else NutritionSyncStateStatus.DISABLED
@@ -360,6 +408,7 @@ class SettingsNutritionSyncVmTest {
         override val status: StateFlow<NutritionSyncStatus> = mutableStatus.asStateFlow()
 
         val requestedTriggers = mutableListOf<NutritionSyncTrigger>()
+        var runCalls = 0
         var syncNowCalls = 0
         var removeAllCalls = 0
         var nextRemoveResult = NutritionSyncStatus(state = NutritionSyncStateStatus.DISABLED)
@@ -368,13 +417,17 @@ class SettingsNutritionSyncVmTest {
         override fun requestSync(trigger: NutritionSyncTrigger) {
             requestedTriggers.add(trigger)
         }
-        override suspend fun run(trigger: NutritionSyncTrigger): NutritionSyncStatus = mutableStatus.value
+        override suspend fun run(trigger: NutritionSyncTrigger): NutritionSyncStatus {
+            runCalls++
+            return mutableStatus.value
+        }
         override suspend fun syncNow(): NutritionSyncStatus {
             syncNowCalls++
             return mutableStatus.value
         }
         override suspend fun removeAllExportedRecords(): NutritionSyncStatus {
             removeAllCalls++
+            events.add("removeAll")
             mutableStatus.value = nextRemoveResult
             return nextRemoveResult
         }
