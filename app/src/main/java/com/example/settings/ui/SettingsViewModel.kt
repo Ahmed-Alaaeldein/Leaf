@@ -7,6 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.healthconnect.domain.HealthConnectAvailability
 import com.example.healthconnect.domain.HealthConnectGateway
+import com.example.healthconnect.nutrition.data.NoOpNutritionSyncRepository
+import com.example.healthconnect.nutrition.data.NutritionSyncRepository
+import com.example.healthconnect.nutrition.domain.NoOpNutritionSyncCoordinator
+import com.example.healthconnect.nutrition.domain.NutritionSyncCoordinator
+import com.example.healthconnect.nutrition.domain.NutritionSyncStateStatus
+import com.example.healthconnect.nutrition.domain.NutritionSyncStatus
+import com.example.healthconnect.nutrition.domain.NutritionSyncTrigger
 import com.example.settings.data.AppLanguage
 import com.example.settings.data.AppSettings
 import com.example.settings.data.AppVisualTheme
@@ -32,8 +39,11 @@ import com.example.reminders.domain.ReminderId
 import com.example.reminders.domain.RemindersConfig
 import java.time.DayOfWeek
 import java.time.LocalTime
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 enum class VitalsPermissionBannerState {
@@ -50,13 +60,44 @@ enum class ReminderPermissionBannerState {
     DENIED_OPEN_SETTINGS
 }
 
+enum class NutritionExportSnackbarResult {
+    REMOVED_SUCCESS,
+    REMOVE_NO_PERMISSION,
+    UNAVAILABLE,
+    REMOVE_ERROR
+}
+
+data class NutritionExportUiState(
+    val writeEnabled: Boolean = false,
+    val lastWriteTimeMs: Long? = null,
+    val syncStatus: NutritionSyncStatus = NutritionSyncStatus(),
+    val exportedCount: Int = 0,
+    val pendingCount: Int = 0,
+    val showDeniedMessage: Boolean = false,
+    val isRemovingExported: Boolean = false
+) {
+    val showPermissionRemovedBanner: Boolean
+        get() = writeEnabled && syncStatus.state == NutritionSyncStateStatus.NO_PERMISSION
+
+    val canSyncNow: Boolean
+        get() = writeEnabled &&
+            syncStatus.state != NutritionSyncStateStatus.SYNCING &&
+            !isRemovingExported
+
+    val canRemoveExported: Boolean
+        get() = syncStatus.state != NutritionSyncStateStatus.SYNCING &&
+            !isRemovingExported
+}
+
 class SettingsViewModel(
     private val appSettings: AppSettings,
     val lastBackupTimestampMs: StateFlow<Long> = MutableStateFlow(0L),
     private val launcherIconManager: LauncherIconManager = NoOpLauncherIconManager,
     private val healthConnectGateway: HealthConnectGateway? = null,
     private val reminderScheduler: ReminderScheduler = NoOpReminderScheduler,
-    private val onLanguageChanged: (AppLanguage) -> Unit = {}
+    private val onLanguageChanged: (AppLanguage) -> Unit = {},
+    private val nutritionSyncCoordinator: NutritionSyncCoordinator = NoOpNutritionSyncCoordinator,
+    private val nutritionSyncRepository: NutritionSyncRepository = NoOpNutritionSyncRepository
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> = appSettings.themeMode
@@ -107,7 +148,8 @@ class SettingsViewModel(
 
     private enum class PendingHcRequest {
         VITALS,
-        ACTIVITY_EXTRAS
+        ACTIVITY_EXTRAS,
+        NUTRITION
     }
 
     private var pendingHcRequest: PendingHcRequest? = null
@@ -118,6 +160,50 @@ class SettingsViewModel(
     private var preRequestGrantedActivity: Set<String> = emptySet()
     private var activityDeniedWithoutNewGrant = false
     private var activityCheckJob: Job? = null
+
+    private val _nutritionPermissionDeniedMessage = MutableStateFlow(false)
+    private val _isRemovingExportedNutrition = MutableStateFlow(false)
+    private var nutritionCheckJob: Job? = null
+
+    private val _nutritionSnackbarResult = MutableStateFlow<NutritionExportSnackbarResult?>(null)
+    val nutritionSnackbarResult: StateFlow<NutritionExportSnackbarResult?> =
+        _nutritionSnackbarResult.asStateFlow()
+
+    private val nutritionCountFlow = combine(
+        nutritionSyncRepository.observeSyncedCount(),
+        nutritionSyncRepository.observePendingCount()
+    ) { synced, pending -> synced to pending }
+
+    private val nutritionFlagFlow = combine(
+        _nutritionPermissionDeniedMessage,
+        _isRemovingExportedNutrition
+    ) { denied, removing -> denied to removing }
+
+    val nutritionExportUiState: StateFlow<NutritionExportUiState> = combine(
+        appSettings.hcNutritionWriteEnabled,
+        appSettings.hcNutritionLastWriteMs,
+        nutritionSyncCoordinator.status,
+        nutritionCountFlow,
+        nutritionFlagFlow
+    ) { enabled, lastWriteMs, status, (syncedCount, repoPendingCount), (showDenied, isRemoving) ->
+        NutritionExportUiState(
+            writeEnabled = enabled,
+            lastWriteTimeMs = lastWriteMs ?: status.lastWriteTimeMs,
+            syncStatus = status,
+            exportedCount = syncedCount,
+            pendingCount = maxOf(repoPendingCount, status.pendingCount),
+            showDeniedMessage = showDenied && !enabled,
+            isRemovingExported = isRemoving
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = NutritionExportUiState(
+            writeEnabled = appSettings.hcNutritionWriteEnabled.value,
+            lastWriteTimeMs = appSettings.hcNutritionLastWriteMs.value,
+            syncStatus = nutritionSyncCoordinator.status.value
+        )
+    )
 
     init {
         TabSwitchDiagnosticsTracker.setDeveloperOptionsUnlocked(appSettings.developerOptionsUnlocked.value)
@@ -397,6 +483,9 @@ class SettingsViewModel(
                     }
                 }
             }
+            PendingHcRequest.NUTRITION -> {
+                onNutritionPermissionResult(returnedGranted)
+            }
             PendingHcRequest.VITALS, null -> {
                 onVitalsPermissionsResult(returnedGranted)
                 if (hasAnyActivityExtraEnabled()) {
@@ -412,6 +501,128 @@ class SettingsViewModel(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    fun consumeNutritionSnackbarResult() {
+        _nutritionSnackbarResult.value = null
+    }
+
+    fun onNutritionWriteToggled(
+        enabled: Boolean,
+        onLaunchPermissions: (Set<String>) -> Unit
+    ) {
+        nutritionCheckJob?.cancel()
+        if (!enabled) {
+            _nutritionPermissionDeniedMessage.value = false
+            appSettings.setHcNutritionWriteEnabled(false)
+            return
+        }
+        val gateway = healthConnectGateway
+        if (gateway == null) {
+            appSettings.setHcNutritionWriteEnabled(false)
+            _nutritionPermissionDeniedMessage.value = true
+            return
+        }
+        _nutritionPermissionDeniedMessage.value = false
+        nutritionCheckJob = viewModelScope.launch {
+            val availability = readAvailabilitySafe(gateway)
+            if (availability != HealthConnectAvailability.AVAILABLE) {
+                appSettings.setHcNutritionWriteEnabled(false)
+                _nutritionSnackbarResult.value = NutritionExportSnackbarResult.UNAVAILABLE
+                return@launch
+            }
+            val hasPermission = readHasNutritionWritePermissionSafe(gateway)
+            if (hasPermission) {
+                appSettings.setHcNutritionWriteEnabled(true)
+            } else {
+                appSettings.setHcNutritionWriteEnabled(false)
+                pendingHcRequest = PendingHcRequest.NUTRITION
+                onLaunchPermissions(setOf(gateway.nutritionWritePermission()))
+            }
+        }
+    }
+
+    fun onRequestNutritionPermissionClick(onLaunchPermissions: (Set<String>) -> Unit) {
+        val gateway = healthConnectGateway ?: return
+        nutritionCheckJob?.cancel()
+        nutritionCheckJob = viewModelScope.launch {
+            val availability = readAvailabilitySafe(gateway)
+            if (availability != HealthConnectAvailability.AVAILABLE) {
+                _nutritionSnackbarResult.value = NutritionExportSnackbarResult.UNAVAILABLE
+                return@launch
+            }
+            val hasPermission = readHasNutritionWritePermissionSafe(gateway)
+            if (hasPermission) {
+                _nutritionPermissionDeniedMessage.value = false
+                if (!appSettings.hcNutritionWriteEnabled.value) {
+                    appSettings.setHcNutritionWriteEnabled(true)
+                } else {
+                    nutritionSyncCoordinator.requestSync(NutritionSyncTrigger.MANUAL)
+                }
+            } else {
+                pendingHcRequest = PendingHcRequest.NUTRITION
+                onLaunchPermissions(setOf(gateway.nutritionWritePermission()))
+            }
+        }
+    }
+
+    fun onNutritionPermissionResult(returnedGranted: Set<String>) {
+        val writePerm = healthConnectGateway?.nutritionWritePermission()
+        val granted = writePerm != null && writePerm in returnedGranted
+        if (granted) {
+            _nutritionPermissionDeniedMessage.value = false
+            if (!appSettings.hcNutritionWriteEnabled.value) {
+                appSettings.setHcNutritionWriteEnabled(true)
+            } else {
+                nutritionSyncCoordinator.requestSync(NutritionSyncTrigger.MANUAL)
+            }
+        } else {
+            if (!appSettings.hcNutritionWriteEnabled.value) {
+                appSettings.setHcNutritionWriteEnabled(false)
+                _nutritionPermissionDeniedMessage.value = true
+            } else {
+                _nutritionPermissionDeniedMessage.value = false
+            }
+        }
+    }
+
+    fun onSyncNutritionNowClick() {
+        if (!nutritionExportUiState.value.canSyncNow) return
+        viewModelScope.launch {
+            nutritionSyncCoordinator.syncNow()
+        }
+    }
+
+    fun onRemoveExportedNutritionClick() {
+        if (_isRemovingExportedNutrition.value ||
+            nutritionSyncCoordinator.status.value.state == NutritionSyncStateStatus.SYNCING
+        ) {
+            return
+        }
+        viewModelScope.launch {
+            _isRemovingExportedNutrition.value = true
+            try {
+                val result = nutritionSyncCoordinator.removeAllExportedRecords()
+                _nutritionSnackbarResult.value = when (result.state) {
+                    NutritionSyncStateStatus.NO_PERMISSION ->
+                        NutritionExportSnackbarResult.REMOVE_NO_PERMISSION
+                    NutritionSyncStateStatus.UNAVAILABLE ->
+                        NutritionExportSnackbarResult.UNAVAILABLE
+                    NutritionSyncStateStatus.ERROR ->
+                        NutritionExportSnackbarResult.REMOVE_ERROR
+                    NutritionSyncStateStatus.IDLE,
+                    NutritionSyncStateStatus.DISABLED,
+                    NutritionSyncStateStatus.SYNCING ->
+                        NutritionExportSnackbarResult.REMOVED_SUCCESS
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _nutritionSnackbarResult.value = NutritionExportSnackbarResult.REMOVE_ERROR
+            } finally {
+                _isRemovingExportedNutrition.value = false
             }
         }
     }
@@ -534,6 +745,11 @@ class SettingsViewModel(
         } else {
             _activityExtrasPermissionBannerState.value = VitalsPermissionBannerState.NONE
         }
+        if (appSettings.hcNutritionWriteEnabled.value &&
+            nutritionSyncCoordinator.status.value.state != NutritionSyncStateStatus.SYNCING
+        ) {
+            nutritionSyncCoordinator.requestSync(NutritionSyncTrigger.APP_RESUME)
+        }
     }
 
     private suspend fun refreshActivityPermissionStatusInternal(gateway: HealthConnectGateway) {
@@ -622,6 +838,16 @@ class SettingsViewModel(
             throw e
         } catch (_: Exception) {
             null
+        }
+
+    private suspend fun readHasNutritionWritePermissionSafe(gateway: HealthConnectGateway): Boolean =
+        try {
+            gateway.hasNutritionWritePermission() ||
+                gateway.nutritionWritePermission() in gateway.getGrantedPermissions()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
         }
 
     fun setWeightUnit(unit: WeightUnit) {

@@ -404,6 +404,10 @@ fun MainScreen(
                     },
                     onNavigateToDiagnostics = {
                         navController.navigate(Screen.Diagnostics.route)
+                    },
+                    onShowMessage = { message ->
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        snackbarHostState.showSnackbar(message)
                     }
                 )
             }

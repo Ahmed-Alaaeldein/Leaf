@@ -29,7 +29,9 @@ object AppViewModelProvider {
                 onLanguageChanged = {
                     com.example.reminders.data.ReminderNotificationChannels.ensureChannelsCreated(app)
                     com.example.widget.data.TodayWidgetUpdater.updateAllAsync(app)
-                }
+                },
+                nutritionSyncCoordinator = app.container.nutritionSyncCoordinator,
+                nutritionSyncRepository = app.container.nutritionSyncRepository
             )
         }
         initializer {

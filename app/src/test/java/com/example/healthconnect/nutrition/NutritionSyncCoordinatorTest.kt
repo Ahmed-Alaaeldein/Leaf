@@ -445,6 +445,67 @@ class NutritionSyncCoordinatorTest {
     }
 
     @Test
+    fun `updating or deleting non-newest entry triggers debounced sync`() = runTest {
+        val env = TestEnv(
+            initialClock = Instant.parse("2026-12-13T12:00:00Z"),
+            hcEnabled = true,
+            hcPermissionGranted = true,
+            debounceMs = 500L
+        )
+        env.foodsRepo.setNutrients("f1", mapOf("energy_kcal" to 100.0))
+        val olderEntry = entry(
+            id = 10L,
+            epochDay = todayEpochDay - 5L,
+            foodId = "f1",
+            grams = 100.0,
+            loggedAt = 1_000L
+        )
+        val newestEntry = entry(
+            id = 20L,
+            epochDay = todayEpochDay,
+            foodId = "f1",
+            grams = 100.0,
+            loggedAt = 2_000L
+        )
+        env.diaryRepo.seed(olderEntry, newestEntry)
+
+        val coordinator = env.createCoordinator(backgroundScope)
+        coordinator.start()
+        runCurrent()
+
+        val initialWrites = env.gateway.writeCalls
+        val initialDeletes = env.gateway.deleteByIdsCalls
+        val versionBefore = env.gateway.storedRecords.getValue("fit_diary_10").second
+
+        // Update the older (non-newest) entry
+        env.clock.now = env.clock.now.plusSeconds(60)
+        env.diaryRepo.updateEntry(olderEntry.copy(grams = 250.0))
+        runCurrent()
+        assertEquals(initialWrites, env.gateway.writeCalls)
+
+        advanceTimeBy(500)
+        runCurrent()
+        assertEquals(initialWrites + 1, env.gateway.writeCalls)
+        val (updatedRecord, versionAfter) = env.gateway.storedRecords.getValue("fit_diary_10")
+        assertTrue("Expected higher version after non-newest edit: $versionBefore -> $versionAfter", versionAfter > versionBefore)
+        assertEquals(250.0, updatedRecord.nutrients.values.first(), 0.001)
+        assertTrue(env.gateway.storedRecords.containsKey("fit_diary_20"))
+
+        // Delete the older (non-newest) entry
+        env.clock.now = env.clock.now.plusSeconds(60)
+        env.diaryRepo.deleteEntryById(10L)
+        runCurrent()
+        assertEquals(initialDeletes, env.gateway.deleteByIdsCalls)
+
+        advanceTimeBy(500)
+        runCurrent()
+        assertEquals(initialDeletes + 1, env.gateway.deleteByIdsCalls)
+        assertFalse(env.gateway.storedRecords.containsKey("fit_diary_10"))
+        assertNull(env.syncRepo.getByEntryIdSync(10L))
+        assertTrue(env.gateway.storedRecords.containsKey("fit_diary_20"))
+    }
+
+    @Test
     fun `phase 26 settings keys are registered in BackupPreferenceRegistry`() {
         val writeEnabled = BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "hc_nutrition_write_enabled")
         assertTrue(writeEnabled is BackupPrefClassification.Included)
@@ -459,7 +520,8 @@ class NutritionSyncCoordinatorTest {
         id: Long,
         epochDay: Long,
         foodId: String,
-        grams: Double = 100.0
+        grams: Double = 100.0,
+        loggedAt: Long = 0L
     ): DiaryEntryEntity = DiaryEntryEntity(
         id = id,
         date = epochDay,
@@ -469,7 +531,7 @@ class NutritionSyncCoordinatorTest {
         grams = grams,
         servingLabel = "100 g",
         servingAmount = 1.0,
-        loggedAt = 0L
+        loggedAt = loggedAt
     )
 
     private inner class TestEnv(

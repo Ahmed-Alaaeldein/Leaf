@@ -2051,4 +2051,31 @@
     <string name="body_meas_dismiss_metric_content_desc">Dismiss %1$s</string>
     <string name="body_meas_add_metric_content_desc">Add %1$s</string>
     <string name="body_meas_delete_entry_content_desc">Delete %1$s entry</string>
+
+    <!-- Phase 26 Part 3: Write Nutrition to Health Connect (pending Arabic translation) -->
+    <string name="hc_nutrition_section_subtitle">Nutrition export</string>
+    <string name="hc_nutrition_switch_title">Write nutrition to Health Connect</string>
+    <string name="hc_nutrition_switch_help">Writes logged foods with nutrients (one record per diary entry, last 30 days only). Other apps with permission can read them. Turning this off stops writing without deleting records already written.</string>
+    <string name="hc_nutrition_permission_denied_note">Permission not granted. Writing nutrition to Health Connect stays off.</string>
+    <string name="hc_nutrition_banner_permission_removed">Permission removed in Health Connect. Nothing is being written.</string>
+    <string name="hc_nutrition_action_rerequest_permission">Grant permission</string>
+    <string name="hc_nutrition_status_label">Status: %1$s</string>
+    <string name="hc_nutrition_status_disabled">Off</string>
+    <string name="hc_nutrition_status_no_permission">Permission needed</string>
+    <string name="hc_nutrition_status_unavailable">Unavailable</string>
+    <string name="hc_nutrition_status_idle">Up to date</string>
+    <string name="hc_nutrition_status_syncing">Syncing\u2026</string>
+    <string name="hc_nutrition_status_error">Sync incomplete</string>
+    <string name="hc_nutrition_last_export_format">Last export: %1$s</string>
+    <string name="hc_nutrition_last_export_never">Not synced yet</string>
+    <string name="hc_nutrition_counts_format">Exported: %1$s · Pending: %2$s</string>
+    <string name="hc_nutrition_action_sync_now">Sync now</string>
+    <string name="hc_nutrition_action_remove_exported">Remove exported records</string>
+    <string name="hc_nutrition_remove_confirm_title">Remove exported records?</string>
+    <string name="hc_nutrition_remove_confirm_body">This removes the nutrition records this app wrote to Health Connect.\n\n\u2022 The diary in this app is not changed.\n\u2022 Records from other apps are not affected.</string>
+    <string name="hc_nutrition_remove_confirm_action">Remove</string>
+    <string name="hc_nutrition_remove_result_success">Removed exported nutrition records from Health Connect.</string>
+    <string name="hc_nutrition_remove_result_no_permission">Permission needed in Health Connect to remove exported nutrition records.</string>
+    <string name="hc_nutrition_remove_result_unavailable">Health Connect is unavailable on this device.</string>
+    <string name="hc_nutrition_remove_result_error">Could not remove exported nutrition records. Try again.</string>
 </resources>

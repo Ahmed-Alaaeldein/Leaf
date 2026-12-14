@@ -50,6 +50,34 @@ class ArabicStringsParityTest {
         "foods_my_foods_arrow"
     )
 
+    private val pendingPhase26Keys = setOf(
+        "hc_nutrition_section_subtitle",
+        "hc_nutrition_switch_title",
+        "hc_nutrition_switch_help",
+        "hc_nutrition_permission_denied_note",
+        "hc_nutrition_banner_permission_removed",
+        "hc_nutrition_action_rerequest_permission",
+        "hc_nutrition_status_label",
+        "hc_nutrition_status_disabled",
+        "hc_nutrition_status_no_permission",
+        "hc_nutrition_status_unavailable",
+        "hc_nutrition_status_idle",
+        "hc_nutrition_status_syncing",
+        "hc_nutrition_status_error",
+        "hc_nutrition_last_export_format",
+        "hc_nutrition_last_export_never",
+        "hc_nutrition_counts_format",
+        "hc_nutrition_action_sync_now",
+        "hc_nutrition_action_remove_exported",
+        "hc_nutrition_remove_confirm_title",
+        "hc_nutrition_remove_confirm_body",
+        "hc_nutrition_remove_confirm_action",
+        "hc_nutrition_remove_result_success",
+        "hc_nutrition_remove_result_no_permission",
+        "hc_nutrition_remove_result_unavailable",
+        "hc_nutrition_remove_result_error"
+    )
+
     private val requiredArabicPluralQuantities = setOf(
         "one",
         "two",
@@ -186,6 +214,12 @@ class ArabicStringsParityTest {
 
         for ((key, enEntry) in enStrings) {
             if (skipReasonFor(enEntry) != null) continue
+            if (key in pendingPhase26Keys) {
+                if (key in allSeen) {
+                    violations.add("Pending Phase 26 key '$key' already exists in values-ar/; remove it from pendingPhase26Keys")
+                }
+                continue
+            }
             if (key !in allSeen) {
                 if (key.startsWith("body_meas_")) {
                     violations.add("Translatable body_meas_* key '$key' is missing from values-ar/")

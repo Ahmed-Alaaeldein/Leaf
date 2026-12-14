@@ -1,6 +1,7 @@
-Phase 26 — Write Food Diary Nutrition to Health Connect (Part 2) — Complete (awaiting Part 3 UI)
-- [x] Added WRITE_NUTRITION permission + hc_nutrition_write_enabled & hc_nutrition_last_write_ms settings
-- [x] Implemented HealthConnectGateway / RealHealthConnectGateway batch write & delete (100/batch, manualEntry)
-- [x] Implemented NutritionSyncCoordinator (Mutex + coalescing, debounced diary observer, removeAll, Status flow)
-- [x] Wired foreground triggers (App start/resume + Room diary observer) & verified 29 nutrition tests + manifest/backup
-- Done earlier: Phase 25 (Body Measurements), Phase 26 Part 1 (Mapping/Hash/Sync DB), Phase 44A–46A
+Phase 26 — Write Food Diary Nutrition to Health Connect (Part 3) — Complete (awaiting Part 4 Arabic)
+- [x] Verified non-newest diary entry edit/delete observation + fixed Part 2 test count in CHANGELOG
+- [x] Added Settings "Write nutrition to Health Connect" toggle, 30-day help note, neutral NO_PERMISSION banner
+- [x] Added status/last-export/counts, "Sync now" button, and "Remove exported records" confirmation + snackbar
+- [x] Added 25 English hc_nutrition_* strings + pendingPhase26Keys parity exclusion (values-ar/ untouched)
+- [x] Added 9 pure-JVM SettingsNutritionSyncVmTest cases & 14th NutritionSyncCoordinatorTest; all pure-JVM tests pass
+- Done earlier: Phase 25, Phase 26 Parts 1–2, Phase 44A–46A

@@ -27,6 +27,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +76,7 @@ fun SettingsScreen(
     onNavigateToBackupRestore: () -> Unit = {},
     onNavigateToHealthConnect: () -> Unit = {},
     onNavigateToDiagnostics: () -> Unit = {},
+    onShowMessage: suspend (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -106,6 +108,8 @@ fun SettingsScreen(
     val activityExtrasPermissionBannerState by viewModel.activityExtrasPermissionBannerState.collectAsStateWithLifecycle()
     val remindersConfig by viewModel.remindersConfig.collectAsStateWithLifecycle()
     val reminderPermissionBannerState by viewModel.reminderPermissionBannerState.collectAsStateWithLifecycle()
+    val nutritionExportUiState by viewModel.nutritionExportUiState.collectAsStateWithLifecycle()
+    val nutritionSnackbarResult by viewModel.nutritionSnackbarResult.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -116,6 +120,22 @@ fun SettingsScreen(
         }
     } else {
         null
+    }
+
+    LaunchedEffect(nutritionSnackbarResult) {
+        val result = nutritionSnackbarResult ?: return@LaunchedEffect
+        val messageRes = when (result) {
+            NutritionExportSnackbarResult.REMOVED_SUCCESS ->
+                R.string.hc_nutrition_remove_result_success
+            NutritionExportSnackbarResult.REMOVE_NO_PERMISSION ->
+                R.string.hc_nutrition_remove_result_no_permission
+            NutritionExportSnackbarResult.UNAVAILABLE ->
+                R.string.hc_nutrition_remove_result_unavailable
+            NutritionExportSnackbarResult.REMOVE_ERROR ->
+                R.string.hc_nutrition_remove_result_error
+        }
+        onShowMessage(context.getString(messageRes))
+        viewModel.consumeNutritionSnackbarResult()
     }
 
     val notificationPermissionLauncher = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -1126,6 +1146,22 @@ fun SettingsScreen(
                         value = "",
                         onClick = onNavigateToHealthConnect,
                         testTag = "settings_row_health_connect"
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    NutritionHealthConnectSection(
+                        uiState = nutritionExportUiState,
+                        onToggleWrite = { enabled ->
+                            viewModel.onNutritionWriteToggled(enabled) { perms ->
+                                permissionLauncher?.launch(perms)
+                            }
+                        },
+                        onReRequestPermission = {
+                            viewModel.onRequestNutritionPermissionClick { perms ->
+                                permissionLauncher?.launch(perms)
+                            }
+                        },
+                        onSyncNow = viewModel::onSyncNutritionNowClick,
+                        onConfirmRemoveExported = viewModel::onRemoveExportedNutritionClick
                     )
                 }
             }
