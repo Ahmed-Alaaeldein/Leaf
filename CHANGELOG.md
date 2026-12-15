@@ -1,6 +1,18 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 49A — Nutrient & Supplement Safety Notes
+### Part 1 — Asset, Tolerant Parser, Catalog Mapping & Tier Engine
+Added
+- `app/src/main/assets/reference/safety_notes.json`: copied advisor-authored safety notes JSON verbatim (`schemaVersion = 1`, `27,982` bytes, `sha256: a39876461b0773208f79c1472a16a1b696089a99cffafb79303a59c9d208b83a`).
+- `app/src/main/java/com/example/safety/domain/SafetyModels.kt`, `SafetyCatalogMapping.kt`, `SafetyNotesParser.kt`: domain models with tolerant enum fallbacks (unknown organs -> `OTHER`, unknown evidence -> `INFO`, unknown advice codes ignored), 12-nutrient fallback mapping (`retinol_ug` isolated from `vitamin_a_ug`; optional JSON `catalogKey` preferred), and tolerant parser ignoring unknown top-level/nested fields and `pendingEntries`.
+- `app/src/main/java/com/example/safety/domain/SafetyNotesEngine.kt`: pure evaluator resolving official `reference_values.json` ULs (adult `19-30` fallback when sex/age unset; never user custom max overrides), single-serving / meal / day-total tier math (`50%` Caution, `100%` High, `100%` day total), `supplement_only` filtering (`vitamin_b3_mg`, `magnesium_mg`), missing (`null`) value preservation, Condition Mode (`Caution -> High`, `conditionNote`, `potassium`/`protein` `INFO`), liver `watchSigns` gating, and pure `resolveDiaryEntryChip` API (Condition C3).
+- `app/src/main/java/com/example/safety/data/SafetyNotesRepository.kt`: `DefaultSafetyNotesRepository` and `NoOpSafetyNotesRepository` loading localized `reference/safety_notes_ar.json` for `"ar"` with automatic fallback to `reference/safety_notes.json`.
+- `app/src/test/java/com/example/safety/`: pure-JVM `SafetyNotesEngineTest` (8 tests) and Robolectric `SafetyNotesParserAndAssetTest` (4 tests).
+
+Changed
+- `app/src/main/java/com/example/di/AppContainer.kt`: added `safetyNotesRepository` (`NoOpSafetyNotesRepository` default; lazy `DefaultSafetyNotesRepository` in `DefaultAppContainer`). No DB migration, permissions, or UI changes in Part 1.
+
 ## Phase 48A — Hydration (Water Log)
 ### Part 1 — Data Layer, Migration v6 -> v7, Backup & Settings
 Added

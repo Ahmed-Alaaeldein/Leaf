@@ -1,0 +1,820 @@
+{
+  "schemaVersion": 1,
+  "status": "STAGE_1_DRAFT_SOURCED_BY_ADVISOR; Arabic not yet written; pending entries listed in pendingEntries",
+  "disclaimer": "General information, not medical advice. A missing note does not mean a product is safe. Check medicines and health conditions with a clinician.",
+  "watchSigns": "Yellowing of the skin or eyes, itching, unusual tiredness or nausea can be signs of liver injury reported with supplements. Stop the product and contact a clinician.",
+  "watchSignsSources": [
+    {
+      "title": "LiverTox: Ashwagandha",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK548536/"
+    },
+    {
+      "title": "LiverTox: Garcinia cambogia",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK548087/"
+    }
+  ],
+  "adviceCodes": {
+    "LOWER_DOSE": "Reduce the amount",
+    "SPLIT_DOSE": "Spread over the day",
+    "WITH_FOOD": "Take with a meal",
+    "SEPARATE_FROM": "Take apart from another supplement",
+    "DRINK_WATER": "Drink enough water (kidney-stone history only)",
+    "ASK_CLINICIAN": "Check with a clinician",
+    "STOP_IF_SYMPTOMS": "Stop and contact a clinician if symptoms appear",
+    "CHECK_LABEL": "Check the label"
+  },
+  "nutrients": [
+    {
+      "id": "vitamin_a_retinol",
+      "kind": "NUTRIENT",
+      "name": "Vitamin A (preformed retinol)",
+      "organs": [
+        "liver"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 3000,
+        "unit": "mcg RAE/day",
+        "adults": "19+",
+        "appliesTo": "animal-source foods and supplements whose vitamin A is retinol or retinyl esters"
+      },
+      "summary": "Intake above the limit over time is linked to abnormal liver tests. The limit covers retinol only. Beta-carotene has no set limit, so a supplement's retinol share is what counts.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep retinol from supplements under 3,000 mcg RAE a day."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "Look at how much of the vitamin A on the label is retinol, not beta-carotene."
+        }
+      ],
+      "conditionNote": "Liver disease: ask your clinician before using vitamin A supplements.",
+      "sources": [
+        {
+          "title": "NIH ODS: Vitamin A fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/VitaminA-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "niacin_supplemental",
+      "kind": "NUTRIENT",
+      "name": "Niacin (supplements)",
+      "organs": [
+        "liver"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 35,
+        "unit": "mg/day",
+        "adults": "19+",
+        "appliesTo": "supplemental niacin; not applied to niacin from food or to medical use under supervision"
+      },
+      "summary": "Flushing usually starts at 30-50 mg of nicotinic acid. At 1,000-3,000 mg a day more serious effects occur, and high doses over months or years can harm the liver, more often with extended-release forms.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep supplemental niacin under 35 mg a day unless a clinician directs a higher dose."
+        },
+        {
+          "code": "WITH_FOOD",
+          "text": "Taking it with food can reduce flushing."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Extended-release products carry more liver risk. Use them only under medical supervision."
+        }
+      ],
+      "conditionNote": "Liver disease or diabetes medicines: ask your clinician. High-dose niacin can raise blood glucose.",
+      "sources": [
+        {
+          "title": "NIH ODS: Niacin fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/niacin-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "vitamin_b6",
+      "kind": "NUTRIENT",
+      "name": "Vitamin B6",
+      "organs": [
+        "nerves"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 100,
+        "unit": "mg/day",
+        "adults": "19+",
+        "appliesTo": "total intake",
+        "otherAuthority": "EFSA 2023 set 12 mg/day for adults"
+      },
+      "summary": "Long-term high intakes can damage nerves (numbness, loss of coordination). Reports exist below 500 mg a day. The European limit is much lower than the US limit.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Choose a supplement with a lower dose. The US limit is 100 mg a day and the European limit is 12 mg a day."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Vitamin B6 fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/vitaminB6-healthprofessional/"
+        }
+      ]
+    },
+    {
+      "id": "iron",
+      "kind": "NUTRIENT",
+      "name": "Iron",
+      "organs": [
+        "liver",
+        "digestive"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 45,
+        "unit": "mg/day",
+        "adults": "19+",
+        "appliesTo": "food and supplements"
+      },
+      "summary": "Supplements of 45 mg a day or more can cause nausea and constipation, more likely without food. Iron at 25 mg or more can reduce zinc absorption. Hereditary iron overload (hemochromatosis) can damage the liver.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep iron under 45 mg a day unless a clinician prescribed more."
+        },
+        {
+          "code": "WITH_FOOD",
+          "text": "Stomach upset is more likely when iron is taken without food."
+        },
+        {
+          "code": "SEPARATE_FROM",
+          "text": "Calcium may reduce iron absorption, so take them at different times. Iron at 25 mg or more can reduce zinc absorption."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "With hemochromatosis, avoid iron and vitamin C supplements unless a clinician says otherwise."
+        }
+      ],
+      "conditionNote": "Liver disease or iron overload: ask your clinician before taking iron.",
+      "sources": [
+        {
+          "title": "NIH ODS: Iron fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "zinc",
+      "kind": "NUTRIENT",
+      "name": "Zinc",
+      "organs": [
+        "other"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 40,
+        "unit": "mg/day",
+        "adults": "19+",
+        "appliesTo": "total intake"
+      },
+      "summary": "Zinc at 50 mg or more for weeks can interfere with copper absorption and cause low copper. High intakes can cause nausea, dizziness and stomach upset.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep zinc under 40 mg a day."
+        },
+        {
+          "code": "SEPARATE_FROM",
+          "text": "Iron at 25 mg or more can reduce zinc absorption."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Zinc fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/"
+        },
+        {
+          "title": "NIH ODS: Iron fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "magnesium_supplemental",
+      "kind": "NUTRIENT",
+      "name": "Magnesium (supplements)",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 350,
+        "unit": "mg/day",
+        "adults": "19+",
+        "appliesTo": "magnesium from supplements and medicines, not from food"
+      },
+      "summary": "High supplement doses often cause diarrhea and cramps. The risk of magnesium toxicity rises when kidney function is reduced, because the kidneys remove the excess.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep supplemental magnesium under 350 mg a day."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "With reduced kidney function, check with a clinician before using magnesium supplements."
+        }
+      ],
+      "conditionNote": "Kidney disease: magnesium toxicity risk is higher. Ask your clinician.",
+      "sources": [
+        {
+          "title": "NIH ODS: Magnesium fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "calcium",
+      "kind": "NUTRIENT",
+      "name": "Calcium",
+      "organs": [
+        "kidney",
+        "digestive"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 2500,
+        "unit": "mg/day",
+        "adults": "19-50 (2,000 mg from age 51)",
+        "appliesTo": "food and supplements"
+      },
+      "summary": "Very high intakes can raise blood and urine calcium and cause constipation or bloating. Evidence on kidney stones is mixed: one large observational study linked supplements to stones, and later reviews did not confirm it. Supplement absorption is best at 500 mg or less at a time.",
+      "advice": [
+        {
+          "code": "SPLIT_DOSE",
+          "text": "Absorption is highest at 500 mg or less per dose, and smaller doses ease stomach side effects."
+        },
+        {
+          "code": "WITH_FOOD",
+          "text": "Calcium carbonate is absorbed better with food. Calcium citrate does not depend on food."
+        },
+        {
+          "code": "SEPARATE_FROM",
+          "text": "Calcium may reduce iron absorption, so take them at different times."
+        },
+        {
+          "code": "DRINK_WATER",
+          "text": "Only if you have had kidney stones: your clinician may set a fluid target."
+        }
+      ],
+      "conditionNote": "Kidney stones or kidney disease: ask your clinician.",
+      "sources": [
+        {
+          "title": "NIH ODS: Calcium fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "vitamin_d",
+      "kind": "NUTRIENT",
+      "name": "Vitamin D",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 100,
+        "unit": "mcg/day (4,000 IU)",
+        "adults": "9+",
+        "appliesTo": "total intake"
+      },
+      "summary": "Very high intakes raise blood calcium, which can damage the heart, blood vessels and kidneys. Toxicity in reports starts at around 10,000 IU a day for long periods.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep vitamin D under 4,000 IU (100 mcg) a day unless a clinician directs more."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "A blood test (25-hydroxyvitamin D) can show if a high dose is needed."
+        }
+      ],
+      "conditionNote": "Kidney disease or kidney stones: ask your clinician.",
+      "sources": [
+        {
+          "title": "NIH ODS: Vitamin D fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "vitamin_c",
+      "kind": "NUTRIENT",
+      "name": "Vitamin C",
+      "organs": [
+        "kidney",
+        "digestive"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 2000,
+        "unit": "mg/day",
+        "adults": "19+",
+        "appliesTo": "total intake; does not apply to medical treatment"
+      },
+      "summary": "High doses cause diarrhea and cramps. High intakes may raise urine oxalate, but it is unclear if this causes stones, and it is not generally a concern in healthy people. People with kidney disorders or hereditary iron overload should be careful. Above 1 g a day, less than half is absorbed.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep vitamin C under 2,000 mg a day."
+        },
+        {
+          "code": "SPLIT_DOSE",
+          "text": "Absorption falls below 50% above 1 g a day, so smaller amounts absorb better."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "With kidney problems or iron overload, check first."
+        }
+      ],
+      "conditionNote": "Kidney disorders or hemochromatosis: ask your clinician.",
+      "sources": [
+        {
+          "title": "NIH ODS: Vitamin C fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/"
+        }
+      ],
+      "note": "SPLIT_DOSE is an inference from the absorption data in the fact sheet, not a stated recommendation."
+    },
+    {
+      "id": "selenium",
+      "kind": "NUTRIENT",
+      "name": "Selenium",
+      "organs": [
+        "other",
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 400,
+        "unit": "mcg/day",
+        "adults": "19+",
+        "appliesTo": "total intake; not for use under physician care"
+      },
+      "summary": "Long-term excess causes hair loss and brittle nails, and can cause stomach and nerve symptoms. Very high single doses can cause kidney or heart failure.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep selenium under 400 mcg a day."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Selenium fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Selenium-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "potassium",
+      "kind": "NUTRIENT",
+      "name": "Potassium",
+      "organs": [
+        "kidney",
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "No upper limit is set. Very large supplement or salt-substitute amounts can raise blood potassium even in healthy people. People with kidney disease, or taking ACE inhibitors, ARBs or potassium-sparing diuretics, can have high potassium even from food. For healthy people with normal kidneys, potassium from food is not a risk.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "With kidney disease or these medicines, check your potassium target with a clinician."
+        }
+      ],
+      "conditionNote": "Kidney disease or these medicines: potassium from food can matter. Ask your clinician.",
+      "sources": [
+        {
+          "title": "NIH ODS: Potassium fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Potassium-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "protein",
+      "kind": "NUTRIENT",
+      "name": "Protein",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "At athlete intakes up to about 2.0 g per kg a day, NIH lists no safety concerns. A review of 28 trials in adults without kidney disease found no meaningful change in kidney filtration with higher protein, with low certainty. People with kidney disease were not studied.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "With kidney disease, guidelines cited in the review suggest about 0.8 g per kg a day and not more than 1.3 g per kg. Ask your clinician for your target."
+        }
+      ],
+      "conditionNote": "Kidney disease: protein targets are set by your clinician.",
+      "sources": [
+        {
+          "title": "NIH ODS: Exercise and athletic performance",
+          "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+        },
+        {
+          "title": "Review: high protein and GFR (PMC6236074)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6236074"
+        }
+      ],
+      "note": "INFO only: no tier is computed for protein."
+    }
+  ],
+  "ingredients": [
+    {
+      "id": "creatine",
+      "kind": "INGREDIENT",
+      "name": "Creatine",
+      "aliases": [
+        "creatine monohydrate",
+        "creatine hcl",
+        "kre-alkalyn"
+      ],
+      "organs": [
+        "kidney",
+        "liver"
+      ],
+      "evidence": "REASSURANCE",
+      "ul": null,
+      "summary": "In healthy adults normal intakes (under about 25 g a day) are not shown to harm the kidneys or liver. Creatine can raise the blood creatinine used in kidney lab tests, so tell the clinician you take it. Weight gain from water is the main effect.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Tell your clinician if you take creatine before a kidney blood test, or if you have kidney disease."
+        }
+      ],
+      "conditionNote": "Kidney disease: ask your clinician before using creatine.",
+      "sources": [
+        {
+          "title": "ISSN position stand on creatine (PMC2048496)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2048496/"
+        },
+        {
+          "title": "NIH ODS: Exercise and athletic performance",
+          "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "caffeine",
+      "kind": "INGREDIENT",
+      "name": "Caffeine",
+      "aliases": [
+        "caffeine anhydrous",
+        "pre-workout",
+        "energy drink"
+      ],
+      "organs": [
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "About 400-500 mg a day is considered reasonably safe for adults (FDA 400 mg). Higher amounts can cause sleeplessness, restlessness, nausea and a fast heartbeat.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep total caffeine, including pre-workouts and energy drinks, around or under 400 mg a day."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Exercise and athletic performance",
+          "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "bcaa",
+      "kind": "INGREDIENT",
+      "name": "BCAAs / leucine",
+      "aliases": [
+        "bcaa",
+        "leucine",
+        "isoleucine",
+        "valine"
+      ],
+      "organs": [
+        "kidney",
+        "liver"
+      ],
+      "evidence": "REASSURANCE",
+      "ul": null,
+      "summary": "Up to about 20 g a day in divided doses appears safe in healthy people, and NIH lists no kidney or liver findings.",
+      "advice": [],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Exercise and athletic performance",
+          "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "green_tea_extract",
+      "kind": "INGREDIENT",
+      "name": "Green tea extract",
+      "aliases": [
+        "egcg",
+        "camellia sinensis extract",
+        "green tea catechins"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "LiverTox rates green tea extract as a well-established cause of liver injury (category A). It usually appears 1 to 6 months after starting, mostly as hepatitis. Most people recover after stopping, but fatal liver failure has been reported.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you get yellow skin or eyes, itching, or unusual tiredness or nausea."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Extracts, fat burners and pre-workouts may contain it. Check the label."
+        }
+      ],
+      "conditionNote": "Liver disease: avoid unless a clinician agrees.",
+      "sources": [
+        {
+          "title": "LiverTox: Green tea",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK547925/"
+        }
+      ]
+    },
+    {
+      "id": "ashwagandha",
+      "kind": "INGREDIENT",
+      "name": "Ashwagandha",
+      "aliases": [
+        "withania somnifera",
+        "ksm-66",
+        "sensoril"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates ashwagandha as a likely cause of liver injury (category B). Injury is usually cholestatic or mixed, with jaundice and itching, starting 2 to 12 weeks after starting. Most cases resolve within 1 to 4 months of stopping, and rare fatal cases occurred mainly with existing liver disease.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you get yellow skin or eyes or itching."
+        }
+      ],
+      "conditionNote": "Liver disease: avoid unless a clinician agrees.",
+      "sources": [
+        {
+          "title": "LiverTox: Ashwagandha",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548536/"
+        }
+      ]
+    },
+    {
+      "id": "kava",
+      "kind": "INGREDIENT",
+      "name": "Kava",
+      "aliases": [
+        "kava kava",
+        "piper methysticum"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "LiverTox rates kava as a well-known cause of liver injury (category A), from mild enzyme rises to acute liver failure, 2 to 24 weeks after starting. Severe cases needed transplant. Kava has been banned or restricted in several countries.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you get yellow skin or eyes, itching, or unusual tiredness."
+        }
+      ],
+      "conditionNote": "Liver disease: avoid.",
+      "sources": [
+        {
+          "title": "LiverTox: Kava",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548637/"
+        }
+      ]
+    },
+    {
+      "id": "turmeric",
+      "kind": "INGREDIENT",
+      "name": "Turmeric / curcumin",
+      "aliases": [
+        "curcumin",
+        "curcuminoids",
+        "piperine",
+        "bioperine"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "LiverTox rates turmeric as a well-documented cause of liver injury (category A), usually 1 to 4 months after starting. Cases occurred with high-absorption curcumin products (including with piperine/black pepper) and also with plain turmeric powder and tea. Most resolve within 1 to 3 months of stopping.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you get yellow skin or eyes, itching, or unusual tiredness."
+        }
+      ],
+      "conditionNote": "Liver disease: ask your clinician.",
+      "sources": [
+        {
+          "title": "LiverTox: Turmeric",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548561/"
+        }
+      ]
+    },
+    {
+      "id": "garcinia",
+      "kind": "INGREDIENT",
+      "name": "Garcinia cambogia",
+      "aliases": [
+        "hydroxycitric acid",
+        "hca"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates Garcinia cambogia as a likely rare cause of liver injury (category B), usually 1 to 4 weeks after starting, with tiredness, nausea and yellow skin.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you get yellow skin or eyes, or unusual tiredness or nausea."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Garcinia cambogia",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548087/"
+        }
+      ]
+    },
+    {
+      "id": "anabolic_steroids",
+      "kind": "INGREDIENT",
+      "name": "Anabolic steroids and prohormones sold as supplements",
+      "aliases": [
+        "prohormone",
+        "andro",
+        "anavar",
+        "oxandrolone",
+        "stanozolol",
+        "methyltestosterone"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "CASE_REPORTS_LISTING",
+      "ul": null,
+      "summary": "Illicit anabolic steroids sold as supplements are a major group of products linked to liver injury in the dietary-supplement literature, with cases rising over time.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "These are drugs, not supplements. Talk to a clinician about liver monitoring."
+        }
+      ],
+      "conditionNote": "Liver disease: avoid.",
+      "sources": [
+        {
+          "title": "Hepatotoxicity by Dietary Supplements: tabular listing (PMC4848993)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
+        }
+      ]
+    },
+    {
+      "id": "ephedra",
+      "kind": "INGREDIENT",
+      "name": "Ephedra (ma huang)",
+      "aliases": [
+        "ma huang",
+        "ephedrine",
+        "ephedra sinica"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "CASE_REPORTS_LISTING",
+      "ul": null,
+      "summary": "Ephedra (ma huang) is listed among ingredients associated with liver injury in the supplement literature.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "Check fat-burner labels for ephedra or ephedrine."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "Hepatotoxicity by Dietary Supplements: tabular listing (PMC4848993)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
+        }
+      ]
+    },
+    {
+      "id": "usnic_acid",
+      "kind": "INGREDIENT",
+      "name": "Usnic acid",
+      "aliases": [
+        "usnea",
+        "usnic"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "CASE_REPORTS_LISTING",
+      "ul": null,
+      "summary": "Usnic acid, found in some fat-burner products, is listed among ingredients associated with liver injury in the supplement literature.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "Check fat-burner labels for usnic acid."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "Hepatotoxicity by Dietary Supplements: tabular listing (PMC4848993)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
+        }
+      ]
+    },
+    {
+      "id": "dmaa",
+      "kind": "INGREDIENT",
+      "name": "DMAA / OxyELITE Pro",
+      "aliases": [
+        "dimethylamylamine",
+        "1,3-dimethylamylamine",
+        "geranium extract",
+        "oxyelite"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "CASE_REPORTS_LISTING",
+      "ul": null,
+      "summary": "The multi-ingredient product OxyELITE Pro, which contained DMAA, is listed among products associated with liver injury in the supplement literature.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "Check pre-workout and fat-burner labels for DMAA."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "Hepatotoxicity by Dietary Supplements: tabular listing (PMC4848993)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
+        }
+      ]
+    }
+  ],
+  "pendingEntries": {
+    "reason": "Sources could not be read in this session (page blocked or rate limited) or not yet researched. Do NOT add wording from memory.",
+    "items": [
+      "red yeast rice (LiverTox page blocked)",
+      "SARMs (LiverTox page blocked)",
+      "energy drinks (LiverTox page blocked)",
+      "yohimbine",
+      "synephrine / bitter orange",
+      "vitamin E",
+      "copper",
+      "phosphorus",
+      "sodium (use NASEM CDRR)",
+      "licorice",
+      "aristolochic acid herbs (kidney)",
+      "tribulus",
+      "DHEA"
+    ]
+  },
+  "tierRule": {
+    "caution": "one meal or serving reaches 50% of the nutrient's daily limit",
+    "high": "one meal or serving reaches 100% of the limit",
+    "dayTotal": "day total reaches 100% of the limit",
+    "conditionMode": "when the user turns on kidney/liver condition mode, caution is shown as high and every note adds its conditionNote"
+  }
+}
