@@ -262,6 +262,87 @@ class BackupRoundTripTest {
     }
 
     @Test
+    fun `water_log and hydration settings round trip`() = runBlocking {
+        val userDb = openFreshUserDb()
+        val customDb = openFreshCustomDb()
+
+        userDb.openHelper.writableDatabase.execSQL(
+            "INSERT INTO water_log (id, date, amount_ml, logged_at, label) VALUES (1, 20050, 250, 1732800000000, 'Morning')"
+        )
+        userDb.openHelper.writableDatabase.execSQL(
+            "INSERT INTO water_log (id, date, amount_ml, logged_at, label) VALUES (2, 20050, 500, 1732803600000, NULL)"
+        )
+
+        val appPrefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        appPrefs.edit()
+            .putBoolean("hydration_enabled", true)
+            .putString("hydration_target_mode", "CUSTOM")
+            .putInt("hydration_custom_target_ml", 3200)
+            .putInt("hydration_training_extra_ml", 650)
+            .putString("hydration_volume_unit", "FL_OZ")
+            .commit()
+
+        val backupFile = tempFolder.newFile("hydration_roundtrip.fitbak")
+        val uri = Uri.fromFile(backupFile)
+        val accessor = FileBackedDocumentAccessor().apply { mapFile(uri, backupFile, "hydration_roundtrip.fitbak") }
+        val engine = newEngine(docAccessor = accessor, userDb = userDb, customDb = customDb)
+
+        assertBackupSuccess(engine.createBackup(uri) {}, "hydration roundtrip createBackup")
+
+        ZipFile(backupFile).use { zip ->
+            val manifestJson = zip.getInputStream(zip.getEntry(BackupArchiveSpec.ENTRY_MANIFEST)).readBytes().toString(Charsets.UTF_8)
+            val manifest = BackupZipCodec.parseAndValidateManifest(manifestJson, BuildConfig.APPLICATION_ID)
+            val userManifest = manifest.databases.getValue(BackupArchiveSpec.ENTRY_USER_DB)
+            assertEquals(7, userManifest.schemaVersion)
+            assertEquals(2L, userManifest.tableRowCounts["water_log"])
+            val exportedKeys = manifest.preferences.getValue(BackupArchiveSpec.ENTRY_APP_SETTINGS).keys.toSet()
+            assertTrue(
+                exportedKeys.containsAll(
+                    listOf(
+                        "hydration_enabled",
+                        "hydration_target_mode",
+                        "hydration_custom_target_ml",
+                        "hydration_training_extra_ml",
+                        "hydration_volume_unit"
+                    )
+                )
+            )
+        }
+
+        // Mutate water_log and settings before restore
+        userDb.openHelper.writableDatabase.execSQL("DELETE FROM water_log")
+        appPrefs.edit()
+            .putBoolean("hydration_enabled", false)
+            .putString("hydration_target_mode", "AUTO")
+            .putInt("hydration_custom_target_ml", 2500)
+            .putInt("hydration_training_extra_ml", 500)
+            .putString("hydration_volume_unit", "ML")
+            .commit()
+
+        val summary = validateBackupOrFail(engine, uri, "hydration_roundtrip.fitbak")
+        engine.stageValidatedRestore(summary) {}
+        closeAllTrackedDbs()
+        StartupRestoreApplier.applyPendingOrRecoverBeforeDbInit(context)
+
+        assertEquals(StartupRestoreResult.RESTORED, BackupRestoreMetaStore.consumeStartupRestoreResult(context))
+
+        val restoredUserDb = openFreshUserDb()
+        val restoredRows = restoredUserDb.waterLogDao().getByDateSync(20050L)
+        assertEquals(2, restoredRows.size)
+        assertEquals(250, restoredRows[0].amountMl)
+        assertEquals("Morning", restoredRows[0].label)
+        assertEquals(500, restoredRows[1].amountMl)
+        assertNull(restoredRows[1].label)
+
+        val restoredPrefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        assertEquals(true, restoredPrefs.getBoolean("hydration_enabled", false))
+        assertEquals("CUSTOM", restoredPrefs.getString("hydration_target_mode", null))
+        assertEquals(3200, restoredPrefs.getInt("hydration_custom_target_ml", -1))
+        assertEquals(650, restoredPrefs.getInt("hydration_training_extra_ml", -1))
+        assertEquals("FL_OZ", restoredPrefs.getString("hydration_volume_unit", null))
+    }
+
+    @Test
     fun `stale wal does not leak on restore`() = runBlocking {
         val userDb = openFreshUserDb()
         val customDb = openFreshCustomDb()

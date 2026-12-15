@@ -10,7 +10,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE)
+@Config(manifest = Config.NONE, sdk = [33])
 class AppSettingsPersistenceTest {
 
     private lateinit var context: Context
@@ -58,4 +58,53 @@ class AppSettingsPersistenceTest {
         val settings3 = DefaultAppSettings(context)
         assertEquals(true, settings3.onlineBarcodeLookupEnabled.value)
     }
+
+    @Test
+    fun hydrationSettings_defaults_persist_and_clamp() {
+        val initial = DefaultAppSettings(context)
+        assertEquals(false, initial.hydrationEnabled.value)
+        assertEquals(HydrationTargetMode.AUTO, initial.hydrationTargetMode.value)
+        assertEquals(2500, initial.hydrationCustomTargetMl.value)
+        assertEquals(500, initial.hydrationTrainingExtraMl.value)
+        assertEquals(HydrationVolumeUnit.ML, initial.hydrationVolumeUnit.value)
+
+        initial.setHydrationEnabled(true)
+        initial.setHydrationTargetMode(HydrationTargetMode.CUSTOM)
+        initial.setHydrationCustomTargetMl(3100)
+        initial.setHydrationTrainingExtraMl(750)
+        initial.setHydrationVolumeUnit(HydrationVolumeUnit.FL_OZ)
+
+        val reloaded = DefaultAppSettings(context)
+        assertEquals(true, reloaded.hydrationEnabled.value)
+        assertEquals(HydrationTargetMode.CUSTOM, reloaded.hydrationTargetMode.value)
+        assertEquals(3100, reloaded.hydrationCustomTargetMl.value)
+        assertEquals(750, reloaded.hydrationTrainingExtraMl.value)
+        assertEquals(HydrationVolumeUnit.FL_OZ, reloaded.hydrationVolumeUnit.value)
+
+        // Setter clamping bounds: custom target 500..10000, training extra 0..3000
+        reloaded.setHydrationCustomTargetMl(100)
+        assertEquals(500, reloaded.hydrationCustomTargetMl.value)
+        reloaded.setHydrationCustomTargetMl(25_000)
+        assertEquals(10_000, reloaded.hydrationCustomTargetMl.value)
+
+        reloaded.setHydrationTrainingExtraMl(-250)
+        assertEquals(0, reloaded.hydrationTrainingExtraMl.value)
+        reloaded.setHydrationTrainingExtraMl(5_000)
+        assertEquals(3_000, reloaded.hydrationTrainingExtraMl.value)
+
+        // Pre-seeded invalid enums and out-of-range ints load safely
+        context.getSharedPreferences("app_settings", Context.MODE_PRIVATE).edit()
+            .putString("hydration_target_mode", "UNKNOWN_MODE")
+            .putString("hydration_volume_unit", "GALLONS")
+            .putInt("hydration_custom_target_ml", 99_999)
+            .putInt("hydration_training_extra_ml", -100)
+            .commit()
+
+        val recovered = DefaultAppSettings(context)
+        assertEquals(HydrationTargetMode.AUTO, recovered.hydrationTargetMode.value)
+        assertEquals(HydrationVolumeUnit.ML, recovered.hydrationVolumeUnit.value)
+        assertEquals(10_000, recovered.hydrationCustomTargetMl.value)
+        assertEquals(0, recovered.hydrationTrainingExtraMl.value)
+    }
 }
+

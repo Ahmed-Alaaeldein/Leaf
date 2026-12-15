@@ -86,6 +86,16 @@ enum class CircumferenceUnit {
     IN
 }
 
+enum class HydrationTargetMode {
+    AUTO,
+    CUSTOM
+}
+
+enum class HydrationVolumeUnit {
+    ML,
+    FL_OZ
+}
+
 
 data class ProfileSettings(
     val sex: Sex = Sex.MALE,
@@ -252,16 +262,52 @@ interface AppSettings {
         get() = MutableStateFlow(null)
     fun setHcNutritionLastWriteMs(timestampMs: Long?) {}
 
+    val hydrationEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setHydrationEnabled(enabled: Boolean) {}
+
+    val hydrationTargetMode: StateFlow<HydrationTargetMode>
+        get() = MutableStateFlow(HydrationTargetMode.AUTO)
+    fun setHydrationTargetMode(mode: HydrationTargetMode) {}
+
+    val hydrationCustomTargetMl: StateFlow<Int>
+        get() = MutableStateFlow(DEFAULT_HYDRATION_CUSTOM_TARGET_ML)
+    fun setHydrationCustomTargetMl(targetMl: Int) {}
+
+    val hydrationTrainingExtraMl: StateFlow<Int>
+        get() = MutableStateFlow(DEFAULT_HYDRATION_TRAINING_EXTRA_ML)
+    fun setHydrationTrainingExtraMl(extraMl: Int) {}
+
+    val hydrationVolumeUnit: StateFlow<HydrationVolumeUnit>
+        get() = MutableStateFlow(HydrationVolumeUnit.ML)
+    fun setHydrationVolumeUnit(unit: HydrationVolumeUnit) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
         const val REST_TIMER_STEP_SECONDS = 15
         const val DEFAULT_REST_TIMER_SECONDS = 90
 
+        const val DEFAULT_HYDRATION_CUSTOM_TARGET_ML = 2500
+        const val HYDRATION_CUSTOM_TARGET_MIN_ML = 500
+        const val HYDRATION_CUSTOM_TARGET_MAX_ML = 10_000
+
+        const val DEFAULT_HYDRATION_TRAINING_EXTRA_ML = 500
+        const val HYDRATION_TRAINING_EXTRA_MIN_ML = 0
+        const val HYDRATION_TRAINING_EXTRA_MAX_ML = 3_000
+
         fun normalizeRestTimerSeconds(rawSeconds: Int): Int {
             val clamped = rawSeconds.coerceIn(REST_TIMER_MIN_SECONDS, REST_TIMER_MAX_SECONDS)
             return (((clamped + 7) / REST_TIMER_STEP_SECONDS) * REST_TIMER_STEP_SECONDS)
                 .coerceIn(REST_TIMER_MIN_SECONDS, REST_TIMER_MAX_SECONDS)
+        }
+
+        fun normalizeHydrationCustomTargetMl(rawMl: Int): Int {
+            return rawMl.coerceIn(HYDRATION_CUSTOM_TARGET_MIN_ML, HYDRATION_CUSTOM_TARGET_MAX_ML)
+        }
+
+        fun normalizeHydrationTrainingExtraMl(rawMl: Int): Int {
+            return rawMl.coerceIn(HYDRATION_TRAINING_EXTRA_MIN_ML, HYDRATION_TRAINING_EXTRA_MAX_ML)
         }
     }
 }
@@ -678,6 +724,79 @@ class DefaultAppSettings internal constructor(
         }
     }
 
+    private val _hydrationEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_HYDRATION_ENABLED, false)
+    )
+    override val hydrationEnabled: StateFlow<Boolean> = _hydrationEnabled.asStateFlow()
+
+    override fun setHydrationEnabled(enabled: Boolean) {
+        if (_hydrationEnabled.value == enabled) return
+        _hydrationEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_HYDRATION_ENABLED, enabled).apply()
+    }
+
+    private val initialHydrationTargetMode: HydrationTargetMode = run {
+        val saved = prefs.getString(KEY_HYDRATION_TARGET_MODE, HydrationTargetMode.AUTO.name)
+        try {
+            HydrationTargetMode.valueOf(saved ?: HydrationTargetMode.AUTO.name)
+        } catch (_: Exception) {
+            HydrationTargetMode.AUTO
+        }
+    }
+    private val _hydrationTargetMode = MutableStateFlow(initialHydrationTargetMode)
+    override val hydrationTargetMode: StateFlow<HydrationTargetMode> = _hydrationTargetMode.asStateFlow()
+
+    override fun setHydrationTargetMode(mode: HydrationTargetMode) {
+        if (_hydrationTargetMode.value == mode) return
+        _hydrationTargetMode.value = mode
+        prefs.edit().putString(KEY_HYDRATION_TARGET_MODE, mode.name).apply()
+    }
+
+    private val _hydrationCustomTargetMl = MutableStateFlow(
+        AppSettings.normalizeHydrationCustomTargetMl(
+            prefs.getInt(KEY_HYDRATION_CUSTOM_TARGET_ML, AppSettings.DEFAULT_HYDRATION_CUSTOM_TARGET_ML)
+        )
+    )
+    override val hydrationCustomTargetMl: StateFlow<Int> = _hydrationCustomTargetMl.asStateFlow()
+
+    override fun setHydrationCustomTargetMl(targetMl: Int) {
+        val normalized = AppSettings.normalizeHydrationCustomTargetMl(targetMl)
+        if (_hydrationCustomTargetMl.value == normalized) return
+        _hydrationCustomTargetMl.value = normalized
+        prefs.edit().putInt(KEY_HYDRATION_CUSTOM_TARGET_ML, normalized).apply()
+    }
+
+    private val _hydrationTrainingExtraMl = MutableStateFlow(
+        AppSettings.normalizeHydrationTrainingExtraMl(
+            prefs.getInt(KEY_HYDRATION_TRAINING_EXTRA_ML, AppSettings.DEFAULT_HYDRATION_TRAINING_EXTRA_ML)
+        )
+    )
+    override val hydrationTrainingExtraMl: StateFlow<Int> = _hydrationTrainingExtraMl.asStateFlow()
+
+    override fun setHydrationTrainingExtraMl(extraMl: Int) {
+        val normalized = AppSettings.normalizeHydrationTrainingExtraMl(extraMl)
+        if (_hydrationTrainingExtraMl.value == normalized) return
+        _hydrationTrainingExtraMl.value = normalized
+        prefs.edit().putInt(KEY_HYDRATION_TRAINING_EXTRA_ML, normalized).apply()
+    }
+
+    private val initialHydrationVolumeUnit: HydrationVolumeUnit = run {
+        val saved = prefs.getString(KEY_HYDRATION_VOLUME_UNIT, HydrationVolumeUnit.ML.name)
+        try {
+            HydrationVolumeUnit.valueOf(saved ?: HydrationVolumeUnit.ML.name)
+        } catch (_: Exception) {
+            HydrationVolumeUnit.ML
+        }
+    }
+    private val _hydrationVolumeUnit = MutableStateFlow(initialHydrationVolumeUnit)
+    override val hydrationVolumeUnit: StateFlow<HydrationVolumeUnit> = _hydrationVolumeUnit.asStateFlow()
+
+    override fun setHydrationVolumeUnit(unit: HydrationVolumeUnit) {
+        if (_hydrationVolumeUnit.value == unit) return
+        _hydrationVolumeUnit.value = unit
+        prefs.edit().putString(KEY_HYDRATION_VOLUME_UNIT, unit.name).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -851,6 +970,11 @@ class DefaultAppSettings internal constructor(
         private const val KEY_BODY_MEASUREMENTS_LAST_SYNC_MS = "body_measurements_last_sync_ms"
         private const val KEY_HC_NUTRITION_WRITE_ENABLED = "hc_nutrition_write_enabled"
         private const val KEY_HC_NUTRITION_LAST_WRITE_MS = "hc_nutrition_last_write_ms"
+        private const val KEY_HYDRATION_ENABLED = "hydration_enabled"
+        private const val KEY_HYDRATION_TARGET_MODE = "hydration_target_mode"
+        private const val KEY_HYDRATION_CUSTOM_TARGET_ML = "hydration_custom_target_ml"
+        private const val KEY_HYDRATION_TRAINING_EXTRA_ML = "hydration_training_extra_ml"
+        private const val KEY_HYDRATION_VOLUME_UNIT = "hydration_volume_unit"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

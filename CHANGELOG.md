@@ -1,6 +1,18 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 48A — Hydration (Water Log)
+### Part 1 — Data Layer, Migration v6 -> v7, Backup & Settings
+Added
+- `app/src/main/java/com/example/hydration/data/WaterLogEntity.kt`, `WaterLogDao.kt`, `WaterLogRepository.kt`: added Room entity `water_log` (`id`, `date` epochDay, `amount_ml`, `logged_at` ms, optional `label`) with index `index_water_log_date_logged_at` on `(date, logged_at)`, DAO queries (`observeByDate`, `observeTotalMlByDate`, `getTotalMlByDateSync`, `observeLatestByDate`, `getLatestByDateSync`, `getByIdSync`, `getByDateSync`, `getInRangeSync`, `insert`, `update`, `deleteById`, `countAllSync`), and `WaterLogRepository` (`DefaultWaterLogRepository` + `NoOpWaterLogRepository`) validating `amount_ml` in `1..10_000` and sanitizing `label` (trim, cap 60 chars, empty -> `null`) on both insert and update.
+- `app/schemas/com.example.diary.data.UserDatabase/7.json`: exported Room schema v7 (`identityHash = 61ca1236925257a9653c1008d0669c62`), verified by `diff -u` and test against `6.json` that all 10 pre-existing tables are byte-identical and only `water_log` was added.
+- `app/src/test/java/com/example/hydration/`: pure-JVM tests (`HydrationSchemaAndBackupTest` 3 tests, `WaterLogRepositoryValidationTest` 5 tests) and Robolectric tests (`HydrationBackupAndMigrationTest` 3 tests covering `6 -> 7` migration preserving `diary_entries`/`weight_entries`/`body_measurements`, `v6` `.fitbak` restore into `v7`, and DAO queries).
+
+Changed
+- `app/src/main/java/com/example/diary/data/UserDatabase.kt` & `app/src/main/java/com/example/di/AppContainer.kt`: bumped `UserDatabase` `6 -> 7` via `AutoMigration(from = 6, to = 7)` adding `water_log` without touching existing tables, and wired `waterLogRepository` (`NoOpWaterLogRepository` default; `DefaultWaterLogRepository` in `DefaultAppContainer`).
+- `app/src/main/java/com/example/backup/data/BackupRestoreEngine.kt` & `app/src/main/java/com/example/backup/domain/BackupModels.kt`: added `7 to "61ca1236925257a9653c1008d0669c62"` to `KNOWN_USER_DB_SCHEMA_HASHES` (leaving `BackupSummary` untouched without `waterLogsCount`) and registered all 5 hydration keys as `Included` in `BackupPreferenceRegistry`.
+- `app/src/main/java/com/example/settings/data/AppSettings.kt`: added `HydrationTargetMode { AUTO, CUSTOM }`, `HydrationVolumeUnit { ML, FL_OZ }`, and 5 `AppSettings` keys with default interface implementations (`hydration_enabled` false, `hydration_target_mode` `AUTO`, `hydration_custom_target_ml` 2500 clamped `500..10_000`, `hydration_training_extra_ml` 500 clamped `0..3000`, `hydration_volume_unit` `ML`); added `@Config(manifest = Config.NONE, sdk = [33])` + hydration persistence/clamping tests in `AppSettingsPersistenceTest` (4 tests) and round-trip coverage in `BackupRoundTripTest` (`water_log and hydration settings round trip`, 19 tests total). No UI, target logic, strings, background work, or permissions added.
+
 ## Phase 47A — Body Measurements in CSV Export
 Added
 - `app/src/main/java/com/example/export/domain/BodyMeasurementsCsvExporter.kt`: exports non-dismissed (`ADOPTED` and `PENDING`) rows from `body_measurements` within the selected date range as `body_measurements_<date>.csv` / `body_measurements_<start>_<end>.csv` (UTF-8 BOM, CRLF, RFC 4180 escaping, Locale-independent ASCII formatting), with columns `date,time,metric,value,unit,source,status,is_unusual`. Converts mass/circumference/height values to the user's configured display units (`kg`/`lb`, `cm`/`in`, `%`, `kcal/day`, `level`), omits derived waist-to-hip ratio and `weight_entries`, and writes header-only on empty ranges matching existing CSV exports.

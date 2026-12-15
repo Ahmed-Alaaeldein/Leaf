@@ -121,6 +121,11 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "body_measurements_hc_enabled", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "circumference_unit", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hc_nutrition_write_enabled", PrefValueType.BOOLEAN),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_enabled", PrefValueType.BOOLEAN),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_target_mode", PrefValueType.STRING),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_custom_target_ml", PrefValueType.INT),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_training_extra_ml", PrefValueType.INT),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_volume_unit", PrefValueType.STRING),
 
         // app_settings — EXPLICITLY EXCLUDED keys (5 keys)
         BackupPrefClassification.Excluded(

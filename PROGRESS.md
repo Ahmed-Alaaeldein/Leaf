@@ -1,6 +1,6 @@
-Phase 47A — Body Measurements in CSV Export — Complete (awaiting Arabic)
-- [x] Added BODY_MEASUREMENTS dataset type, BodyMeasurementsCsvExporter (UTF-8 BOM, 8 columns, display units)
-- [x] Excluded DISMISSED, derived WHR, and weight_entries; header-only on empty range matching existing CSVs
-- [x] Added Body measurements card to ExportScreen with 5 English-only export_csv_body_* strings (values-ar/ untouched)
-- [x] Added 6 pure-JVM BodyMeasurementsCsvExportTest cases + pendingPhase47AKeys in ArabicStringsParityTest
-- Done earlier: Phase 25, Phase 26 (Parts 1–4 + Fix R), Phase 44A–46A
+Phase 48A — Hydration (Water Log) — Part 1 Complete (no UI / no target logic)
+- [x] WaterLogEntity (water_log + index on date, logged_at), WaterLogDao, Default/NoOpWaterLogRepository wired in AppContainer
+- [x] UserDatabase v6 -> v7 AutoMigration + 7.json schema (61ca1236925257a9653c1008d0669c62); 10 existing tables byte-identical
+- [x] 5 hydration AppSettings keys (defaults, clamping, default methods) registered as Included in BackupPreferenceRegistry
+- [x] Pure-JVM (8) + Robolectric (3+1+1) tests passing across schema/registry, validation, v6->v7 migration, v6 restore, and round-trip
+- Done earlier: Phase 25, Phase 26 (Parts 1–4 + Fix R), Phase 44A–47A

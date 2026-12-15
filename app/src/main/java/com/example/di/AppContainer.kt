@@ -87,6 +87,8 @@ interface AppContainer {
         get() = com.example.healthconnect.nutrition.data.NoOpNutritionSyncRepository
     val nutritionSyncCoordinator: com.example.healthconnect.nutrition.domain.NutritionSyncCoordinator
         get() = com.example.healthconnect.nutrition.domain.NoOpNutritionSyncCoordinator
+    val waterLogRepository: com.example.hydration.data.WaterLogRepository
+        get() = com.example.hydration.data.NoOpWaterLogRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -389,6 +391,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             nutritionSyncRepository = nutritionSyncRepository,
             appSettings = appSettings,
             scope = nutritionSyncScope
+        )
+    }
+
+    override val waterLogRepository: com.example.hydration.data.WaterLogRepository by lazy {
+        com.example.hydration.data.DefaultWaterLogRepository(
+            dao = userDatabase.waterLogDao()
         )
     }
 }
