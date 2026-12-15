@@ -218,6 +218,18 @@ interface FoodsRepository {
     suspend fun getMacrosForFoodIds(foodIds: List<String>): Map<String, FoodMacros>
     suspend fun getFoodsByIds(foodIds: List<String>): Map<String, FoodEntity>
     suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<FoodNutrientAmount>
+    suspend fun getNutrientsForFoodIdsByKeys(
+        foodIds: List<String>,
+        nutrientKeys: Set<String>
+    ): List<FoodNutrientAmount> {
+        if (foodIds.isEmpty() || nutrientKeys.isEmpty()) return emptyList()
+        return getNutrientsForFoodIds(foodIds).filter { it.nutrientKey in nutrientKeys }
+    }
+    fun observeSafetyTagIdsForFood(foodId: String): Flow<List<String>> = flowOf(emptyList())
+    suspend fun getSafetyTagIdsForFoodDirect(foodId: String): List<String> = emptyList()
+    suspend fun getSafetyTagsForFoodIds(foodIds: List<String>): Map<String, Set<String>> = emptyMap()
+    suspend fun replaceSafetyTagsForFood(foodId: String, tagIds: Collection<String>) {}
+    suspend fun deleteSafetyTagsForFood(foodId: String) {}
     suspend fun getAllReportableNutrients(): List<NutrientEntity>
     suspend fun getSupplementFoodIds(foodIds: List<String>): Set<String> = emptySet()
     suspend fun getPortionsForFoodIds(foodIds: List<String>): List<FoodPortionEntity> = emptyList()
@@ -315,6 +327,25 @@ class DefaultFoodsRepository(
         // Query in chunks of at most 900 ids
         return distinct.chunked(900).flatMap { chunk ->
             foodDao.getNutrientsForFoodIds(chunk)
+        }
+    }
+
+    override suspend fun getNutrientsForFoodIdsByKeys(
+        foodIds: List<String>,
+        nutrientKeys: Set<String>
+    ): List<FoodNutrientAmount> {
+        val distinctIds = foodIds.distinct()
+        val distinctKeys = nutrientKeys.asSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .toList()
+        if (distinctIds.isEmpty() || distinctKeys.isEmpty()) return emptyList()
+        return distinctKeys.chunked(450).flatMap { keyChunk ->
+            val maxIds = (900 - keyChunk.size).coerceAtLeast(1)
+            distinctIds.chunked(maxIds).flatMap { idChunk ->
+                foodDao.getNutrientsForFoodIdsByKeys(idChunk, keyChunk)
+            }
         }
     }
 

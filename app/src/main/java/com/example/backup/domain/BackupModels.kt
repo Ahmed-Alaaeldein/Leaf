@@ -126,6 +126,7 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_custom_target_ml", PrefValueType.INT),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_training_extra_ml", PrefValueType.INT),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_volume_unit", PrefValueType.STRING),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "safety_condition_mode", PrefValueType.BOOLEAN),
 
         // app_settings — EXPLICITLY EXCLUDED keys (5 keys)
         BackupPrefClassification.Excluded(

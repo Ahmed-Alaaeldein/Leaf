@@ -182,6 +182,10 @@ class RoutingFoodsRepositoryTest {
         override fun getNutrientsForFood(foodId: String): Flow<List<FoodNutrientDetail>> = flowOf(emptyList())
         override suspend fun getMacrosForFoodIds(foodIds: List<String>): List<FoodNutrientEntity> = emptyList()
         override suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<FoodNutrientAmount> = emptyList()
+        override suspend fun getNutrientsForFoodIdsByKeys(
+            foodIds: List<String>,
+            nutrientKeys: List<String>
+        ): List<FoodNutrientAmount> = emptyList()
         override suspend fun getPortionsForFoodIds(foodIds: List<String>): List<FoodPortionEntity> = emptyList()
         override suspend fun getTopUsdaSuggestionRows(
             nutrientKey: String,

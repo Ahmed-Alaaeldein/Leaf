@@ -33,6 +33,18 @@ interface CustomFoodsRepository {
     fun getNutrients(foodId: String): Flow<List<CustomFoodNutrientEntity>>
     suspend fun getNutrientsDirect(foodId: String): List<CustomFoodNutrientEntity>
     suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<CustomFoodNutrientEntity>
+    suspend fun getNutrientsForFoodIdsByKeys(
+        foodIds: List<String>,
+        nutrientKeys: Set<String>
+    ): List<CustomFoodNutrientEntity> {
+        if (foodIds.isEmpty() || nutrientKeys.isEmpty()) return emptyList()
+        return getNutrientsForFoodIds(foodIds).filter { it.nutrientKey in nutrientKeys }
+    }
+    fun observeSafetyTagIdsForFood(foodId: String): Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
+    suspend fun getSafetyTagIdsForFoodDirect(foodId: String): List<String> = emptyList()
+    suspend fun getSafetyTagsForFoodIds(foodIds: List<String>): Map<String, Set<String>> = emptyMap()
+    suspend fun replaceSafetyTagsForFood(foodId: String, tagIds: Collection<String>) {}
+    suspend fun deleteSafetyTagsForFood(foodId: String) {}
     suspend fun getMacrosForFoodIds(foodIds: List<String>): Map<String, FoodMacros>
     suspend fun getSupplementFoodIds(ids: List<String>): Set<String>
     suspend fun getNonSupplementCustomFoodsSync(limit: Int = 100): List<CustomFoodEntity> = emptyList()
@@ -94,7 +106,58 @@ class DefaultCustomFoodsRepository(
     override suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<CustomFoodNutrientEntity> {
         val distinct = foodIds.distinct()
         if (distinct.isEmpty()) return emptyList()
-        return customFoodDao.getNutrientsForFoodIds(distinct)
+        return distinct.chunked(900).flatMap { chunk ->
+            customFoodDao.getNutrientsForFoodIds(chunk)
+        }
+    }
+
+    override suspend fun getNutrientsForFoodIdsByKeys(
+        foodIds: List<String>,
+        nutrientKeys: Set<String>
+    ): List<CustomFoodNutrientEntity> {
+        val distinctIds = foodIds.distinct()
+        val distinctKeys = nutrientKeys.asSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .toList()
+        if (distinctIds.isEmpty() || distinctKeys.isEmpty()) return emptyList()
+        return distinctKeys.chunked(450).flatMap { keyChunk ->
+            val maxIds = (900 - keyChunk.size).coerceAtLeast(1)
+            distinctIds.chunked(maxIds).flatMap { idChunk ->
+                customFoodDao.getNutrientsForFoodIdsByKeys(idChunk, keyChunk)
+            }
+        }
+    }
+
+    override fun observeSafetyTagIdsForFood(foodId: String): Flow<List<String>> {
+        return customFoodDao.observeSafetyTagIdsForFood(foodId)
+    }
+
+    override suspend fun getSafetyTagIdsForFoodDirect(foodId: String): List<String> {
+        return customFoodDao.getSafetyTagIdsForFoodDirect(foodId)
+    }
+
+    override suspend fun getSafetyTagsForFoodIds(foodIds: List<String>): Map<String, Set<String>> {
+        val distinct = foodIds.distinct()
+        if (distinct.isEmpty()) return emptyMap()
+        val rows = distinct.chunked(900).flatMap { chunk ->
+            customFoodDao.getSafetyTagsForFoodIds(chunk)
+        }
+        if (rows.isEmpty()) return emptyMap()
+        val result = linkedMapOf<String, LinkedHashSet<String>>()
+        for (row in rows) {
+            result.getOrPut(row.foodId) { linkedSetOf() }.add(row.tagId)
+        }
+        return result
+    }
+
+    override suspend fun replaceSafetyTagsForFood(foodId: String, tagIds: Collection<String>) {
+        customFoodDao.replaceSafetyTagsForFood(foodId, tagIds.toList())
+    }
+
+    override suspend fun deleteSafetyTagsForFood(foodId: String) {
+        customFoodDao.deleteSafetyTagsForFood(foodId)
     }
 
     override suspend fun getMacrosForFoodIds(foodIds: List<String>): Map<String, FoodMacros> {

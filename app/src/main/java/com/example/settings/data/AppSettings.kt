@@ -282,6 +282,10 @@ interface AppSettings {
         get() = MutableStateFlow(HydrationVolumeUnit.ML)
     fun setHydrationVolumeUnit(unit: HydrationVolumeUnit) {}
 
+    val safetyConditionMode: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setSafetyConditionMode(enabled: Boolean) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -797,6 +801,17 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putString(KEY_HYDRATION_VOLUME_UNIT, unit.name).apply()
     }
 
+    private val _safetyConditionMode = MutableStateFlow(
+        prefs.getBoolean(KEY_SAFETY_CONDITION_MODE, false)
+    )
+    override val safetyConditionMode: StateFlow<Boolean> = _safetyConditionMode.asStateFlow()
+
+    override fun setSafetyConditionMode(enabled: Boolean) {
+        if (_safetyConditionMode.value == enabled) return
+        _safetyConditionMode.value = enabled
+        prefs.edit().putBoolean(KEY_SAFETY_CONDITION_MODE, enabled).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -975,6 +990,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_HYDRATION_CUSTOM_TARGET_ML = "hydration_custom_target_ml"
         private const val KEY_HYDRATION_TRAINING_EXTRA_ML = "hydration_training_extra_ml"
         private const val KEY_HYDRATION_VOLUME_UNIT = "hydration_volume_unit"
+        private const val KEY_SAFETY_CONDITION_MODE = "safety_condition_mode"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

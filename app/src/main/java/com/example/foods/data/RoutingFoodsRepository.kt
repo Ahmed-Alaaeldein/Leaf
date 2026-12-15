@@ -194,6 +194,68 @@ class RoutingFoodsRepository(
         return usdaNutrients + customNutrients
     }
 
+    override suspend fun getNutrientsForFoodIdsByKeys(
+        foodIds: List<String>,
+        nutrientKeys: Set<String>
+    ): List<FoodNutrientAmount> {
+        if (foodIds.isEmpty() || nutrientKeys.isEmpty()) return emptyList()
+        val (customIds, usdaIds) = foodIds.distinct().partition { isCustomId(it) }
+
+        val usdaNutrients = if (usdaIds.isNotEmpty()) {
+            defaultFoodsRepository.getNutrientsForFoodIdsByKeys(usdaIds, nutrientKeys)
+        } else emptyList()
+
+        val customNutrients = if (customIds.isNotEmpty()) {
+            customFoodsRepository.getNutrientsForFoodIdsByKeys(customIds, nutrientKeys).map {
+                FoodNutrientAmount(
+                    foodId = it.foodId,
+                    nutrientKey = it.nutrientKey,
+                    amountPer100g = it.amountPer100g
+                )
+            }
+        } else emptyList()
+
+        return usdaNutrients + customNutrients
+    }
+
+    override fun observeSafetyTagIdsForFood(foodId: String): Flow<List<String>> {
+        return if (isCustomId(foodId)) {
+            customFoodsRepository.observeSafetyTagIdsForFood(foodId)
+        } else {
+            flowOf(emptyList())
+        }
+    }
+
+    override suspend fun getSafetyTagIdsForFoodDirect(foodId: String): List<String> {
+        return if (isCustomId(foodId)) {
+            customFoodsRepository.getSafetyTagIdsForFoodDirect(foodId)
+        } else {
+            emptyList()
+        }
+    }
+
+    override suspend fun getSafetyTagsForFoodIds(foodIds: List<String>): Map<String, Set<String>> {
+        if (foodIds.isEmpty()) return emptyMap()
+        val customIds = foodIds.asSequence().filter { isCustomId(it) }.distinct().toList()
+        return if (customIds.isNotEmpty()) {
+            customFoodsRepository.getSafetyTagsForFoodIds(customIds)
+        } else {
+            emptyMap()
+        }
+    }
+
+    override suspend fun replaceSafetyTagsForFood(foodId: String, tagIds: Collection<String>) {
+        if (isCustomId(foodId)) {
+            customFoodsRepository.replaceSafetyTagsForFood(foodId, tagIds)
+        }
+    }
+
+    override suspend fun deleteSafetyTagsForFood(foodId: String) {
+        if (isCustomId(foodId)) {
+            customFoodsRepository.deleteSafetyTagsForFood(foodId)
+        }
+    }
+
     override suspend fun getAllReportableNutrients(): List<NutrientEntity> {
         // Return all 98 catalog nutrients in display order so custom foods
         // reporting has_data = 0 nutrients (e.g. taurine, inositol) can appear in day reports

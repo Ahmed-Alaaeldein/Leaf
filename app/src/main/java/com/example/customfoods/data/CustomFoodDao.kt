@@ -65,9 +65,52 @@ interface CustomFoodDao {
     @Query("""
         SELECT * FROM custom_food_nutrients 
         WHERE food_id IN (:foodIds)
+          AND nutrient_key IN (:nutrientKeys)
+    """)
+    suspend fun getNutrientsForFoodIdsByKeys(
+        foodIds: List<String>,
+        nutrientKeys: List<String>
+    ): List<CustomFoodNutrientEntity>
+
+    @Query("""
+        SELECT * FROM custom_food_nutrients 
+        WHERE food_id IN (:foodIds)
           AND nutrient_key IN ('energy_kcal', 'protein_g', 'carbs_g', 'fat_g')
     """)
     suspend fun getMacrosForFoodIds(foodIds: List<String>): List<CustomFoodNutrientEntity>
+
+    @Query("SELECT COUNT(*) FROM custom_food_safety_tags")
+    suspend fun getSafetyTagCount(): Int
+
+    @Query("SELECT tag_id FROM custom_food_safety_tags WHERE food_id = :foodId ORDER BY tag_id ASC")
+    fun observeSafetyTagIdsForFood(foodId: String): Flow<List<String>>
+
+    @Query("SELECT tag_id FROM custom_food_safety_tags WHERE food_id = :foodId ORDER BY tag_id ASC")
+    suspend fun getSafetyTagIdsForFoodDirect(foodId: String): List<String>
+
+    @Query("SELECT * FROM custom_food_safety_tags WHERE food_id IN (:foodIds) ORDER BY food_id ASC, tag_id ASC")
+    suspend fun getSafetyTagsForFoodIds(foodIds: List<String>): List<CustomFoodSafetyTagEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSafetyTags(tags: List<CustomFoodSafetyTagEntity>)
+
+    @Query("DELETE FROM custom_food_safety_tags WHERE food_id = :foodId")
+    suspend fun deleteSafetyTagsForFood(foodId: String)
+
+    @Transaction
+    suspend fun replaceSafetyTagsForFood(foodId: String, tagIds: List<String>) {
+        deleteSafetyTagsForFood(foodId)
+        val normalized = tagIds.asSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .sorted()
+            .map { CustomFoodSafetyTagEntity(foodId = foodId, tagId = it) }
+            .toList()
+        if (normalized.isNotEmpty()) {
+            insertSafetyTags(normalized)
+        }
+    }
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertCustomFood(food: CustomFoodEntity)

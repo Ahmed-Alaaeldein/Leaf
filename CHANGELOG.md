@@ -13,6 +13,17 @@ Added
 Changed
 - `app/src/main/java/com/example/di/AppContainer.kt`: added `safetyNotesRepository` (`NoOpSafetyNotesRepository` default; lazy `DefaultSafetyNotesRepository` in `DefaultAppContainer`). No DB migration, permissions, or UI changes in Part 1.
 
+### Part 2 — Ingredient Tag Storage, Condition Mode Setting & Filtered Queries
+Added
+- `app/src/main/java/com/example/customfoods/data/CustomFoodSafetyTagEntity.kt`: added `custom_food_safety_tags` (`food_id TEXT`, `tag_id TEXT`, `PRIMARY KEY(food_id, tag_id)`, `FOREIGN KEY(food_id) REFERENCES custom_foods(id) ON DELETE CASCADE`, `index_custom_food_safety_tags_food_id`).
+- `app/schemas/com.example.customfoods.data.CustomFoodDatabase/6.json`: exported Room v6 schema (`identityHash = cc292e6d73dbbfd39290006cbd773d5c`) and re-saved unchanged through file tools; verified via `diff -u` and test against `5.json` that all 6 pre-existing tables are identical and only `custom_food_safety_tags` and its index were added.
+- `app/src/test/java/com/example/safety/SafetySchemaAndRegistryTest.kt` (4 pure-JVM tests) and `SafetyStorageAndBackupTest.kt` (7 Robolectric `@Config(sdk = [33])` tests) covering `5 -> 6` migration, cascade delete, `v5` `.fitbak` restore, round-trip backup of tags + `safety_condition_mode`, registry check, and filtered nutrient/tag repository queries.
+
+Changed
+- `app/src/main/java/com/example/customfoods/data/CustomFoodDatabase.kt` & `CustomFoodDao.kt`: bumped `CustomFoodDatabase` `5 -> 6` via `AutoMigration(from = 5, to = 6)`, added safety-tag CRUD/batch queries (`observeSafetyTagIdsForFood`, `getSafetyTagIdsForFoodDirect`, `getSafetyTagsForFoodIds`, `insertSafetyTags`, `deleteSafetyTagsForFood`, `replaceSafetyTagsForFood`, `getSafetyTagCount`) and `getNutrientsForFoodIdsByKeys`.
+- `app/src/main/java/com/example/foods/data/FoodDao.kt`, `FoodsRepository.kt`, `CustomFoodsRepository.kt`, `RoutingFoodsRepository.kt`: added parameterizable `getNutrientsForFoodIdsByKeys` (SQLite bind-limit safe chunking; missing/null rows remain absent) and safety-tag CRUD/batch methods with default interface implementations so existing fakes compile. Updated `FoodDao` test stubs in `CustomFoodScreensAndFlowTest`, `CustomFoodSupplementEditTest`, `RoutingFoodsRepositoryTest`, and `SupplementLoggingVmTest`.
+- `app/src/main/java/com/example/settings/data/AppSettings.kt`, `BackupModels.kt`, `BackupRestoreEngine.kt`: added `safetyConditionMode` / `setSafetyConditionMode` (`safety_condition_mode`, default `false`, default interface implementation) registered as `Included` (`BOOLEAN`) in `BackupPreferenceRegistry`, and added `6 to "cc292e6d73dbbfd39290006cbd773d5c"` to `KNOWN_CUSTOM_FOOD_DB_SCHEMA_HASHES`. `UserDatabase`, existing tables, and permissions untouched; no UI in Part 2.
+
 ## Phase 48A — Hydration (Water Log)
 ### Part 1 — Data Layer, Migration v6 -> v7, Backup & Settings
 Added

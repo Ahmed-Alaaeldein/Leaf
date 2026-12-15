@@ -92,6 +92,20 @@ interface FoodDao {
     suspend fun getNutrientsForFoodIds(foodIds: List<String>): List<FoodNutrientAmount>
 
     @Query("""
+        SELECT fn.food_id AS foodId, fn.nutrient_key AS nutrientKey, fn.amount_per_100g AS amountPer100g
+        FROM food_nutrients fn
+        JOIN nutrients n ON fn.nutrient_key = n.`key`
+        WHERE fn.food_id IN (:foodIds)
+          AND fn.nutrient_key IN (:nutrientKeys)
+          AND fn.amount_per_100g IS NOT NULL
+          AND n.has_data = 1
+    """)
+    suspend fun getNutrientsForFoodIdsByKeys(
+        foodIds: List<String>,
+        nutrientKeys: List<String>
+    ): List<FoodNutrientAmount>
+
+    @Query("""
         SELECT * FROM food_portions
         WHERE food_id IN (:foodIds)
         ORDER BY food_id ASC, sort_order ASC
