@@ -33,7 +33,7 @@ class SafetyNotesParserAndAssetTest {
         get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun `real bundled safety_notes json parses cleanly with all 12 nutrients 12 ingredients and valid sources`() {
+    fun `real bundled safety_notes json parses cleanly with all 14 nutrients 32 ingredients and valid sources`() {
         val repo = DefaultSafetyNotesRepository(context)
         assertTrue(repo.isSafetyNotesAvailable())
 
@@ -43,8 +43,8 @@ class SafetyNotesParserAndAssetTest {
         assertTrue(doc.watchSigns.isNotBlank())
         assertEquals(2, doc.watchSignsSources.size)
         assertEquals(8, doc.adviceCodes.size)
-        assertEquals(12, doc.nutrients.size)
-        assertEquals(12, doc.ingredients.size)
+        assertEquals(14, doc.nutrients.size)
+        assertEquals(32, doc.ingredients.size)
 
         // Load catalog keys from foodsdata/nutrients.json
         val nutrientsJson = context.assets.open("foodsdata/nutrients.json")
@@ -94,6 +94,61 @@ class SafetyNotesParserAndAssetTest {
                 "Advice codes on ${ing.id} must be defined in adviceCodes",
                 ing.advice.all { it.code in doc.adviceCodes }
             )
+        }
+
+        // 5a. Every nutrient and ingredient has at least one source with a url starting with https://
+        assertTrue(
+            "Every nutrient must have at least one source starting with https://",
+            doc.nutrients.all { n -> n.sources.isNotEmpty() && n.sources.all { it.url.startsWith("https://") } }
+        )
+        assertTrue(
+            "Every ingredient must have at least one source starting with https://",
+            doc.ingredients.all { ing -> ing.sources.isNotEmpty() && ing.sources.all { it.url.startsWith("https://") } }
+        )
+
+        // 5b. Every advice code is one of the codes in adviceCodes
+        val definedCodes = doc.adviceCodes.keys
+        for (n in doc.nutrients) {
+            for (adv in n.advice) {
+                assertTrue("Nutrient advice code ${adv.code} must be in adviceCodes", adv.code in definedCodes)
+            }
+        }
+        for (ing in doc.ingredients) {
+            for (adv in ing.advice) {
+                assertTrue("Ingredient advice code ${adv.code} must be in adviceCodes", adv.code in definedCodes)
+            }
+        }
+
+        // 5c. Ids are unique across nutrients and ingredients
+        val allIds = doc.nutrients.map { it.id } + doc.ingredients.map { it.id }
+        assertEquals("Ids must be unique across nutrients and ingredients", allIds.size, allIds.toSet().size)
+
+        // 5d. The nutrients vitamin_e and copper resolve to catalogKeys vitamin_e_mg and copper_mg through SafetyCatalogMapping.resolveCatalogKey, and both keys exist in the nutrient catalog
+        val vitEEntry = doc.nutrients.firstOrNull { it.id == "vitamin_e" }
+        assertNotNull("vitamin_e nutrient must exist", vitEEntry)
+        val vitEKey = SafetyCatalogMapping.resolveCatalogKey(vitEEntry!!)
+        assertEquals("vitamin_e_mg", vitEKey)
+        assertTrue("vitamin_e_mg must exist in nutrient catalog", vitEKey in catalogKeys)
+
+        val copperEntry = doc.nutrients.firstOrNull { it.id == "copper" }
+        assertNotNull("copper nutrient must exist", copperEntry)
+        val copperKey = SafetyCatalogMapping.resolveCatalogKey(copperEntry!!)
+        assertEquals("copper_mg", copperKey)
+        assertTrue("copper_mg must exist in nutrient catalog", copperKey in catalogKeys)
+
+        // 5e. pendingEntries is ignored by the parser (no entry with an id from pendingEntries is parsed)
+        val rawJson = context.assets.open("reference/safety_notes.json")
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val pendingObj = JSONObject(rawJson).optJSONObject("pendingEntries")
+        assertNotNull("pendingEntries must be present in raw safety_notes.json", pendingObj)
+        val pendingItems = (0 until (pendingObj?.optJSONArray("items")?.length() ?: 0))
+            .map { pendingObj!!.getJSONArray("items").getString(it) }
+        assertTrue("pendingEntries must have items", pendingItems.isNotEmpty())
+
+        val activeAllIdSet = allIds.toSet()
+        val knownPendingTokens = listOf("yohimbine", "phosphorus", "sodium", "horsetail", "senna", "saw palmetto", "saw_palmetto")
+        for (token in knownPendingTokens) {
+            assertFalse("Pending entry '$token' must not be parsed into active entries", token in activeAllIdSet)
         }
     }
 
@@ -186,11 +241,11 @@ class SafetyNotesParserAndAssetTest {
 
     @Test
     fun `repository falls back from missing or unparseable Arabic companion asset to English`() {
-        // safety_notes_ar.json does not exist yet in Part 1 -> falls back silently to English
+        // safety_notes_ar.json does not exist yet -> falls back silently to English
         val missingArRepo = DefaultSafetyNotesRepository(context)
         val arDoc = missingArRepo.getSafetyNotes("ar")
-        assertEquals(12, arDoc.nutrients.size)
-        assertEquals(12, arDoc.ingredients.size)
+        assertEquals(14, arDoc.nutrients.size)
+        assertEquals(32, arDoc.ingredients.size)
 
         // Pointing arabicAssetPath at an existing non-safety asset (nutrients.json) parses to null -> falls back to English
         val invalidArRepo = DefaultSafetyNotesRepository(
@@ -199,7 +254,8 @@ class SafetyNotesParserAndAssetTest {
             arabicAssetPath = "foodsdata/nutrients.json"
         )
         val fallbackDoc = invalidArRepo.getSafetyNotes("ar")
-        assertEquals(12, fallbackDoc.nutrients.size)
+        assertEquals(14, fallbackDoc.nutrients.size)
+        assertEquals(32, fallbackDoc.ingredients.size)
         assertEquals("General information, not medical advice. A missing note does not mean a product is safe. Check medicines and health conditions with a clinician.", fallbackDoc.disclaimer)
 
         // NoOp repository contract

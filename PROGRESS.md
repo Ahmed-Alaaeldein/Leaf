@@ -1,7 +1,8 @@
-Phase 49A — Nutrient & Supplement Safety Notes — Part 4a Complete (Arabic UI Strings)
-- [x] Part 1: asset, tolerant parser, SafetyCatalogMapping, SafetyNotesEngine, repo (12 tests)
-- [x] Part 2: CustomFoodSafetyTagEntity, CustomFoodDatabase v6, schema 6.json, repo/settings (11 tests)
-- [x] Part 3: 38 safety_* English strings, 5 screens wired (VMs/DI), SafetyViewModelsTest + SafetyScreensUiTest
-- [x] Part 4a: advisor values-ar/safety_strings.xml (38 keys, sha256 eaf14a8b...); pendingPhase49AKeys removed
-- [x] Verified ArabicStringsParityTest (5), SafetyViewModelsTest (7), SafetyScreensUiTest (5), Parser (4) pass
-- Done earlier: Phase 25, Phase 26, Phase 44A–47A, Phase 48A Part 1
+Phase 49B — Safety Notes Stage 2 Complete (Content File: 14 Nutrients, 32 Ingredients)
+- [x] Placed safety_notes.json (sha256: 6af08bb3...); 14 nutrients, 32 ingredients, 8 advice codes
+- [x] Tested parser, catalog mappings (vitamin_e_mg, copper_mg), URL validity, unique IDs, pendingEntries
+- [x] Verified Arabic fallback from missing safety_notes_ar.json to English asset without crash
+- [x] SafetyNotesEngineTest (8), SafetyNotesParserAndAssetTest (4), SafetyViewModelsTest (7) all pass
+- [x] SafetyScreensUiTest (5), SafetyStorageAndBackupTest (7), SafetySchemaAndRegistryTest (4) pass
+- [x] ArabicStringsParityTest (5) passes; compile_applet build succeeded; zero production code edits
+- Done earlier: Phase 49A Parts 1–4a, Phase 48A Part 1, Phase 44A–47A

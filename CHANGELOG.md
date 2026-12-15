@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 49B — Safety Notes Sourced Research & Content
+### Stage 2 — Safety Notes Content Placement (14 Nutrients, 32 Ingredients)
+Added
+- `app/src/main/assets/reference/safety_notes.json`: placed Stage 2 asset verbatim (`sha256: 6af08bb35b267a36c0d5c77f9760f1d14c6b4ea708f0a669081400953d6ced8c`, 51,075 bytes) containing 14 nutrients (including `vitamin_e` mapping to `vitamin_e_mg`, `copper` mapping to `copper_mg`), 32 ingredients with sourced clinical summaries and advice bullets, and `pendingEntries` block.
+
+Changed
+- `app/src/test/java/com/example/safety/SafetyNotesParserAndAssetTest.kt`: updated asset tests to assert 14 nutrients and 32 ingredients; added assertions verifying https:// URLs on all sources, defined advice codes, global ID uniqueness, catalog resolution for `vitamin_e_mg` and `copper_mg`, non-inclusion of `pendingEntries` in active entries, and Arabic fallback to English when `safety_notes_ar.json` is absent. No Kotlin production code, database files, permissions, or other assets modified.
+
 ## Phase 49A — Nutrient & Supplement Safety Notes
 ### Part 1 — Asset, Tolerant Parser, Catalog Mapping & Tier Engine
 Added

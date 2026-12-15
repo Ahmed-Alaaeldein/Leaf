@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "STAGE_1_DRAFT_SOURCED_BY_ADVISOR; Arabic not yet written; pending entries listed in pendingEntries",
+  "status": "STAGE_2_SOURCED_BY_ADVISOR_FROM_AGENT_VERIFIED_QUOTES; Arabic not yet written",
   "disclaimer": "General information, not medical advice. A missing note does not mean a product is safe. Check medicines and health conditions with a clinician.",
   "watchSigns": "Yellowing of the skin or eyes, itching, unusual tiredness or nausea can be signs of liver injury reported with supplements. Stop the product and contact a clinician.",
   "watchSignsSources": [
@@ -433,6 +433,78 @@
         }
       ],
       "note": "INFO only: no tier is computed for protein."
+    },
+    {
+      "id": "vitamin_e",
+      "kind": "NUTRIENT",
+      "name": "Vitamin E (supplements)",
+      "catalogKey": "vitamin_e_mg",
+      "organs": [
+        "other"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 1000,
+        "unit": "mg/day",
+        "adults": "19+",
+        "appliesTo": "any form of supplementary alpha-tocopherol; not applied to vitamin E from food"
+      },
+      "summary": "The upper limit for adults is 1,000 mg a day of supplementary alpha-tocopherol. It was set on bleeding (hemorrhagic) effects. People with low vitamin K or on anticoagulant medicine are at higher risk of clotting problems.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep supplemental vitamin E under 1,000 mg a day."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "If you take blood thinners, ask your clinician before using vitamin E supplements."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NASEM: DRI for Vitamin C, Vitamin E, Selenium and Carotenoids",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK225461/"
+        }
+      ]
+    },
+    {
+      "id": "copper",
+      "kind": "NUTRIENT",
+      "name": "Copper",
+      "catalogKey": "copper_mg",
+      "organs": [
+        "liver"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 10,
+        "unit": "mg/day",
+        "adults": "19+",
+        "appliesTo": "total intake"
+      },
+      "summary": "The upper limit for adults is 10 mg a day, set on liver damage. LiverTox lists copper as a well-known cause of liver injury, but only at high doses.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep total copper under 10 mg a day."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "Check multivitamin and mineral labels for copper."
+        }
+      ],
+      "conditionNote": "Liver disease or Wilson disease: ask your clinician before using copper supplements.",
+      "sources": [
+        {
+          "title": "NASEM: DRI for ... Copper ... Zinc",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK222312/"
+        },
+        {
+          "title": "LiverTox: Copper",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548090/"
+        }
+      ]
     }
   ],
   "ingredients": [
@@ -476,8 +548,7 @@
       "name": "Caffeine",
       "aliases": [
         "caffeine anhydrous",
-        "pre-workout",
-        "energy drink"
+        "pre-workout"
       ],
       "organs": [
         "heart"
@@ -791,24 +862,659 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
         }
       ]
+    },
+    {
+      "id": "energy_drinks",
+      "kind": "INGREDIENT",
+      "name": "Energy drinks",
+      "aliases": [
+        "energy drink",
+        "pre-workout drink"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "LiverTox rates energy drinks as a probable cause of liver injury when used in high amounts (category C[H]). It notes several single case reports of liver injury linked to caffeine-rich energy drinks.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep energy drinks occasional and check the caffeine content."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Energy Drinks",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK559836/"
+        }
+      ]
+    },
+    {
+      "id": "red_yeast_rice",
+      "kind": "INGREDIENT",
+      "name": "Red yeast rice",
+      "aliases": [
+        "red rice yeast",
+        "monascus purpureus"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "LiverTox rates red yeast rice as a probable rare cause of clinically apparent liver injury (category C).",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Red Yeast Rice",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548168/"
+        }
+      ]
+    },
+    {
+      "id": "sarms",
+      "kind": "INGREDIENT",
+      "name": "SARMs (selective androgen receptor modulators)",
+      "aliases": [
+        "sarm",
+        "ostarine",
+        "enobosarm",
+        "ligandrol",
+        "lgd-4033",
+        "rad140",
+        "mk-2866",
+        "andarine",
+        "cardarine"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates SARMs as a likely cause of clinically apparent liver injury with jaundice (category B). It describes multiple reports in people taking them for bodybuilding without medical supervision.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": "Liver disease: SARMs are a known source of liver injury. Ask your clinician.",
+      "sources": [
+        {
+          "title": "LiverTox: Selective Androgen Receptor Modulators",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK619971/"
+        }
+      ]
+    },
+    {
+      "id": "kratom",
+      "kind": "INGREDIENT",
+      "name": "Kratom",
+      "aliases": [
+        "mitragyna speciosa"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates kratom as a likely cause of clinically apparent liver injury (category B). It links chronic recreational use to rare instances of acute liver injury.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Kratom",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548231/"
+        }
+      ]
+    },
+    {
+      "id": "chaparral",
+      "kind": "INGREDIENT",
+      "name": "Chaparral",
+      "aliases": [
+        "creosote bush",
+        "larrea tridentata"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates chaparral as a likely but now rare cause of clinically apparent liver injury (category B). More than two dozen cases have been published.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Chaparral",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548355/"
+        }
+      ]
+    },
+    {
+      "id": "polygonum_multiflorum",
+      "kind": "INGREDIENT",
+      "name": "Polygonum multiflorum (He Shou Wu)",
+      "aliases": [
+        "he shou wu",
+        "fo-ti",
+        "fo ti",
+        "heshouwu"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "LiverTox rates Polygonum multiflorum as a well-established cause of clinically apparent liver injury (category A). It reports that the HLA-B*35:01 allele appears to be a major risk factor.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Polygonum Multiflorum",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548795/"
+        }
+      ]
+    },
+    {
+      "id": "black_cohosh",
+      "kind": "INGREDIENT",
+      "name": "Black cohosh",
+      "aliases": [
+        "actaea racemosa",
+        "cimicifuga"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "LiverTox rates products sold as black cohosh as well-established causes of clinically apparent liver injury (category A). It links them to more than fifty cases, from enzyme rises to liver failure. The specific ingredient responsible is unclear.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Black Cohosh",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK547990/"
+        }
+      ]
+    },
+    {
+      "id": "germander",
+      "kind": "INGREDIENT",
+      "name": "Germander",
+      "aliases": [
+        "teucrium chamaedrys"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "LiverTox rates germander as a well-established cause of clinically apparent liver injury (category A). The first reports came from France in 1992 after a weight-loss supplement containing germander was marketed.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Germander",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548282/"
+        }
+      ]
+    },
+    {
+      "id": "herbalife",
+      "kind": "INGREDIENT",
+      "name": "Herbalife products",
+      "aliases": [
+        "herbalife"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "LiverTox rates Herbalife products as a well-established cause of clinically apparent liver injury (category A), with at least 50 cases described.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Herbalife",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548447/"
+        }
+      ]
+    },
+    {
+      "id": "hydroxycut",
+      "kind": "INGREDIENT",
+      "name": "Hydroxycut",
+      "aliases": [
+        "hydroxycut"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates Hydroxycut as a likely cause of clinically apparent liver injury (category B), with at least 50 cases. The product involved varied, and the ingredients responsible remain unclear.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "Check the label: products often mix several ingredients."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Hydroxycut",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548251/"
+        }
+      ]
+    },
+    {
+      "id": "skullcap",
+      "kind": "INGREDIENT",
+      "name": "Skullcap",
+      "aliases": [
+        "scutellaria",
+        "scullcap"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates skullcap as a very likely but rare cause of clinically apparent liver injury (category B). In most cases several herbal products were taken, so skullcap's own role was unclear.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Skullcap",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548757/"
+        }
+      ]
+    },
+    {
+      "id": "greater_celandine",
+      "kind": "INGREDIENT",
+      "name": "Greater celandine",
+      "aliases": [
+        "chelidonium majus"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates greater celandine as an uncommon but likely cause of clinically apparent liver injury (category B). Over a dozen publications, largely from Europe, describe acute liver injury.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Greater Celandine",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548684/"
+        }
+      ]
+    },
+    {
+      "id": "aloe_vera_oral",
+      "kind": "INGREDIENT",
+      "name": "Aloe vera (oral)",
+      "aliases": [
+        "aloe",
+        "aloe vera juice",
+        "aloe latex"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "LiverTox rates oral aloe vera preparations as a likely but rare cause of clinically apparent liver injury (category B). At least a dozen cases have been published.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Aloe Vera",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548634/"
+        }
+      ]
+    },
+    {
+      "id": "comfrey",
+      "kind": "INGREDIENT",
+      "name": "Comfrey (oral)",
+      "aliases": [
+        "symphytum"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "LiverTox rates oral comfrey as a probable cause of clinically apparent liver injury due to sinusoidal obstruction syndrome (category C). Several cases have been published.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, dark urine or unusual tiredness."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Comfrey",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548370/"
+        }
+      ]
+    },
+    {
+      "id": "tribulus",
+      "kind": "INGREDIENT",
+      "name": "Tribulus",
+      "aliases": [
+        "tribulus terrestris"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "LiverTox rates tribulus as an unproven but possible rare cause of liver injury (category E*). It notes that tribulus has not been reported to raise liver enzymes, but that prospective studies with regular liver tests have not been done.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Tribulus",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK583201/"
+        }
+      ]
+    },
+    {
+      "id": "licorice",
+      "kind": "INGREDIENT",
+      "name": "Licorice (glycyrrhizin)",
+      "aliases": [
+        "licorice root",
+        "glycyrrhizin",
+        "glycyrrhiza",
+        "liquorice"
+      ],
+      "organs": [
+        "heart",
+        "kidney"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "NCCIH says licorice contains glycyrrhizin, which can cause serious adverse effects such as irregular heartbeat and cardiac arrest, especially in large amounts or long-term use. It links small amounts to severe effects in people with high blood pressure, high salt intake, or heart or kidney conditions. LiverTox rates licorice as an unlikely cause of liver injury (category E).",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        }
+      ],
+      "conditionNote": "Heart, kidney or blood-pressure conditions: ask your clinician before using licorice products.",
+      "sources": [
+        {
+          "title": "NCCIH: Licorice Root",
+          "url": "https://www.nccih.nih.gov/health/licorice-root"
+        },
+        {
+          "title": "LiverTox: Licorice",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK590484/"
+        }
+      ]
+    },
+    {
+      "id": "bitter_orange",
+      "kind": "INGREDIENT",
+      "name": "Bitter orange (synephrine)",
+      "aliases": [
+        "synephrine",
+        "citrus aurantium",
+        "p-synephrine"
+      ],
+      "organs": [
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "NCCIH says serious events, including abnormal heart rhythms, heart attacks and strokes, have been reported in people taking bitter orange products, but most products contained several ingredients.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "Check the label: products often mix several ingredients."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NCCIH: Bitter Orange",
+          "url": "https://www.nccih.nih.gov/health/bitter-orange"
+        }
+      ]
+    },
+    {
+      "id": "dhea",
+      "kind": "INGREDIENT",
+      "name": "DHEA",
+      "aliases": [
+        "dehydroepiandrosterone",
+        "prasterone"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "MedlinePlus says DHEA might make liver problems worse and advises not using it with liver problems.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        }
+      ],
+      "conditionNote": "Liver disease: MedlinePlus says not to use DHEA.",
+      "sources": [
+        {
+          "title": "MedlinePlus: DHEA",
+          "url": "https://medlineplus.gov/druginfo/natural/331.html"
+        }
+      ]
+    },
+    {
+      "id": "aristolochic_acid",
+      "kind": "INGREDIENT",
+      "name": "Aristolochic acid herbs",
+      "aliases": [
+        "aristolochia",
+        "birthwort",
+        "guan mu tong",
+        "fangchi"
+      ],
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "The National Kidney Foundation says some herbal supplements contain ingredients known to cause kidney damage, like aristolochic acid, which is banned in many countries but still present in some traditional remedies.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it, especially with liver disease or other medicines."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "Check the label: products often mix several ingredients."
+        }
+      ],
+      "conditionNote": "Kidney disease: avoid unlabelled herbal remedies and ask your clinician.",
+      "sources": [
+        {
+          "title": "National Kidney Foundation: Herbal Supplements and Kidney Disease",
+          "url": "https://www.kidney.org/kidney-topics/herbal-supplements-and-kidney-disease"
+        }
+      ]
+    },
+    {
+      "id": "biotin",
+      "kind": "INGREDIENT",
+      "name": "Biotin",
+      "aliases": [
+        "vitamin b7",
+        "vitamin h",
+        "d-biotin"
+      ],
+      "organs": [
+        "other"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "The FDA reports adverse events in which biotin interference caused falsely low troponin results. Biotin in supplements can significantly interfere with certain lab tests.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Tell your clinician and the lab you take biotin before blood tests."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "FDA: Biotin Interference with Troponin Lab Tests",
+          "url": "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference"
+        }
+      ]
     }
   ],
   "pendingEntries": {
-    "reason": "Sources could not be read in this session (page blocked or rate limited) or not yet researched. Do NOT add wording from memory.",
+    "reason": "Not added: no sourced wording, or reassurance-only, or not a defensible per-meal flag. Do NOT add wording from memory.",
     "items": [
-      "red yeast rice (LiverTox page blocked)",
-      "SARMs (LiverTox page blocked)",
-      "energy drinks (LiverTox page blocked)",
-      "yohimbine",
-      "synephrine / bitter orange",
-      "vitamin E",
-      "copper",
-      "phosphorus",
-      "sodium (use NASEM CDRR)",
-      "licorice",
-      "aristolochic acid herbs (kidney)",
-      "tribulus",
-      "DHEA"
+      "yohimbine (LiverTox E, reassurance only)",
+      "phosphorus (UL 4.0 g/day found; endpoint not read)",
+      "sodium (CDRR 2,300 mg/day, not a UL; per-meal flags would be noisy)",
+      "horsetail (enzyme elevations only)",
+      "senna (D)",
+      "saw palmetto (D)"
     ]
   },
   "tierRule": {
