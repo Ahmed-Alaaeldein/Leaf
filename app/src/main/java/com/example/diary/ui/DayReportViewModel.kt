@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.diary.data.DiaryEntryEntity
 import com.example.diary.data.DiaryRepository
+import com.example.diary.data.MealType
 import com.example.diary.data.NutritionTargets
 import com.example.diary.domain.FoodNutrientContribution
 import com.example.diary.domain.SupplementUlResult
@@ -21,6 +22,12 @@ import com.example.energy.domain.DiaryEnergyUi
 import com.example.energy.domain.buildDiaryEnergy
 import com.example.foods.data.FoodsRepository
 import com.example.foods.domain.SaltEquivalent
+import com.example.foods.domain.ServingCalculator
+import com.example.safety.data.NoOpSafetyNotesRepository
+import com.example.safety.data.SafetyNotesRepository
+import com.example.safety.domain.SafetyAdviceCode
+import com.example.safety.domain.SafetyNotesDocument
+import com.example.safety.domain.SafetyNotesEngine
 import com.example.settings.data.AppSettings
 import com.example.settings.data.ProfileSettings
 import com.example.settings.data.TrackerEnergyMode
@@ -95,7 +102,10 @@ data class DayReportUiState(
     val radarChartData: RadarChartData = RadarChartData.NotEnoughAxes,
     val isLoading: Boolean = true,
     val isEmpty: Boolean = true,
-    val energy: DiaryEnergyUi? = null
+    val energy: DiaryEnergyUi? = null,
+    val safetyEvaluation: SafetyNotesEngine.DaySafetyEvaluation? = null,
+    val safetyAdviceCodes: Map<SafetyAdviceCode, String> = emptyMap(),
+    val safetyFoodNamesById: Map<String, String> = emptyMap()
 )
 
 class DayReportViewModel(
@@ -105,7 +115,8 @@ class DayReportViewModel(
     private val appSettings: AppSettings,
     private val referenceValuesRepository: ReferenceValuesRepository,
     private val nutrientTargetsRepository: NutrientTargetsRepository,
-    private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository
+    private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository,
+    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository
 ) : ViewModel() {
 
     private val epochDay: Long = savedStateHandle.get<String>("epochDay")?.toLongOrNull()
@@ -147,7 +158,8 @@ class DayReportViewModel(
         appSettings.calorieTargetKcal,
         appSettings.profileSaved,
         appSettings.profileSettings,
-        nutrientTargetsRepository.targetStorageData
+        nutrientTargetsRepository.targetStorageData,
+        appSettings.safetyConditionMode
     ) { args: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         val entries = args[0] as List<DiaryEntryEntity>
@@ -155,6 +167,7 @@ class DayReportViewModel(
         val profileSaved = args[2] as Boolean
         val profileSettings = args[3] as ProfileSettings
         val targetData = args[4] as TargetStorageData
+        val safetyConditionMode = args[5] as Boolean
 
         val effectiveCalorieTarget = customCalorieTarget ?: NutritionTargets.DEFAULT_CALORIE_TARGET
         val effectiveProfile = resolveEffectiveProfile(profileSettings, profileSaved)
@@ -228,6 +241,7 @@ class DayReportViewModel(
         val amountsByFood = foodsRepository.getNutrientsForFoodIds(foodIds)
         val reportableNutrients = foodsRepository.getAllReportableNutrients()
         val supplementFoodIds = foodsRepository.getSupplementFoodIds(foodIds)
+        val safetyTagsByFood = foodsRepository.getSafetyTagsForFoodIds(foodIds)
 
         val dayMacros = aggregateDayMacros(entries, macroMap)
         val sumCalories = dayMacros.caloriesKcal
@@ -385,6 +399,41 @@ class DayReportViewModel(
             }
         }
 
+        val safetyDoc = safetyNotesRepository.getSafetyNotesForCurrentLocale()
+        val safetyEvaluation = if (
+            safetyDoc !== SafetyNotesDocument.EMPTY &&
+            (safetyDoc.nutrients.isNotEmpty() || safetyDoc.ingredients.isNotEmpty())
+        ) {
+            val amountsGrouped = amountsByFood.groupBy { it.foodId }
+            val safetyInputs = entries.mapNotNull { entry ->
+                if (!existingFoods.containsKey(entry.foodId)) return@mapNotNull null
+                val scaledAmounts = linkedMapOf<String, Double?>()
+                amountsGrouped[entry.foodId]?.forEach { item ->
+                    item.amountPer100g?.let { per100g ->
+                        scaledAmounts[item.nutrientKey] = ServingCalculator.nutrientAmount(per100g, entry.grams)
+                    }
+                }
+                SafetyNotesEngine.SafetyFoodInput(
+                    entryId = entry.id,
+                    foodId = entry.foodId,
+                    mealType = MealType.fromName(entry.meal),
+                    isSupplement = entry.foodId in supplementFoodIds,
+                    nutrientAmounts = scaledAmounts,
+                    ingredientTagIds = safetyTagsByFood[entry.foodId] ?: emptySet()
+                )
+            }
+            SafetyNotesEngine.evaluateDay(
+                entries = safetyInputs,
+                conditionModeEnabled = safetyConditionMode,
+                sex = effectiveProfile.sex,
+                ageYears = effectiveProfile.ageYears,
+                referenceData = refData,
+                safetyDocument = safetyDoc
+            )
+        } else {
+            null
+        }
+
         DayReportUiState(
             formattedDate = formatDate(selectedDate),
             totalCalories = sumCalories,
@@ -400,7 +449,10 @@ class DayReportViewModel(
             orphanEntriesCount = aggregateResult.orphanEntriesCount,
             radarChartData = radarData,
             isLoading = false,
-            isEmpty = false
+            isEmpty = false,
+            safetyEvaluation = safetyEvaluation,
+            safetyAdviceCodes = safetyDoc.adviceCodes,
+            safetyFoodNamesById = existingFoods.mapValues { it.value.description }
         )
     }
 

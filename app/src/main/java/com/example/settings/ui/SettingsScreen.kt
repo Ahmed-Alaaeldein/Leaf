@@ -110,6 +110,7 @@ fun SettingsScreen(
     val reminderPermissionBannerState by viewModel.reminderPermissionBannerState.collectAsStateWithLifecycle()
     val nutritionExportUiState by viewModel.nutritionExportUiState.collectAsStateWithLifecycle()
     val nutritionSnackbarResult by viewModel.nutritionSnackbarResult.collectAsStateWithLifecycle()
+    val safetyConditionMode by viewModel.safetyConditionMode.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -711,6 +712,43 @@ fun SettingsScreen(
                         onClick = onNavigateToTargets,
                         testTag = "settings_row_nutrient_targets"
                     )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Spacer(modifier = Modifier.height(Spacing4))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing12),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = MinTouchTarget)
+                            .clickable(role = Role.Switch) {
+                                viewModel.setSafetyConditionMode(!safetyConditionMode)
+                            }
+                            .padding(vertical = Spacing8)
+                            .testTag("settings_safety_condition_row")
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.safety_condition_mode_title),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.safety_condition_mode_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = safetyConditionMode,
+                            onCheckedChange = { viewModel.setSafetyConditionMode(it) },
+                            colors = appSwitchColors(),
+                            thumbContent = appSwitchThumbContent(safetyConditionMode),
+                            modifier = Modifier.testTag("settings_safety_condition_switch")
+                        )
+                    }
                 }
             }
 

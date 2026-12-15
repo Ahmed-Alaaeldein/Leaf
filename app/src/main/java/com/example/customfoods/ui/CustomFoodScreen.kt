@@ -75,6 +75,7 @@ import com.example.R
 import com.example.customfoods.domain.CustomFoodValidationError
 import com.example.customfoods.domain.ServingBasis
 import com.example.foods.data.NutrientEntity
+import com.example.safety.ui.SupplementIngredientPickerSection
 import com.example.ui.theme.*
 import com.example.util.NutrientDisplayNames
 import java.util.Locale
@@ -312,6 +313,14 @@ fun CustomFoodScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("supplement_form_field")
+                                )
+                                SupplementIngredientPickerSection(
+                                    allIngredients = uiState.availableSafetyIngredients,
+                                    filteredIngredients = uiState.filteredSafetyIngredients,
+                                    selectedTagIds = uiState.selectedSafetyTagIds,
+                                    searchQuery = uiState.safetyIngredientSearchQuery,
+                                    onSearchQueryChange = { viewModel.onSafetyIngredientSearchQueryChange(it) },
+                                    onToggleIngredient = { viewModel.onToggleSafetyIngredient(it) }
                                 )
                             }
 
@@ -918,6 +927,16 @@ fun CustomFoodScreen(
                                                                 modifier = Modifier
                                                                     .padding(start = Spacing4, top = Spacing4)
                                                                     .testTag("helper_folate_supplement")
+                                                            )
+                                                        }
+                                                        if (nutrient.key == "vitamin_a_ug" || nutrient.key == "retinol_ug") {
+                                                            Text(
+                                                                text = stringResource(R.string.safety_retinol_vitamin_a_helper),
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier
+                                                                    .padding(start = Spacing4, top = Spacing4)
+                                                                    .testTag("helper_safety_${nutrient.key}")
                                                             )
                                                         }
                                                     }

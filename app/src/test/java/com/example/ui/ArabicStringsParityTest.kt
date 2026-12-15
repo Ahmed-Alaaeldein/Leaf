@@ -58,6 +58,47 @@ class ArabicStringsParityTest {
         "export_csv_body_note"
     )
 
+    private val pendingPhase49AKeys = setOf(
+        "safety_notes_title",
+        "safety_notes_summary_count",
+        "safety_tier_caution",
+        "safety_tier_high",
+        "safety_tier_info",
+        "safety_organ_liver",
+        "safety_organ_kidney",
+        "safety_organ_nerves",
+        "safety_organ_digestive",
+        "safety_organ_heart",
+        "safety_organ_other",
+        "safety_evidence_livertox_a",
+        "safety_evidence_livertox_b",
+        "safety_evidence_case_reports",
+        "safety_scope_single_serving",
+        "safety_scope_meal",
+        "safety_scope_day_total",
+        "safety_scope_ingredient",
+        "safety_percent_of_limit",
+        "safety_percent_of_limit_with_amount",
+        "safety_watch_signs_title",
+        "safety_sources_title",
+        "safety_condition_note_label",
+        "safety_flagged_foods_format",
+        "safety_contains_title",
+        "safety_contains_subtitle",
+        "safety_contains_search_placeholder",
+        "safety_contains_empty",
+        "safety_contains_selected_count",
+        "safety_retinol_vitamin_a_helper",
+        "safety_condition_mode_title",
+        "safety_condition_mode_subtitle",
+        "safety_diary_chip_content_desc",
+        "safety_expand_content_desc",
+        "safety_collapse_content_desc",
+        "safety_section_nutrients",
+        "safety_section_ingredients",
+        "safety_source_open_error"
+    )
+
     private val requiredArabicPluralQuantities = setOf(
         "one",
         "two",
@@ -462,6 +503,7 @@ class ArabicStringsParityTest {
             return "license body text"
         }
         if (entry.name in pendingPhase47AKeys) return "pending Phase 47A Arabic translation"
+        if (entry.name in pendingPhase49AKeys) return "pending Phase 49A Part 4 Arabic translation"
         if (entry.value.isBlank()) return "blank"
         if (entry.name in directionalSymbolKeys) return null
         if (!hasTranslatableLetters(entry.value)) return "no translatable letters"

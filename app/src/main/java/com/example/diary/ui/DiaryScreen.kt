@@ -95,6 +95,7 @@ import com.example.energy.domain.DiaryEnergyStatus
 import com.example.energy.domain.DiaryEnergyUi
 import com.example.foods.data.ImportState
 import com.example.foods.domain.ServingCalculator
+import com.example.safety.ui.SafetyDiaryEntryChip
 import com.example.settings.data.TrackerEnergyMode
 import com.example.ui.theme.CardBorderWidth
 import com.example.ui.theme.CardStackBreakpoint
@@ -1070,6 +1071,13 @@ fun DiaryScreen(
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
+                                        entry.safetyChip?.let { chip ->
+                                            Spacer(modifier = Modifier.height(Spacing4))
+                                            SafetyDiaryEntryChip(
+                                                chip = chip,
+                                                modifier = Modifier.testTag("diary_entry_safety_chip_${entry.id}")
+                                            )
+                                        }
                                     }
 
                                     Spacer(modifier = Modifier.width(Spacing8))

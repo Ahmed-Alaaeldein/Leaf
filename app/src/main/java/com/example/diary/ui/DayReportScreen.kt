@@ -53,6 +53,7 @@ import com.example.diary.domain.isOneServingLabel
 import com.example.diary.domain.pluralQuantityForServing
 import com.example.energy.domain.DiaryEnergyStatus
 import com.example.foods.domain.SaltEquivalent
+import com.example.safety.ui.SafetyNotesSectionCard
 import com.example.targets.domain.NutrientStatus
 import com.example.ui.theme.*
 import com.example.util.FoodLabelDisplay
@@ -329,6 +330,25 @@ fun DayReportScreen(
                 }
 
                 Spacer(modifier = Modifier.height(Spacing16))
+
+                uiState.safetyEvaluation?.let { safetyEval ->
+                    if (safetyEval.triggeredNutrients.isNotEmpty() || safetyEval.triggeredIngredients.isNotEmpty()) {
+                        SafetyNotesSectionCard(
+                            triggeredNutrients = safetyEval.triggeredNutrients,
+                            triggeredIngredients = safetyEval.triggeredIngredients,
+                            showWatchSigns = safetyEval.showWatchSigns,
+                            watchSigns = safetyEval.watchSigns,
+                            watchSignsSources = safetyEval.watchSignsSources,
+                            disclaimer = safetyEval.disclaimer,
+                            adviceCodes = uiState.safetyAdviceCodes,
+                            foodNamesById = uiState.safetyFoodNamesById,
+                            collapsible = false,
+                            cardTestTag = "day_report_safety_notes_card",
+                            toggleTestTag = "day_report_safety_notes_header"
+                        )
+                        Spacer(modifier = Modifier.height(Spacing12))
+                    }
+                }
 
                 // 6 Collapsible Category Cards
                 uiState.categories.forEach { category ->

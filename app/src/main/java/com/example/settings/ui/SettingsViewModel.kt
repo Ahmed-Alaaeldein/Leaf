@@ -124,6 +124,7 @@ class SettingsViewModel(
     val remindersConfig: StateFlow<RemindersConfig> = appSettings.remindersConfig
     val developerOptionsUnlocked: StateFlow<Boolean> = appSettings.developerOptionsUnlocked
     val arabicPdfEnabled: StateFlow<Boolean> = appSettings.arabicPdfEnabled
+    val safetyConditionMode: StateFlow<Boolean> = appSettings.safetyConditionMode
 
     private val _reminderPermissionBannerState = MutableStateFlow(ReminderPermissionBannerState.NONE)
     val reminderPermissionBannerState: StateFlow<ReminderPermissionBannerState> =
@@ -271,6 +272,10 @@ class SettingsViewModel(
 
     fun setArabicPdfEnabled(enabled: Boolean) {
         appSettings.setArabicPdfEnabled(enabled)
+    }
+
+    fun setSafetyConditionMode(enabled: Boolean) {
+        appSettings.setSafetyConditionMode(enabled)
     }
 
     fun setRestTimerAutoStart(enabled: Boolean) {

@@ -30,6 +30,9 @@ import com.example.customfoods.domain.DEFAULT_CATEGORY_CUSTOM
 import com.example.customfoods.domain.DEFAULT_CATEGORY_SUPPLEMENT
 import com.example.customfoods.domain.PORTION_LABEL_ONE_SERVING
 import com.example.customfoods.domain.ServingBasis
+import com.example.safety.data.NoOpSafetyNotesRepository
+import com.example.safety.data.SafetyNotesRepository
+import com.example.safety.domain.SafetyIngredientEntry
 import com.example.util.LocaleHelper
 import com.example.util.NumberInputNormalizer
 import java.net.URLDecoder
@@ -91,8 +94,20 @@ data class CustomFoodFormUiState(
     val loadedServingGrams: Double? = null,
     val editedNutrientKeys: Set<String> = emptySet(),
     val saltLabelText: String = "",
-    val saltLabelError: SaltLabelError? = null
+    val saltLabelError: SaltLabelError? = null,
+    val availableSafetyIngredients: List<SafetyIngredientEntry> = emptyList(),
+    val safetyIngredientSearchQuery: String = "",
+    val selectedSafetyTagIds: Set<String> = emptySet()
 ) {
+    val filteredSafetyIngredients: List<SafetyIngredientEntry>
+        get() {
+            val q = safetyIngredientSearchQuery.trim()
+            if (q.isEmpty()) return availableSafetyIngredients
+            return availableSafetyIngredients.filter { entry ->
+                entry.name.contains(q, ignoreCase = true) ||
+                    entry.aliases.any { alias -> alias.contains(q, ignoreCase = true) }
+            }
+        }
     fun parseFlexibleDouble(text: String): Double? =
         com.example.customfoods.ui.parseFlexibleDouble(text)
 
@@ -230,7 +245,8 @@ class CustomFoodFormViewModel(
     private val customFoodsRepository: CustomFoodsRepository,
     private val foodsRepository: FoodsRepository,
     private val foodDao: FoodDao,
-    private val application: Application
+    private val application: Application,
+    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository
 ) : ViewModel() {
 
     private val rawFoodId: String? = savedStateHandle.get<String>("foodId")
@@ -257,6 +273,7 @@ class CustomFoodFormViewModel(
 
     init {
         loadCatalogNutrients()
+        loadSafetyIngredients()
         if (foodId != null) {
             loadExistingCustomFood(foodId)
         } else if (sourceFoodId != null) {
@@ -279,11 +296,19 @@ class CustomFoodFormViewModel(
         }
     }
 
+    private fun loadSafetyIngredients() {
+        viewModelScope.launch {
+            val doc = safetyNotesRepository.getSafetyNotesForCurrentLocale()
+            _uiState.update { it.copy(availableSafetyIngredients = doc.ingredients) }
+        }
+    }
+
     private fun loadExistingCustomFood(id: String) {
         viewModelScope.launch {
             val food = customFoodsRepository.getCustomFoodByIdDirect(id) ?: return@launch
             val nutrients = customFoodsRepository.getNutrientsDirect(id)
             val portions = customFoodsRepository.getPortionsDirect(id)
+            val existingSafetyTagIds = customFoodsRepository.getSafetyTagIdsForFoodDirect(id).toSet()
 
             val isSupp = food.isSupplement
             val suppForm = food.supplementForm ?: ""
@@ -365,7 +390,8 @@ class CustomFoodFormViewModel(
                     loadedServingGrams = if (initialBasis == ServingBasis.PER_SERVING) servingWeight else 100.0,
                     editedNutrientKeys = emptySet(),
                     saltLabelText = "",
-                    saltLabelError = null
+                    saltLabelError = null,
+                    selectedSafetyTagIds = if (isSupp) existingSafetyTagIds else emptySet()
                 )
             }
         }
@@ -518,6 +544,23 @@ class CustomFoodFormViewModel(
     fun onSupplementFormChanged(form: String) {
         val trimmed = if (form.length > 60) form.take(60) else form
         _uiState.update { it.copy(supplementForm = trimmed, isDirty = true) }
+    }
+
+    fun onSafetyIngredientSearchQueryChange(query: String) {
+        _uiState.update { it.copy(safetyIngredientSearchQuery = query) }
+    }
+
+    fun onToggleSafetyIngredient(tagId: String) {
+        _uiState.update { current ->
+            val updated = current.selectedSafetyTagIds.toMutableSet()
+            if (!updated.add(tagId)) {
+                updated.remove(tagId)
+            }
+            current.copy(
+                selectedSafetyTagIds = updated,
+                isDirty = true
+            )
+        }
     }
 
     fun onServingBasisChange(newBasis: ServingBasis) {
@@ -765,6 +808,12 @@ class CustomFoodFormViewModel(
                 )
             ) {
                 is SaveCustomFoodResult.Success -> {
+                    val tagsToPersist = if (draft.isSupplement) {
+                        _uiState.value.selectedSafetyTagIds
+                    } else {
+                        emptySet()
+                    }
+                    customFoodsRepository.replaceSafetyTagsForFood(result.foodId, tagsToPersist)
                     _uiState.update {
                         it.copy(
                             isSaving = false,

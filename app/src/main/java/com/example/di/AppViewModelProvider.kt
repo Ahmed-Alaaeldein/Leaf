@@ -49,7 +49,8 @@ object AppViewModelProvider {
                 appSettings = app.container.appSettings,
                 referenceValuesRepository = app.container.referenceValuesRepository,
                 nutrientTargetsRepository = app.container.nutrientTargetsRepository,
-                trackerEnergyRepository = app.container.trackerEnergyRepository
+                trackerEnergyRepository = app.container.trackerEnergyRepository,
+                safetyNotesRepository = app.container.safetyNotesRepository
             )
         }
         initializer {
@@ -92,7 +93,8 @@ object AppViewModelProvider {
                     referenceValuesRepository = app.container.referenceValuesRepository,
                     nutrientTargetsRepository = app.container.nutrientTargetsRepository,
                     trackerEnergyRepository = app.container.trackerEnergyRepository,
-                    lastKnownTrackerEnergyStore = app.container.lastKnownTrackerEnergyStore
+                    lastKnownTrackerEnergyStore = app.container.lastKnownTrackerEnergyStore,
+                    safetyNotesRepository = app.container.safetyNotesRepository
                 )
             } finally {
                 Trace.endSection()
@@ -119,7 +121,8 @@ object AppViewModelProvider {
                 customFoodsRepository = app.container.customFoodsRepository,
                 foodsRepository = app.container.foodsRepository,
                 foodDao = app.container.foodDao,
-                application = app
+                application = app,
+                safetyNotesRepository = app.container.safetyNotesRepository
             )
         }
         initializer {
@@ -137,7 +140,10 @@ object AppViewModelProvider {
                 foodsRepository = app.container.foodsRepository,
                 diaryRepository = app.container.diaryRepository,
                 customFoodsRepository = app.container.customFoodsRepository,
-                recipeRepository = app.container.recipeRepository
+                recipeRepository = app.container.recipeRepository,
+                appSettings = app.container.appSettings,
+                referenceValuesRepository = app.container.referenceValuesRepository,
+                safetyNotesRepository = app.container.safetyNotesRepository
             )
         }
         initializer {

@@ -2086,4 +2086,44 @@
     <string name="export_csv_body_empty">No body measurements in selected range</string>
     <string name="export_csv_body_action">Export body measurements CSV</string>
     <string name="export_csv_body_note">Includes adopted and pending measurements in your current units; dismissed imports and daily weight log entries are excluded.</string>
+
+    <!-- Phase 49A Part 3: Nutrient & Supplement Safety Notes (pending Arabic translation) -->
+    <string name="safety_notes_title">Safety notes</string>
+    <string name="safety_notes_summary_count">Safety notes (%1$d)</string>
+    <string name="safety_tier_caution">Caution</string>
+    <string name="safety_tier_high">High</string>
+    <string name="safety_tier_info">Info</string>
+    <string name="safety_organ_liver">Liver</string>
+    <string name="safety_organ_kidney">Kidney</string>
+    <string name="safety_organ_nerves">Nerves</string>
+    <string name="safety_organ_digestive">Digestive</string>
+    <string name="safety_organ_heart">Heart</string>
+    <string name="safety_organ_other">Other</string>
+    <string name="safety_evidence_livertox_a">LiverTox A</string>
+    <string name="safety_evidence_livertox_b">LiverTox B</string>
+    <string name="safety_evidence_case_reports">Case reports</string>
+    <string name="safety_scope_single_serving">Single serving</string>
+    <string name="safety_scope_meal">Meal: %1$s</string>
+    <string name="safety_scope_day_total">Day total</string>
+    <string name="safety_scope_ingredient">Ingredient tag</string>
+    <string name="safety_percent_of_limit">%1$s%% of daily limit</string>
+    <string name="safety_percent_of_limit_with_amount">%1$s%% of %2$s %3$s daily limit</string>
+    <string name="safety_watch_signs_title">Watch for signs of liver injury</string>
+    <string name="safety_sources_title">Sources</string>
+    <string name="safety_condition_note_label">Condition note</string>
+    <string name="safety_flagged_foods_format">In: %1$s</string>
+    <string name="safety_contains_title">Contains</string>
+    <string name="safety_contains_subtitle">Tag listed ingredients in this supplement for safety notes. Nothing is selected automatically.</string>
+    <string name="safety_contains_search_placeholder">Search ingredients or aliases\u2026</string>
+    <string name="safety_contains_empty">No matching ingredients</string>
+    <string name="safety_contains_selected_count">%1$d selected</string>
+    <string name="safety_retinol_vitamin_a_helper">Preformed vitamin A limits apply to retinol, not beta-carotene.</string>
+    <string name="safety_condition_mode_title">I have a kidney or liver condition</string>
+    <string name="safety_condition_mode_subtitle">Raises cautions and shows clinician notes. The app cannot know personal limits \u2014 ask a clinician.</string>
+    <string name="safety_diary_chip_content_desc">Safety note: %1$s</string>
+    <string name="safety_expand_content_desc">Expand safety notes</string>
+    <string name="safety_collapse_content_desc">Collapse safety notes</string>
+    <string name="safety_section_nutrients">Nutrient limits</string>
+    <string name="safety_section_ingredients">Supplement ingredients</string>
+    <string name="safety_source_open_error">No app available to open link.</string>
 </resources>

@@ -66,6 +66,7 @@ import com.example.R
 import com.example.diary.data.MealType
 import com.example.foods.domain.SaltEquivalent
 import com.example.foods.domain.ServingCalculator
+import com.example.safety.ui.SafetyNotesSectionCard
 import com.example.ui.COMPACT_HEIGHT_BREAKPOINT
 import com.example.ui.theme.*
 import com.example.util.FoodLabelDisplay
@@ -94,6 +95,7 @@ fun FoodDetailScreen(
     val context = LocalContext.current
     var isUnitDropdownExpanded by remember { mutableStateOf(false) }
     var expandedCategories by rememberSaveable { mutableStateOf(listOf("General")) }
+    var isSafetyNotesExpanded by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collectLatest { event ->
@@ -657,6 +659,25 @@ fun FoodDetailScreen(
                         }
                     }
                 }
+            }
+
+            val safetyEval = uiState.safetyEvaluation
+            if (safetyEval != null && (safetyEval.triggeredNutrients.isNotEmpty() || safetyEval.triggeredIngredients.isNotEmpty())) {
+                Spacer(modifier = Modifier.height(Spacing16))
+                SafetyNotesSectionCard(
+                    triggeredNutrients = safetyEval.triggeredNutrients,
+                    triggeredIngredients = safetyEval.triggeredIngredients,
+                    showWatchSigns = safetyEval.showWatchSigns,
+                    watchSigns = safetyEval.watchSigns,
+                    watchSignsSources = safetyEval.watchSignsSources,
+                    disclaimer = safetyEval.disclaimer,
+                    adviceCodes = uiState.safetyAdviceCodes,
+                    collapsible = true,
+                    expanded = isSafetyNotesExpanded,
+                    onToggleExpand = { isSafetyNotesExpanded = !isSafetyNotesExpanded },
+                    cardTestTag = "food_detail_safety_notes_card",
+                    toggleTestTag = "food_detail_safety_notes_toggle"
+                )
             }
 
             Spacer(modifier = Modifier.height(Spacing24))

@@ -16,6 +16,16 @@ import com.example.foods.data.FoodsRepository
 import com.example.customfoods.domain.PORTION_LABEL_ONE_SERVING
 import com.example.foods.domain.SaltEquivalent
 import com.example.foods.domain.ServingCalculator
+import com.example.safety.data.NoOpSafetyNotesRepository
+import com.example.safety.data.SafetyNotesRepository
+import com.example.safety.domain.SafetyAdviceCode
+import com.example.safety.domain.SafetyNotesDocument
+import com.example.safety.domain.SafetyNotesEngine
+import com.example.settings.data.AppSettings
+import com.example.settings.domain.Sex
+import com.example.settings.domain.resolveEffectiveProfile
+import com.example.targets.data.ReferenceValuesRepository
+import com.example.targets.domain.ReferenceValuesData
 import com.example.ui.navigation.FoodDiaryNavArgs
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -57,7 +67,9 @@ data class FoodDetailUiState(
     val supplementForm: String? = null,
     val note: String? = null,
     val isRecipe: Boolean = false,
-    val isEstimateRecipe: Boolean = false
+    val isEstimateRecipe: Boolean = false,
+    val safetyEvaluation: SafetyNotesEngine.SingleFoodSafetyEvaluation? = null,
+    val safetyAdviceCodes: Map<SafetyAdviceCode, String> = emptyMap()
 )
 
 sealed interface FoodDetailEvent {
@@ -88,12 +100,21 @@ private data class ServingInputData(
     val date: LocalDate
 )
 
+private data class SafetyProfileContext(
+    val conditionModeEnabled: Boolean = false,
+    val sex: Sex? = null,
+    val ageYears: Int? = null
+)
+
 class FoodDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val foodsRepository: FoodsRepository,
     private val diaryRepository: DiaryRepository,
     private val customFoodsRepository: com.example.customfoods.data.CustomFoodsRepository? = null,
-    private val recipeRepository: com.example.recipes.data.RecipeRepository? = null
+    private val recipeRepository: com.example.recipes.data.RecipeRepository? = null,
+    private val appSettings: AppSettings? = null,
+    private val referenceValuesRepository: ReferenceValuesRepository? = null,
+    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository
 ) : ViewModel() {
 
     private val rawFoodId: String = checkNotNull(savedStateHandle["foodId"])
@@ -217,10 +238,29 @@ class FoodDetailViewModel(
         ServingInputData(amount, unit, meal, date)
     }
 
+    private val safetyProfileContextFlow: Flow<SafetyProfileContext> = if (appSettings != null) {
+        combine(
+            appSettings.safetyConditionMode,
+            appSettings.profileSettings,
+            appSettings.profileSaved
+        ) { conditionMode, profile, profileSaved ->
+            val effective = resolveEffectiveProfile(profile, profileSaved)
+            SafetyProfileContext(
+                conditionModeEnabled = conditionMode,
+                sex = effective.sex,
+                ageYears = effective.ageYears
+            )
+        }
+    } else {
+        kotlinx.coroutines.flow.flowOf(SafetyProfileContext())
+    }
+
     val uiState: StateFlow<FoodDetailUiState> = combine(
         foodReferenceFlow,
-        servingInputFlow
-    ) { ref, input ->
+        servingInputFlow,
+        foodsRepository.observeSafetyTagIdsForFood(foodId),
+        safetyProfileContextFlow
+    ) { ref, input, safetyTagIds, safetyContext ->
         val parsedAmount = NumberInputNormalizer.parseDoubleOrNull(input.amountStr)
         val isValid = ServingCalculator.isValidAmount(parsedAmount)
         val validAmount = if (isValid && parsedAmount != null) parsedAmount else 0.0
@@ -266,6 +306,33 @@ class FoodDetailViewModel(
         }
 
         val grouped = calculatedItems.groupBy { it.group }
+        val safetyDoc = safetyNotesRepository.getSafetyNotesForCurrentLocale()
+        val safetyEval = if (
+            ref.food != null &&
+            safetyDoc !== SafetyNotesDocument.EMPTY &&
+            (safetyDoc.nutrients.isNotEmpty() || safetyDoc.ingredients.isNotEmpty())
+        ) {
+            val nutrientAmounts = if (isValid) {
+                calculatedItems.mapNotNull { item -> item.amount?.let { item.key to it } }.toMap()
+            } else {
+                emptyMap()
+            }
+            SafetyNotesEngine.evaluateSingleFood(
+                input = SafetyNotesEngine.SafetyFoodInput(
+                    foodId = foodId,
+                    isSupplement = ref.isSupplement,
+                    nutrientAmounts = nutrientAmounts,
+                    ingredientTagIds = safetyTagIds.toSet()
+                ),
+                conditionModeEnabled = safetyContext.conditionModeEnabled,
+                sex = safetyContext.sex,
+                ageYears = safetyContext.ageYears,
+                referenceData = referenceValuesRepository?.getReferenceValues() ?: ReferenceValuesData(),
+                safetyDocument = safetyDoc
+            )
+        } else {
+            null
+        }
 
         FoodDetailUiState(
             food = ref.food,
@@ -282,7 +349,9 @@ class FoodDetailViewModel(
             supplementForm = ref.supplementForm,
             note = ref.note,
             isRecipe = ref.isRecipe,
-            isEstimateRecipe = ref.isEstimateRecipe
+            isEstimateRecipe = ref.isEstimateRecipe,
+            safetyEvaluation = safetyEval,
+            safetyAdviceCodes = safetyDoc.adviceCodes
         )
     }.stateIn(
         scope = viewModelScope,

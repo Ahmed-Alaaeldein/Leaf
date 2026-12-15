@@ -20,6 +20,11 @@ import com.example.energy.domain.DiaryEnergyUi
 import com.example.energy.domain.buildDiaryEnergy
 import com.example.foods.data.FoodsRepository
 import com.example.foods.domain.ServingCalculator
+import com.example.safety.data.NoOpSafetyNotesRepository
+import com.example.safety.data.SafetyNotesRepository
+import com.example.safety.domain.SafetyCatalogMapping
+import com.example.safety.domain.SafetyNotesDocument
+import com.example.safety.domain.SafetyNotesEngine
 import com.example.savedmeals.data.SavedMealItemEntity
 import com.example.settings.data.AppSettings
 import com.example.settings.data.ProfileSettings
@@ -63,7 +68,8 @@ data class DiaryEntryUiItem(
     val proteinG: Double = 0.0,
     val carbsG: Double = 0.0,
     val fatG: Double = 0.0,
-    val isSupplement: Boolean = false
+    val isSupplement: Boolean = false,
+    val safetyChip: SafetyNotesEngine.SafetyDiaryChip? = null
 )
 
 data class MealSectionUi(
@@ -93,7 +99,8 @@ data class DiaryUiState(
     val migrationPromptTarget: Double? = null,
     val energy: DiaryEnergyUi? = null,
     val ringCalorieTarget: Double = calorieTarget,
-    val ringExtraRoomKcal: Double = 0.0
+    val ringExtraRoomKcal: Double = 0.0,
+    val entrySafetyChips: Map<Long, SafetyNotesEngine.SafetyDiaryChip> = emptyMap()
 )
 
 enum class CopySource {
@@ -121,7 +128,8 @@ class DiaryViewModel(
     private val clock: Clock = Clock.systemDefaultZone(),
     private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository,
     private val lastKnownTrackerEnergyStore: com.example.widget.domain.LastKnownTrackerEnergyStore =
-        com.example.widget.domain.NoOpLastKnownTrackerEnergyStore
+        com.example.widget.domain.NoOpLastKnownTrackerEnergyStore,
+    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository
 ) : ViewModel() {
 
     constructor(
@@ -138,7 +146,8 @@ class DiaryViewModel(
         nutrientTargetsRepository = nutrientTargetsRepository,
         clock = Clock.systemDefaultZone(),
         trackerEnergyRepository = NoOpTrackerEnergyRepository,
-        lastKnownTrackerEnergyStore = com.example.widget.domain.NoOpLastKnownTrackerEnergyStore
+        lastKnownTrackerEnergyStore = com.example.widget.domain.NoOpLastKnownTrackerEnergyStore,
+        safetyNotesRepository = NoOpSafetyNotesRepository
     )
 
     val importState = foodsRepository.importState
@@ -202,7 +211,8 @@ class DiaryViewModel(
         nutrientTargetsRepository.targetStorageData,
         _trackerResult,
         appSettings.trackerEnergyMode,
-        appSettings.trackerEnergyEnabled
+        appSettings.trackerEnergyEnabled,
+        appSettings.safetyConditionMode
     ) { args: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         val entries = args[0] as List<DiaryEntryEntity>
@@ -216,6 +226,7 @@ class DiaryViewModel(
         val trackerResult = args[8] as TrackerEnergyResult
         val trackerMode = args[9] as TrackerEnergyMode
         val trackerEnabled = args[10] as Boolean
+        val safetyConditionMode = args[11] as Boolean
         val date = LocalDate.ofEpochDay(epochDay)
         val isToday = date == LocalDate.now(clock)
         val formattedDate = formatDate(date)
@@ -224,6 +235,53 @@ class DiaryViewModel(
         val existingFoodsMap = foodsRepository.getFoodsByIds(foodIds)
         val macroMap = foodsRepository.getMacrosForFoodIds(foodIds)
         val supplementFoodIds = foodsRepository.getSupplementFoodIds(foodIds)
+        val effectiveProfile = resolveEffectiveProfile(profileSettings, profileSaved)
+        val refData = referenceValuesRepository.getReferenceValues()
+
+        val safetyDoc = safetyNotesRepository.getSafetyNotesForCurrentLocale()
+        val availableFoodIds = existingFoodsMap.keys.toList()
+        val entrySafetyChips: Map<Long, SafetyNotesEngine.SafetyDiaryChip> = if (
+            entries.isNotEmpty() &&
+            availableFoodIds.isNotEmpty() &&
+            safetyDoc !== SafetyNotesDocument.EMPTY &&
+            (safetyDoc.nutrients.isNotEmpty() || safetyDoc.ingredients.isNotEmpty())
+        ) {
+            val safetyKeys = SafetyCatalogMapping.resolveAllCatalogKeys(safetyDoc)
+            val nutrientsByFood = if (safetyKeys.isNotEmpty()) {
+                foodsRepository.getNutrientsForFoodIdsByKeys(availableFoodIds, safetyKeys)
+                    .groupBy { it.foodId }
+            } else {
+                emptyMap()
+            }
+            val safetyTagsByFood = foodsRepository.getSafetyTagsForFoodIds(availableFoodIds)
+            val safetyInputs = entries.mapNotNull { entry ->
+                if (!existingFoodsMap.containsKey(entry.foodId)) return@mapNotNull null
+                val scaledAmounts = linkedMapOf<String, Double?>()
+                nutrientsByFood[entry.foodId]?.forEach { item ->
+                    item.amountPer100g?.let { per100g ->
+                        scaledAmounts[item.nutrientKey] = ServingCalculator.nutrientAmount(per100g, entry.grams)
+                    }
+                }
+                SafetyNotesEngine.SafetyFoodInput(
+                    entryId = entry.id,
+                    foodId = entry.foodId,
+                    mealType = MealType.fromName(entry.meal),
+                    isSupplement = entry.foodId in supplementFoodIds,
+                    nutrientAmounts = scaledAmounts,
+                    ingredientTagIds = safetyTagsByFood[entry.foodId] ?: emptySet()
+                )
+            }
+            SafetyNotesEngine.evaluateDay(
+                entries = safetyInputs,
+                conditionModeEnabled = safetyConditionMode,
+                sex = effectiveProfile.sex,
+                ageYears = effectiveProfile.ageYears,
+                referenceData = refData,
+                safetyDocument = safetyDoc
+            ).entryChipsByEntryId
+        } else {
+            emptyMap()
+        }
 
         var dayKcal = 0.0
         var dayProtein = 0.0
@@ -279,7 +337,8 @@ class DiaryViewModel(
                 proteinG = entryProtein,
                 carbsG = entryCarbs,
                 fatG = entryFat,
-                isSupplement = entry.foodId in supplementFoodIds
+                isSupplement = entry.foodId in supplementFoodIds,
+                safetyChip = entrySafetyChips[entry.id]
             )
         }
 
@@ -320,8 +379,6 @@ class DiaryViewModel(
         )
         val migrationPromptTarget = if (showMigration) freshCalculatedTarget else null
 
-        val effectiveProfile = resolveEffectiveProfile(profileSettings, profileSaved)
-        val refData = referenceValuesRepository.getReferenceValues()
         val macroResult = calculateMacroTargets(
             calorieTarget = effectiveCalorieTarget,
             sex = effectiveProfile.sex,
@@ -376,7 +433,8 @@ class DiaryViewModel(
             migrationPromptTarget = migrationPromptTarget,
             energy = exposedEnergy,
             ringCalorieTarget = ringCalorieTarget,
-            ringExtraRoomKcal = ringExtraRoomKcal
+            ringExtraRoomKcal = ringExtraRoomKcal,
+            entrySafetyChips = entrySafetyChips
         )
     }.stateIn(
         scope = viewModelScope,

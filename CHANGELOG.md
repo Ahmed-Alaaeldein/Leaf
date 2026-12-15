@@ -24,6 +24,19 @@ Changed
 - `app/src/main/java/com/example/foods/data/FoodDao.kt`, `FoodsRepository.kt`, `CustomFoodsRepository.kt`, `RoutingFoodsRepository.kt`: added parameterizable `getNutrientsForFoodIdsByKeys` (SQLite bind-limit safe chunking; missing/null rows remain absent) and safety-tag CRUD/batch methods with default interface implementations so existing fakes compile. Updated `FoodDao` test stubs in `CustomFoodScreensAndFlowTest`, `CustomFoodSupplementEditTest`, `RoutingFoodsRepositoryTest`, and `SupplementLoggingVmTest`.
 - `app/src/main/java/com/example/settings/data/AppSettings.kt`, `BackupModels.kt`, `BackupRestoreEngine.kt`: added `safetyConditionMode` / `setSafetyConditionMode` (`safety_condition_mode`, default `false`, default interface implementation) registered as `Included` (`BOOLEAN`) in `BackupPreferenceRegistry`, and added `6 to "cc292e6d73dbbfd39290006cbd773d5c"` to `KNOWN_CUSTOM_FOOD_DB_SCHEMA_HASHES`. `UserDatabase`, existing tables, and permissions untouched; no UI in Part 2.
 
+### Part 3 — UI Wiring & English Strings
+Added
+- `app/src/main/res/values/strings.xml`: 38 `safety_*` English chrome strings registered in `ArabicStringsParityTest.pendingPhase49AKeys` (zero medical claims hardcoded; explanations and advice text originate strictly from `safety_notes.json`).
+- `app/src/main/java/com/example/safety/ui/SafetyNotesComponents.kt`: reusable M3 composables including `SafetyNotesSectionCard` (collapsible/non-collapsible, tier pill badges, scopes & organs, % limit formatting, summary, advice bullets, condition note, watch signs warning box, `runCatching` protected source links, and disclaimer text), `SafetyDiaryEntryChip` (compact non-blocking surface chip with `safety_diary_chip_content_desc`), and `SupplementIngredientPickerSection` ("Contains" searchable multi-select ingredient picker with 48dp touch targets and search query clear button).
+- `app/src/test/java/com/example/safety/ui/`: `SafetyViewModelsTest.kt` (6 pure-JVM tests) covering CustomFoodForm, Settings, FoodDetail, Diary, and DayReport ViewModels, and `SafetyScreensUiTest.kt` (5 Robolectric tests under `@Config(sdk = [33])`, `LayoutDirection.Rtl`, `fontScale = 1.5f`, and `EDITORIAL`/`CLASSIC` themes) verifying all 5 screens.
+
+Changed
+- `app/src/main/java/com/example/customfoods/ui/CustomFoodScreen.kt` & `CustomFoodFormViewModel.kt`: added "Contains" ingredient picker under supplement form and preformed vitamin A limits helper note under `vitamin_a_ug`/`retinol_ug`; loads available ingredients from `safety_notes.json`, searches name/aliases, never auto-selects, and persists tags via `replaceSafetyTagsForFood`.
+- `app/src/main/java/com/example/settings/ui/SettingsScreen.kt` & `SettingsViewModel.kt`: added "I have a kidney or liver condition" toggle row inside `settings_nutrient_targets_card` below `settings_row_nutrient_targets`.
+- `app/src/main/java/com/example/foods/ui/FoodDetailScreen.kt` & `FoodDetailViewModel.kt`: added collapsible `SafetyNotesSectionCard` (starts collapsed) above source attribution footer when safety notes trigger for a food or supplement.
+- `app/src/main/java/com/example/diary/ui/DiaryScreen.kt` & `DiaryViewModel.kt`: added non-blocking `SafetyDiaryEntryChip` under `servingSubtitle` for entries triggering Caution/High or risk ingredients (`LIVERTOX_A/B/C`).
+- `app/src/main/java/com/example/diary/ui/DayReportScreen.kt` & `DayReportViewModel.kt`: added non-collapsible `SafetyNotesSectionCard` above category cards when day safety notes trigger.
+
 ## Phase 48A — Hydration (Water Log)
 ### Part 1 — Data Layer, Migration v6 -> v7, Backup & Settings
 Added
