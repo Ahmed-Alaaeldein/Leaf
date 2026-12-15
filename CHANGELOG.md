@@ -37,6 +37,13 @@ Changed
 - `app/src/main/java/com/example/diary/ui/DiaryScreen.kt` & `DiaryViewModel.kt`: added non-blocking `SafetyDiaryEntryChip` under `servingSubtitle` for entries triggering Caution/High or risk ingredients (`LIVERTOX_A/B/C`).
 - `app/src/main/java/com/example/diary/ui/DayReportScreen.kt` & `DayReportViewModel.kt`: added non-collapsible `SafetyNotesSectionCard` above category cards when day safety notes trigger.
 
+### Part 4a — Arabic UI Strings Placement
+Added
+- `app/src/main/res/values-ar/safety_strings.xml`: copied advisor-authored Arabic safety strings verbatim (`38` `safety_*` keys, `3,491` bytes, `sha256: eaf14a8b74149e580f87995af2736b7ed3f922a9d4443607605cc86cf2a77536`).
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase49AKeys` completely and wired `values-ar/safety_strings.xml` into XML well-formedness, key parity (`38` `safety_*` keys), duplicate-key, and placeholder/formatting checks. No database, permission, Kotlin production code, or `safety_notes.json` changes (`safety_notes_ar.json` deferred).
+
 ## Phase 48A — Hydration (Water Log)
 ### Part 1 — Data Layer, Migration v6 -> v7, Backup & Settings
 Added

@@ -58,47 +58,6 @@ class ArabicStringsParityTest {
         "export_csv_body_note"
     )
 
-    private val pendingPhase49AKeys = setOf(
-        "safety_notes_title",
-        "safety_notes_summary_count",
-        "safety_tier_caution",
-        "safety_tier_high",
-        "safety_tier_info",
-        "safety_organ_liver",
-        "safety_organ_kidney",
-        "safety_organ_nerves",
-        "safety_organ_digestive",
-        "safety_organ_heart",
-        "safety_organ_other",
-        "safety_evidence_livertox_a",
-        "safety_evidence_livertox_b",
-        "safety_evidence_case_reports",
-        "safety_scope_single_serving",
-        "safety_scope_meal",
-        "safety_scope_day_total",
-        "safety_scope_ingredient",
-        "safety_percent_of_limit",
-        "safety_percent_of_limit_with_amount",
-        "safety_watch_signs_title",
-        "safety_sources_title",
-        "safety_condition_note_label",
-        "safety_flagged_foods_format",
-        "safety_contains_title",
-        "safety_contains_subtitle",
-        "safety_contains_search_placeholder",
-        "safety_contains_empty",
-        "safety_contains_selected_count",
-        "safety_retinol_vitamin_a_helper",
-        "safety_condition_mode_title",
-        "safety_condition_mode_subtitle",
-        "safety_diary_chip_content_desc",
-        "safety_expand_content_desc",
-        "safety_collapse_content_desc",
-        "safety_section_nutrients",
-        "safety_section_ingredients",
-        "safety_source_open_error"
-    )
-
     private val requiredArabicPluralQuantities = setOf(
         "one",
         "two",
@@ -115,7 +74,8 @@ class ArabicStringsParityTest {
             "values-ar/pdf_observations.xml",
             "values-ar/pdf_report_strings.xml",
             "values-ar/body_measurements_strings.xml",
-            "values-ar/hc_nutrition_strings.xml"
+            "values-ar/hc_nutrition_strings.xml",
+            "values-ar/safety_strings.xml"
         )
         for (relPath in paths) {
             val file = resolveResFile(relPath)
@@ -133,11 +93,13 @@ class ArabicStringsParityTest {
         val pdfReportFile = resolveResFile("values-ar/pdf_report_strings.xml")
         val bodyMeasFile = resolveResFile("values-ar/body_measurements_strings.xml")
         val hcNutritionFile = resolveResFile("values-ar/hc_nutrition_strings.xml")
+        val safetyStringsFile = resolveResFile("values-ar/safety_strings.xml")
         assertTrue("Missing ${nutrientNamesFile.path}", nutrientNamesFile.isFile)
         assertTrue("Missing ${pdfObsFile.path}", pdfObsFile.isFile)
         assertTrue("Missing ${pdfReportFile.path}", pdfReportFile.isFile)
         assertTrue("Missing ${bodyMeasFile.path}", bodyMeasFile.isFile)
         assertTrue("Missing ${hcNutritionFile.path}", hcNutritionFile.isFile)
+        assertTrue("Missing ${safetyStringsFile.path}", safetyStringsFile.isFile)
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(parseDocument(arStringsFile), "values-ar/strings.xml")
@@ -146,6 +108,7 @@ class ArabicStringsParityTest {
         val pdfReportList = extractStringsWithDuplicateCheck(parseDocument(pdfReportFile), "values-ar/pdf_report_strings.xml")
         val bodyMeasList = extractStringsWithDuplicateCheck(parseDocument(bodyMeasFile), "values-ar/body_measurements_strings.xml")
         val hcNutritionList = extractStringsWithDuplicateCheck(parseDocument(hcNutritionFile), "values-ar/hc_nutrition_strings.xml")
+        val safetyStringsList = extractStringsWithDuplicateCheck(parseDocument(safetyStringsFile), "values-ar/safety_strings.xml")
 
         assertTrue("Expected at least 1363 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1363)
         assertEquals("←", arList.firstOrNull { it.name == "foods_my_foods_arrow" }?.value)
@@ -159,6 +122,7 @@ class ArabicStringsParityTest {
         assertEquals(49, pdfReportList.size)
         assertEquals(122, bodyMeasList.size)
         assertEquals(26, hcNutritionList.size)
+        assertEquals(38, safetyStringsList.size)
 
         val violations = mutableListOf<String>()
 
@@ -237,6 +201,21 @@ class ArabicStringsParityTest {
             }
         }
 
+        for (entry in safetyStringsList) {
+            val en = enStrings[entry.name]
+            if (en == null) {
+                violations.add("[safety_strings.xml] Key '${entry.name}' does not exist in values/strings.xml")
+                continue
+            }
+            if (!entry.name.startsWith("safety_")) {
+                violations.add("[safety_strings.xml] Only Phase 49A safety_* keys are allowed here: '${entry.name}'")
+            }
+            val skipReason = skipReasonFor(en)
+            if (skipReason != null) {
+                violations.add("[safety_strings.xml] Key '${entry.name}' must be skipped ($skipReason)")
+            }
+        }
+
         val allSeen = HashMap<String, String>()
         for ((fileLabel, list) in listOf(
             "values-ar/strings.xml" to arList,
@@ -244,7 +223,8 @@ class ArabicStringsParityTest {
             "values-ar/pdf_observations.xml" to pdfObsList,
             "values-ar/pdf_report_strings.xml" to pdfReportList,
             "values-ar/body_measurements_strings.xml" to bodyMeasList,
-            "values-ar/hc_nutrition_strings.xml" to hcNutritionList
+            "values-ar/hc_nutrition_strings.xml" to hcNutritionList,
+            "values-ar/safety_strings.xml" to safetyStringsList
         )) {
             for (item in list) {
                 val prev = allSeen.put(item.name, fileLabel)
@@ -279,7 +259,8 @@ class ArabicStringsParityTest {
             parseDocument(resolveResFile("values-ar/pdf_observations.xml")),
             parseDocument(resolveResFile("values-ar/pdf_report_strings.xml")),
             parseDocument(resolveResFile("values-ar/body_measurements_strings.xml")),
-            parseDocument(resolveResFile("values-ar/hc_nutrition_strings.xml"))
+            parseDocument(resolveResFile("values-ar/hc_nutrition_strings.xml")),
+            parseDocument(resolveResFile("values-ar/safety_strings.xml"))
         )
         for (arDoc in arDocs) {
             assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)
@@ -503,7 +484,6 @@ class ArabicStringsParityTest {
             return "license body text"
         }
         if (entry.name in pendingPhase47AKeys) return "pending Phase 47A Arabic translation"
-        if (entry.name in pendingPhase49AKeys) return "pending Phase 49A Part 4 Arabic translation"
         if (entry.value.isBlank()) return "blank"
         if (entry.name in directionalSymbolKeys) return null
         if (!hasTranslatableLetters(entry.value)) return "no translatable letters"

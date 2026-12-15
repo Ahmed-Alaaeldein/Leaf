@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="safety_notes_title">ملاحظات السلامة</string>
+    <string name="safety_notes_summary_count">ملاحظات السلامة (%1$d)</string>
+    <string name="safety_tier_caution">تنبيه</string>
+    <string name="safety_tier_high">مرتفع</string>
+    <string name="safety_tier_info">معلومة</string>
+    <string name="safety_organ_liver">الكبد</string>
+    <string name="safety_organ_kidney">الكلى</string>
+    <string name="safety_organ_nerves">الأعصاب</string>
+    <string name="safety_organ_digestive">الجهاز الهضمي</string>
+    <string name="safety_organ_heart">القلب</string>
+    <string name="safety_organ_other">أخرى</string>
+    <string name="safety_evidence_livertox_a">LiverTox A</string>
+    <string name="safety_evidence_livertox_b">LiverTox B</string>
+    <string name="safety_evidence_case_reports">تقارير حالات</string>
+    <string name="safety_scope_single_serving">حصة واحدة</string>
+    <string name="safety_scope_meal">الوجبة: %1$s</string>
+    <string name="safety_scope_day_total">إجمالي اليوم</string>
+    <string name="safety_scope_ingredient">مكوّن محدَّد</string>
+    <string name="safety_percent_of_limit">%1$s%% من الحد اليومي</string>
+    <string name="safety_percent_of_limit_with_amount">%1$s%% من الحد اليومي البالغ %2$s %3$s</string>
+    <string name="safety_watch_signs_title">انتبه لعلامات إصابة الكبد</string>
+    <string name="safety_sources_title">المصادر</string>
+    <string name="safety_condition_note_label">ملاحظة حسب الحالة الصحية</string>
+    <string name="safety_flagged_foods_format">في: %1$s</string>
+    <string name="safety_contains_title">يحتوي على</string>
+    <string name="safety_contains_subtitle">حدِّد المكوّنات المذكورة في هذا المكمّل لتظهر ملاحظات السلامة. لا يتم تحديد أي شيء تلقائيًا.</string>
+    <string name="safety_contains_search_placeholder">ابحث عن المكوّنات أو أسمائها البديلة…</string>
+    <string name="safety_contains_empty">لا توجد مكوّنات مطابقة</string>
+    <string name="safety_contains_selected_count">تم تحديد %1$d</string>
+    <string name="safety_retinol_vitamin_a_helper">حدود فيتامين أ الجاهز تنطبق على الريتينول وليس على بيتا كاروتين.</string>
+    <string name="safety_condition_mode_title">لدي مرض في الكلى أو الكبد</string>
+    <string name="safety_condition_mode_subtitle">يرفع مستوى التنبيهات ويعرض ملاحظات للطبيب. لا يستطيع التطبيق معرفة حدودك الشخصية، اسأل طبيبًا.</string>
+    <string name="safety_diary_chip_content_desc">ملاحظة سلامة: %1$s</string>
+    <string name="safety_expand_content_desc">توسيع ملاحظات السلامة</string>
+    <string name="safety_collapse_content_desc">طي ملاحظات السلامة</string>
+    <string name="safety_section_nutrients">حدود العناصر الغذائية</string>
+    <string name="safety_section_ingredients">مكوّنات المكمّلات</string>
+    <string name="safety_source_open_error">لا يوجد تطبيق لفتح الرابط.</string>
+</resources>
