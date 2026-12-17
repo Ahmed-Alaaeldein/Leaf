@@ -15,9 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -27,6 +29,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -90,6 +93,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -668,7 +673,11 @@ class HydrationUiAndViewModelsTest {
     }
 
     @Test
+    @Config(qualifiers = "ar")
     fun diaryHydrationCardFitsAt412dpScale1_3Rtl() {
+        runBlocking {
+            waterLogRepo.insert(todayEpochDay, 2500, fixedClock.millis())
+        }
         val settings = FakeSettings(
             enabled = true,
             mode = HydrationTargetMode.CUSTOM,
@@ -691,22 +700,65 @@ class HydrationUiAndViewModelsTest {
                 }
             }
         }
-        composeRule.waitForIdle()
+        waitForTag("diary_hydration_card")
+        waitForTagText("hydration_remaining_text", "تم بلوغ هدف الماء اليومي")
 
         val cardBounds = composeRule.onNodeWithTag("diary_hydration_card")
             .performScrollTo()
+            .assertIsDisplayed()
             .getUnclippedBoundsInRoot()
+        assertTrue(cardBounds.left >= (-0.5).dp)
         assertTrue(cardBounds.right <= 413.dp)
 
-        val quickAddBounds = composeRule.onNodeWithTag("hydration_quick_add_250")
-            .getUnclippedBoundsInRoot()
-        assertTrue((quickAddBounds.bottom - quickAddBounds.top) >= 48.dp)
-        assertTrue(quickAddBounds.right <= 413.dp)
+        fun assertTextNotTruncated(nodeText: String, tag: String? = null) {
+            val node = if (tag != null) {
+                composeRule.onNodeWithTag(tag, useUnmergedTree = true)
+            } else {
+                composeRule.onNode(hasText(nodeText), useUnmergedTree = true)
+            }
+            node.assertIsDisplayed()
+            val bounds = node.getUnclippedBoundsInRoot()
+            assertTrue("${tag ?: nodeText} left outside card: $bounds vs $cardBounds", bounds.left >= cardBounds.left - 0.5.dp)
+            assertTrue("${tag ?: nodeText} right outside card: $bounds vs $cardBounds", bounds.right <= cardBounds.right + 0.5.dp)
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            val layout = layouts.firstOrNull()
+            assertNotNull("Missing TextLayoutResult for ${tag ?: nodeText}", layout)
+            assertFalse("Height overflow for ${tag ?: nodeText}", layout!!.didOverflowHeight)
+            assertTrue("Expected <= 2 lines for ${tag ?: nodeText}, got ${layout.lineCount}", layout.lineCount in 1..2)
+            for (i in 0 until layout.lineCount) {
+                assertFalse("Line $i ellipsized for ${tag ?: nodeText}", layout.isLineEllipsized(i))
+                assertTrue(
+                    "Line $i width overflow for ${tag ?: nodeText}: ${layout.getLineRight(i) - layout.getLineLeft(i)} > ${layout.size.width}",
+                    (layout.getLineRight(i) - layout.getLineLeft(i)) <= layout.size.width + 1f
+                )
+            }
+        }
 
-        val customBtnBounds = composeRule.onNodeWithTag("hydration_add_custom_button")
-            .getUnclippedBoundsInRoot()
-        assertTrue((customBtnBounds.bottom - customBtnBounds.top) >= 48.dp)
-        assertTrue(customBtnBounds.right <= 413.dp)
+        // Arabic title, progress text, and goal-reached text render cleanly without truncation
+        assertTextNotTruncated("الماء")
+        composeRule.onNodeWithTag("hydration_progress_text", useUnmergedTree = true)
+            .assertTextContains("2500 مل من 2500 مل")
+        assertTextNotTruncated("2500 مل من 2500 مل", tag = "hydration_progress_text")
+        composeRule.onNodeWithTag("hydration_remaining_text", useUnmergedTree = true)
+            .assertTextContains("تم بلوغ هدف الماء اليومي")
+        assertTextNotTruncated("تم بلوغ هدف الماء اليومي", tag = "hydration_remaining_text")
+
+        // All quick-add buttons + custom add button fit within card width with >= 48dp touch height
+        for (buttonTag in listOf(
+            "hydration_quick_add_250",
+            "hydration_quick_add_500",
+            "hydration_quick_add_750",
+            "hydration_add_custom_button"
+        )) {
+            val bounds = composeRule.onNodeWithTag(buttonTag)
+                .performScrollTo()
+                .assertIsDisplayed()
+                .getUnclippedBoundsInRoot()
+            assertTrue("$buttonTag height < 48dp: $bounds", (bounds.bottom - bounds.top) >= 48.dp)
+            assertTrue("$buttonTag left outside card: $bounds vs $cardBounds", bounds.left >= cardBounds.left - 0.5.dp)
+            assertTrue("$buttonTag right outside card: $bounds vs $cardBounds", bounds.right <= cardBounds.right + 0.5.dp)
+        }
     }
 
     @Test

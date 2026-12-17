@@ -1,5 +1,5 @@
-Phase 47B — Weight Log CSV Export Fixed (Empty Time Column)
-- [x] `WeightLogCsvExporter.formatRow`: `time` column always `""` (removed `createdAt`-to-time conversion, `TIME_FORMATTER`, `PinnedLocaleFormatters`, `Instant`); header unchanged
-- [x] `export_csv_weight_note` updated to `"Exports date, weight in kg and lb, and notes."` (stays in `pendingPhase47BKeys`)
-- [x] `WeightLogCsvExportTest` (8), `WeightLogExportUiAndVmTest` (4), `BodyMeasurementsCsvExportTest` (6), `ArabicStringsParityTest` (5) pass; `compile_applet` succeeded
-- Done earlier: Phase 49A Parts 1–4b, Phase 49B Stage 2, Nutrient Targets layout fix, Phase 48A Parts 1–3, Phase 47B initial CSV export
+Phase 48A Part 4 — Arabic Hydration Strings Placed
+- [x] `app/src/main/res/values-ar/hydration_strings.xml`: placed verbatim (`sha256: f8fc0298...`, 31 keys)
+- [x] `ArabicStringsParityTest`: removed `pendingPhase48AKeys`; wired `values-ar/hydration_strings.xml` (5/5 pass; `pendingPhase47BKeys` untouched)
+- [x] `HydrationUiAndViewModelsTest`: verified Arabic RTL hydration card at `412dp` `fontScale = 1.3` (10/10 pass); `compile_applet` succeeded
+- Done earlier: Phase 49A Parts 1–4b, Phase 49B Stage 2, Nutrient Targets layout fix, Phase 48A Parts 1–3, Phase 47B CSV export & time fix

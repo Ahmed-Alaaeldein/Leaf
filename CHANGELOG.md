@@ -93,6 +93,14 @@ Changed
 - `app/src/test/java/com/example/safety/SafetyNotesParserAndAssetTest.kt`: updated Arabic repository test to load `safety_notes_ar.json` for `"ar"`, asserting `14` nutrients and `32` ingredients, entry-by-entry parity with English for `ids`, `evidence`, `organs`, `advice` codes, `source` URLs, and `ul.value`, non-blank differing Arabic names (`dhea` retains standard acronym `"DHEA"` with Arabic summary), and zero Arabic-Indic digits (`٠-٩`) across all text fields; retained a dedicated fallback test using missing/invalid paths. No Kotlin production code, string resources, database files, or `safety_notes.json` modified.
 
 ## Phase 48A — Hydration (Water Log)
+### Part 4 — Arabic Hydration Strings Placement
+Added
+- `app/src/main/res/values-ar/hydration_strings.xml`: placed advisor-authored Arabic hydration strings verbatim (`31` `hydration_*` keys, `3,065` bytes, `sha256: f8fc029875eb37cb9cf06120ecf5700dd2ca5e93e9b7045cfa0347dc9bed7389`).
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase48AKeys` and its skip rule, added `values-ar/hydration_strings.xml` to XML well-formedness/escaping, key parity (exact count `31`, `hydration_*` prefix, duplicate key check), and placeholder parity (`%1$s`, `%2$s`) checks, and exempted `hydration_entry_time_format` (`%1$s`) from the non-letter skip rule; kept `pendingPhase47BKeys` untouched (`5/5` pass).
+- `app/src/test/java/com/example/hydration/HydrationUiAndViewModelsTest.kt`: updated `diaryHydrationCardFitsAt412dpScale1_3Rtl` with `@Config(qualifiers = "ar")` and `2500 ml` logged to render and assert Arabic title (`"الماء"`), progress (`"2500 مل من 2500 مل"`), and goal-reached (`"تم بلوغ هدف الماء اليومي"`) without height/line truncation plus `>= 48dp` quick-add/custom button bounds containment at `412dp`, `fontScale = 1.3`, RTL (`10/10` pass). No Kotlin production code, English strings, database files, or other assets modified.
+
 ### Part 3 — Hydration UI & Settings (English Strings Only)
 Added
 - `app/src/main/java/com/example/hydration/ui/HydrationFormatting.kt`: formats `ML`/`FL_OZ` amounts, presets, editable fields, and error bounds using `PinnedLocaleFormatters`, `HydrationUnits`, `WaterLogValidation`, and `NumberInputNormalizer`; formats entry timestamps with `FormatStyle.SHORT` and `DecimalStyle.STANDARD`.
