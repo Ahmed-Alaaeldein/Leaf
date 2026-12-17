@@ -91,6 +91,16 @@ interface AppContainer {
         get() = com.example.hydration.data.NoOpWaterLogRepository
     val safetyNotesRepository: com.example.safety.data.SafetyNotesRepository
         get() = com.example.safety.data.NoOpSafetyNotesRepository
+    val hydrationUseCase: com.example.hydration.domain.HydrationUseCase
+        get() = com.example.hydration.domain.HydrationUseCase(
+            appSettings = appSettings,
+            waterLogRepository = waterLogRepository,
+            diaryRepository = diaryRepository,
+            foodsRepository = foodsRepository,
+            referenceValuesRepository = referenceValuesRepository,
+            workoutLogRepository = workoutLogRepository,
+            activityExtrasRepository = activityExtrasRepository
+        )
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -404,5 +414,17 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val safetyNotesRepository: com.example.safety.data.SafetyNotesRepository by lazy {
         com.example.safety.data.DefaultSafetyNotesRepository(context)
+    }
+
+    override val hydrationUseCase: com.example.hydration.domain.HydrationUseCase by lazy {
+        com.example.hydration.domain.HydrationUseCase(
+            appSettings = appSettings,
+            waterLogRepository = waterLogRepository,
+            diaryRepository = diaryRepository,
+            foodsRepository = foodsRepository,
+            referenceValuesRepository = referenceValuesRepository,
+            workoutLogRepository = workoutLogRepository,
+            activityExtrasRepository = activityExtrasRepository
+        )
     }
 }
