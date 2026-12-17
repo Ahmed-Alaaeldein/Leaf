@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_csv_body_section">قياسات الجسم</string>
+    <string name="export_csv_body_count">%1$d قياسًا في النطاق المحدد</string>
+    <string name="export_csv_body_empty">لا توجد قياسات للجسم في النطاق المحدد</string>
+    <string name="export_csv_body_action">تصدير قياسات الجسم بصيغة CSV</string>
+    <string name="export_csv_body_note">تشمل القياسات المعتمدة والمعلّقة بوحداتك الحالية؛ وتُستبعد عمليات الاستيراد المرفوضة وإدخالات سجل الوزن اليومي.</string>
+    <string name="export_csv_weight_section">سجل الوزن</string>
+    <string name="export_csv_weight_count">%1$d إدخالًا في النطاق المحدد</string>
+    <string name="export_csv_weight_empty">لا توجد إدخالات وزن في النطاق المحدد</string>
+    <string name="export_csv_weight_action">تصدير سجل الوزن بصيغة CSV</string>
+    <string name="export_csv_weight_note">يصدّر التاريخ والوزن بالكيلوغرام والرطل والملاحظات.</string>
+</resources>

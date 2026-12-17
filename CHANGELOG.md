@@ -2,6 +2,13 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 47B — Weight Log CSV Export
+### Arabic Export CSV Strings Placement (Phase 47A & 47B)
+Added
+- `app/src/main/res/values-ar/export_csv_strings.xml`: placed advisor-authored Arabic CSV export strings verbatim (`10` `export_csv_*` keys covering Phase 47A body measurements and Phase 47B weight log, `1,256` bytes, `sha256: 37d45ef83cce68ae9949c94ca47b6f472fb409d14a5dee370ffb918d833f9764`).
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase47AKeys` and `pendingPhase47BKeys` and their `skipReasonFor` rules; wired `values-ar/export_csv_strings.xml` into XML well-formedness/escaping, key parity (exact count `10`, `export_csv_` prefix, duplicate check across all `values-ar/` files), and placeholder parity (`%1$d` with English `values/strings.xml`). Verified `ArabicStringsParityTest` (`5/5`), `WeightLogExportUiAndVmTest` (`4/4`), `BodyMeasurementsCsvExportTest` (`6/6`), and `compile_applet` succeeded. No Kotlin production code, English strings, database files, or other assets modified.
+
 ### Fix — Weight CSV Time Column Empty
 Changed
 - `app/src/main/java/com/example/export/domain/WeightLogCsvExporter.kt`: `formatRow` now always emits `""` for the `time` column (`weight_entries` has no time-of-day field; removed `createdAt`-to-time conversion, `TIME_FORMATTER`, `PinnedLocaleFormatters`, and `Instant`, keeping header and column count unchanged).
