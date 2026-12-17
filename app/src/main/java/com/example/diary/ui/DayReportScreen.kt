@@ -53,6 +53,8 @@ import com.example.diary.domain.isOneServingLabel
 import com.example.diary.domain.pluralQuantityForServing
 import com.example.energy.domain.DiaryEnergyStatus
 import com.example.foods.domain.SaltEquivalent
+import com.example.hydration.domain.HydrationState
+import com.example.hydration.ui.HydrationFormatting
 import com.example.safety.ui.SafetyNotesSectionCard
 import com.example.targets.domain.NutrientStatus
 import com.example.ui.theme.*
@@ -178,7 +180,25 @@ fun DayReportScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(Spacing16))
+                if (uiState.hydrationState is HydrationState.Enabled) {
+                    Card(
+                        shape = leafPick(CardShape) { leafCardShape() },
+                        colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                        border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = Spacing16)
+                    ) {
+                        DayReportHydrationLine(
+                            hydrationState = uiState.hydrationState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Spacing16)
+                        )
+                    }
+                } else {
+                    Spacer(modifier = Modifier.height(Spacing16))
+                }
 
                 // Radar chart on empty day
                 NutrientRadarSection(
@@ -277,6 +297,16 @@ fun DayReportScreen(
                             Spacer(modifier = Modifier.height(Spacing12))
                             DiaryEnergyLine(
                                 energy = uiState.energy,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        if (uiState.hydrationState is HydrationState.Enabled) {
+                            Spacer(modifier = Modifier.height(Spacing12))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Spacer(modifier = Modifier.height(Spacing12))
+                            DayReportHydrationLine(
+                                hydrationState = uiState.hydrationState,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -871,4 +901,21 @@ private fun MacroSummaryItem(
             trackColor = leafPick(MaterialTheme.colorScheme.surfaceVariant) { leafProgressTrackColor() }
         )
     }
+}
+
+@Composable
+private fun DayReportHydrationLine(
+    hydrationState: HydrationState,
+    modifier: Modifier = Modifier
+) {
+    val enabled = hydrationState as? HydrationState.Enabled ?: return
+    val unitLabel = stringResource(HydrationFormatting.unitLabelRes(enabled.unit))
+    val loggedText = HydrationFormatting.formatVolume(enabled.progress.loggedMl, enabled.unit, unitLabel)
+    val targetText = HydrationFormatting.formatVolume(enabled.progress.targetMl, enabled.unit, unitLabel)
+    Text(
+        text = stringResource(R.string.hydration_report_line_format, loggedText, targetText),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.testTag("day_report_hydration_line")
+    )
 }

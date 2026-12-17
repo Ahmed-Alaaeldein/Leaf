@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.BuildConfig
 import com.example.R
+import com.example.hydration.ui.HydrationSettingsCard
 import com.example.ui.components.appSwitchColors
 import com.example.ui.components.appSwitchThumbContent
 import com.example.settings.data.*
@@ -111,6 +112,11 @@ fun SettingsScreen(
     val nutritionExportUiState by viewModel.nutritionExportUiState.collectAsStateWithLifecycle()
     val nutritionSnackbarResult by viewModel.nutritionSnackbarResult.collectAsStateWithLifecycle()
     val safetyConditionMode by viewModel.safetyConditionMode.collectAsStateWithLifecycle()
+    val hydrationEnabled by viewModel.hydrationEnabled.collectAsStateWithLifecycle()
+    val hydrationTargetMode by viewModel.hydrationTargetMode.collectAsStateWithLifecycle()
+    val hydrationCustomTargetMl by viewModel.hydrationCustomTargetMl.collectAsStateWithLifecycle()
+    val hydrationTrainingExtraMl by viewModel.hydrationTrainingExtraMl.collectAsStateWithLifecycle()
+    val hydrationVolumeUnit by viewModel.hydrationVolumeUnit.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -846,6 +852,22 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // SECTION: Hydration
+            HydrationSettingsCard(
+                enabled = hydrationEnabled,
+                mode = hydrationTargetMode,
+                customTargetMl = hydrationCustomTargetMl,
+                trainingExtraMl = hydrationTrainingExtraMl,
+                unit = hydrationVolumeUnit,
+                onToggleEnabled = viewModel::setHydrationEnabled,
+                onModeSelected = viewModel::setHydrationTargetMode,
+                onCustomTargetMlChanged = viewModel::setHydrationCustomTargetMl,
+                onTrainingExtraMlChanged = viewModel::setHydrationTrainingExtraMl,
+                onUnitSelected = viewModel::setHydrationVolumeUnit
+            )
 
             Spacer(modifier = Modifier.height(Spacing16))
 

@@ -58,6 +58,48 @@ class ArabicStringsParityTest {
         "export_csv_body_note"
     )
 
+    private val pendingPhase47BKeys = setOf(
+        "export_csv_weight_section",
+        "export_csv_weight_count",
+        "export_csv_weight_empty",
+        "export_csv_weight_action",
+        "export_csv_weight_note"
+    )
+
+    private val pendingPhase48AKeys = setOf(
+        "hydration_card_title",
+        "hydration_progress_format",
+        "hydration_remaining_format",
+        "hydration_goal_reached",
+        "hydration_add_custom",
+        "hydration_undo",
+        "hydration_added_format",
+        "hydration_log_title",
+        "hydration_log_empty",
+        "hydration_delete_entry",
+        "hydration_entry_time_format",
+        "hydration_unit_ml",
+        "hydration_unit_fl_oz",
+        "hydration_target_estimate_note",
+        "hydration_target_breakdown_title",
+        "hydration_target_reference_format",
+        "hydration_target_food_format",
+        "hydration_target_floor_note",
+        "hydration_target_training_format",
+        "hydration_target_custom_note",
+        "hydration_settings_title",
+        "hydration_settings_enable",
+        "hydration_settings_mode_label",
+        "hydration_settings_mode_auto",
+        "hydration_settings_mode_custom",
+        "hydration_settings_custom_label",
+        "hydration_settings_extra_label",
+        "hydration_settings_unit_label",
+        "hydration_settings_source_note",
+        "hydration_report_line_format",
+        "hydration_error_invalid_amount"
+    )
+
     private val requiredArabicPluralQuantities = setOf(
         "one",
         "two",
@@ -484,6 +526,8 @@ class ArabicStringsParityTest {
             return "license body text"
         }
         if (entry.name in pendingPhase47AKeys) return "pending Phase 47A Arabic translation"
+        if (entry.name in pendingPhase47BKeys) return "pending Phase 47B Arabic translation"
+        if (entry.name in pendingPhase48AKeys) return "pending Phase 48A Arabic translation"
         if (entry.value.isBlank()) return "blank"
         if (entry.name in directionalSymbolKeys) return null
         if (!hasTranslatableLetters(entry.value)) return "no translatable letters"

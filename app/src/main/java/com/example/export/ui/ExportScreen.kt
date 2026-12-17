@@ -472,7 +472,8 @@ fun ExportScreenContent(
             // Empty range notice when no dataset has logs in range
             val hasAnyData = uiState.availability.hasNutritionEntries ||
                 uiState.availability.hasWorkoutSessions ||
-                uiState.availability.hasBodyMeasurements
+                uiState.availability.hasBodyMeasurements ||
+                uiState.availability.hasWeightEntries
             if (!uiState.availability.isLoading && !uiState.isCustomRangeInvalid && !hasAnyData) {
                 Spacer(modifier = Modifier.height(Spacing16))
                 Card(
@@ -753,6 +754,68 @@ fun ExportScreenContent(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("export_body_measurements_note")
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // Weight log CSV export card
+            Card(
+                shape = leafPick(CardShape) { leafCardShape() },
+                colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("export_weight_log_card")
+            ) {
+                Column(modifier = Modifier.padding(Spacing16)) {
+                    Text(
+                        text = stringResource(R.string.export_csv_weight_section),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(modifier = Modifier.height(Spacing4))
+
+                    val weightCountText = if (uiState.availability.weightEntryCount > 0) {
+                        stringResource(
+                            R.string.export_csv_weight_count,
+                            uiState.availability.weightEntryCount
+                        )
+                    } else {
+                        stringResource(R.string.export_csv_weight_empty)
+                    }
+                    Text(
+                        text = weightCountText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("export_weight_log_count_text")
+                    )
+
+                    Spacer(modifier = Modifier.height(Spacing12))
+
+                    Button(
+                        onClick = { onExportClick(ExportDatasetType.WEIGHT_LOG) },
+                        enabled = uiState.canExport(ExportDatasetType.WEIGHT_LOG),
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = MinTouchTarget)
+                            .testTag("export_weight_log_button")
+                    ) {
+                        Text(text = stringResource(R.string.export_csv_weight_action))
+                    }
+
+                    Spacer(modifier = Modifier.height(Spacing8))
+
+                    Text(
+                        text = stringResource(R.string.export_csv_weight_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("export_weight_log_note")
                     )
                 }
             }

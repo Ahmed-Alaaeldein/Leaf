@@ -65,6 +65,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,7 +96,13 @@ import com.example.energy.domain.DiaryEnergyStatus
 import com.example.energy.domain.DiaryEnergyUi
 import com.example.foods.data.ImportState
 import com.example.foods.domain.ServingCalculator
+import com.example.hydration.domain.HydrationState
+import com.example.hydration.ui.AddWaterAmountDialog
+import com.example.hydration.ui.HydrationDetailSheet
+import com.example.hydration.ui.HydrationDiaryCard
+import com.example.hydration.ui.HydrationFormatting
 import com.example.safety.ui.SafetyDiaryEntryChip
+import com.example.settings.data.HydrationVolumeUnit
 import com.example.settings.data.TrackerEnergyMode
 import com.example.ui.theme.CardBorderWidth
 import com.example.ui.theme.CardStackBreakpoint
@@ -145,6 +152,8 @@ fun DiaryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val importState by viewModel.importState.collectAsStateWithLifecycle()
+    val hydrationState by viewModel.hydrationState.collectAsStateWithLifecycle()
+    val hydrationEntries by viewModel.hydrationEntries.collectAsStateWithLifecycle()
     val leafTokens = LocalLeafTokens.current
     val isEditorial = leafTokens.isEditorial
     val context = LocalContext.current
@@ -155,6 +164,12 @@ fun DiaryScreen(
     var showCopyDayDialog by remember { mutableStateOf(false) }
     var saveMealTarget by remember { mutableStateOf<MealType?>(null) }
     var addSavedMealTarget by remember { mutableStateOf<MealType?>(null) }
+    var showCustomWaterDialog by remember { mutableStateOf(false) }
+    var showWaterDetailSheet by remember { mutableStateOf(false) }
+
+    val activeHydrationUnit by rememberUpdatedState(
+        (hydrationState as? HydrationState.Enabled)?.unit ?: HydrationVolumeUnit.ML
+    )
 
     val coroutineScope = rememberCoroutineScope()
     val fallbackSnackbarHostState = remember { SnackbarHostState() }
@@ -229,6 +244,26 @@ fun DiaryScreen(
                     )
                     if (result == SnackbarResult.ActionPerformed) {
                         viewModel.undoCopy()
+                    }
+                }
+                is DiaryUiEvent.ShowWaterAdded -> {
+                    val unit = activeHydrationUnit
+                    val unitLabel = context.getString(HydrationFormatting.unitLabelRes(unit))
+                    val formattedAmount = HydrationFormatting.formatVolume(
+                        ml = event.amountMl,
+                        unit = unit,
+                        unitLabel = unitLabel
+                    )
+                    val message = context.getString(R.string.hydration_added_format, formattedAmount)
+                    val undoLabel = context.getString(R.string.hydration_undo)
+                    activeSnackbarHostState.currentSnackbarData?.dismiss()
+                    val result = activeSnackbarHostState.showSnackbar(
+                        message = message,
+                        actionLabel = undoLabel,
+                        duration = SnackbarDuration.Long
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        viewModel.undoAddWater(event.entryId)
                     }
                 }
             }
@@ -330,6 +365,27 @@ fun DiaryScreen(
                 viewModel.addSavedMealEntries(destMeal, items)
                 addSavedMealTarget = null
             }
+        )
+    }
+
+    val enabledHydration = hydrationState as? HydrationState.Enabled
+    if (showCustomWaterDialog && enabledHydration != null) {
+        AddWaterAmountDialog(
+            unit = enabledHydration.unit,
+            onDismiss = { showCustomWaterDialog = false },
+            onConfirmMl = { amountMl ->
+                showCustomWaterDialog = false
+                viewModel.logWater(amountMl)
+            }
+        )
+    }
+
+    if (showWaterDetailSheet && enabledHydration != null) {
+        HydrationDetailSheet(
+            state = enabledHydration,
+            entries = hydrationEntries,
+            onDeleteEntry = viewModel::deleteWaterEntry,
+            onDismiss = { showWaterDetailSheet = false }
         )
     }
 
@@ -874,6 +930,17 @@ fun DiaryScreen(
             }
 
             Spacer(modifier = Modifier.height(Spacing24))
+
+            if (enabledHydration != null) {
+                HydrationDiaryCard(
+                    state = enabledHydration,
+                    onQuickAdd = viewModel::logWater,
+                    onOpenCustomDialog = { showCustomWaterDialog = true },
+                    onOpenDetailSheet = { showWaterDetailSheet = true }
+                )
+
+                Spacer(modifier = Modifier.height(Spacing24))
+            }
 
             // 4 Meal Sections (Breakfast, Lunch, Dinner, Snacks)
             uiState.meals.forEach { mealSection ->

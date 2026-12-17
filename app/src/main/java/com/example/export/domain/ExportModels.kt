@@ -13,6 +13,7 @@ enum class ExportDatasetType(
     WORKOUT_SESSIONS("workout_sessions"),
     WORKOUT_SETS("workout_sets"),
     BODY_MEASUREMENTS("body_measurements"),
+    WEIGHT_LOG("weight_log"),
     PRINTABLE_PDF_REPORT("fitness_report", mimeType = "application/pdf");
 
     val isNutrition: Boolean
@@ -23,6 +24,9 @@ enum class ExportDatasetType(
 
     val isBodyMeasurement: Boolean
         get() = this == BODY_MEASUREMENTS
+
+    val isWeightLog: Boolean
+        get() = this == WEIGHT_LOG
 
     val isPdf: Boolean
         get() = this == PRINTABLE_PDF_REPORT
@@ -65,18 +69,22 @@ data class ExportAvailability(
     val workoutSessionCount: Int = 0,
     val workoutSetCount: Int = 0,
     val bodyMeasurementCount: Int = 0,
+    val weightEntryCount: Int = 0,
     val earliestNutritionDate: LocalDate? = null,
     val latestNutritionDate: LocalDate? = null,
     val earliestWorkoutDate: LocalDate? = null,
     val latestWorkoutDate: LocalDate? = null,
     val earliestBodyMeasurementDate: LocalDate? = null,
     val latestBodyMeasurementDate: LocalDate? = null,
+    val earliestWeightDate: LocalDate? = null,
+    val latestWeightDate: LocalDate? = null,
     val isLoading: Boolean = false
 ) {
     val hasNutritionEntries: Boolean get() = nutritionEntryCount > 0
     val hasWorkoutSessions: Boolean get() = workoutSessionCount > 0
     val hasWorkoutSets: Boolean get() = workoutSetCount > 0
     val hasBodyMeasurements: Boolean get() = bodyMeasurementCount > 0
+    val hasWeightEntries: Boolean get() = weightEntryCount > 0
 }
 
 data class PendingExportRequest(
@@ -171,6 +179,15 @@ object ExportCsvConstants {
         "source",
         "status",
         "is_unusual"
+    )
+
+    val WEIGHT_LOG_HEADER = listOf(
+        "date",
+        "time",
+        "weight_kg",
+        "weight_lb",
+        "source",
+        "note"
     )
 }
 

@@ -116,6 +116,7 @@ class ExportDataGatherer(
             ).minOrNull()
             datasetType.isNutrition -> availability.earliestNutritionDate
             datasetType.isBodyMeasurement -> availability.earliestBodyMeasurementDate
+            datasetType.isWeightLog -> availability.earliestWeightDate
             else -> availability.earliestWorkoutDate
         }
         val latest = when {
@@ -125,6 +126,7 @@ class ExportDataGatherer(
             ).maxOrNull()
             datasetType.isNutrition -> availability.latestNutritionDate
             datasetType.isBodyMeasurement -> availability.latestBodyMeasurementDate
+            datasetType.isWeightLog -> availability.latestWeightDate
             else -> availability.latestWorkoutDate
         }
         val startDate = earliest ?: currentToday
@@ -152,6 +154,10 @@ class ExportDataGatherer(
         val bodyMeasurementBounds = BodyMeasurementsCsvExporter.computeBounds(bodyMeasurementRecords)
 
         currentCoroutineContext().ensureActive()
+        val weightEntries = WeightLogCsvExporter.loadEntries(weightEntryRepository)
+        val weightBounds = WeightLogCsvExporter.computeBounds(weightEntries)
+
+        currentCoroutineContext().ensureActive()
         val baseAvailability = ExportAvailability(
             earliestNutritionDate = earliestNutrition,
             latestNutritionDate = latestNutrition,
@@ -159,6 +165,8 @@ class ExportDataGatherer(
             latestWorkoutDate = latestWorkout,
             earliestBodyMeasurementDate = bodyMeasurementBounds.earliestDate,
             latestBodyMeasurementDate = bodyMeasurementBounds.latestDate,
+            earliestWeightDate = weightBounds.earliestDate,
+            latestWeightDate = weightBounds.latestDate,
             isLoading = false
         )
 
@@ -178,6 +186,13 @@ class ExportDataGatherer(
         )
         val bodyMeasurementRange = resolveDatasetRange(
             datasetType = ExportDatasetType.BODY_MEASUREMENTS,
+            preset = preset,
+            customStart = customStart,
+            customEnd = customEnd,
+            availability = baseAvailability
+        )
+        val weightRange = resolveDatasetRange(
+            datasetType = ExportDatasetType.WEIGHT_LOG,
             preset = preset,
             customStart = customStart,
             customEnd = customEnd,
@@ -219,11 +234,22 @@ class ExportDataGatherer(
             0
         }
 
+        val weightEntryCount = if (weightRange.isValid && (preset != ExportDatePreset.ALL_TIME || weightBounds.earliestDate != null)) {
+            WeightLogCsvExporter.countInRange(
+                entries = weightEntries,
+                startEpochDay = weightRange.startEpochDay,
+                endEpochDay = weightRange.endEpochDay
+            )
+        } else {
+            0
+        }
+
         baseAvailability.copy(
             nutritionEntryCount = nutritionCount,
             workoutSessionCount = sessionCount,
             workoutSetCount = setCount,
             bodyMeasurementCount = bodyMeasurementCount,
+            weightEntryCount = weightEntryCount,
             isLoading = false
         )
     }
@@ -267,6 +293,13 @@ class ExportDataGatherer(
                 request = request,
                 repository = bodyMeasurementRepository,
                 appSettings = appSettings,
+                clock = clock,
+                csvWriter = csvWriter,
+                onProgress = onProgress
+            )
+            ExportDatasetType.WEIGHT_LOG -> WeightLogCsvExporter.export(
+                request = request,
+                repository = weightEntryRepository,
                 clock = clock,
                 csvWriter = csvWriter,
                 onProgress = onProgress

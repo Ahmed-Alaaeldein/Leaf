@@ -2126,4 +2126,44 @@
     <string name="safety_section_nutrients">Nutrient limits</string>
     <string name="safety_section_ingredients">Supplement ingredients</string>
     <string name="safety_source_open_error">No app available to open link.</string>
+
+    <!-- Phase 48A Part 3: Hydration UI (pending Arabic translation) -->
+    <string name="hydration_card_title">Water</string>
+    <string name="hydration_progress_format">%1$s of %2$s</string>
+    <string name="hydration_remaining_format">%1$s left</string>
+    <string name="hydration_goal_reached">Daily water goal reached</string>
+    <string name="hydration_add_custom">Add amount</string>
+    <string name="hydration_undo">Undo</string>
+    <string name="hydration_added_format">Added %1$s</string>
+    <string name="hydration_log_title">Today\'s water</string>
+    <string name="hydration_log_empty">No water logged yet</string>
+    <string name="hydration_delete_entry">Delete entry</string>
+    <string name="hydration_entry_time_format">%1$s</string>
+    <string name="hydration_unit_ml">ml</string>
+    <string name="hydration_unit_fl_oz">fl oz</string>
+    <string name="hydration_target_estimate_note">Estimate. Save your profile for a personal target.</string>
+    <string name="hydration_target_breakdown_title">How the target is set</string>
+    <string name="hydration_target_reference_format">Daily total water reference: %1$s</string>
+    <string name="hydration_target_food_format">Water from today\'s food: %1$s</string>
+    <string name="hydration_target_floor_note">The food subtraction is limited so the target never drops below half of the reference. This limit is an app design choice.</string>
+    <string name="hydration_target_training_format">Training day: +%1$s</string>
+    <string name="hydration_target_custom_note">Custom target. Food and training are not added.</string>
+    <string name="hydration_settings_title">Hydration</string>
+    <string name="hydration_settings_enable">Show water tracking</string>
+    <string name="hydration_settings_mode_label">Target</string>
+    <string name="hydration_settings_mode_auto">Automatic</string>
+    <string name="hydration_settings_mode_custom">Custom</string>
+    <string name="hydration_settings_custom_label">Custom daily target</string>
+    <string name="hydration_settings_extra_label">Extra on training days</string>
+    <string name="hydration_settings_unit_label">Volume unit</string>
+    <string name="hydration_settings_source_note">Automatic target: the NASEM total-water reference for your age and sex, minus the water in your logged food, plus a training-day extra. It is general information, not medical advice.</string>
+    <string name="hydration_report_line_format">Water: %1$s of %2$s</string>
+    <string name="hydration_error_invalid_amount">Enter an amount between %1$s and %2$s</string>
+
+    <!-- Phase 47B: Weight Log CSV Export (pending Arabic translation) -->
+    <string name="export_csv_weight_section">Weight log</string>
+    <string name="export_csv_weight_count">%1$d entries in selected range</string>
+    <string name="export_csv_weight_empty">No weight entries in selected range</string>
+    <string name="export_csv_weight_action">Export weight log CSV</string>
+    <string name="export_csv_weight_note">Exports date, optional time, weight in kg and lb, and notes.</string>
 </resources>

@@ -23,6 +23,8 @@ import com.example.energy.domain.buildDiaryEnergy
 import com.example.foods.data.FoodsRepository
 import com.example.foods.domain.SaltEquivalent
 import com.example.foods.domain.ServingCalculator
+import com.example.hydration.domain.HydrationState
+import com.example.hydration.domain.HydrationUseCase
 import com.example.safety.data.NoOpSafetyNotesRepository
 import com.example.safety.data.SafetyNotesRepository
 import com.example.safety.domain.SafetyAdviceCode
@@ -105,7 +107,8 @@ data class DayReportUiState(
     val energy: DiaryEnergyUi? = null,
     val safetyEvaluation: SafetyNotesEngine.DaySafetyEvaluation? = null,
     val safetyAdviceCodes: Map<SafetyAdviceCode, String> = emptyMap(),
-    val safetyFoodNamesById: Map<String, String> = emptyMap()
+    val safetyFoodNamesById: Map<String, String> = emptyMap(),
+    val hydrationState: HydrationState = HydrationState.Disabled
 )
 
 class DayReportViewModel(
@@ -116,7 +119,8 @@ class DayReportViewModel(
     private val referenceValuesRepository: ReferenceValuesRepository,
     private val nutrientTargetsRepository: NutrientTargetsRepository,
     private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository,
-    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository
+    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository,
+    private val hydrationUseCase: HydrationUseCase? = null
 ) : ViewModel() {
 
     private val epochDay: Long = savedStateHandle.get<String>("epochDay")?.toLongOrNull()
@@ -463,7 +467,8 @@ class DayReportViewModel(
         appSettings.trackerEnergyEnabled,
         appSettings.calorieTargetKcal,
         appSettings.profileSaved,
-        appSettings.profileSettings
+        appSettings.profileSettings,
+        hydrationUseCase?.observeHydration(selectedDate.toEpochDay()) ?: flowOf(HydrationState.Disabled)
     ) { args: Array<Any?> ->
         val report = args[0] as DayReportUiState
         val trackerResult = args[1] as TrackerEnergyResult
@@ -472,21 +477,28 @@ class DayReportViewModel(
         val customCalorieTarget = args[4] as Double?
         val profileSaved = args[5] as Boolean
         val profileSettings = args[6] as ProfileSettings
+        val hydration = args[7] as HydrationState
 
-        if (report.isLoading || report.isEmpty || !trackerEnabled) {
-            report.copy(energy = null)
+        val reportWithHydration = if (report.isLoading) {
+            report.copy(hydrationState = HydrationState.Disabled)
+        } else {
+            report.copy(hydrationState = hydration)
+        }
+
+        if (reportWithHydration.isLoading || reportWithHydration.isEmpty || !trackerEnabled) {
+            reportWithHydration.copy(energy = null)
         } else {
             val energyUi = buildDiaryEnergy(
                 enabled = trackerEnabled,
                 mode = trackerMode,
                 trackerResult = trackerResult,
-                consumedKcal = report.totalCalories,
+                consumedKcal = reportWithHydration.totalCalories,
                 configuredTargetKcal = customCalorieTarget ?: NutritionTargets.DEFAULT_CALORIE_TARGET,
                 profile = profileSettings.toProfileData(),
                 profileSaved = profileSaved
             )
             val exposed = if (energyUi.status == DiaryEnergyStatus.OFF) null else energyUi
-            report.copy(energy = exposed)
+            reportWithHydration.copy(energy = exposed)
         }
     }.stateIn(
         scope = viewModelScope,

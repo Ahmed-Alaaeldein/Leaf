@@ -1,8 +1,6 @@
-Phase 48A — Part 2 Complete (Hydration Domain Logic)
-- [x] HydrationTargetCalculator (AUTO/CUSTOM, TargetEngine water_g lookup, 50% floor, 50ml rounding, 2500ml estimate)
-- [x] HydrationUnits (29.5735 ml/fl oz, ML/FL_OZ presets) & HydrationProgress (remaining, 0..100%, exceeded)
-- [x] HydrationUseCase (disabled isolation, food water scaling, workout/HC training day) & AppContainer wiring
-- [x] HydrationUnitsTest (5), HydrationTargetCalculatorTest (7), HydrationUseCaseTest (6) pass
-- [x] WaterLogRepositoryValidationTest (5), HydrationSchemaAndBackupTest (3), HydrationBackupAndMigrationTest (3) pass
-- [x] ArabicStringsParityTest (5) passes; compile_applet build succeeded
-- Done earlier: Phase 49A Parts 1–4b, Phase 49B Stage 2, Nutrient Targets layout fix, Phase 48A Part 1
+Phase 47B — Weight Log CSV Export Complete (English Strings Only)
+- [x] `ExportDatasetType.WEIGHT_LOG`, `WEIGHT_LOG_HEADER` (`date,time,weight_kg,weight_lb,source,note`), `WeightLogCsvExporter` (BOM, CRLF, RFC 4180, formula-injection neutralization, exact `0.45359237` lb conversion)
+- [x] `ExportDataGatherer`, `ExportViewModel`, `ExportScreen` (`export_weight_log_card`) wired with `WeightEntryRepository.getAllAscSync()`; no DB/DAO/migration/HC/values-ar changes
+- [x] 5 `export_csv_weight_*` English strings in `values/strings.xml` + `pendingPhase47BKeys` in `ArabicStringsParityTest`
+- [x] `WeightLogCsvExportTest` (7), `WeightLogExportUiAndVmTest` (4), `BodyMeasurementsCsvExportTest` (6), `CsvWriterTest` (3), `ArabicStringsParityTest` (5) pass; `compile_applet` succeeded
+- Done earlier: Phase 49A Parts 1–4b, Phase 49B Stage 2, Nutrient Targets layout fix, Phase 48A Parts 1–3

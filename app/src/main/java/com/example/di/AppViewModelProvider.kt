@@ -50,7 +50,8 @@ object AppViewModelProvider {
                 referenceValuesRepository = app.container.referenceValuesRepository,
                 nutrientTargetsRepository = app.container.nutrientTargetsRepository,
                 trackerEnergyRepository = app.container.trackerEnergyRepository,
-                safetyNotesRepository = app.container.safetyNotesRepository
+                safetyNotesRepository = app.container.safetyNotesRepository,
+                hydrationUseCase = app.container.hydrationUseCase
             )
         }
         initializer {
@@ -94,7 +95,9 @@ object AppViewModelProvider {
                     nutrientTargetsRepository = app.container.nutrientTargetsRepository,
                     trackerEnergyRepository = app.container.trackerEnergyRepository,
                     lastKnownTrackerEnergyStore = app.container.lastKnownTrackerEnergyStore,
-                    safetyNotesRepository = app.container.safetyNotesRepository
+                    safetyNotesRepository = app.container.safetyNotesRepository,
+                    waterLogRepository = app.container.waterLogRepository,
+                    hydrationUseCase = app.container.hydrationUseCase
                 )
             } finally {
                 Trace.endSection()

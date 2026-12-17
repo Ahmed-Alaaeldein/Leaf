@@ -20,6 +20,12 @@ import com.example.energy.domain.DiaryEnergyUi
 import com.example.energy.domain.buildDiaryEnergy
 import com.example.foods.data.FoodsRepository
 import com.example.foods.domain.ServingCalculator
+import com.example.hydration.data.NoOpWaterLogRepository
+import com.example.hydration.data.WaterLogEntity
+import com.example.hydration.data.WaterLogRepository
+import com.example.hydration.data.WaterLogValidation
+import com.example.hydration.domain.HydrationState
+import com.example.hydration.domain.HydrationUseCase
 import com.example.safety.data.NoOpSafetyNotesRepository
 import com.example.safety.data.SafetyNotesRepository
 import com.example.safety.domain.SafetyCatalogMapping
@@ -47,6 +53,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -116,6 +123,10 @@ sealed interface DiaryUiEvent {
         val canUndo: Boolean,
         val source: CopySource = CopySource.COPY
     ) : DiaryUiEvent
+    data class ShowWaterAdded(
+        val entryId: Long,
+        val amountMl: Int
+    ) : DiaryUiEvent
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -129,7 +140,9 @@ class DiaryViewModel(
     private val trackerEnergyRepository: TrackerEnergyRepository = NoOpTrackerEnergyRepository,
     private val lastKnownTrackerEnergyStore: com.example.widget.domain.LastKnownTrackerEnergyStore =
         com.example.widget.domain.NoOpLastKnownTrackerEnergyStore,
-    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository
+    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository,
+    private val waterLogRepository: WaterLogRepository = NoOpWaterLogRepository,
+    private val hydrationUseCase: HydrationUseCase? = null
 ) : ViewModel() {
 
     constructor(
@@ -147,7 +160,9 @@ class DiaryViewModel(
         clock = Clock.systemDefaultZone(),
         trackerEnergyRepository = NoOpTrackerEnergyRepository,
         lastKnownTrackerEnergyStore = com.example.widget.domain.NoOpLastKnownTrackerEnergyStore,
-        safetyNotesRepository = NoOpSafetyNotesRepository
+        safetyNotesRepository = NoOpSafetyNotesRepository,
+        waterLogRepository = NoOpWaterLogRepository,
+        hydrationUseCase = null
     )
 
     val importState = foodsRepository.importState
@@ -196,6 +211,33 @@ class DiaryViewModel(
 
     private val _eventChannel = Channel<DiaryUiEvent>(Channel.BUFFERED)
     val events = _eventChannel.receiveAsFlow()
+
+    val hydrationState: StateFlow<HydrationState> = _selectedEpochDay
+        .flatMapLatest { epochDay ->
+            hydrationUseCase?.observeHydration(epochDay) ?: flowOf(HydrationState.Disabled)
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = HydrationState.Disabled
+        )
+
+    val hydrationEntries: StateFlow<List<WaterLogEntity>> = combine(
+        appSettings.hydrationEnabled,
+        _selectedEpochDay
+    ) { enabled, epochDay -> enabled to epochDay }
+        .flatMapLatest { (enabled, epochDay) ->
+            if (!enabled) {
+                flowOf(emptyList())
+            } else {
+                waterLogRepository.observeByDate(epochDay)
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     private fun formatDate(date: LocalDate): String =
         date.format(PinnedLocaleFormatters.dateOfPattern("EEE, MMM d"))
@@ -468,6 +510,35 @@ class DiaryViewModel(
     }
 
     fun currentLocalDate(): LocalDate = LocalDate.now(clock)
+
+    fun logWater(amountMl: Int) {
+        if (amountMl !in WaterLogValidation.MIN_AMOUNT_ML..WaterLogValidation.MAX_AMOUNT_ML) return
+        val epochDay = _selectedEpochDay.value
+        viewModelScope.launch {
+            val insertedId = waterLogRepository.insert(
+                epochDay = epochDay,
+                amountMl = amountMl,
+                loggedAtMs = clock.millis()
+            )
+            if (insertedId > 0L) {
+                _eventChannel.send(DiaryUiEvent.ShowWaterAdded(entryId = insertedId, amountMl = amountMl))
+            }
+        }
+    }
+
+    fun undoAddWater(entryId: Long) {
+        if (entryId <= 0L) return
+        viewModelScope.launch {
+            waterLogRepository.deleteById(entryId)
+        }
+    }
+
+    fun deleteWaterEntry(entryId: Long) {
+        if (entryId <= 0L) return
+        viewModelScope.launch {
+            waterLogRepository.deleteById(entryId)
+        }
+    }
 
     fun deleteEntry(entryId: Long) {
         viewModelScope.launch {

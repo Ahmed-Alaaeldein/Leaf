@@ -109,6 +109,7 @@ data class ExportUiState(
             ExportDatasetType.WORKOUT_SESSIONS -> availability.hasWorkoutSessions
             ExportDatasetType.WORKOUT_SETS -> availability.hasWorkoutSets
             ExportDatasetType.BODY_MEASUREMENTS -> availability.hasBodyMeasurements
+            ExportDatasetType.WEIGHT_LOG -> availability.hasWeightEntries
             ExportDatasetType.PRINTABLE_PDF_REPORT ->
                 availability.hasNutritionEntries || availability.hasWorkoutSessions
         }
@@ -415,12 +416,14 @@ class ExportViewModel(
         val earliestCandidates = listOfNotNull(
             availability.earliestNutritionDate,
             availability.earliestWorkoutDate,
-            availability.earliestBodyMeasurementDate
+            availability.earliestBodyMeasurementDate,
+            availability.earliestWeightDate
         )
         val latestCandidates = listOfNotNull(
             availability.latestNutritionDate,
             availability.latestWorkoutDate,
             availability.latestBodyMeasurementDate,
+            availability.latestWeightDate,
             today
         )
         val start = earliestCandidates.minOrNull() ?: today

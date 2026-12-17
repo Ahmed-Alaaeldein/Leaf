@@ -18,6 +18,8 @@ import com.example.settings.data.AppLanguage
 import com.example.settings.data.AppSettings
 import com.example.settings.data.AppVisualTheme
 import com.example.settings.data.DistanceUnit
+import com.example.settings.data.HydrationTargetMode
+import com.example.settings.data.HydrationVolumeUnit
 import com.example.settings.data.MuscleMapLook
 import com.example.settings.data.MuscleMappingMode
 import com.example.settings.data.ProfileSettings
@@ -125,6 +127,11 @@ class SettingsViewModel(
     val developerOptionsUnlocked: StateFlow<Boolean> = appSettings.developerOptionsUnlocked
     val arabicPdfEnabled: StateFlow<Boolean> = appSettings.arabicPdfEnabled
     val safetyConditionMode: StateFlow<Boolean> = appSettings.safetyConditionMode
+    val hydrationEnabled: StateFlow<Boolean> = appSettings.hydrationEnabled
+    val hydrationTargetMode: StateFlow<HydrationTargetMode> = appSettings.hydrationTargetMode
+    val hydrationCustomTargetMl: StateFlow<Int> = appSettings.hydrationCustomTargetMl
+    val hydrationTrainingExtraMl: StateFlow<Int> = appSettings.hydrationTrainingExtraMl
+    val hydrationVolumeUnit: StateFlow<HydrationVolumeUnit> = appSettings.hydrationVolumeUnit
 
     private val _reminderPermissionBannerState = MutableStateFlow(ReminderPermissionBannerState.NONE)
     val reminderPermissionBannerState: StateFlow<ReminderPermissionBannerState> =
@@ -276,6 +283,26 @@ class SettingsViewModel(
 
     fun setSafetyConditionMode(enabled: Boolean) {
         appSettings.setSafetyConditionMode(enabled)
+    }
+
+    fun setHydrationEnabled(enabled: Boolean) {
+        appSettings.setHydrationEnabled(enabled)
+    }
+
+    fun setHydrationTargetMode(mode: HydrationTargetMode) {
+        appSettings.setHydrationTargetMode(mode)
+    }
+
+    fun setHydrationCustomTargetMl(targetMl: Int) {
+        appSettings.setHydrationCustomTargetMl(targetMl)
+    }
+
+    fun setHydrationTrainingExtraMl(extraMl: Int) {
+        appSettings.setHydrationTrainingExtraMl(extraMl)
+    }
+
+    fun setHydrationVolumeUnit(unit: HydrationVolumeUnit) {
+        appSettings.setHydrationVolumeUnit(unit)
     }
 
     fun setRestTimerAutoStart(enabled: Boolean) {

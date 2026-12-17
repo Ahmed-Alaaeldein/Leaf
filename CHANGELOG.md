@@ -1,6 +1,20 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 47B — Weight Log CSV Export
+### Weight Log CSV Export (Export Only, English Strings Only)
+Added
+- `app/src/main/java/com/example/export/domain/WeightLogCsvExporter.kt`: streams `weight_entries` (`WeightEntryRepository.getAllAscSync()`) ordered ascending by `date` through `CsvWriter` with `WEIGHT_LOG_HEADER` (`date,time,weight_kg,weight_lb,source,note`), UTF-8 BOM, CRLF line endings, 24-hour `HH:mm` time from `createdAt` (empty if `<= 0`), Latin ASCII 2-decimal `weight_kg` and `weight_lb` (`1 lb = 0.45359237 kg`), empty raw `source` (since `WeightEntryEntity` stores no source column), and OWASP formula-injection neutralization (`'=` / `'+'` / `'-'` / `'@'`) plus RFC 4180 quoting on `source`/`note`.
+- `app/src/test/java/com/example/export/domain/WeightLogCsvExportTest.kt`: 7 pure-JVM tests verifying BOM/header/CRLF, `80.5 kg` formatting (`80.50,177.47`), lb round-trip within `0.01`, RFC 4180 multi-line/quoted notes, formula injection neutralization, inclusive date filtering & `ALL_TIME` bounds, Arabic locale Latin digits, and empty range header-only export.
+- `app/src/test/java/com/example/export/ui/WeightLogExportUiAndVmTest.kt`: 4 Robolectric (`@Config(sdk = [33])`) ViewModel + Compose tests verifying `WEIGHT_LOG` availability/SAF export and `export_weight_log_card` layout/touch targets at `320dp` `fontScale = 2.0f`.
+
+Changed
+- `app/src/main/java/com/example/export/domain/ExportModels.kt`: added `ExportDatasetType.WEIGHT_LOG("weight_log")`, `weightEntryCount` / `earliestWeightDate` / `latestWeightDate` / `hasWeightEntries` on `ExportAvailability`, and `ExportCsvConstants.WEIGHT_LOG_HEADER`.
+- `app/src/main/java/com/example/export/domain/ExportDataGatherer.kt`: wired `WEIGHT_LOG` into `resolveDatasetRange`, `checkAvailability`, and `export`.
+- `app/src/main/java/com/example/export/ui/ExportViewModel.kt`: added `WEIGHT_LOG` support in `canExport` and `computeAllTimeDisplayRange`.
+- `app/src/main/java/com/example/export/ui/ExportScreen.kt`: included `hasWeightEntries` in `hasAnyData` and added `export_weight_log_card` below Body measurements.
+- `app/src/main/res/values/strings.xml` & `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: added 5 `export_csv_weight_*` English strings registered in `pendingPhase47BKeys` (`values-ar/` untouched). No Room/DAO/migration/permission/Health Connect or existing export layout changes.
+
 ## Nutrient Targets Screen Layout Fix
 ### Bug Fix — Nutrient Targets UI & Navigation Padding
 Added
@@ -73,6 +87,19 @@ Changed
 - `app/src/test/java/com/example/safety/SafetyNotesParserAndAssetTest.kt`: updated Arabic repository test to load `safety_notes_ar.json` for `"ar"`, asserting `14` nutrients and `32` ingredients, entry-by-entry parity with English for `ids`, `evidence`, `organs`, `advice` codes, `source` URLs, and `ul.value`, non-blank differing Arabic names (`dhea` retains standard acronym `"DHEA"` with Arabic summary), and zero Arabic-Indic digits (`٠-٩`) across all text fields; retained a dedicated fallback test using missing/invalid paths. No Kotlin production code, string resources, database files, or `safety_notes.json` modified.
 
 ## Phase 48A — Hydration (Water Log)
+### Part 3 — Hydration UI & Settings (English Strings Only)
+Added
+- `app/src/main/java/com/example/hydration/ui/HydrationFormatting.kt`: formats `ML`/`FL_OZ` amounts, presets, editable fields, and error bounds using `PinnedLocaleFormatters`, `HydrationUnits`, `WaterLogValidation`, and `NumberInputNormalizer`; formats entry timestamps with `FormatStyle.SHORT` and `DecimalStyle.STANDARD`.
+- `app/src/main/java/com/example/hydration/ui/HydrationDiaryComponents.kt`: `HydrationDiaryCard` (progress bar, logged vs target, remaining or goal reached, `FlowRow` quick-add buttons, custom amount trigger, click-to-open detail sheet), `AddWaterAmountDialog` (validating `1..10_000` ml or converted `fl oz`), and `HydrationDetailSheet` (`ModalBottomSheet` listing entries with 48dp delete buttons and `"How the target is set"` breakdown for `AUTO`/`CUSTOM`).
+- `app/src/main/java/com/example/hydration/ui/HydrationSettingsCard.kt`: `HydrationSettingsCard` with enable switch, `AUTO`/`CUSTOM` `FilterChip`s, custom target field (rejecting `< 500` or `> 10_000` ml with inline error), training-day extra field (clamped `0..3_000` ml), `ml`/`fl oz` `FilterChip`s, and source/non-medical-advice note.
+- `app/src/test/java/com/example/hydration/HydrationUiAndViewModelsTest.kt`: 10 Robolectric `@Config(sdk = [33])` Compose & ViewModel tests covering disabled/enabled Diary gating, quick-add Snackbar + Undo, out-of-range custom dialog rejection + past-day logging, detail sheet breakdown notes + entry deletion, Day Report empty & food day visibility, reactive `ml <-> fl oz` unit switching preserving stored ml, Settings validation/clamping, and `412.dp` / `fontScale = 1.3` / RTL layout checks.
+
+Changed
+- `app/src/main/res/values/strings.xml` & `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: added 31 `hydration_*` English strings (lines 2130–2162) registered in `pendingPhase48AKeys` (`values-ar/` untouched).
+- `app/src/main/java/com/example/diary/ui/DiaryViewModel.kt` & `DiaryScreen.kt`: wired `waterLogRepository` and `hydrationUseCase` (`hydrationState`, `hydrationEntries`, `logWater`, `undoAddWater`, `deleteWaterEntry`, `ShowWaterAdded` Snackbar + Undo) and rendered `HydrationDiaryCard` directly below `diary_summary_card`.
+- `app/src/main/java/com/example/diary/ui/DayReportViewModel.kt` & `DayReportScreen.kt`: added `hydrationState` to `DayReportUiState` and rendered `DayReportHydrationLine` (`"Water: %1$s of %2$s"`) on both empty and food days when enabled (PDF export untouched).
+- `app/src/main/java/com/example/settings/ui/SettingsViewModel.kt`, `SettingsScreen.kt`, & `app/src/main/java/com/example/di/AppViewModelProvider.kt`: exposed hydration settings flows/setters, rendered `HydrationSettingsCard`, and injected `waterLogRepository`/`hydrationUseCase`. No DB, schema, migration, permission, or hydration domain logic changes.
+
 ### Part 2 — Domain Target Calculator, Units & Use Case
 Added
 - `app/src/main/java/com/example/hydration/domain/HydrationTargetCalculator.kt`: pure `AUTO` and `CUSTOM` hydration target calculator reusing `TargetEngine.kt`'s `calculateNutrientDefault("water_g", ...)` lookup from `reference_values.json` (`1 g = 1 ml`), subtracting diary food `water_g`, enforcing the 50% floor (`"app design choice, not an official value"`), adding `hydration_training_extra_ml` on training days, rounding to the nearest 50 ml, and returning a neutral `2500 ml` (`isEstimate = true`) when sex or age is unset.
