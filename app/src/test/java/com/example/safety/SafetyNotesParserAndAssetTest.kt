@@ -240,12 +240,108 @@ class SafetyNotesParserAndAssetTest {
     }
 
     @Test
+    fun `real bundled Arabic safety_notes_ar json loads for ar tag and matches English structure entry by entry`() {
+        val repo = DefaultSafetyNotesRepository(context)
+        val enDoc = repo.getSafetyNotes("en")
+        val arDoc = repo.getSafetyNotes("ar")
+
+        assertEquals(1, arDoc.schemaVersion)
+        assertEquals(14, arDoc.nutrients.size)
+        assertEquals(32, arDoc.ingredients.size)
+        assertTrue(arDoc.disclaimer.isNotBlank())
+        assertTrue(arDoc.disclaimer != enDoc.disclaimer)
+        assertTrue(arDoc.watchSigns.isNotBlank())
+        assertTrue(arDoc.watchSigns != enDoc.watchSigns)
+        assertEquals(enDoc.watchSignsSources.map { it.url }, arDoc.watchSignsSources.map { it.url })
+        assertEquals(enDoc.adviceCodes.keys, arDoc.adviceCodes.keys)
+
+        val arabicIndicDigits = Regex("[\\u0660-\\u0669\\u06F0-\\u06F9]")
+        fun assertNoArabicIndicDigits(label: String, text: String?) {
+            if (text != null) {
+                assertFalse("Arabic-Indic digits found in $label: $text", arabicIndicDigits.containsMatchIn(text))
+            }
+        }
+
+        assertNoArabicIndicDigits("disclaimer", arDoc.disclaimer)
+        assertNoArabicIndicDigits("watchSigns", arDoc.watchSigns)
+        arDoc.watchSignsSources.forEach { src -> assertNoArabicIndicDigits("watchSignsSources.title", src.title) }
+        arDoc.adviceCodes.forEach { (code, label) ->
+            assertTrue("Blank adviceCode label for $code", label.isNotBlank())
+            assertNoArabicIndicDigits("adviceCodes[$code]", label)
+        }
+
+        // Nutrients entry-by-entry parity with English
+        for (i in enDoc.nutrients.indices) {
+            val en = enDoc.nutrients[i]
+            val ar = arDoc.nutrients[i]
+            assertEquals("Nutrient id mismatch at index $i", en.id, ar.id)
+            assertEquals("Nutrient catalogKey mismatch for ${en.id}", en.catalogKey, ar.catalogKey)
+            assertEquals("Nutrient evidence mismatch for ${en.id}", en.evidence, ar.evidence)
+            assertEquals("Nutrient organs mismatch for ${en.id}", en.organs, ar.organs)
+            assertEquals("Nutrient advice codes mismatch for ${en.id}", en.advice.map { it.code }, ar.advice.map { it.code })
+            assertEquals("Nutrient source URLs mismatch for ${en.id}", en.sources.map { it.url }, ar.sources.map { it.url })
+            assertEquals("Nutrient ul.value mismatch for ${en.id}", en.ul?.value, ar.ul?.value)
+
+            assertTrue("Arabic nutrient name blank for ${ar.id}", ar.name.isNotBlank())
+            assertTrue("Arabic nutrient name should differ from English for ${ar.id}", ar.name != en.name)
+
+            assertNoArabicIndicDigits("nutrient[${ar.id}].name", ar.name)
+            assertNoArabicIndicDigits("nutrient[${ar.id}].summary", ar.summary)
+            assertNoArabicIndicDigits("nutrient[${ar.id}].conditionNote", ar.conditionNote)
+            assertNoArabicIndicDigits("nutrient[${ar.id}].note", ar.note)
+            assertNoArabicIndicDigits("nutrient[${ar.id}].ul.unit", ar.ul?.unit)
+            assertNoArabicIndicDigits("nutrient[${ar.id}].ul.adults", ar.ul?.adults)
+            assertNoArabicIndicDigits("nutrient[${ar.id}].ul.appliesTo", ar.ul?.appliesTo)
+            assertNoArabicIndicDigits("nutrient[${ar.id}].ul.otherAuthority", ar.ul?.otherAuthority)
+            ar.advice.forEach { adv -> assertNoArabicIndicDigits("nutrient[${ar.id}].advice[${adv.code}]", adv.text) }
+            ar.sources.forEach { src -> assertNoArabicIndicDigits("nutrient[${ar.id}].source.title", src.title) }
+        }
+
+        // Ingredients entry-by-entry parity with English
+        for (i in enDoc.ingredients.indices) {
+            val en = enDoc.ingredients[i]
+            val ar = arDoc.ingredients[i]
+            assertEquals("Ingredient id mismatch at index $i", en.id, ar.id)
+            assertEquals("Ingredient evidence mismatch for ${en.id}", en.evidence, ar.evidence)
+            assertEquals("Ingredient organs mismatch for ${en.id}", en.organs, ar.organs)
+            assertEquals("Ingredient advice codes mismatch for ${en.id}", en.advice.map { it.code }, ar.advice.map { it.code })
+            assertEquals("Ingredient source URLs mismatch for ${en.id}", en.sources.map { it.url }, ar.sources.map { it.url })
+            assertEquals("Ingredient ul.value mismatch for ${en.id}", en.ul?.value, ar.ul?.value)
+
+            assertTrue("Arabic ingredient name blank for ${ar.id}", ar.name.isNotBlank())
+            if (ar.id == "dhea") {
+                // Standard acronym "DHEA" is kept in Arabic name; verify Arabic translation via summary
+                assertTrue("Arabic summary should differ from English for dhea", ar.summary != en.summary)
+            } else {
+                assertTrue("Arabic ingredient name should differ from English for ${ar.id}", ar.name != en.name)
+            }
+
+            assertNoArabicIndicDigits("ingredient[${ar.id}].name", ar.name)
+            ar.aliases.forEach { alias -> assertNoArabicIndicDigits("ingredient[${ar.id}].alias", alias) }
+            assertNoArabicIndicDigits("ingredient[${ar.id}].summary", ar.summary)
+            assertNoArabicIndicDigits("ingredient[${ar.id}].conditionNote", ar.conditionNote)
+            assertNoArabicIndicDigits("ingredient[${ar.id}].note", ar.note)
+            assertNoArabicIndicDigits("ingredient[${ar.id}].ul.unit", ar.ul?.unit)
+            assertNoArabicIndicDigits("ingredient[${ar.id}].ul.adults", ar.ul?.adults)
+            assertNoArabicIndicDigits("ingredient[${ar.id}].ul.appliesTo", ar.ul?.appliesTo)
+            assertNoArabicIndicDigits("ingredient[${ar.id}].ul.otherAuthority", ar.ul?.otherAuthority)
+            ar.advice.forEach { adv -> assertNoArabicIndicDigits("ingredient[${ar.id}].advice[${adv.code}]", adv.text) }
+            ar.sources.forEach { src -> assertNoArabicIndicDigits("ingredient[${ar.id}].source.title", src.title) }
+        }
+    }
+
+    @Test
     fun `repository falls back from missing or unparseable Arabic companion asset to English`() {
-        // safety_notes_ar.json does not exist yet -> falls back silently to English
-        val missingArRepo = DefaultSafetyNotesRepository(context)
+        // Missing Arabic path falls back silently to English
+        val missingArRepo = DefaultSafetyNotesRepository(
+            context = context,
+            englishAssetPath = DefaultSafetyNotesRepository.ASSET_SAFETY_NOTES_EN,
+            arabicAssetPath = "reference/missing_safety_notes_ar.json"
+        )
         val arDoc = missingArRepo.getSafetyNotes("ar")
         assertEquals(14, arDoc.nutrients.size)
         assertEquals(32, arDoc.ingredients.size)
+        assertEquals("General information, not medical advice. A missing note does not mean a product is safe. Check medicines and health conditions with a clinician.", arDoc.disclaimer)
 
         // Pointing arabicAssetPath at an existing non-safety asset (nutrients.json) parses to null -> falls back to English
         val invalidArRepo = DefaultSafetyNotesRepository(

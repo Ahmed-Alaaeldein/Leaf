@@ -224,6 +224,7 @@ fun MainBottomBar(
             windowInsets = NavigationBarDefaults.windowInsets,
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = com.example.ui.theme.Spacing8)
                 .padding(top = Spacing16)
                 .let { base ->
                     if (isEditorial) {

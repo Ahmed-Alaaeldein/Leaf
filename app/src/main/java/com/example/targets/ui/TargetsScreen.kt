@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
@@ -101,6 +103,7 @@ fun TargetsScreen(
     val categories = listOf("General", "Vitamins", "Minerals", "Carbohydrates", "Lipids", "Protein")
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = {
@@ -141,6 +144,7 @@ fun TargetsScreen(
                         )
                     }
                 },
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 colors = leafPick(
                     TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) { leafTopBarColors() },
@@ -922,31 +926,37 @@ fun NutrientRowCard(
 
             // Energy read-only row
             if (row.isEnergyRow) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = Spacing8)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = Spacing8)
                 ) {
-                    Column {
-                        Text(
-                            text = stringResource(
-                                R.string.targets_daily_target_kcal,
-                                row.effectiveTarget?.roundToInt() ?: 2000
-                            ),
-                            style = leafPick(MaterialTheme.typography.bodyLarge) { LocalLeafTokens.current.monoMd },
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = stringResource(R.string.targets_calorie_configured_in_profile),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = stringResource(
+                            R.string.targets_daily_target_kcal,
+                            row.effectiveTarget?.roundToInt() ?: 2000
+                        ),
+                        style = leafPick(MaterialTheme.typography.bodyLarge) { LocalLeafTokens.current.monoMd },
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(Spacing4))
+                    Text(
+                        text = stringResource(R.string.targets_calorie_configured_in_profile),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(Spacing8))
                     TextButton(
                         onClick = onNavigateToProfile,
-                        modifier = Modifier.testTag("set_in_profile_button")
+                        modifier = Modifier
+                            .align(Alignment.Start)
+                            .testTag("set_in_profile_button")
                     ) {
-                        Text(stringResource(R.string.action_set_in_profile))
+                        Text(
+                            text = stringResource(R.string.action_set_in_profile),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 return@Column
@@ -1012,13 +1022,20 @@ fun NutrientRowCard(
                     }
                 }
 
+                val targetBaseLabel = stringResource(R.string.label_daily_target)
+                val targetLabel = if (targetText.isBlank() && row.item.unit.isNotBlank()) {
+                    stringResource(R.string.format_label_with_unit, targetBaseLabel, row.item.unit)
+                } else {
+                    targetBaseLabel
+                }
+
                 OutlinedTextField(
                     value = targetText,
                     onValueChange = {
                         targetText = it
                         onTargetChanged(it)
                     },
-                    label = { Text(stringResource(R.string.label_daily_target)) },
+                    label = { Text(targetLabel) },
                     placeholder = {
                         if (row.defaultInfo?.defaultTarget == null) {
                             Text(stringResource(R.string.nutrient_no_published_reference), style = MaterialTheme.typography.bodySmall)
@@ -1065,11 +1082,16 @@ fun NutrientRowCard(
                     }
                 }
 
-                val maxLabel = when {
+                val maxBaseLabel = when {
                     row.setting.maxCustom -> stringResource(R.string.label_max_threshold)
                     row.item.key == "sodium_mg" -> stringResource(R.string.label_cdrr_max)
                     row.defaultInfo?.defaultMax != null -> stringResource(R.string.label_ul_max)
                     else -> stringResource(R.string.label_max_threshold)
+                }
+                val maxLabel = if (maxText.isBlank() && row.item.unit.isNotBlank()) {
+                    stringResource(R.string.format_label_with_unit, maxBaseLabel, row.item.unit)
+                } else {
+                    maxBaseLabel
                 }
 
                 OutlinedTextField(

@@ -1,8 +1,8 @@
-Phase 49B — Safety Notes Stage 2 Complete (Content File: 14 Nutrients, 32 Ingredients)
-- [x] Placed safety_notes.json (sha256: 6af08bb3...); 14 nutrients, 32 ingredients, 8 advice codes
-- [x] Tested parser, catalog mappings (vitamin_e_mg, copper_mg), URL validity, unique IDs, pendingEntries
-- [x] Verified Arabic fallback from missing safety_notes_ar.json to English asset without crash
-- [x] SafetyNotesEngineTest (8), SafetyNotesParserAndAssetTest (4), SafetyViewModelsTest (7) all pass
-- [x] SafetyScreensUiTest (5), SafetyStorageAndBackupTest (7), SafetySchemaAndRegistryTest (4) pass
-- [x] ArabicStringsParityTest (5) passes; compile_applet build succeeded; zero production code edits
-- Done earlier: Phase 49A Parts 1–4a, Phase 48A Part 1, Phase 44A–47A
+Phase 49A — Part 4b Complete (Arabic safety_notes_ar.json Placed)
+- [x] Placed safety_notes_ar.json verbatim (sha256: 1591fbb6...; 14 nutrients, 32 ingredients)
+- [x] Updated SafetyNotesParserAndAssetTest: verified AR asset load, EN/AR entry parity, zero Arabic-Indic digits
+- [x] Kept fallback test verifying missing/unparseable Arabic asset falls back cleanly to English
+- [x] SafetyNotesParserAndAssetTest (5), SafetyNotesEngineTest (8), SafetyViewModelsTest (7) pass
+- [x] SafetyScreensUiTest (5), ArabicStringsParityTest (5) pass; compile_applet build succeeded
+- [x] Zero Kotlin production, string resource, database, or English safety_notes.json changes
+- Done earlier: Nutrient Targets layout fix, Phase 49B Stage 2, Phase 49A Parts 1–4a, Phase 48A Part 1

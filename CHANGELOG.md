@@ -1,6 +1,19 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Nutrient Targets Screen Layout Fix
+### Bug Fix — Nutrient Targets UI & Navigation Padding
+Added
+- `app/src/test/java/com/example/targets/ui/TargetsEnergyCardLayoutTest.kt`: Robolectric Compose test asserting the Energy card action link on 412dp screen width (standard and fontScale 1.3, LTR and Arabic RTL) renders on its own line taking at most 2 lines with no truncation, and asserting empty nutrient target and max fields show units in their labels.
+
+Changed
+- `app/src/main/java/com/example/targets/ui/TargetsScreen.kt`:
+  - Energy card: changed read-only Energy row from horizontal Row to Column layout so the action link "Set in Profile and Energy" sits on its own line aligned start, fitting in at most 2 lines with `overflow = TextOverflow.Ellipsis`.
+  - Header: eliminated ~300px blank space above "Nutrient Targets" by explicitly setting `contentWindowInsets = WindowInsets(0, 0, 0, 0)` on Scaffold and `windowInsets = WindowInsets(0, 0, 0, 0)` on TopAppBar, removing duplicate status-bar insets inherited from outer NavHost padding.
+  - Tab row: confirmed existing `ScrollableTabRow` retained.
+  - Nutrient card fields: when target or max values are empty, formatted their labels with the nutrient unit (`"Daily target (g)"`, `"Max threshold (g)"`) using existing string resource `R.string.format_label_with_unit`.
+- `app/src/main/java/com/example/ui/MainBottomBar.kt`: added one-line horizontal padding `padding(horizontal = Spacing8)` to `NavigationBar` so the selected "Diary" pill does not touch the left screen edge.
+
 ## Phase 49B — Safety Notes Sourced Research & Content
 ### Stage 2 — Safety Notes Content Placement (14 Nutrients, 32 Ingredients)
 Added
@@ -51,6 +64,13 @@ Added
 
 Changed
 - `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase49AKeys` completely and wired `values-ar/safety_strings.xml` into XML well-formedness, key parity (`38` `safety_*` keys), duplicate-key, and placeholder/formatting checks. No database, permission, Kotlin production code, or `safety_notes.json` changes (`safety_notes_ar.json` deferred).
+
+### Part 4b — Arabic Companion Safety Notes Placement
+Added
+- `app/src/main/assets/reference/safety_notes_ar.json`: copied advisor-authored Arabic companion safety notes verbatim (`14` nutrients, `32` ingredients, `sha256: 1591fbb6bd76c489debf4f33a6ad08605ed7c0605a936d6ef25ff8dc7c61e788`), re-saved unchanged through file tools.
+
+Changed
+- `app/src/test/java/com/example/safety/SafetyNotesParserAndAssetTest.kt`: updated Arabic repository test to load `safety_notes_ar.json` for `"ar"`, asserting `14` nutrients and `32` ingredients, entry-by-entry parity with English for `ids`, `evidence`, `organs`, `advice` codes, `source` URLs, and `ul.value`, non-blank differing Arabic names (`dhea` retains standard acronym `"DHEA"` with Arabic summary), and zero Arabic-Indic digits (`٠-٩`) across all text fields; retained a dedicated fallback test using missing/invalid paths. No Kotlin production code, string resources, database files, or `safety_notes.json` modified.
 
 ## Phase 48A — Hydration (Water Log)
 ### Part 1 — Data Layer, Migration v6 -> v7, Backup & Settings
