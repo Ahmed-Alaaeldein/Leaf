@@ -169,7 +169,7 @@ class WeightLogExportUiAndVmTest {
 
             val text = String(buffer.toByteArray().copyOfRange(3, buffer.size()), StandardCharsets.UTF_8)
             assertTrue(text.startsWith("date,time,weight_kg,weight_lb,source,note\r\n"))
-            assertTrue(text.contains("2026-03-01,07:30,80.50,177.47,,\r\n"))
+            assertTrue(text.contains("2026-03-01,,80.50,177.47,,\r\n"))
         }
 
     @Test

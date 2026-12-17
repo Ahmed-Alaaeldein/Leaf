@@ -2,6 +2,12 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 47B — Weight Log CSV Export
+### Fix — Weight CSV Time Column Empty
+Changed
+- `app/src/main/java/com/example/export/domain/WeightLogCsvExporter.kt`: `formatRow` now always emits `""` for the `time` column (`weight_entries` has no time-of-day field; removed `createdAt`-to-time conversion, `TIME_FORMATTER`, `PinnedLocaleFormatters`, and `Instant`, keeping header and column count unchanged).
+- `app/src/main/res/values/strings.xml`: updated `export_csv_weight_note` to `"Exports date, weight in kg and lb, and notes."` (remains in `pendingPhase47BKeys`).
+- `app/src/test/java/com/example/export/domain/WeightLogCsvExportTest.kt` & `app/src/test/java/com/example/export/ui/WeightLogExportUiAndVmTest.kt`: updated expected rows to `2026-03-01,,80.50,177.47,,` and added a test confirming `createdAt` on a different day still produces an empty `time` (`8/8`, `4/4`, `6/6`, `5/5` pass; `compile_applet` succeeded).
+
 ### Weight Log CSV Export (Export Only, English Strings Only)
 Added
 - `app/src/main/java/com/example/export/domain/WeightLogCsvExporter.kt`: streams `weight_entries` (`WeightEntryRepository.getAllAscSync()`) ordered ascending by `date` through `CsvWriter` with `WEIGHT_LOG_HEADER` (`date,time,weight_kg,weight_lb,source,note`), UTF-8 BOM, CRLF line endings, 24-hour `HH:mm` time from `createdAt` (empty if `<= 0`), Latin ASCII 2-decimal `weight_kg` and `weight_lb` (`1 lb = 0.45359237 kg`), empty raw `source` (since `WeightEntryEntity` stores no source column), and OWASP formula-injection neutralization (`'=` / `'+'` / `'-'` / `'@'`) plus RFC 4180 quoting on `source`/`note`.

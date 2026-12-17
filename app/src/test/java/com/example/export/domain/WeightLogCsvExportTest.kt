@@ -140,10 +140,9 @@ class WeightLogCsvExportTest {
             // Verify raw row helper with explicit MANUAL source token (entity itself has no source column)
             val rowWithSource = WeightLogCsvExporter.formatRow(
                 entry = e1,
-                clock = fixedClock,
                 sourceToken = "MANUAL"
             )
-            assertEquals("2026-03-01,07:30,80.50,177.47,MANUAL,", rowWithSource.joinToString(","))
+            assertEquals("2026-03-01,,80.50,177.47,MANUAL,", rowWithSource.joinToString(","))
 
             // Verify end-to-end DB entity export under LB display preference (must still export both kg and lb)
             val settings = FakeExportAppSettings(
@@ -164,9 +163,37 @@ class WeightLogCsvExportTest {
             val lines = stripBomAndSplitLines(out.toByteArray())
             assertEquals(3, lines.size)
             // WeightEntryEntity has no source column, so source is empty ("")
-            assertEquals("2026-03-01,07:30,80.50,177.47,,", lines[1])
+            assertEquals("2026-03-01,,80.50,177.47,,", lines[1])
             assertEquals("2026-03-02,,80.00,176.37,,morning", lines[2])
         }
+
+    @Test
+    fun `entry whose createdAt falls on a different day than its date still gives an empty time`() = runBlocking {
+        val logDate = LocalDate.of(2026, 3, 1)
+        val savedLaterDay = LocalDate.of(2026, 3, 5)
+        val entry = WeightEntryEntity(
+            id = 10L,
+            date = logDate.toEpochDay(),
+            weightKg = 80.5,
+            note = null,
+            createdAt = savedLaterDay.atTime(19, 45).toInstant(ZoneOffset.UTC).toEpochMilli()
+        )
+        val gatherer = buildGatherer(InMemoryWeightEntryRepo(listOf(entry)))
+        val out = ByteArrayOutputStream()
+        val res = gatherer.export(
+            PendingExportRequest(
+                datasetType = ExportDatasetType.WEIGHT_LOG,
+                resolvedRange = ExportDateRange(logDate, logDate),
+                includeEmptyDays = false,
+                suggestedFileName = "weight_cross_day.csv"
+            ),
+            out
+        )
+        assertEquals(1, res.exportedRows)
+        val lines = stripBomAndSplitLines(out.toByteArray())
+        assertEquals(2, lines.size)
+        assertEquals("2026-03-01,,80.50,177.47,,", lines[1])
+    }
 
     @Test
     fun `pound conversion round-trips within 0_01 lb regardless of user unit`() = runBlocking {
@@ -321,7 +348,7 @@ class WeightLogCsvExportTest {
             )
             assertEquals(1, res.exportedRows)
             val lines = stripBomAndSplitLines(out.toByteArray())
-            assertEquals("2026-03-01,07:30,80.50,177.47,,وزن الصباح", lines[1])
+            assertEquals("2026-03-01,,80.50,177.47,,وزن الصباح", lines[1])
             assertFalse(Regex("""[\u0660-\u0669\u06F0-\u06F9]""").containsMatchIn(lines[1]))
         } finally {
             Locale.setDefault(originalLocale)

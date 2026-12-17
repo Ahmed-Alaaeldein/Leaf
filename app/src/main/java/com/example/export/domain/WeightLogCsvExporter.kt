@@ -1,7 +1,6 @@
 package com.example.export.domain
 
 import com.example.settings.domain.WeightUnit
-import com.example.util.PinnedLocaleFormatters
 import com.example.weight.data.WeightEntryEntity
 import com.example.weight.data.WeightEntryRepository
 import com.example.workoutlog.domain.POUNDS_TO_KG
@@ -11,17 +10,12 @@ import kotlinx.coroutines.ensureActive
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import kotlin.math.max
 
 internal object WeightLogCsvExporter {
 
     private const val PROGRESS_BATCH_SIZE = 25
-    private val TIME_FORMATTER = PinnedLocaleFormatters.dateOfPattern(
-        "HH:mm",
-        PinnedLocaleFormatters.NUMBER_LOCALE
-    )
     private val FORMULA_PREFIXES = charArrayOf('=', '+', '-', '@', '\t', '\r')
 
     data class Bounds(
@@ -84,7 +78,7 @@ internal object WeightLogCsvExporter {
         var exportedRows = 0
         for (entry in rows) {
             currentCoroutineContext().ensureActive()
-            csvWriter.writeRow(formatRow(entry = entry, clock = clock))
+            csvWriter.writeRow(formatRow(entry = entry))
             exportedRows++
             if (exportedRows % PROGRESS_BATCH_SIZE == 0 || exportedRows == estimatedTotal) {
                 onProgress(
@@ -111,18 +105,10 @@ internal object WeightLogCsvExporter {
 
     internal fun formatRow(
         entry: WeightEntryEntity,
-        clock: Clock,
         sourceToken: String = ""
     ): List<String> {
         val dateStr = LocalDate.ofEpochDay(entry.date).toString()
-        val timeStr = if (entry.createdAt <= 0L) {
-            ""
-        } else {
-            Instant.ofEpochMilli(entry.createdAt)
-                .atZone(clock.zone)
-                .toLocalTime()
-                .format(TIME_FORMATTER)
-        }
+        val timeStr = ""
         val weightKgStr = formatWeightTwoDecimals(entry.weightKg)
         val weightLbStr = formatWeightTwoDecimals(kgToDisplay(entry.weightKg, WeightUnit.LB))
         val safeSource = neutralizeFormulaCell(sourceToken)

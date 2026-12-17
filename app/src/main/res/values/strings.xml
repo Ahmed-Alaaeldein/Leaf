@@ -2165,5 +2165,5 @@
     <string name="export_csv_weight_count">%1$d entries in selected range</string>
     <string name="export_csv_weight_empty">No weight entries in selected range</string>
     <string name="export_csv_weight_action">Export weight log CSV</string>
-    <string name="export_csv_weight_note">Exports date, optional time, weight in kg and lb, and notes.</string>
+    <string name="export_csv_weight_note">Exports date, weight in kg and lb, and notes.</string>
 </resources>
