@@ -262,6 +262,14 @@ interface AppSettings {
         get() = MutableStateFlow(null)
     fun setHcNutritionLastWriteMs(timestampMs: Long?) {}
 
+    val hcHydrationWriteEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setHcHydrationWriteEnabled(enabled: Boolean) {}
+
+    val hcHydrationLastWriteMs: StateFlow<Long?>
+        get() = MutableStateFlow(null)
+    fun setHcHydrationLastWriteMs(timestampMs: Long?) {}
+
     val hydrationEnabled: StateFlow<Boolean>
         get() = MutableStateFlow(false)
     fun setHydrationEnabled(enabled: Boolean) {}
@@ -728,6 +736,35 @@ class DefaultAppSettings internal constructor(
         }
     }
 
+    private val _hcHydrationWriteEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_HC_HYDRATION_WRITE_ENABLED, false)
+    )
+    override val hcHydrationWriteEnabled: StateFlow<Boolean> =
+        _hcHydrationWriteEnabled.asStateFlow()
+
+    override fun setHcHydrationWriteEnabled(enabled: Boolean) {
+        if (_hcHydrationWriteEnabled.value == enabled) return
+        _hcHydrationWriteEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_HC_HYDRATION_WRITE_ENABLED, enabled).apply()
+    }
+
+    private val _hcHydrationLastWriteMs = MutableStateFlow(
+        prefs.getLong(KEY_HC_HYDRATION_LAST_WRITE_MS, -1L).let { if (it > 0L) it else null }
+    )
+    override val hcHydrationLastWriteMs: StateFlow<Long?> =
+        _hcHydrationLastWriteMs.asStateFlow()
+
+    override fun setHcHydrationLastWriteMs(timestampMs: Long?) {
+        val normalized = timestampMs?.takeIf { it > 0L }
+        if (_hcHydrationLastWriteMs.value == normalized) return
+        _hcHydrationLastWriteMs.value = normalized
+        if (normalized != null) {
+            prefs.edit().putLong(KEY_HC_HYDRATION_LAST_WRITE_MS, normalized).apply()
+        } else {
+            prefs.edit().remove(KEY_HC_HYDRATION_LAST_WRITE_MS).apply()
+        }
+    }
+
     private val _hydrationEnabled = MutableStateFlow(
         prefs.getBoolean(KEY_HYDRATION_ENABLED, false)
     )
@@ -985,6 +1022,8 @@ class DefaultAppSettings internal constructor(
         private const val KEY_BODY_MEASUREMENTS_LAST_SYNC_MS = "body_measurements_last_sync_ms"
         private const val KEY_HC_NUTRITION_WRITE_ENABLED = "hc_nutrition_write_enabled"
         private const val KEY_HC_NUTRITION_LAST_WRITE_MS = "hc_nutrition_last_write_ms"
+        private const val KEY_HC_HYDRATION_WRITE_ENABLED = "hc_hydration_write_enabled"
+        private const val KEY_HC_HYDRATION_LAST_WRITE_MS = "hc_hydration_last_write_ms"
         private const val KEY_HYDRATION_ENABLED = "hydration_enabled"
         private const val KEY_HYDRATION_TARGET_MODE = "hydration_target_mode"
         private const val KEY_HYDRATION_CUSTOM_TARGET_ML = "hydration_custom_target_ml"

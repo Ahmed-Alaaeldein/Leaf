@@ -69,8 +69,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        (application as? WorkoutFitnessApplication)?.container?.nutritionSyncCoordinator
-            ?.requestSync(com.example.healthconnect.nutrition.domain.NutritionSyncTrigger.APP_RESUME)
+        val container = (application as? WorkoutFitnessApplication)?.container ?: return
+        container.nutritionSyncCoordinator
+            .requestSync(com.example.healthconnect.nutrition.domain.NutritionSyncTrigger.APP_RESUME)
+        container.hydrationSyncCoordinator
+            .requestSync(com.example.healthconnect.hydration.domain.HydrationSyncTrigger.APP_RESUME)
     }
 
     override fun onStop() {

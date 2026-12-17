@@ -92,6 +92,7 @@ class MergedManifestPermissionTest {
             "android.permission.health.READ_BODY_WATER_MASS",
             "android.permission.health.READ_BASAL_METABOLIC_RATE",
             "android.permission.health.WRITE_NUTRITION",
+            "android.permission.health.WRITE_HYDRATION",
             "com.workoutfitness.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         )
         val unexpected = mergedPermissions.filterNot { it in allowedPermissions }

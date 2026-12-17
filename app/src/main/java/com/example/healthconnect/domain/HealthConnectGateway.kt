@@ -6,6 +6,9 @@ import com.example.activityextras.domain.ActivityExtraMetric
 import com.example.activityextras.domain.RawActivityExtrasSnapshot
 import com.example.bodymeasurements.domain.BodyMeasurementMetricType
 import com.example.bodymeasurements.domain.RawBodyMeasurementSnapshot
+import com.example.healthconnect.hydration.domain.HydrationDeleteResult
+import com.example.healthconnect.hydration.domain.HydrationWriteResult
+import com.example.healthconnect.hydration.domain.MappedHydrationRecord
 import com.example.healthconnect.nutrition.domain.MappedNutritionRecord
 import com.example.healthconnect.nutrition.domain.NutritionDeleteResult
 import com.example.healthconnect.nutrition.domain.NutritionWriteResult
@@ -66,8 +69,25 @@ interface HealthConnectGateway {
     suspend fun deleteAllOwnNutritionRecords(): NutritionDeleteResult =
         NutritionDeleteResult.Unavailable
 
+    fun hydrationWritePermission(): String = DEFAULT_HYDRATION_WRITE_PERMISSION
+
+    suspend fun hasHydrationWritePermission(): Boolean = false
+
+    suspend fun writeHydrationRecords(
+        records: List<MappedHydrationRecord>,
+        versions: Map<Long, Long>
+    ): HydrationWriteResult = HydrationWriteResult.Unavailable
+
+    suspend fun deleteHydrationByClientIds(
+        clientRecordIds: List<String>
+    ): HydrationDeleteResult = HydrationDeleteResult.Unavailable
+
+    suspend fun deleteAllOwnHydrationRecords(): HydrationDeleteResult =
+        HydrationDeleteResult.Unavailable
+
     companion object {
         const val DEFAULT_NUTRITION_WRITE_PERMISSION = "android.permission.health.WRITE_NUTRITION"
+        const val DEFAULT_HYDRATION_WRITE_PERMISSION = "android.permission.health.WRITE_HYDRATION"
 
         val DEFAULT_VITALS_PERMISSIONS: Map<VitalsMetricType, String> = mapOf(
             VitalsMetricType.SLEEP to "android.permission.health.READ_SLEEP",

@@ -1,6 +1,22 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 48B — Hydration Health Connect Export
+### Part 1 — Data Layer, Gateway & Sync Coordinator (No UI, No Strings)
+Added
+- `app/src/main/java/com/example/healthconnect/hydration/data/`: added `HydrationSyncEntity` (`hc_hydration_sync_state`), `HydrationSyncDao`, and `HydrationSyncRepository` (`DefaultHydrationSyncRepository`, `NoOpHydrationSyncRepository`).
+- `app/schemas/com.example.healthconnect.nutrition.data.HealthConnectSyncDatabase/2.json`: Room exported v2 schema (`identityHash = 3a7817fa17fb22fd915fbfcc3ac142a6`, `sha256: c3e151da52463866531385d5779057a036ab032eb8773473aca5c03485c69900`), re-saved unchanged through file tools; confirmed only `1.json` existed prior and `health_connect_sync.db` remains excluded from `.fitbak` backups.
+- `app/src/main/java/com/example/healthconnect/hydration/domain/`: added `HydrationSyncModels.kt`, `HydrationRecordMapper.kt` (`fit_water_<id>`, `loggedAt` when local date in `zoneId` equals `entry.date` else `12:00` local, `endTime = startTime + 1s`, zone rules offsets, SHA-256 content hash), `HydrationRecordHealthConnectAdapter.kt` (`Volume.milliliters`, `Metadata.manualEntry`), `HydrationSyncReconciler.kt` (30-day window, monotonic write-time version), and `HydrationSyncCoordinator.kt` (`DefaultHydrationSyncCoordinator`, `NoOpHydrationSyncCoordinator`, mutex/single-queued-run serialization, 500 ms debounce on `WaterLogRepository.observeFromDate`).
+- `app/src/test/java/com/example/healthconnect/hydration/`: added `HydrationRecordMapperTest` (5/5), `HydrationSyncReconcilerTest` (4/4), `HydrationSyncCoordinatorTest` (8/8), and Robolectric SDK 33 `HealthConnectHydrationSyncDatabaseAndBackupExclusionTest` (4/4).
+
+Changed
+- `app/src/main/java/com/example/healthconnect/nutrition/data/HealthConnectSyncDatabase.kt`: bumped `version` `1 -> 2` with `AutoMigration(from = 1, to = 2)` and added `hydrationSyncDao()`; kept all existing Phase 26 `NutritionSync*` classes untouched.
+- `app/src/main/java/com/example/hydration/data/WaterLogDao.kt` & `WaterLogRepository.kt`: added read-only `observeFromDate(minEpochDay)` query (`UserDatabase` schema unchanged); updated `FakeWaterLogDao` in `WaterLogRepositoryValidationTest.kt`.
+- `app/src/main/java/com/example/healthconnect/domain/HealthConnectGateway.kt` & `RealHealthConnectGateway.kt`: added `hydrationWritePermission()`, `hasHydrationWritePermission()`, `writeHydrationRecords()`, `deleteHydrationByClientIds()`, and `deleteAllOwnHydrationRecords()` for `HydrationRecord::class`.
+- `app/src/main/java/com/example/settings/data/AppSettings.kt` & `app/src/main/java/com/example/backup/domain/BackupModels.kt`: added `hcHydrationWriteEnabled` (`hc_hydration_write_enabled`, `Included` `BOOLEAN`) and `hcHydrationLastWriteMs` (`hc_hydration_last_write_ms`, `Excluded` device-local timestamp).
+- `app/src/main/AndroidManifest.xml` & `app/src/test/java/com/example/scanner/MergedManifestPermissionTest.kt`: declared only `android.permission.health.WRITE_HYDRATION` (no `READ_HYDRATION`) and added it to `allowedPermissions`.
+- `app/src/main/java/com/example/di/AppContainer.kt`, `WorkoutFitnessApplication.kt`, & `MainActivity.kt`: wired `hydrationSyncRepository` and `hydrationSyncCoordinator`, started coordinator on app launch, and requested `HydrationSyncTrigger.APP_RESUME` in `onResume()`. No UI or string resources modified in Part 1.
+
 ## Phase 47B — Weight Log CSV Export
 ### Arabic Export CSV Strings Placement (Phase 47A & 47B)
 Added

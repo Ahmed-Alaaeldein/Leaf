@@ -121,6 +121,7 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "body_measurements_hc_enabled", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "circumference_unit", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hc_nutrition_write_enabled", PrefValueType.BOOLEAN),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hc_hydration_write_enabled", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_enabled", PrefValueType.BOOLEAN),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_target_mode", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_custom_target_ml", PrefValueType.INT),
@@ -128,7 +129,7 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_volume_unit", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "safety_condition_mode", PrefValueType.BOOLEAN),
 
-        // app_settings — EXPLICITLY EXCLUDED keys (5 keys)
+        // app_settings — EXPLICITLY EXCLUDED keys (6 keys)
         BackupPrefClassification.Excluded(
             PrefStore.APP_SETTINGS,
             "workouts_tab_mode",
@@ -153,6 +154,11 @@ object BackupPreferenceRegistry {
             PrefStore.APP_SETTINGS,
             "hc_nutrition_last_write_ms",
             "Device-local Health Connect nutrition last write timestamp; local sync state must remain per-device."
+        ),
+        BackupPrefClassification.Excluded(
+            PrefStore.APP_SETTINGS,
+            "hc_hydration_last_write_ms",
+            "Device-local Health Connect hydration last write timestamp; local sync state must remain per-device."
         ),
 
         // nutrient_targets — INCLUDED key (1 key)

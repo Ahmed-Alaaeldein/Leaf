@@ -19,6 +19,7 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
+import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -40,6 +41,12 @@ import com.example.activityextras.domain.RawActivityExtrasSnapshot
 import com.example.activityextras.domain.RawExerciseSession
 import com.example.bodymeasurements.domain.BodyMeasurementMetricType
 import com.example.bodymeasurements.domain.RawBodyMeasurementSnapshot
+import com.example.healthconnect.hydration.domain.HYDRATION_WRITE_BATCH_SIZE
+import com.example.healthconnect.hydration.domain.HydrationBatchOutcome
+import com.example.healthconnect.hydration.domain.HydrationDeleteResult
+import com.example.healthconnect.hydration.domain.HydrationRecordHealthConnectAdapter
+import com.example.healthconnect.hydration.domain.HydrationWriteResult
+import com.example.healthconnect.hydration.domain.MappedHydrationRecord
 import com.example.healthconnect.nutrition.domain.MappedNutritionRecord
 import com.example.healthconnect.nutrition.domain.NUTRITION_WRITE_BATCH_SIZE
 import com.example.healthconnect.nutrition.domain.NutritionBatchOutcome
@@ -693,6 +700,113 @@ class RealHealthConnectGateway(
             } catch (e: Exception) {
                 NutritionDeleteResult.Completed(
                     listOf(NutritionBatchOutcome(items = emptyList(), error = e))
+                )
+            }
+        }
+
+    override fun hydrationWritePermission(): String =
+        HealthPermission.getWritePermission(HydrationRecord::class)
+
+    override suspend fun hasHydrationWritePermission(): Boolean = withContext(ioDispatcher) {
+        try {
+            if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
+                return@withContext false
+            }
+            val client = HealthConnectClient.getOrCreate(context)
+            hydrationWritePermission() in client.permissionController.getGrantedPermissions()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    override suspend fun writeHydrationRecords(
+        records: List<MappedHydrationRecord>,
+        versions: Map<Long, Long>
+    ): HydrationWriteResult = withContext(ioDispatcher) {
+        if (records.isEmpty()) {
+            return@withContext HydrationWriteResult.Completed(emptyList())
+        }
+        val client = getAvailableClientOrNull()
+            ?: return@withContext HydrationWriteResult.Unavailable
+
+        val outcomes = ArrayList<HydrationBatchOutcome<MappedHydrationRecord>>()
+        for (batch in records.chunked(HYDRATION_WRITE_BATCH_SIZE)) {
+            val hcRecords = batch.map { mapped ->
+                val versionMs = versions[mapped.entryId]
+                    ?: error("Missing clientRecordVersion for entryId=${mapped.entryId}")
+                HydrationRecordHealthConnectAdapter.toHealthConnectRecord(
+                    mapped = mapped,
+                    clientRecordVersionMs = versionMs
+                )
+            }
+            try {
+                client.insertRecords(hcRecords)
+                outcomes.add(HydrationBatchOutcome(items = batch, error = null))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SecurityException) {
+                return@withContext HydrationWriteResult.PermissionRevoked(
+                    completedBatches = outcomes.toList()
+                )
+            } catch (e: Exception) {
+                outcomes.add(HydrationBatchOutcome(items = batch, error = e))
+            }
+        }
+        HydrationWriteResult.Completed(outcomes)
+    }
+
+    override suspend fun deleteHydrationByClientIds(
+        clientRecordIds: List<String>
+    ): HydrationDeleteResult = withContext(ioDispatcher) {
+        if (clientRecordIds.isEmpty()) {
+            return@withContext HydrationDeleteResult.Completed(emptyList())
+        }
+        val client = getAvailableClientOrNull()
+            ?: return@withContext HydrationDeleteResult.Unavailable
+
+        val outcomes = ArrayList<HydrationBatchOutcome<String>>()
+        for (batch in clientRecordIds.chunked(HYDRATION_WRITE_BATCH_SIZE)) {
+            try {
+                client.deleteRecords(
+                    recordType = HydrationRecord::class,
+                    recordIdsList = emptyList(),
+                    clientRecordIdsList = batch
+                )
+                outcomes.add(HydrationBatchOutcome(items = batch, error = null))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SecurityException) {
+                return@withContext HydrationDeleteResult.PermissionRevoked(
+                    completedBatches = outcomes.toList()
+                )
+            } catch (e: Exception) {
+                outcomes.add(HydrationBatchOutcome(items = batch, error = e))
+            }
+        }
+        HydrationDeleteResult.Completed(outcomes)
+    }
+
+    override suspend fun deleteAllOwnHydrationRecords(): HydrationDeleteResult =
+        withContext(ioDispatcher) {
+            val client = getAvailableClientOrNull()
+                ?: return@withContext HydrationDeleteResult.Unavailable
+
+            try {
+                val endTime = clock.instant().plusSeconds(ALL_TIME_FUTURE_SECONDS)
+                client.deleteRecords(
+                    recordType = HydrationRecord::class,
+                    timeRangeFilter = TimeRangeFilter.between(Instant.EPOCH, endTime)
+                )
+                HydrationDeleteResult.Completed(emptyList())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SecurityException) {
+                HydrationDeleteResult.PermissionRevoked()
+            } catch (e: Exception) {
+                HydrationDeleteResult.Completed(
+                    listOf(HydrationBatchOutcome(items = emptyList(), error = e))
                 )
             }
         }

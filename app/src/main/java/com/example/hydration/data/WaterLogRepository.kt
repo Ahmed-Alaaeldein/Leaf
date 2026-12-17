@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 interface WaterLogRepository {
     fun observeByDate(epochDay: Long): Flow<List<WaterLogEntity>>
+    fun observeFromDate(minEpochDay: Long): Flow<List<WaterLogEntity>>
     fun observeTotalMlByDate(epochDay: Long): Flow<Int>
     suspend fun getTotalMlByDateSync(epochDay: Long): Int
     fun observeLatestByDate(epochDay: Long): Flow<WaterLogEntity?>
@@ -43,6 +44,9 @@ class DefaultWaterLogRepository(
 
     override fun observeByDate(epochDay: Long): Flow<List<WaterLogEntity>> =
         dao.observeByDate(epochDay)
+
+    override fun observeFromDate(minEpochDay: Long): Flow<List<WaterLogEntity>> =
+        dao.observeFromDate(minEpochDay)
 
     override fun observeTotalMlByDate(epochDay: Long): Flow<Int> =
         dao.observeTotalMlByDate(epochDay)
@@ -102,6 +106,7 @@ object NoOpWaterLogRepository : WaterLogRepository {
     private val nullLatest = MutableStateFlow<WaterLogEntity?>(null)
 
     override fun observeByDate(epochDay: Long): Flow<List<WaterLogEntity>> = emptyEntries
+    override fun observeFromDate(minEpochDay: Long): Flow<List<WaterLogEntity>> = emptyEntries
     override fun observeTotalMlByDate(epochDay: Long): Flow<Int> = zeroTotal
     override suspend fun getTotalMlByDateSync(epochDay: Long): Int = 0
     override fun observeLatestByDate(epochDay: Long): Flow<WaterLogEntity?> = nullLatest

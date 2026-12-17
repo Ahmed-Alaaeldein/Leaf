@@ -13,6 +13,9 @@ interface WaterLogDao {
     @Query("SELECT * FROM water_log WHERE date = :epochDay ORDER BY logged_at ASC, id ASC")
     fun observeByDate(epochDay: Long): Flow<List<WaterLogEntity>>
 
+    @Query("SELECT * FROM water_log WHERE date >= :minEpochDay ORDER BY date ASC, logged_at ASC, id ASC")
+    fun observeFromDate(minEpochDay: Long): Flow<List<WaterLogEntity>>
+
     @Query("SELECT COALESCE(SUM(amount_ml), 0) FROM water_log WHERE date = :epochDay")
     fun observeTotalMlByDate(epochDay: Long): Flow<Int>
 

@@ -33,6 +33,9 @@ class WaterLogRepositoryValidationTest {
         override fun observeByDate(epochDay: Long): Flow<List<WaterLogEntity>> =
             rows.map { list -> list.filter { it.date == epochDay }.sortedWith(compareBy({ it.loggedAt }, { it.id })) }
 
+        override fun observeFromDate(minEpochDay: Long): Flow<List<WaterLogEntity>> =
+            rows.map { list -> list.filter { it.date >= minEpochDay }.sortedWith(compareBy({ it.date }, { it.loggedAt }, { it.id })) }
+
         override fun observeTotalMlByDate(epochDay: Long): Flow<Int> =
             rows.map { list -> list.filter { it.date == epochDay }.sumOf { it.amountMl } }
 

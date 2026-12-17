@@ -30,6 +30,7 @@ class WorkoutFitnessApplication : Application() {
         com.example.backup.data.StartupRestoreApplier.applyPendingOrRecoverBeforeDbInit(this)
         container = DefaultAppContainer(this)
         container.nutritionSyncCoordinator.start()
+        container.hydrationSyncCoordinator.start()
         com.example.settings.ui.TabSwitchDiagnosticsTracker.setDeveloperOptionsUnlocked(
             container.appSettings.developerOptionsUnlocked.value
         )

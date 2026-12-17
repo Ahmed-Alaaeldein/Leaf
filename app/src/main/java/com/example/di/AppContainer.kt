@@ -87,6 +87,10 @@ interface AppContainer {
         get() = com.example.healthconnect.nutrition.data.NoOpNutritionSyncRepository
     val nutritionSyncCoordinator: com.example.healthconnect.nutrition.domain.NutritionSyncCoordinator
         get() = com.example.healthconnect.nutrition.domain.NoOpNutritionSyncCoordinator
+    val hydrationSyncRepository: com.example.healthconnect.hydration.data.HydrationSyncRepository
+        get() = com.example.healthconnect.hydration.data.NoOpHydrationSyncRepository
+    val hydrationSyncCoordinator: com.example.healthconnect.hydration.domain.HydrationSyncCoordinator
+        get() = com.example.healthconnect.hydration.domain.NoOpHydrationSyncCoordinator
     val waterLogRepository: com.example.hydration.data.WaterLogRepository
         get() = com.example.hydration.data.NoOpWaterLogRepository
     val safetyNotesRepository: com.example.safety.data.SafetyNotesRepository
@@ -106,6 +110,7 @@ interface AppContainer {
 class DefaultAppContainer(private val context: Context) : AppContainer {
 
     private val nutritionSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val hydrationSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val exerciseDatabase: ExerciseDatabase by lazy {
         ExerciseDatabase.getDatabase(context)
@@ -403,6 +408,22 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             nutritionSyncRepository = nutritionSyncRepository,
             appSettings = appSettings,
             scope = nutritionSyncScope
+        )
+    }
+
+    override val hydrationSyncRepository: com.example.healthconnect.hydration.data.HydrationSyncRepository by lazy {
+        com.example.healthconnect.hydration.data.DefaultHydrationSyncRepository(
+            dao = healthConnectSyncDatabase.hydrationSyncDao()
+        )
+    }
+
+    override val hydrationSyncCoordinator: com.example.healthconnect.hydration.domain.HydrationSyncCoordinator by lazy {
+        com.example.healthconnect.hydration.domain.DefaultHydrationSyncCoordinator(
+            gateway = healthConnectGateway,
+            waterLogRepository = waterLogRepository,
+            hydrationSyncRepository = hydrationSyncRepository,
+            appSettings = appSettings,
+            scope = hydrationSyncScope
         )
     }
 
