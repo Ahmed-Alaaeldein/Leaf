@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hc_hydration_section_subtitle">تصدير الماء</string>
+    <string name="hc_hydration_switch_title">كتابة بيانات الماء في Health Connect</string>
+    <string name="hc_hydration_switch_help">يكتب الماء المسجَّل كسجلات ترطيب (سجل واحد لكل إدخال، لآخر 30 يومًا فقط). يمكن للتطبيقات الأخرى التي لديها الإذن قراءتها. إذا كنت تتابع الماء أيضًا في تطبيق آخر، فقد تحتسب إجماليات Health Connect الكمية مرتين. إيقاف هذا الخيار يوقف الكتابة دون حذف السجلات.</string>
+    <string name="hc_hydration_permission_denied_note">لم يتم منح الإذن. تبقى كتابة بيانات الماء في Health Connect متوقفة.</string>
+    <string name="hc_hydration_banner_permission_removed">تمت إزالة الإذن في Health Connect. لا تتم كتابة أي بيانات.</string>
+    <string name="hc_hydration_action_rerequest_permission">منح الإذن</string>
+    <string name="hc_hydration_status_label">الحالة: %1$s</string>
+    <string name="hc_hydration_status_disabled">متوقف</string>
+    <string name="hc_hydration_status_no_permission">الإذن مطلوب</string>
+    <string name="hc_hydration_status_unavailable">غير متاح</string>
+    <string name="hc_hydration_status_idle">محدَّث</string>
+    <string name="hc_hydration_status_syncing">جارٍ المزامنة…</string>
+    <string name="hc_hydration_status_error">المزامنة غير مكتملة</string>
+    <string name="hc_hydration_last_export_format">آخر تصدير: %1$s</string>
+    <string name="hc_hydration_last_export_never">لم تتم المزامنة بعد</string>
+    <string name="hc_hydration_counts_format">تم تصديره: %1$s · قيد الانتظار: %2$s</string>
+    <string name="hc_hydration_action_sync_now">مزامنة الآن</string>
+    <string name="hc_hydration_action_remove_exported">إزالة السجلات المصدَّرة</string>
+    <string name="hc_hydration_remove_confirm_title">إزالة السجلات المصدَّرة؟</string>
+    <string name="hc_hydration_remove_confirm_body">تؤدي هذه الخطوة إلى إزالة سجلات الماء التي كتبها هذا التطبيق في Health Connect.\n\n• لا يتغير سجل الماء في هذا التطبيق.\n• لا تتأثر السجلات المكتوبة من تطبيقات أخرى.</string>
+    <string name="hc_hydration_remove_confirm_action">إزالة</string>
+    <string name="hc_hydration_remove_result_success">تمت إزالة سجلات الماء المصدَّرة من Health Connect.</string>
+    <string name="hc_hydration_remove_result_no_permission">يلزم الإذن في Health Connect لإزالة سجلات الماء المصدَّرة.</string>
+    <string name="hc_hydration_remove_result_unavailable">Health Connect غير متاح على هذا الجهاز.</string>
+    <string name="hc_hydration_remove_result_error">تعذّرت إزالة سجلات الماء المصدَّرة. حاول مرة أخرى.</string>
+    <string name="hc_hydration_remove_also_off_note">سيؤدي هذا أيضًا إلى إيقاف كتابة بيانات الماء في Health Connect حتى لا تُكتب السجلات مرة أخرى.</string>
+    <string name="health_connect_rationale_write_note">يمكن لهذا التطبيق أيضًا كتابة بيانات في Health Connect، فقط إذا فعّلت ذلك من الإعدادات: الأطعمة المسجَّلة مع عناصرها الغذائية (التغذية) والماء المسجَّل (الترطيب). ولا يقرأ أبدًا سجلات التغذية أو الترطيب من تطبيقات أخرى.</string>
+</resources>

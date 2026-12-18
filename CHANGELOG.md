@@ -2,6 +2,13 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 48B — Hydration Health Connect Export
+### Part 3 — Arabic Hydration Health Connect Strings Placement
+Added
+- `app/src/main/res/values-ar/hc_hydration_strings.xml`: placed attached Arabic Health Connect hydration strings verbatim (`27` `<string>` entries matching `values/strings.xml`, `3,980` bytes, `sha256: 9a995c11dbb3411505cfb7ce85a552c2011abfa71a19e5a479a058d3eceee337`).
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase48BKeys` and its `skipReasonFor` rule, and wired `values-ar/hc_hydration_strings.xml` into XML well-formedness/escaping, key parity (`27` keys, `hc_hydration_*` or `health_connect_rationale_write_note`, duplicate check across all `values-ar/` files), and placeholder parity checks (`5/5` pass). No production Kotlin or English strings changed.
+
 ### Part 2 — Settings Hydration Export UI & Rationale Note (English Only)
 Added
 - `app/src/main/java/com/example/settings/ui/HydrationHealthConnectSection.kt`: added parallel Settings composable (`settings_hc_hydration_*` tags) mirroring `NutritionHealthConnectSection` with write toggle, switch help, permission-denied note, permission-removed banner (`Grant permission`), status/counts/last-export summary, responsive narrow/large-font stacking, `Sync now`, and `Remove exported records` confirmation dialog showing the also-off note only when `writeEnabled` is `true`.
