@@ -1,5 +1,6 @@
-Phase 48B Part 3: Arabic Hydration Health Connect Strings Placement
-- [x] Placed `values-ar/hc_hydration_strings.xml` byte-for-byte (`sha256: 9a995c11dbb3411505cfb7ce85a552c2011abfa71a19e5a479a058d3eceee337`, 27/27 keys match `values/strings.xml`)
-- [x] Removed `pendingPhase48BKeys` and its skip rule from `ArabicStringsParityTest.kt`; wired `values-ar/hc_hydration_strings.xml` parity checks
-- [x] Verified `ArabicStringsParityTest` (5/5 pass, 0 fail, 0 skip) and `compile_applet` succeeded
-- Done earlier: Phase 48B Parts 1–2, Phase 49A–49B, Phase 48A Parts 1–4, Phase 47A–47B
+Phase 49C: Stage 3 Safety Notes Content Placement
+- [x] Placed `reference/safety_notes.json` (`sha256: ec4bc053...`, 15 nutrients, 36 ingredients)
+- [x] Placed `reference/safety_notes_ar.json` (`sha256: 3e6b891b...`, 15 nutrients, 36 ingredients)
+- [x] Updated `SafetyNotesParserAndAssetTest.kt` (counts 15/36, phosphorus resolution, pending sodium)
+- [x] Verified all `com.example.safety.*` tests pass (36/36) and `compile_applet` ok
+- Done earlier: Phase 48B Parts 1–3, Phase 49A–49B, Phase 48A Parts 1–4, Phase 47A–47B

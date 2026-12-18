@@ -33,7 +33,7 @@ class SafetyNotesParserAndAssetTest {
         get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun `real bundled safety_notes json parses cleanly with all 14 nutrients 32 ingredients and valid sources`() {
+    fun `real bundled safety_notes json parses cleanly with all 15 nutrients 36 ingredients and valid sources`() {
         val repo = DefaultSafetyNotesRepository(context)
         assertTrue(repo.isSafetyNotesAvailable())
 
@@ -43,8 +43,8 @@ class SafetyNotesParserAndAssetTest {
         assertTrue(doc.watchSigns.isNotBlank())
         assertEquals(2, doc.watchSignsSources.size)
         assertEquals(8, doc.adviceCodes.size)
-        assertEquals(14, doc.nutrients.size)
-        assertEquals(32, doc.ingredients.size)
+        assertEquals(15, doc.nutrients.size)
+        assertEquals(36, doc.ingredients.size)
 
         // Load catalog keys from foodsdata/nutrients.json
         val nutrientsJson = context.assets.open("foodsdata/nutrients.json")
@@ -136,6 +136,12 @@ class SafetyNotesParserAndAssetTest {
         assertEquals("copper_mg", copperKey)
         assertTrue("copper_mg must exist in nutrient catalog", copperKey in catalogKeys)
 
+        val phosphorusEntry = doc.nutrients.firstOrNull { it.id == "phosphorus" }
+        assertNotNull("phosphorus nutrient must exist", phosphorusEntry)
+        val phosphorusKey = SafetyCatalogMapping.resolveCatalogKey(phosphorusEntry!!)
+        assertEquals("phosphorus_mg", phosphorusKey)
+        assertTrue("phosphorus_mg must exist in nutrient catalog", phosphorusKey in catalogKeys)
+
         // 5e. pendingEntries is ignored by the parser (no entry with an id from pendingEntries is parsed)
         val rawJson = context.assets.open("reference/safety_notes.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -146,7 +152,7 @@ class SafetyNotesParserAndAssetTest {
         assertTrue("pendingEntries must have items", pendingItems.isNotEmpty())
 
         val activeAllIdSet = allIds.toSet()
-        val knownPendingTokens = listOf("yohimbine", "phosphorus", "sodium", "horsetail", "senna", "saw palmetto", "saw_palmetto")
+        val knownPendingTokens = listOf("sodium")
         for (token in knownPendingTokens) {
             assertFalse("Pending entry '$token' must not be parsed into active entries", token in activeAllIdSet)
         }
@@ -246,8 +252,8 @@ class SafetyNotesParserAndAssetTest {
         val arDoc = repo.getSafetyNotes("ar")
 
         assertEquals(1, arDoc.schemaVersion)
-        assertEquals(14, arDoc.nutrients.size)
-        assertEquals(32, arDoc.ingredients.size)
+        assertEquals(15, arDoc.nutrients.size)
+        assertEquals(36, arDoc.ingredients.size)
         assertTrue(arDoc.disclaimer.isNotBlank())
         assertTrue(arDoc.disclaimer != enDoc.disclaimer)
         assertTrue(arDoc.watchSigns.isNotBlank())
@@ -339,8 +345,8 @@ class SafetyNotesParserAndAssetTest {
             arabicAssetPath = "reference/missing_safety_notes_ar.json"
         )
         val arDoc = missingArRepo.getSafetyNotes("ar")
-        assertEquals(14, arDoc.nutrients.size)
-        assertEquals(32, arDoc.ingredients.size)
+        assertEquals(15, arDoc.nutrients.size)
+        assertEquals(36, arDoc.ingredients.size)
         assertEquals("General information, not medical advice. A missing note does not mean a product is safe. Check medicines and health conditions with a clinician.", arDoc.disclaimer)
 
         // Pointing arabicAssetPath at an existing non-safety asset (nutrients.json) parses to null -> falls back to English
@@ -350,8 +356,8 @@ class SafetyNotesParserAndAssetTest {
             arabicAssetPath = "foodsdata/nutrients.json"
         )
         val fallbackDoc = invalidArRepo.getSafetyNotes("ar")
-        assertEquals(14, fallbackDoc.nutrients.size)
-        assertEquals(32, fallbackDoc.ingredients.size)
+        assertEquals(15, fallbackDoc.nutrients.size)
+        assertEquals(36, fallbackDoc.ingredients.size)
         assertEquals("General information, not medical advice. A missing note does not mean a product is safe. Check medicines and health conditions with a clinician.", fallbackDoc.disclaimer)
 
         // NoOp repository contract

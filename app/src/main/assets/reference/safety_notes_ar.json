@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "STAGE_2_ARABIC_COMPANION_WRITTEN_BY_ADVISOR; wording mirrors the English file",
+  "status": "STAGE_3_ARABIC_COMPANION_WRITTEN_BY_ADVISOR; wording mirrors the English file",
   "disclaimer": "معلومات عامة وليست نصيحة طبية. غياب الملاحظة لا يعني أن المنتج آمن. استشر الطبيب بشأن أدويتك وحالاتك الصحية.",
   "watchSigns": "قد يكون اصفرار الجلد أو العينين، أو الحكة، أو التعب غير المعتاد، أو الغثيان علامات على إصابة الكبد أُبلغ عنها مع المكملات. أوقف المنتج وتواصل مع الطبيب.",
   "watchSignsSources": [
@@ -503,6 +503,40 @@
         {
           "title": "LiverTox: Copper",
           "url": "https://www.ncbi.nlm.nih.gov/books/NBK548090/"
+        }
+      ]
+    },
+    {
+      "id": "phosphorus",
+      "kind": "NUTRIENT",
+      "catalogKey": "phosphorus_mg",
+      "name": "الفوسفور",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 4000,
+        "unit": "ملغ/يوم",
+        "adults": "19-70 سنة (3,000 ملغ من سن 71)",
+        "appliesTo": "الغذاء والمكملات"
+      },
+      "summary": "يستند الحد الأقصى إلى مستويات تناول ترتبط بفوسفات طبيعي في الدم. مع انخفاض وظائف الكلى يقلّ تخلص الجسم من الفوسفات فيرتفع الفوسفات في الدم. تُقدَّر الإضافات الفوسفاتية في الأطعمة المصنّعة بأنها تضيف 300-1,000 ملغ يومياً.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "اجعل مجموع الفوسفور من الغذاء والمكملات أقل من 4,000 ملغ يومياً (3,000 ملغ من سن 71)."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع أمراض الكلى، اسأل طبيبك أو اختصاصي التغذية عن الكمية المناسبة لك. لا ينطبق هذا الحد على من يتلقون الفوسفور تحت إشراف طبي."
+        }
+      ],
+      "conditionNote": "أمراض الكلى: استشر الطبيب قبل استخدام مكملات الفوسفور أو تغيير كمية الفوسفور التي تتناولها.",
+      "sources": [
+        {
+          "title": "NIH ODS: Phosphorus fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Phosphorus-HealthProfessional/"
         }
       ]
     }
@@ -1527,17 +1561,146 @@
           "url": "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference"
         }
       ]
+    },
+    {
+      "id": "senna",
+      "kind": "INGREDIENT",
+      "name": "السنا (ملين)",
+      "aliases": [
+        "sennosides",
+        "senokot",
+        "ex-lax",
+        "senna leaf",
+        "سنا",
+        "سنامكي"
+      ],
+      "organs": [
+        "liver",
+        "digestive"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تصنّف LiverTox السنا سبباً محتملاً ونادراً لإصابة الكبد. ارتبطت الحالات بجرعات أعلى ولمدة أطول من الموصى بها، وكانت غالباً خفيفة إلى متوسطة وتحسنت بعد التوقف. السنا مخصص للاستخدام قصير المدى (أقل من أسبوع تقريباً)، وقد يسبب الاستخدام الطويل مغصاً واختلالاً في الأملاح.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "اتبع الجرعة وعدد الأيام المذكورين على الملصق. تصف LiverTox استخدام الملينات بأنه قصير المدى، أقل من أسبوع تقريباً."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقفه وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو تعباً غير معتاد أو غثياناً."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: استشر الطبيب قبل استخدام السنا.",
+      "sources": [
+        {
+          "title": "LiverTox: Senna",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK547922/"
+        }
+      ]
+    },
+    {
+      "id": "saw_palmetto",
+      "kind": "INGREDIENT",
+      "name": "سا بالميتو",
+      "aliases": [
+        "serenoa repens",
+        "sabal",
+        "cabbage palm",
+        "سا بالميتو"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تصنّف LiverTox نبات سا بالميتو سبباً محتملاً ونادراً جداً لإصابة الكبد. لم تجد التجارب إصابة كبدية تُذكر. بدأت الحالات القليلة المُبلَّغ عنها خلال أسبوع إلى أسبوعين من بدء الاستخدام وتحسنت خلال شهر إلى 3 أشهر بعد التوقف.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقفه وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو تعباً غير معتاد أو غثياناً."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Saw palmetto",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548378/"
+        }
+      ]
+    },
+    {
+      "id": "horsetail",
+      "kind": "INGREDIENT",
+      "name": "ذنب الخيل (ذيل الحصان)",
+      "aliases": [
+        "equisetum arvense",
+        "field horsetail",
+        "horsetail extract",
+        "ذنب الخيل",
+        "ذيل الحصان"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تقول LiverTox إن ذنب الخيل بالجرعات الفموية المعتادة لم يُربط بشكل مقنع بإصابة كبدية مع يرقان، لكنه ارتبط في حالات نادرة بارتفاع مؤقت في إنزيمات الكبد. يُنصح بتجنب الجرعات العالية لفترة طويلة لدى المصابين بأمراض الكبد أو التليف.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع أمراض الكبد أو التليف، استشر الطبيب قبل استخدامه."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: استشر الطبيب قبل استخدام ذنب الخيل.",
+      "sources": [
+        {
+          "title": "LiverTox: Horsetail",
+          "url": "https://ncbi.nlm.nih.gov/books/NBK583202/"
+        }
+      ]
+    },
+    {
+      "id": "yohimbe",
+      "kind": "INGREDIENT",
+      "name": "اليوهمبي (اليوهيمبين)",
+      "aliases": [
+        "yohimbine",
+        "yohimbe bark",
+        "pausinystalia yohimbe",
+        "johimbi",
+        "يوهمبي",
+        "يوهيمبين"
+      ],
+      "organs": [
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "تقول NCCIH إن اليوهيمبين ارتبط باضطراب نظم القلب ومشكلات ضغط الدم والنوبات القلبية والتشنجات، وإن مكملات اليوهمبي قُيّدت أو حُظرت في دول كثيرة بسبب عدم دقة الملصقات واحتمال آثار جانبية خطيرة. وتقول أيضاً إن الأبحاث لا تكفي للقول إنه يفيد أي حالة.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه. تقول NCCIH لا تستخدم اليوهمبي مع مثبطات أكسيداز أحادي الأمين أو مضادات الاكتئاب ثلاثية الحلقات."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من الملصق: تفيد NCCIH بعدم دقة ملصقات منتجات اليوهمبي."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NCCIH: Yohimbe",
+          "url": "https://www.nccih.nih.gov/health/yohimbe"
+        }
+      ]
     }
   ],
   "pendingEntries": {
     "reason": "Not added: no sourced wording, or reassurance-only, or not a defensible per-meal flag. Do NOT add wording from memory.",
     "items": [
-      "yohimbine (LiverTox E, reassurance only)",
-      "phosphorus (UL 4.0 g/day found; endpoint not read)",
-      "sodium (CDRR 2,300 mg/day, not a UL; per-meal flags would be noisy)",
-      "horsetail (enzyme elevations only)",
-      "senna (D)",
-      "saw palmetto (D)"
+      "sodium (CDRR 2,300 mg/day, not a UL; per-meal flags would be noisy)"
     ]
   },
   "tierRule": {

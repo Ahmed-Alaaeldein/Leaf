@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "STAGE_2_SOURCED_BY_ADVISOR_FROM_AGENT_VERIFIED_QUOTES; Arabic not yet written",
+  "status": "STAGE_3_SOURCED_BY_ADVISOR_FROM_VERIFIED_QUOTES",
   "disclaimer": "General information, not medical advice. A missing note does not mean a product is safe. Check medicines and health conditions with a clinician.",
   "watchSigns": "Yellowing of the skin or eyes, itching, unusual tiredness or nausea can be signs of liver injury reported with supplements. Stop the product and contact a clinician.",
   "watchSignsSources": [
@@ -503,6 +503,40 @@
         {
           "title": "LiverTox: Copper",
           "url": "https://www.ncbi.nlm.nih.gov/books/NBK548090/"
+        }
+      ]
+    },
+    {
+      "id": "phosphorus",
+      "kind": "NUTRIENT",
+      "catalogKey": "phosphorus_mg",
+      "name": "Phosphorus",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 4000,
+        "unit": "mg/day",
+        "adults": "19-70 (3,000 mg from age 71)",
+        "appliesTo": "food and supplements"
+      },
+      "summary": "The limit is based on intakes linked to normal blood phosphate. As kidney function declines the body clears phosphate less well and blood phosphate rises. Phosphate additives in processed foods are estimated to add 300-1,000 mg a day.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "Keep total phosphorus from food and supplements under 4,000 mg a day (3,000 mg from age 71)."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "With kidney disease, ask your clinician or dietitian how much phosphorus is right for you. The limit does not apply to people given phosphorus under medical supervision."
+        }
+      ],
+      "conditionNote": "Kidney disease: ask your clinician before using phosphorus supplements or changing your phosphorus intake.",
+      "sources": [
+        {
+          "title": "NIH ODS: Phosphorus fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Phosphorus-HealthProfessional/"
         }
       ]
     }
@@ -1504,17 +1538,139 @@
           "url": "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference"
         }
       ]
+    },
+    {
+      "id": "senna",
+      "kind": "INGREDIENT",
+      "name": "Senna (laxative)",
+      "aliases": [
+        "sennosides",
+        "senokot",
+        "ex-lax",
+        "senna leaf"
+      ],
+      "organs": [
+        "liver",
+        "digestive"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "LiverTox lists senna as a possible, rare cause of liver injury. The cases were linked to higher doses used for longer than recommended, were usually mild to moderate and settled after stopping. Senna is meant for short-term use (under about a week); long-term use can cause cramps and electrolyte imbalance.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "Follow the dose and number of days on the label. LiverTox describes laxative use as short term, under about a week."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, unusual tiredness or nausea."
+        }
+      ],
+      "conditionNote": "Liver disease: ask your clinician before using senna.",
+      "sources": [
+        {
+          "title": "LiverTox: Senna",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK547922/"
+        }
+      ]
+    },
+    {
+      "id": "saw_palmetto",
+      "kind": "INGREDIENT",
+      "name": "Saw palmetto",
+      "aliases": [
+        "serenoa repens",
+        "sabal",
+        "cabbage palm"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "LiverTox lists saw palmetto as a possible, very rare cause of liver injury. Trials found little or no liver injury. The few reported cases began within 1 to 2 weeks of starting and settled within 1 to 3 months after stopping.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "Stop and contact a clinician if you notice yellow skin or eyes, itching, unusual tiredness or nausea."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Saw palmetto",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548378/"
+        }
+      ]
+    },
+    {
+      "id": "horsetail",
+      "kind": "INGREDIENT",
+      "name": "Horsetail",
+      "aliases": [
+        "equisetum arvense",
+        "field horsetail",
+        "horsetail extract"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "LiverTox says horsetail in usual oral doses has not been convincingly linked to liver injury with jaundice, but it has been implicated in rare, temporary rises in liver enzymes. High doses over a long time are discouraged in people with liver disease or cirrhosis.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "With liver disease or cirrhosis, ask your clinician before using it."
+        }
+      ],
+      "conditionNote": "Liver disease: ask your clinician before using horsetail.",
+      "sources": [
+        {
+          "title": "LiverTox: Horsetail",
+          "url": "https://ncbi.nlm.nih.gov/books/NBK583202/"
+        }
+      ]
+    },
+    {
+      "id": "yohimbe",
+      "kind": "INGREDIENT",
+      "name": "Yohimbe (yohimbine)",
+      "aliases": [
+        "yohimbine",
+        "yohimbe bark",
+        "pausinystalia yohimbe",
+        "johimbi"
+      ],
+      "organs": [
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "NCCIH says yohimbine has been associated with irregular heartbeat, blood pressure problems, heart attacks and seizures, and that yohimbe supplements have been restricted or banned in many countries because of inaccurate labeling and the potential for serious side effects. NCCIH also says there is not enough research to say whether it helps any condition.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "Check with a clinician before using it. NCCIH says not to use yohimbe with MAO inhibitor or tricyclic antidepressants."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "Check the label: NCCIH reports inaccurate labeling of yohimbe products."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NCCIH: Yohimbe",
+          "url": "https://www.nccih.nih.gov/health/yohimbe"
+        }
+      ]
     }
   ],
   "pendingEntries": {
     "reason": "Not added: no sourced wording, or reassurance-only, or not a defensible per-meal flag. Do NOT add wording from memory.",
     "items": [
-      "yohimbine (LiverTox E, reassurance only)",
-      "phosphorus (UL 4.0 g/day found; endpoint not read)",
-      "sodium (CDRR 2,300 mg/day, not a UL; per-meal flags would be noisy)",
-      "horsetail (enzyme elevations only)",
-      "senna (D)",
-      "saw palmetto (D)"
+      "sodium (CDRR 2,300 mg/day, not a UL; per-meal flags would be noisy)"
     ]
   },
   "tierRule": {

@@ -1,6 +1,15 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 49C — Stage 3 Safety Notes
+### Content Placement (15 Nutrients, 36 Ingredients)
+Added
+- `app/src/main/assets/reference/safety_notes.json`: placed Stage 3 English safety notes asset verbatim (`sha256: ec4bc0531ff0f3399fcf7487ec53fc59e65a2510e7997e264e9f439568bf2791`, 56,641 bytes) containing 15 nutrients (including `phosphorus` mapping to `phosphorus_mg`), 36 ingredients (adding `senna`, `saw_palmetto`, `horsetail`, `yohimbe`), and `pendingEntries` (sodium).
+- `app/src/main/assets/reference/safety_notes_ar.json`: placed Stage 3 Arabic companion asset verbatim (`sha256: 3e6b891b2f0c31033332bd7c759079bf1e1ac641c39cdb24ad7619816c188443`, 70,011 bytes) matching the 15 nutrients and 36 ingredients with Arabic translations without Arabic-Indic digits.
+
+Changed
+- `app/src/test/java/com/example/safety/SafetyNotesParserAndAssetTest.kt`: updated nutrient count assertions from 14 to 15, ingredient counts from 32 to 36, verified `phosphorus` resolves to `phosphorus_mg` in nutrient catalog, and confirmed `sodium` remains the pending token. No engine, parser, or mapping code modified.
+
 ## Phase 48B — Hydration Health Connect Export
 ### Part 3 — Arabic Hydration Health Connect Strings Placement
 Added

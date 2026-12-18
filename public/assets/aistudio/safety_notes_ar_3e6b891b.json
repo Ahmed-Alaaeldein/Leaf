@@ -1,0 +1,1712 @@
+{
+  "schemaVersion": 1,
+  "status": "STAGE_3_ARABIC_COMPANION_WRITTEN_BY_ADVISOR; wording mirrors the English file",
+  "disclaimer": "معلومات عامة وليست نصيحة طبية. غياب الملاحظة لا يعني أن المنتج آمن. استشر الطبيب بشأن أدويتك وحالاتك الصحية.",
+  "watchSigns": "قد يكون اصفرار الجلد أو العينين، أو الحكة، أو التعب غير المعتاد، أو الغثيان علامات على إصابة الكبد أُبلغ عنها مع المكملات. أوقف المنتج وتواصل مع الطبيب.",
+  "watchSignsSources": [
+    {
+      "title": "LiverTox: Ashwagandha",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK548536/"
+    },
+    {
+      "title": "LiverTox: Garcinia cambogia",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK548087/"
+    }
+  ],
+  "adviceCodes": {
+    "LOWER_DOSE": "قلّل الكمية",
+    "SPLIT_DOSE": "وزّعها على اليوم",
+    "WITH_FOOD": "تناولها مع وجبة",
+    "SEPARATE_FROM": "تناولها بعيداً عن مكمل آخر",
+    "DRINK_WATER": "اشرب ما يكفي من الماء (لمن لديهم سوابق حصى الكلى فقط)",
+    "ASK_CLINICIAN": "استشر الطبيب",
+    "STOP_IF_SYMPTOMS": "أوقفها وتواصل مع الطبيب إذا ظهرت أعراض",
+    "CHECK_LABEL": "تحقق من الملصق"
+  },
+  "nutrients": [
+    {
+      "id": "vitamin_a_retinol",
+      "kind": "NUTRIENT",
+      "name": "فيتامين أ (الريتينول الجاهز)",
+      "organs": [
+        "liver"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 3000,
+        "unit": "ميكروغرام RAE/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "الأغذية من مصدر حيواني والمكملات التي يكون فيتامين أ فيها ريتينولاً أو استرات الريتينيل"
+      },
+      "summary": "ارتبط تناول كميات أعلى من الحد الأعلى لفترة طويلة بنتائج غير طبيعية في فحوصات الكبد. يشمل الحد الريتينول فقط. ليس للبيتا كاروتين حد أعلى، لذلك المهم هو حصة الريتينول في المكمل.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على الريتينول من المكملات أقل من 3,000 ميكروغرام (RAE) يومياً."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "انظر كم من فيتامين أ على الملصق هو ريتينول وليس بيتا كاروتين."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: استشر الطبيب قبل استخدام مكملات فيتامين أ.",
+      "sources": [
+        {
+          "title": "NIH ODS: Vitamin A fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/VitaminA-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "niacin_supplemental",
+      "kind": "NUTRIENT",
+      "name": "النياسين (المكملات)",
+      "organs": [
+        "liver"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 35,
+        "unit": "ملغ/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "النياسين من المكملات؛ لا ينطبق على النياسين من الغذاء أو الاستخدام الطبي تحت الإشراف"
+      },
+      "summary": "يبدأ الاحمرار عادة عند 30-50 ملغ من حمض النيكوتينيك. عند 1,000-3,000 ملغ يومياً تظهر آثار أخطر، وقد تضر الجرعات العالية لأشهر أو سنوات بالكبد، وخاصة مع الأشكال ممتدة المفعول.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على النياسين من المكملات أقل من 35 ملغ يومياً ما لم يحدد الطبيب جرعة أعلى."
+        },
+        {
+          "code": "WITH_FOOD",
+          "text": "تناوله مع الطعام قد يقلل الاحمرار."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "المنتجات ممتدة المفعول أكثر خطراً على الكبد. لا تستخدمها إلا تحت إشراف طبي."
+        }
+      ],
+      "conditionNote": "أمراض الكبد أو أدوية السكري: استشر الطبيب. قد يرفع النياسين بجرعات عالية سكر الدم.",
+      "sources": [
+        {
+          "title": "NIH ODS: Niacin fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/niacin-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "vitamin_b6",
+      "kind": "NUTRIENT",
+      "name": "فيتامين ب6",
+      "organs": [
+        "nerves"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 100,
+        "unit": "ملغ/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "إجمالي المتناول",
+        "otherAuthority": "حددت EFSA عام 2023 مقدار 12 ملغ/يوم للبالغين"
+      },
+      "summary": "قد يؤدي تناول كميات عالية لفترة طويلة إلى تلف الأعصاب (تنميل وفقدان التوازن). وردت تقارير عند أقل من 500 ملغ يومياً. الحد الأوروبي أقل بكثير من الحد الأمريكي.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "اختر مكملاً بجرعة أقل. الحد الأمريكي 100 ملغ يومياً والحد الأوروبي 12 ملغ يومياً."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Vitamin B6 fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/vitaminB6-healthprofessional/"
+        }
+      ]
+    },
+    {
+      "id": "iron",
+      "kind": "NUTRIENT",
+      "name": "الحديد",
+      "organs": [
+        "liver",
+        "digestive"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 45,
+        "unit": "ملغ/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "الغذاء والمكملات"
+      },
+      "summary": "قد تسبب مكملات 45 ملغ يومياً أو أكثر غثياناً وإمساكاً، وهذا أرجح دون طعام. قد يقلل الحديد بمقدار 25 ملغ أو أكثر امتصاص الزنك. قد يضر فرط الحديد الوراثي (داء ترسب الأصبغة الدموية) بالكبد.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على الحديد أقل من 45 ملغ يومياً ما لم يصف الطبيب أكثر."
+        },
+        {
+          "code": "WITH_FOOD",
+          "text": "اضطراب المعدة أرجح عند تناول الحديد دون طعام."
+        },
+        {
+          "code": "SEPARATE_FROM",
+          "text": "قد يقلل الكالسيوم امتصاص الحديد، فتناولهما في أوقات مختلفة. قد يقلل الحديد بمقدار 25 ملغ أو أكثر امتصاص الزنك."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع داء ترسب الأصبغة الدموية، تجنب مكملات الحديد وفيتامين ج ما لم يوصِ الطبيب بغير ذلك."
+        }
+      ],
+      "conditionNote": "أمراض الكبد أو زيادة الحديد: استشر الطبيب قبل تناول الحديد.",
+      "sources": [
+        {
+          "title": "NIH ODS: Iron fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "zinc",
+      "kind": "NUTRIENT",
+      "name": "الزنك",
+      "organs": [
+        "other"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 40,
+        "unit": "ملغ/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "إجمالي المتناول"
+      },
+      "summary": "قد يتداخل الزنك بمقدار 50 ملغ أو أكثر لأسابيع مع امتصاص النحاس ويسبب نقصه. قد تسبب الكميات العالية غثياناً ودوخة واضطراباً في المعدة.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على الزنك أقل من 40 ملغ يومياً."
+        },
+        {
+          "code": "SEPARATE_FROM",
+          "text": "قد يقلل الحديد بمقدار 25 ملغ أو أكثر امتصاص الزنك."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Zinc fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/"
+        },
+        {
+          "title": "NIH ODS: Iron fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "magnesium_supplemental",
+      "kind": "NUTRIENT",
+      "name": "المغنيسيوم (المكملات)",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 350,
+        "unit": "ملغ/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "المغنيسيوم من المكملات والأدوية وليس من الغذاء"
+      },
+      "summary": "تسبب جرعات المكملات العالية غالباً إسهالاً وتقلصات. يزداد خطر سمية المغنيسيوم عند انخفاض وظائف الكلى لأن الكلى هي التي تُخرج الزائد.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على المغنيسيوم من المكملات أقل من 350 ملغ يومياً."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع انخفاض وظائف الكلى، استشر الطبيب قبل استخدام مكملات المغنيسيوم."
+        }
+      ],
+      "conditionNote": "أمراض الكلى: خطر سمية المغنيسيوم أعلى. استشر الطبيب.",
+      "sources": [
+        {
+          "title": "NIH ODS: Magnesium fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "calcium",
+      "kind": "NUTRIENT",
+      "name": "الكالسيوم",
+      "organs": [
+        "kidney",
+        "digestive"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 2500,
+        "unit": "ملغ/يوم",
+        "adults": "19-50 سنة (2,000 ملغ من سن 51)",
+        "appliesTo": "الغذاء والمكملات"
+      },
+      "summary": "قد ترفع الكميات العالية جداً الكالسيوم في الدم والبول وتسبب إمساكاً أو انتفاخاً. الأدلة حول حصى الكلى متضاربة: ربطت دراسة رصدية كبيرة المكملات بالحصى، ولم تؤكد المراجعات اللاحقة ذلك. يكون امتصاص المكملات أفضل عند 500 ملغ أو أقل في المرة الواحدة.",
+      "advice": [
+        {
+          "code": "SPLIT_DOSE",
+          "text": "يكون الامتصاص أعلى عند 500 ملغ أو أقل في الجرعة، والجرعات الأصغر تخفف أعراض المعدة."
+        },
+        {
+          "code": "WITH_FOOD",
+          "text": "يُمتص كربونات الكالسيوم بشكل أفضل مع الطعام. لا يعتمد سترات الكالسيوم على الطعام."
+        },
+        {
+          "code": "SEPARATE_FROM",
+          "text": "قد يقلل الكالسيوم امتصاص الحديد، فتناولهما في أوقات مختلفة."
+        },
+        {
+          "code": "DRINK_WATER",
+          "text": "فقط إذا أصبت بحصى الكلى سابقاً: قد يحدد طبيبك هدفاً لشرب السوائل."
+        }
+      ],
+      "conditionNote": "حصى الكلى أو أمراض الكلى: استشر الطبيب.",
+      "sources": [
+        {
+          "title": "NIH ODS: Calcium fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "vitamin_d",
+      "kind": "NUTRIENT",
+      "name": "فيتامين د",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 100,
+        "unit": "ميكروغرام/يوم (4,000 وحدة دولية)",
+        "adults": "9 سنوات فأكثر",
+        "appliesTo": "إجمالي المتناول"
+      },
+      "summary": "ترفع الكميات العالية جداً الكالسيوم في الدم، مما قد يضر القلب والأوعية الدموية والكلى. بدأت السمية في التقارير عند نحو 10,000 وحدة دولية يومياً لفترات طويلة.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على فيتامين د أقل من 4,000 وحدة دولية (100 ميكروغرام) يومياً ما لم يحدد الطبيب أكثر."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "يمكن لفحص دم (25-هيدروكسي فيتامين د) أن يبيّن إن كانت الجرعة العالية مطلوبة."
+        }
+      ],
+      "conditionNote": "أمراض الكلى أو حصى الكلى: استشر الطبيب.",
+      "sources": [
+        {
+          "title": "NIH ODS: Vitamin D fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "vitamin_c",
+      "kind": "NUTRIENT",
+      "name": "فيتامين ج",
+      "organs": [
+        "kidney",
+        "digestive"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 2000,
+        "unit": "ملغ/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "إجمالي المتناول؛ لا ينطبق على العلاج الطبي"
+      },
+      "summary": "تسبب الجرعات العالية إسهالاً وتقلصات. قد ترفع الكميات العالية أوكسالات البول، لكن لا يُعرف إن كان ذلك يسبب حصى، ولا يُعد مصدر قلق عموماً لدى الأصحاء. على من لديهم اضطرابات كلوية أو فرط حديد وراثي الحذر. فوق 1 غرام يومياً يُمتص أقل من النصف.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على فيتامين ج أقل من 2,000 ملغ يومياً."
+        },
+        {
+          "code": "SPLIT_DOSE",
+          "text": "ينخفض الامتصاص إلى أقل من 50% فوق 1 غرام يومياً، فالكميات الأصغر تُمتص أفضل."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع مشاكل الكلى أو زيادة الحديد، استشر الطبيب أولاً."
+        }
+      ],
+      "conditionNote": "اضطرابات الكلى أو داء ترسب الأصبغة الدموية: استشر الطبيب.",
+      "sources": [
+        {
+          "title": "NIH ODS: Vitamin C fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/"
+        }
+      ],
+      "note": "SPLIT_DOSE is an inference from the absorption data in the fact sheet, not a stated recommendation."
+    },
+    {
+      "id": "selenium",
+      "kind": "NUTRIENT",
+      "name": "السيلينيوم",
+      "organs": [
+        "other",
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 400,
+        "unit": "ميكروغرام/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "إجمالي المتناول؛ لا ينطبق مع الرعاية الطبية"
+      },
+      "summary": "يسبب الإفراط طويل الأمد تساقط الشعر وهشاشة الأظافر، وقد يسبب أعراضاً في المعدة والأعصاب. قد تسبب الجرعات الوحيدة العالية جداً فشلاً كلوياً أو قلبياً.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على السيلينيوم أقل من 400 ميكروغرام يومياً."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Selenium fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Selenium-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "potassium",
+      "kind": "NUTRIENT",
+      "name": "البوتاسيوم",
+      "organs": [
+        "kidney",
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "لا يوجد حد أعلى محدد. قد ترفع الكميات الكبيرة جداً من المكملات أو بدائل الملح البوتاسيوم في الدم حتى لدى الأصحاء. قد يرتفع البوتاسيوم حتى من الغذاء لدى المصابين بأمراض الكلى أو من يتناولون مثبطات ACE أو حاصرات ARB أو مدرات البول الحافظة للبوتاسيوم. أما لدى الأصحاء ذوي الكلى السليمة فالبوتاسيوم من الغذاء ليس خطراً.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع أمراض الكلى أو هذه الأدوية، استشر الطبيب لتحديد هدفك من البوتاسيوم."
+        }
+      ],
+      "conditionNote": "أمراض الكلى أو هذه الأدوية: قد يهم البوتاسيوم من الغذاء. استشر الطبيب.",
+      "sources": [
+        {
+          "title": "NIH ODS: Potassium fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Potassium-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "protein",
+      "kind": "NUTRIENT",
+      "name": "البروتين",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "عند مستويات الرياضيين حتى نحو 2.0 غرام لكل كغ يومياً لا تذكر NIH مخاوف تتعلق بالسلامة. لم تجد مراجعة لـ 28 تجربة على بالغين دون مرض كلوي تغيراً ذا شأن في ترشيح الكلى مع البروتين الأعلى، بيقين منخفض. لم تُدرس الحالات المصابة بأمراض الكلى.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع أمراض الكلى، تقترح الإرشادات التي ذكرتها المراجعة نحو 0.8 غرام لكل كغ يومياً وألا يزيد عن 1.3 غرام لكل كغ. اسأل طبيبك عن هدفك."
+        }
+      ],
+      "conditionNote": "أمراض الكلى: يحدد الطبيب هدف البروتين.",
+      "sources": [
+        {
+          "title": "NIH ODS: Exercise and athletic performance",
+          "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+        },
+        {
+          "title": "Review: high protein and GFR (PMC6236074)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6236074"
+        }
+      ],
+      "note": "INFO only: no tier is computed for protein."
+    },
+    {
+      "id": "vitamin_e",
+      "kind": "NUTRIENT",
+      "name": "فيتامين هـ (المكملات)",
+      "catalogKey": "vitamin_e_mg",
+      "organs": [
+        "other"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 1000,
+        "unit": "ملغ/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "أي شكل من ألفا توكوفيرول المكمّل؛ لا ينطبق على فيتامين هـ من الغذاء"
+      },
+      "summary": "الحد الأعلى للبالغين هو 1,000 ملغ يومياً من ألفا توكوفيرول المكمّل. وُضع بناءً على آثار النزف. المصابون بنقص فيتامين ك أو من يتناولون مضادات التخثر أكثر عرضة لمشاكل التخثر.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على فيتامين هـ من المكملات أقل من 1,000 ملغ يومياً."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "إذا كنت تتناول مميعات الدم، استشر الطبيب قبل استخدام مكملات فيتامين هـ."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NASEM: DRI for Vitamin C, Vitamin E, Selenium and Carotenoids",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK225461/"
+        }
+      ]
+    },
+    {
+      "id": "copper",
+      "kind": "NUTRIENT",
+      "name": "النحاس",
+      "catalogKey": "copper_mg",
+      "organs": [
+        "liver"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 10,
+        "unit": "ملغ/يوم",
+        "adults": "19 سنة فأكثر",
+        "appliesTo": "إجمالي المتناول"
+      },
+      "summary": "الحد الأعلى للبالغين هو 10 ملغ يومياً، وُضع بناءً على تلف الكبد. تدرج LiverTox النحاس سبباً معروفاً لإصابة الكبد، لكن فقط بالجرعات العالية.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على إجمالي النحاس أقل من 10 ملغ يومياً."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من ملصقات الفيتامينات المتعددة والمعادن بحثاً عن النحاس."
+        }
+      ],
+      "conditionNote": "أمراض الكبد أو داء ويلسون: استشر الطبيب قبل استخدام مكملات النحاس.",
+      "sources": [
+        {
+          "title": "NASEM: DRI for ... Copper ... Zinc",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK222312/"
+        },
+        {
+          "title": "LiverTox: Copper",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548090/"
+        }
+      ]
+    },
+    {
+      "id": "phosphorus",
+      "kind": "NUTRIENT",
+      "catalogKey": "phosphorus_mg",
+      "name": "الفوسفور",
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ESTABLISHED_LIMIT",
+      "ul": {
+        "value": 4000,
+        "unit": "ملغ/يوم",
+        "adults": "19-70 سنة (3,000 ملغ من سن 71)",
+        "appliesTo": "الغذاء والمكملات"
+      },
+      "summary": "يستند الحد الأقصى إلى مستويات تناول ترتبط بفوسفات طبيعي في الدم. مع انخفاض وظائف الكلى يقلّ تخلص الجسم من الفوسفات فيرتفع الفوسفات في الدم. تُقدَّر الإضافات الفوسفاتية في الأطعمة المصنّعة بأنها تضيف 300-1,000 ملغ يومياً.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "اجعل مجموع الفوسفور من الغذاء والمكملات أقل من 4,000 ملغ يومياً (3,000 ملغ من سن 71)."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع أمراض الكلى، اسأل طبيبك أو اختصاصي التغذية عن الكمية المناسبة لك. لا ينطبق هذا الحد على من يتلقون الفوسفور تحت إشراف طبي."
+        }
+      ],
+      "conditionNote": "أمراض الكلى: استشر الطبيب قبل استخدام مكملات الفوسفور أو تغيير كمية الفوسفور التي تتناولها.",
+      "sources": [
+        {
+          "title": "NIH ODS: Phosphorus fact sheet",
+          "url": "https://ods.od.nih.gov/factsheets/Phosphorus-HealthProfessional/"
+        }
+      ]
+    }
+  ],
+  "ingredients": [
+    {
+      "id": "creatine",
+      "kind": "INGREDIENT",
+      "name": "الكرياتين",
+      "aliases": [
+        "creatine monohydrate",
+        "creatine hcl",
+        "kre-alkalyn",
+        "كرياتين"
+      ],
+      "organs": [
+        "kidney",
+        "liver"
+      ],
+      "evidence": "REASSURANCE",
+      "ul": null,
+      "summary": "لدى البالغين الأصحاء لا يثبت أن المتناول المعتاد (أقل من نحو 25 غراماً يومياً) يضر الكلى أو الكبد. قد يرفع الكرياتين الكرياتينين في الدم المستخدم في فحوص الكلى، فأخبر الطبيب بأنك تتناوله. زيادة الوزن بسبب الماء هي الأثر الرئيسي.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "أخبر طبيبك إن كنت تتناول الكرياتين قبل فحص دم للكلى، أو إن كنت مصاباً بمرض كلوي."
+        }
+      ],
+      "conditionNote": "أمراض الكلى: استشر الطبيب قبل استخدام الكرياتين.",
+      "sources": [
+        {
+          "title": "ISSN position stand on creatine (PMC2048496)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2048496/"
+        },
+        {
+          "title": "NIH ODS: Exercise and athletic performance",
+          "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "caffeine",
+      "kind": "INGREDIENT",
+      "name": "الكافيين",
+      "aliases": [
+        "caffeine anhydrous",
+        "pre-workout",
+        "كافيين"
+      ],
+      "organs": [
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "يُعد نحو 400-500 ملغ يومياً آمناً بشكل معقول للبالغين (حد FDA هو 400 ملغ). قد تسبب الكميات الأعلى أرقاً وتوتراً وغثياناً وتسارعاً في القلب.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "حافظ على إجمالي الكافيين، بما فيه مكملات ما قبل التمرين ومشروبات الطاقة، عند 400 ملغ يومياً أو أقل."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Exercise and athletic performance",
+          "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "bcaa",
+      "kind": "INGREDIENT",
+      "name": "الأحماض الأمينية متفرعة السلسلة (BCAA) / الليوسين",
+      "aliases": [
+        "bcaa",
+        "leucine",
+        "isoleucine",
+        "valine"
+      ],
+      "organs": [
+        "kidney",
+        "liver"
+      ],
+      "evidence": "REASSURANCE",
+      "ul": null,
+      "summary": "يبدو أن نحو 20 غراماً يومياً على جرعات مقسمة آمنة لدى الأصحاء، ولا تذكر NIH نتائج تخص الكلى أو الكبد.",
+      "advice": [],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NIH ODS: Exercise and athletic performance",
+          "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+        }
+      ]
+    },
+    {
+      "id": "green_tea_extract",
+      "kind": "INGREDIENT",
+      "name": "مستخلص الشاي الأخضر",
+      "aliases": [
+        "egcg",
+        "camellia sinensis extract",
+        "green tea catechins",
+        "شاي اخضر",
+        "الشاي الأخضر"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "تصنّف LiverTox مستخلص الشاي الأخضر سبباً مثبتاً لإصابة الكبد (الفئة A). تظهر عادة بعد 1 إلى 6 أشهر من البدء، وغالباً على شكل التهاب كبد. يتعافى معظم الناس بعد التوقف، لكن سُجل فشل كبدي مميت.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا ظهر اصفرار في الجلد أو العينين أو حكة أو تعب غير معتاد أو غثيان."
+        },
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "قد تحتويه المستخلصات وحارقات الدهون ومكملات ما قبل التمرين. تحقق من الملصق."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: تجنبه ما لم يوافق الطبيب.",
+      "sources": [
+        {
+          "title": "LiverTox: Green tea",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK547925/"
+        }
+      ]
+    },
+    {
+      "id": "ashwagandha",
+      "kind": "INGREDIENT",
+      "name": "الأشواغاندا",
+      "aliases": [
+        "withania somnifera",
+        "ksm-66",
+        "sensoril",
+        "اشواغاندا",
+        "أشواغاندا"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox الأشواغاندا سبباً محتملاً لإصابة الكبد (الفئة B). تكون الإصابة عادة ركودية أو مختلطة، مع يرقان وحكة، وتبدأ بعد 2 إلى 12 أسبوعاً من البدء. تزول معظم الحالات خلال 1 إلى 4 أشهر من التوقف، وحدثت حالات مميتة نادرة غالباً مع مرض كبدي سابق.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا ظهر اصفرار في الجلد أو العينين أو حكة."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: تجنبها ما لم يوافق الطبيب.",
+      "sources": [
+        {
+          "title": "LiverTox: Ashwagandha",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548536/"
+        }
+      ]
+    },
+    {
+      "id": "kava",
+      "kind": "INGREDIENT",
+      "name": "الكافا",
+      "aliases": [
+        "kava kava",
+        "piper methysticum",
+        "كافا"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "تصنّف LiverTox الكافا سبباً معروفاً لإصابة الكبد (الفئة A)، من ارتفاع طفيف في الإنزيمات إلى فشل كبدي حاد، بعد 2 إلى 24 أسبوعاً من البدء. احتاجت الحالات الشديدة إلى زراعة كبد. حُظرت الكافا أو قُيدت في عدة دول.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا ظهر اصفرار في الجلد أو العينين أو حكة أو تعب غير معتاد."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: تجنبها.",
+      "sources": [
+        {
+          "title": "LiverTox: Kava",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548637/"
+        }
+      ]
+    },
+    {
+      "id": "turmeric",
+      "kind": "INGREDIENT",
+      "name": "الكركم / الكركمين",
+      "aliases": [
+        "curcumin",
+        "curcuminoids",
+        "piperine",
+        "bioperine",
+        "كركم",
+        "كركمين"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "تصنّف LiverTox الكركم سبباً موثقاً جيداً لإصابة الكبد (الفئة A)، عادة بعد 1 إلى 4 أشهر من البدء. حدثت الحالات مع منتجات الكركمين عالية الامتصاص (ومنها مع البيبيرين/الفلفل الأسود) وكذلك مع مسحوق الكركم العادي والشاي. تزول معظمها خلال 1 إلى 3 أشهر من التوقف.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا ظهر اصفرار في الجلد أو العينين أو حكة أو تعب غير معتاد."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: استشر الطبيب.",
+      "sources": [
+        {
+          "title": "LiverTox: Turmeric",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548561/"
+        }
+      ]
+    },
+    {
+      "id": "garcinia",
+      "kind": "INGREDIENT",
+      "name": "الغارسينيا كامبوجيا",
+      "aliases": [
+        "hydroxycitric acid",
+        "hca"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox الغارسينيا كامبوجيا سبباً محتملاً ونادراً لإصابة الكبد (الفئة B)، عادة بعد 1 إلى 4 أسابيع من البدء، مع تعب وغثيان واصفرار الجلد.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا ظهر اصفرار في الجلد أو العينين أو تعب غير معتاد أو غثيان."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Garcinia cambogia",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548087/"
+        }
+      ]
+    },
+    {
+      "id": "anabolic_steroids",
+      "kind": "INGREDIENT",
+      "name": "الستيرويدات البنائية والمركبات الأولية المباعة كمكملات",
+      "aliases": [
+        "prohormone",
+        "andro",
+        "anavar",
+        "oxandrolone",
+        "stanozolol",
+        "methyltestosterone"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "CASE_REPORTS_LISTING",
+      "ul": null,
+      "summary": "تُعد الستيرويدات البنائية غير المشروعة المباعة كمكملات مجموعة رئيسية من المنتجات المرتبطة بإصابة الكبد في أدبيات المكملات الغذائية، وقد ازدادت الحالات بمرور الوقت.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "هذه أدوية وليست مكملات. تحدث مع الطبيب حول مراقبة الكبد."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: تجنبها.",
+      "sources": [
+        {
+          "title": "Hepatotoxicity by Dietary Supplements: tabular listing (PMC4848993)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
+        }
+      ]
+    },
+    {
+      "id": "ephedra",
+      "kind": "INGREDIENT",
+      "name": "الإفدرا (ما هوانغ)",
+      "aliases": [
+        "ma huang",
+        "ephedrine",
+        "ephedra sinica"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "CASE_REPORTS_LISTING",
+      "ul": null,
+      "summary": "الإفدرا (ما هوانغ) مدرجة ضمن المكونات المرتبطة بإصابة الكبد في أدبيات المكملات.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من ملصقات حارقات الدهون بحثاً عن الإفدرا أو الإفيدرين."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "Hepatotoxicity by Dietary Supplements: tabular listing (PMC4848993)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
+        }
+      ]
+    },
+    {
+      "id": "usnic_acid",
+      "kind": "INGREDIENT",
+      "name": "حمض اليوسنيك",
+      "aliases": [
+        "usnea",
+        "usnic"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "CASE_REPORTS_LISTING",
+      "ul": null,
+      "summary": "حمض اليوسنيك، الموجود في بعض منتجات حرق الدهون، مدرج ضمن المكونات المرتبطة بإصابة الكبد في أدبيات المكملات.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من ملصقات حارقات الدهون بحثاً عن حمض اليوسنيك."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "Hepatotoxicity by Dietary Supplements: tabular listing (PMC4848993)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
+        }
+      ]
+    },
+    {
+      "id": "dmaa",
+      "kind": "INGREDIENT",
+      "name": "DMAA / أوكسي إيليت برو",
+      "aliases": [
+        "dimethylamylamine",
+        "1,3-dimethylamylamine",
+        "geranium extract",
+        "oxyelite"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "CASE_REPORTS_LISTING",
+      "ul": null,
+      "summary": "منتج OxyELITE Pro متعدد المكونات، الذي احتوى على DMAA، مدرج ضمن المنتجات المرتبطة بإصابة الكبد في أدبيات المكملات.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من ملصقات مكملات ما قبل التمرين وحارقات الدهون بحثاً عن DMAA."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "Hepatotoxicity by Dietary Supplements: tabular listing (PMC4848993)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4848993/"
+        }
+      ]
+    },
+    {
+      "id": "energy_drinks",
+      "kind": "INGREDIENT",
+      "name": "مشروبات الطاقة",
+      "aliases": [
+        "energy drink",
+        "pre-workout drink",
+        "مشروبات الطاقة"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تصنّف LiverTox مشروبات الطاقة سبباً محتملاً لإصابة الكبد عند استخدامها بكميات عالية (الفئة C[H]). وتذكر عدة تقارير حالات فردية لإصابة الكبد ارتبطت بمشروبات الطاقة الغنية بالكافيين.",
+      "advice": [
+        {
+          "code": "LOWER_DOSE",
+          "text": "اجعل مشروبات الطاقة قليلة وتحقق من محتوى الكافيين."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Energy Drinks",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK559836/"
+        }
+      ]
+    },
+    {
+      "id": "red_yeast_rice",
+      "kind": "INGREDIENT",
+      "name": "الأرز الأحمر المخمّر",
+      "aliases": [
+        "red rice yeast",
+        "monascus purpureus",
+        "الأرز الأحمر"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تصنّف LiverTox الأرز الأحمر المخمّر سبباً محتملاً ونادراً لإصابة الكبد الظاهرة سريرياً (الفئة C).",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Red Yeast Rice",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548168/"
+        }
+      ]
+    },
+    {
+      "id": "sarms",
+      "kind": "INGREDIENT",
+      "name": "مُعدِّلات مستقبلات الأندروجين الانتقائية (SARMs)",
+      "aliases": [
+        "sarm",
+        "ostarine",
+        "enobosarm",
+        "ligandrol",
+        "lgd-4033",
+        "rad140",
+        "mk-2866",
+        "andarine",
+        "cardarine",
+        "سارمز"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox مُعدِّلات SARMs سبباً محتملاً لإصابة الكبد الظاهرة سريرياً مع اليرقان (الفئة B). وتصف تقارير متعددة لدى أشخاص تناولوها لبناء الأجسام دون إشراف طبي.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: مُعدِّلات SARMs مصدر معروف لإصابة الكبد. استشر الطبيب.",
+      "sources": [
+        {
+          "title": "LiverTox: Selective Androgen Receptor Modulators",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK619971/"
+        }
+      ]
+    },
+    {
+      "id": "kratom",
+      "kind": "INGREDIENT",
+      "name": "الكراتوم",
+      "aliases": [
+        "mitragyna speciosa",
+        "كراتوم"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox الكراتوم سبباً محتملاً لإصابة الكبد الظاهرة سريرياً (الفئة B). وتربط الاستخدام الترفيهي المزمن بحالات نادرة من إصابة الكبد الحادة.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Kratom",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548231/"
+        }
+      ]
+    },
+    {
+      "id": "chaparral",
+      "kind": "INGREDIENT",
+      "name": "الشابارال",
+      "aliases": [
+        "creosote bush",
+        "larrea tridentata"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox الشابارال سبباً محتملاً، ونادراً الآن، لإصابة الكبد الظاهرة سريرياً (الفئة B). نُشر أكثر من اثنتي عشرة حالة.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Chaparral",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548355/"
+        }
+      ]
+    },
+    {
+      "id": "polygonum_multiflorum",
+      "kind": "INGREDIENT",
+      "name": "بوليغونوم مولتيفلوروم (هو شو وو)",
+      "aliases": [
+        "he shou wu",
+        "fo-ti",
+        "fo ti",
+        "heshouwu"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "تصنّف LiverTox بوليغونوم مولتيفلوروم سبباً مثبتاً لإصابة الكبد الظاهرة سريرياً (الفئة A). وتذكر أن الأليل HLA-B*35:01 يبدو عامل خطر رئيسياً.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Polygonum Multiflorum",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548795/"
+        }
+      ]
+    },
+    {
+      "id": "black_cohosh",
+      "kind": "INGREDIENT",
+      "name": "الكوهوش الأسود",
+      "aliases": [
+        "actaea racemosa",
+        "cimicifuga",
+        "كوهوش"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "تصنّف LiverTox المنتجات المباعة باسم الكوهوش الأسود أسباباً مثبتة لإصابة الكبد الظاهرة سريرياً (الفئة A). وتربطها بأكثر من خمسين حالة، من ارتفاع الإنزيمات إلى الفشل الكبدي. المكون المسؤول تحديداً غير واضح.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Black Cohosh",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK547990/"
+        }
+      ]
+    },
+    {
+      "id": "germander",
+      "kind": "INGREDIENT",
+      "name": "جرماندر (الجعدة)",
+      "aliases": [
+        "teucrium chamaedrys"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "تصنّف LiverTox الجرماندر سبباً مثبتاً لإصابة الكبد الظاهرة سريرياً (الفئة A). جاءت أولى التقارير من فرنسا عام 1992 بعد تسويق مكمل لإنقاص الوزن يحتوي على الجرماندر.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Germander",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548282/"
+        }
+      ]
+    },
+    {
+      "id": "herbalife",
+      "kind": "INGREDIENT",
+      "name": "منتجات هيربالايف",
+      "aliases": [
+        "herbalife",
+        "هيربالايف"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_A",
+      "ul": null,
+      "summary": "تصنّف LiverTox منتجات هيربالايف سبباً مثبتاً لإصابة الكبد الظاهرة سريرياً (الفئة A)، مع وصف 50 حالة على الأقل.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Herbalife",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548447/"
+        }
+      ]
+    },
+    {
+      "id": "hydroxycut",
+      "kind": "INGREDIENT",
+      "name": "هيدروكسي كات",
+      "aliases": [
+        "hydroxycut"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox هيدروكسي كات سبباً محتملاً لإصابة الكبد الظاهرة سريرياً (الفئة B)، مع 50 حالة على الأقل. اختلف المنتج المعني بين الحالات، وما زالت المكونات المسؤولة غير واضحة.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من الملصق: كثيراً ما تحتوي المنتجات على عدة مكونات."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Hydroxycut",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548251/"
+        }
+      ]
+    },
+    {
+      "id": "skullcap",
+      "kind": "INGREDIENT",
+      "name": "سكال كاب (Skullcap)",
+      "aliases": [
+        "scutellaria",
+        "scullcap"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox السكال كاب سبباً محتملاً جداً لكنه نادر لإصابة الكبد الظاهرة سريرياً (الفئة B). في معظم الحالات كانت عدة أعشاب تُتناول معاً، فبقي دور السكال كاب وحده غير واضح.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Skullcap",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548757/"
+        }
+      ]
+    },
+    {
+      "id": "greater_celandine",
+      "kind": "INGREDIENT",
+      "name": "سيلاندين الكبير (Greater celandine)",
+      "aliases": [
+        "chelidonium majus"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox هذه العشبة سبباً غير شائع لكنه محتمل لإصابة الكبد الظاهرة سريرياً (الفئة B). تصف أكثر من اثني عشر منشوراً، معظمها من أوروبا، إصابة كبدية حادة.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Greater Celandine",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548684/"
+        }
+      ]
+    },
+    {
+      "id": "aloe_vera_oral",
+      "kind": "INGREDIENT",
+      "name": "الألوة / الصبر (الفموي)",
+      "aliases": [
+        "aloe",
+        "aloe vera juice",
+        "aloe latex",
+        "صبر",
+        "الألوة"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "LIVERTOX_B",
+      "ul": null,
+      "summary": "تصنّف LiverTox مستحضرات الألوة الفموية سبباً محتملاً لكنه نادر لإصابة الكبد الظاهرة سريرياً (الفئة B). نُشرت اثنتا عشرة حالة على الأقل.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Aloe Vera",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548634/"
+        }
+      ]
+    },
+    {
+      "id": "comfrey",
+      "kind": "INGREDIENT",
+      "name": "كومفري (Comfrey) الفموي",
+      "aliases": [
+        "symphytum"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تصنّف LiverTox الكومفري الفموي سبباً محتملاً لإصابة الكبد الظاهرة سريرياً بسبب متلازمة انسداد الجيبانيات (الفئة C). نُشرت عدة حالات.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقف المنتج وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو بولاً داكناً أو تعباً غير معتاد."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Comfrey",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548370/"
+        }
+      ]
+    },
+    {
+      "id": "tribulus",
+      "kind": "INGREDIENT",
+      "name": "تريبولوس (الحسك)",
+      "aliases": [
+        "tribulus terrestris",
+        "حسك"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تصنّف LiverTox التريبولوس سبباً غير مثبت لكنه ممكن ونادر لإصابة الكبد (الفئة *E). وتذكر أنه لم يُبلَّغ عن رفعه لإنزيمات الكبد، لكن لم تُجرَ دراسات مستقبلية مع فحوص كبد منتظمة.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض الكبد أو تناول أدوية أخرى."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Tribulus",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK583201/"
+        }
+      ]
+    },
+    {
+      "id": "licorice",
+      "kind": "INGREDIENT",
+      "name": "عرق السوس (الغليسيرزين)",
+      "aliases": [
+        "licorice root",
+        "glycyrrhizin",
+        "glycyrrhiza",
+        "liquorice",
+        "عرق السوس",
+        "سوس"
+      ],
+      "organs": [
+        "heart",
+        "kidney"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "تقول NCCIH إن عرق السوس يحتوي على الغليسيرزين الذي قد يسبب آثاراً جانبية خطيرة مثل عدم انتظام ضربات القلب والسكتة القلبية، خاصة بالكميات الكبيرة أو الاستخدام الطويل. وتربط كميات صغيرة منه بآثار شديدة لدى المصابين بارتفاع ضغط الدم أو من يتناولون الكثير من الملح أو لديهم أمراض القلب أو الكلى. تصنّف LiverTox عرق السوس سبباً غير محتمل لإصابة الكبد (الفئة E).",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه."
+        }
+      ],
+      "conditionNote": "أمراض القلب أو الكلى أو ضغط الدم: استشر الطبيب قبل استخدام منتجات عرق السوس.",
+      "sources": [
+        {
+          "title": "NCCIH: Licorice Root",
+          "url": "https://www.nccih.nih.gov/health/licorice-root"
+        },
+        {
+          "title": "LiverTox: Licorice",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK590484/"
+        }
+      ]
+    },
+    {
+      "id": "bitter_orange",
+      "kind": "INGREDIENT",
+      "name": "البرتقال المر (السينفرين)",
+      "aliases": [
+        "synephrine",
+        "citrus aurantium",
+        "p-synephrine",
+        "برتقال مر",
+        "النارنج"
+      ],
+      "organs": [
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "تقول NCCIH إنه أُبلغ عن أحداث خطيرة، منها اضطراب نظم القلب والنوبات القلبية والسكتات، لدى أشخاص تناولوا منتجات البرتقال المر، لكن معظم المنتجات احتوت على عدة مكونات.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه، خاصة مع أمراض القلب."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من الملصق: كثيراً ما تحتوي المنتجات على عدة مكونات."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NCCIH: Bitter Orange",
+          "url": "https://www.nccih.nih.gov/health/bitter-orange"
+        }
+      ]
+    },
+    {
+      "id": "dhea",
+      "kind": "INGREDIENT",
+      "name": "DHEA",
+      "aliases": [
+        "dehydroepiandrosterone",
+        "prasterone"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "تقول MedlinePlus إن DHEA قد يزيد مشاكل الكبد سوءاً، وتنصح بعدم استخدامه مع مشاكل الكبد.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: تقول MedlinePlus بعدم استخدام DHEA.",
+      "sources": [
+        {
+          "title": "MedlinePlus: DHEA",
+          "url": "https://medlineplus.gov/druginfo/natural/331.html"
+        }
+      ]
+    },
+    {
+      "id": "aristolochic_acid",
+      "kind": "INGREDIENT",
+      "name": "أعشاب حمض الأريستولوخيك",
+      "aliases": [
+        "aristolochia",
+        "birthwort",
+        "guan mu tong",
+        "fangchi"
+      ],
+      "organs": [
+        "kidney"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "تقول المؤسسة الوطنية للكلى (NKF) إن بعض المكملات العشبية تحتوي على مكونات معروفة بأنها تتلف الكلى، مثل حمض الأريستولوخيك، وهو محظور في كثير من الدول لكنه ما زال موجوداً في بعض العلاجات التقليدية.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدام الأعشاب."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من الملصق: كثيراً ما تحتوي المنتجات على عدة مكونات."
+        }
+      ],
+      "conditionNote": "أمراض الكلى: تجنب العلاجات العشبية غير الموسومة واستشر الطبيب.",
+      "sources": [
+        {
+          "title": "National Kidney Foundation: Herbal Supplements and Kidney Disease",
+          "url": "https://www.kidney.org/kidney-topics/herbal-supplements-and-kidney-disease"
+        }
+      ]
+    },
+    {
+      "id": "biotin",
+      "kind": "INGREDIENT",
+      "name": "البيوتين",
+      "aliases": [
+        "vitamin b7",
+        "vitamin h",
+        "d-biotin",
+        "بيوتين"
+      ],
+      "organs": [
+        "other"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تبلغ FDA عن أحداث ضارة تسبب فيها تداخل البيوتين نتائج تروبونين منخفضة خطأً. قد يتداخل البيوتين الموجود في المكملات بشكل ملحوظ مع بعض الفحوص المخبرية.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "أخبر طبيبك والمختبر بأنك تتناول البيوتين قبل فحوص الدم."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "FDA: Biotin Interference with Troponin Lab Tests",
+          "url": "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference"
+        }
+      ]
+    },
+    {
+      "id": "senna",
+      "kind": "INGREDIENT",
+      "name": "السنا (ملين)",
+      "aliases": [
+        "sennosides",
+        "senokot",
+        "ex-lax",
+        "senna leaf",
+        "سنا",
+        "سنامكي"
+      ],
+      "organs": [
+        "liver",
+        "digestive"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تصنّف LiverTox السنا سبباً محتملاً ونادراً لإصابة الكبد. ارتبطت الحالات بجرعات أعلى ولمدة أطول من الموصى بها، وكانت غالباً خفيفة إلى متوسطة وتحسنت بعد التوقف. السنا مخصص للاستخدام قصير المدى (أقل من أسبوع تقريباً)، وقد يسبب الاستخدام الطويل مغصاً واختلالاً في الأملاح.",
+      "advice": [
+        {
+          "code": "CHECK_LABEL",
+          "text": "اتبع الجرعة وعدد الأيام المذكورين على الملصق. تصف LiverTox استخدام الملينات بأنه قصير المدى، أقل من أسبوع تقريباً."
+        },
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقفه وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو تعباً غير معتاد أو غثياناً."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: استشر الطبيب قبل استخدام السنا.",
+      "sources": [
+        {
+          "title": "LiverTox: Senna",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK547922/"
+        }
+      ]
+    },
+    {
+      "id": "saw_palmetto",
+      "kind": "INGREDIENT",
+      "name": "سا بالميتو",
+      "aliases": [
+        "serenoa repens",
+        "sabal",
+        "cabbage palm",
+        "سا بالميتو"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تصنّف LiverTox نبات سا بالميتو سبباً محتملاً ونادراً جداً لإصابة الكبد. لم تجد التجارب إصابة كبدية تُذكر. بدأت الحالات القليلة المُبلَّغ عنها خلال أسبوع إلى أسبوعين من بدء الاستخدام وتحسنت خلال شهر إلى 3 أشهر بعد التوقف.",
+      "advice": [
+        {
+          "code": "STOP_IF_SYMPTOMS",
+          "text": "أوقفه وتواصل مع الطبيب إذا لاحظت اصفرار الجلد أو العينين أو حكة أو تعباً غير معتاد أو غثياناً."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "LiverTox: Saw palmetto",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK548378/"
+        }
+      ]
+    },
+    {
+      "id": "horsetail",
+      "kind": "INGREDIENT",
+      "name": "ذنب الخيل (ذيل الحصان)",
+      "aliases": [
+        "equisetum arvense",
+        "field horsetail",
+        "horsetail extract",
+        "ذنب الخيل",
+        "ذيل الحصان"
+      ],
+      "organs": [
+        "liver"
+      ],
+      "evidence": "INFO",
+      "ul": null,
+      "summary": "تقول LiverTox إن ذنب الخيل بالجرعات الفموية المعتادة لم يُربط بشكل مقنع بإصابة كبدية مع يرقان، لكنه ارتبط في حالات نادرة بارتفاع مؤقت في إنزيمات الكبد. يُنصح بتجنب الجرعات العالية لفترة طويلة لدى المصابين بأمراض الكبد أو التليف.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "مع أمراض الكبد أو التليف، استشر الطبيب قبل استخدامه."
+        }
+      ],
+      "conditionNote": "أمراض الكبد: استشر الطبيب قبل استخدام ذنب الخيل.",
+      "sources": [
+        {
+          "title": "LiverTox: Horsetail",
+          "url": "https://ncbi.nlm.nih.gov/books/NBK583202/"
+        }
+      ]
+    },
+    {
+      "id": "yohimbe",
+      "kind": "INGREDIENT",
+      "name": "اليوهمبي (اليوهيمبين)",
+      "aliases": [
+        "yohimbine",
+        "yohimbe bark",
+        "pausinystalia yohimbe",
+        "johimbi",
+        "يوهمبي",
+        "يوهيمبين"
+      ],
+      "organs": [
+        "heart"
+      ],
+      "evidence": "ODS_STATEMENT",
+      "ul": null,
+      "summary": "تقول NCCIH إن اليوهيمبين ارتبط باضطراب نظم القلب ومشكلات ضغط الدم والنوبات القلبية والتشنجات، وإن مكملات اليوهمبي قُيّدت أو حُظرت في دول كثيرة بسبب عدم دقة الملصقات واحتمال آثار جانبية خطيرة. وتقول أيضاً إن الأبحاث لا تكفي للقول إنه يفيد أي حالة.",
+      "advice": [
+        {
+          "code": "ASK_CLINICIAN",
+          "text": "استشر الطبيب قبل استخدامه. تقول NCCIH لا تستخدم اليوهمبي مع مثبطات أكسيداز أحادي الأمين أو مضادات الاكتئاب ثلاثية الحلقات."
+        },
+        {
+          "code": "CHECK_LABEL",
+          "text": "تحقق من الملصق: تفيد NCCIH بعدم دقة ملصقات منتجات اليوهمبي."
+        }
+      ],
+      "conditionNote": null,
+      "sources": [
+        {
+          "title": "NCCIH: Yohimbe",
+          "url": "https://www.nccih.nih.gov/health/yohimbe"
+        }
+      ]
+    }
+  ],
+  "pendingEntries": {
+    "reason": "Not added: no sourced wording, or reassurance-only, or not a defensible per-meal flag. Do NOT add wording from memory.",
+    "items": [
+      "sodium (CDRR 2,300 mg/day, not a UL; per-meal flags would be noisy)"
+    ]
+  },
+  "tierRule": {
+    "caution": "one meal or serving reaches 50% of the nutrient's daily limit",
+    "high": "one meal or serving reaches 100% of the limit",
+    "dayTotal": "day total reaches 100% of the limit",
+    "conditionMode": "when the user turns on kidney/liver condition mode, caution is shown as high and every note adds its conditionNote"
+  }
+}
