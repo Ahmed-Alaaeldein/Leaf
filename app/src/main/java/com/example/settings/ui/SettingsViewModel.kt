@@ -7,6 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.healthconnect.domain.HealthConnectAvailability
 import com.example.healthconnect.domain.HealthConnectGateway
+import com.example.healthconnect.hydration.data.HydrationSyncRepository
+import com.example.healthconnect.hydration.data.NoOpHydrationSyncRepository
+import com.example.healthconnect.hydration.domain.HydrationSyncCoordinator
+import com.example.healthconnect.hydration.domain.HydrationSyncStateStatus
+import com.example.healthconnect.hydration.domain.HydrationSyncStatus
+import com.example.healthconnect.hydration.domain.HydrationSyncTrigger
+import com.example.healthconnect.hydration.domain.NoOpHydrationSyncCoordinator
 import com.example.healthconnect.nutrition.data.NoOpNutritionSyncRepository
 import com.example.healthconnect.nutrition.data.NutritionSyncRepository
 import com.example.healthconnect.nutrition.domain.NoOpNutritionSyncCoordinator
@@ -91,6 +98,35 @@ data class NutritionExportUiState(
             !isRemovingExported
 }
 
+enum class HydrationExportSnackbarResult {
+    REMOVED_SUCCESS,
+    REMOVE_NO_PERMISSION,
+    UNAVAILABLE,
+    REMOVE_ERROR
+}
+
+data class HydrationExportUiState(
+    val writeEnabled: Boolean = false,
+    val lastWriteTimeMs: Long? = null,
+    val syncStatus: HydrationSyncStatus = HydrationSyncStatus(),
+    val exportedCount: Int = 0,
+    val pendingCount: Int = 0,
+    val showDeniedMessage: Boolean = false,
+    val isRemovingExported: Boolean = false
+) {
+    val showPermissionRemovedBanner: Boolean
+        get() = writeEnabled && syncStatus.state == HydrationSyncStateStatus.NO_PERMISSION
+
+    val canSyncNow: Boolean
+        get() = writeEnabled &&
+            syncStatus.state != HydrationSyncStateStatus.SYNCING &&
+            !isRemovingExported
+
+    val canRemoveExported: Boolean
+        get() = syncStatus.state != HydrationSyncStateStatus.SYNCING &&
+            !isRemovingExported
+}
+
 class SettingsViewModel(
     private val appSettings: AppSettings,
     val lastBackupTimestampMs: StateFlow<Long> = MutableStateFlow(0L),
@@ -99,7 +135,9 @@ class SettingsViewModel(
     private val reminderScheduler: ReminderScheduler = NoOpReminderScheduler,
     private val onLanguageChanged: (AppLanguage) -> Unit = {},
     private val nutritionSyncCoordinator: NutritionSyncCoordinator = NoOpNutritionSyncCoordinator,
-    private val nutritionSyncRepository: NutritionSyncRepository = NoOpNutritionSyncRepository
+    private val nutritionSyncRepository: NutritionSyncRepository = NoOpNutritionSyncRepository,
+    private val hydrationSyncCoordinator: HydrationSyncCoordinator = NoOpHydrationSyncCoordinator,
+    private val hydrationSyncRepository: HydrationSyncRepository = NoOpHydrationSyncRepository
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> = appSettings.themeMode
@@ -157,7 +195,8 @@ class SettingsViewModel(
     private enum class PendingHcRequest {
         VITALS,
         ACTIVITY_EXTRAS,
-        NUTRITION
+        NUTRITION,
+        HYDRATION
     }
 
     private var pendingHcRequest: PendingHcRequest? = null
@@ -210,6 +249,50 @@ class SettingsViewModel(
             writeEnabled = appSettings.hcNutritionWriteEnabled.value,
             lastWriteTimeMs = appSettings.hcNutritionLastWriteMs.value,
             syncStatus = nutritionSyncCoordinator.status.value
+        )
+    )
+
+    private val _hydrationPermissionDeniedMessage = MutableStateFlow(false)
+    private val _isRemovingExportedHydration = MutableStateFlow(false)
+    private var hydrationCheckJob: Job? = null
+
+    private val _hydrationSnackbarResult = MutableStateFlow<HydrationExportSnackbarResult?>(null)
+    val hydrationSnackbarResult: StateFlow<HydrationExportSnackbarResult?> =
+        _hydrationSnackbarResult.asStateFlow()
+
+    private val hydrationCountFlow = combine(
+        hydrationSyncRepository.observeSyncedCount(),
+        hydrationSyncRepository.observePendingCount()
+    ) { synced, pending -> synced to pending }
+
+    private val hydrationFlagFlow = combine(
+        _hydrationPermissionDeniedMessage,
+        _isRemovingExportedHydration
+    ) { denied, removing -> denied to removing }
+
+    val hydrationExportUiState: StateFlow<HydrationExportUiState> = combine(
+        appSettings.hcHydrationWriteEnabled,
+        appSettings.hcHydrationLastWriteMs,
+        hydrationSyncCoordinator.status,
+        hydrationCountFlow,
+        hydrationFlagFlow
+    ) { enabled, lastWriteMs, status, (syncedCount, repoPendingCount), (showDenied, isRemoving) ->
+        HydrationExportUiState(
+            writeEnabled = enabled,
+            lastWriteTimeMs = lastWriteMs ?: status.lastWriteTimeMs,
+            syncStatus = status,
+            exportedCount = syncedCount,
+            pendingCount = maxOf(repoPendingCount, status.pendingCount),
+            showDeniedMessage = showDenied && !enabled,
+            isRemovingExported = isRemoving
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = HydrationExportUiState(
+            writeEnabled = appSettings.hcHydrationWriteEnabled.value,
+            lastWriteTimeMs = appSettings.hcHydrationLastWriteMs.value,
+            syncStatus = hydrationSyncCoordinator.status.value
         )
     )
 
@@ -518,6 +601,9 @@ class SettingsViewModel(
             PendingHcRequest.NUTRITION -> {
                 onNutritionPermissionResult(returnedGranted)
             }
+            PendingHcRequest.HYDRATION -> {
+                onHydrationPermissionResult(returnedGranted)
+            }
             PendingHcRequest.VITALS, null -> {
                 onVitalsPermissionsResult(returnedGranted)
                 if (hasAnyActivityExtraEnabled()) {
@@ -664,6 +750,133 @@ class SettingsViewModel(
         }
     }
 
+    fun consumeHydrationSnackbarResult() {
+        _hydrationSnackbarResult.value = null
+    }
+
+    fun onHydrationWriteToggled(
+        enabled: Boolean,
+        onLaunchPermissions: (Set<String>) -> Unit
+    ) {
+        hydrationCheckJob?.cancel()
+        if (!enabled) {
+            _hydrationPermissionDeniedMessage.value = false
+            appSettings.setHcHydrationWriteEnabled(false)
+            return
+        }
+        val gateway = healthConnectGateway
+        if (gateway == null) {
+            appSettings.setHcHydrationWriteEnabled(false)
+            _hydrationPermissionDeniedMessage.value = true
+            return
+        }
+        _hydrationPermissionDeniedMessage.value = false
+        hydrationCheckJob = viewModelScope.launch {
+            val availability = readAvailabilitySafe(gateway)
+            if (availability != HealthConnectAvailability.AVAILABLE) {
+                appSettings.setHcHydrationWriteEnabled(false)
+                _hydrationSnackbarResult.value = HydrationExportSnackbarResult.UNAVAILABLE
+                return@launch
+            }
+            val hasPermission = readHasHydrationWritePermissionSafe(gateway)
+            if (hasPermission) {
+                appSettings.setHcHydrationWriteEnabled(true)
+            } else {
+                appSettings.setHcHydrationWriteEnabled(false)
+                pendingHcRequest = PendingHcRequest.HYDRATION
+                onLaunchPermissions(setOf(gateway.hydrationWritePermission()))
+            }
+        }
+    }
+
+    fun onRequestHydrationPermissionClick(onLaunchPermissions: (Set<String>) -> Unit) {
+        val gateway = healthConnectGateway ?: return
+        hydrationCheckJob?.cancel()
+        hydrationCheckJob = viewModelScope.launch {
+            val availability = readAvailabilitySafe(gateway)
+            if (availability != HealthConnectAvailability.AVAILABLE) {
+                _hydrationSnackbarResult.value = HydrationExportSnackbarResult.UNAVAILABLE
+                return@launch
+            }
+            val hasPermission = readHasHydrationWritePermissionSafe(gateway)
+            if (hasPermission) {
+                _hydrationPermissionDeniedMessage.value = false
+                if (!appSettings.hcHydrationWriteEnabled.value) {
+                    appSettings.setHcHydrationWriteEnabled(true)
+                } else {
+                    hydrationSyncCoordinator.requestSync(HydrationSyncTrigger.MANUAL)
+                }
+            } else {
+                pendingHcRequest = PendingHcRequest.HYDRATION
+                onLaunchPermissions(setOf(gateway.hydrationWritePermission()))
+            }
+        }
+    }
+
+    fun onHydrationPermissionResult(returnedGranted: Set<String>) {
+        val writePerm = healthConnectGateway?.hydrationWritePermission()
+        val granted = writePerm != null && writePerm in returnedGranted
+        if (granted) {
+            _hydrationPermissionDeniedMessage.value = false
+            if (!appSettings.hcHydrationWriteEnabled.value) {
+                appSettings.setHcHydrationWriteEnabled(true)
+            } else {
+                hydrationSyncCoordinator.requestSync(HydrationSyncTrigger.MANUAL)
+            }
+        } else {
+            if (!appSettings.hcHydrationWriteEnabled.value) {
+                appSettings.setHcHydrationWriteEnabled(false)
+                _hydrationPermissionDeniedMessage.value = true
+            } else {
+                _hydrationPermissionDeniedMessage.value = false
+            }
+        }
+    }
+
+    fun onSyncHydrationNowClick() {
+        if (!hydrationExportUiState.value.canSyncNow) return
+        viewModelScope.launch {
+            hydrationSyncCoordinator.syncNow()
+        }
+    }
+
+    fun onRemoveExportedHydrationClick() {
+        if (_isRemovingExportedHydration.value ||
+            hydrationSyncCoordinator.status.value.state == HydrationSyncStateStatus.SYNCING
+        ) {
+            return
+        }
+        hydrationCheckJob?.cancel()
+        _hydrationPermissionDeniedMessage.value = false
+        viewModelScope.launch {
+            _isRemovingExportedHydration.value = true
+            try {
+                if (appSettings.hcHydrationWriteEnabled.value) {
+                    appSettings.setHcHydrationWriteEnabled(false)
+                }
+                val result = hydrationSyncCoordinator.removeAllExportedRecords()
+                _hydrationSnackbarResult.value = when (result.state) {
+                    HydrationSyncStateStatus.NO_PERMISSION ->
+                        HydrationExportSnackbarResult.REMOVE_NO_PERMISSION
+                    HydrationSyncStateStatus.UNAVAILABLE ->
+                        HydrationExportSnackbarResult.UNAVAILABLE
+                    HydrationSyncStateStatus.ERROR ->
+                        HydrationExportSnackbarResult.REMOVE_ERROR
+                    HydrationSyncStateStatus.IDLE,
+                    HydrationSyncStateStatus.DISABLED,
+                    HydrationSyncStateStatus.SYNCING ->
+                        HydrationExportSnackbarResult.REMOVED_SUCCESS
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _hydrationSnackbarResult.value = HydrationExportSnackbarResult.REMOVE_ERROR
+            } finally {
+                _isRemovingExportedHydration.value = false
+            }
+        }
+    }
+
     fun onVitalsSwitchToggled(
         enabled: Boolean,
         onLaunchPermissions: (Set<String>) -> Unit
@@ -787,6 +1000,11 @@ class SettingsViewModel(
         ) {
             nutritionSyncCoordinator.requestSync(NutritionSyncTrigger.APP_RESUME)
         }
+        if (appSettings.hcHydrationWriteEnabled.value &&
+            hydrationSyncCoordinator.status.value.state != HydrationSyncStateStatus.SYNCING
+        ) {
+            hydrationSyncCoordinator.requestSync(HydrationSyncTrigger.APP_RESUME)
+        }
     }
 
     private suspend fun refreshActivityPermissionStatusInternal(gateway: HealthConnectGateway) {
@@ -881,6 +1099,16 @@ class SettingsViewModel(
         try {
             gateway.hasNutritionWritePermission() ||
                 gateway.nutritionWritePermission() in gateway.getGrantedPermissions()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+
+    private suspend fun readHasHydrationWritePermissionSafe(gateway: HealthConnectGateway): Boolean =
+        try {
+            gateway.hasHydrationWritePermission() ||
+                gateway.hydrationWritePermission() in gateway.getGrantedPermissions()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

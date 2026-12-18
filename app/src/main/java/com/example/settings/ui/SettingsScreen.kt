@@ -111,6 +111,8 @@ fun SettingsScreen(
     val reminderPermissionBannerState by viewModel.reminderPermissionBannerState.collectAsStateWithLifecycle()
     val nutritionExportUiState by viewModel.nutritionExportUiState.collectAsStateWithLifecycle()
     val nutritionSnackbarResult by viewModel.nutritionSnackbarResult.collectAsStateWithLifecycle()
+    val hydrationExportUiState by viewModel.hydrationExportUiState.collectAsStateWithLifecycle()
+    val hydrationSnackbarResult by viewModel.hydrationSnackbarResult.collectAsStateWithLifecycle()
     val safetyConditionMode by viewModel.safetyConditionMode.collectAsStateWithLifecycle()
     val hydrationEnabled by viewModel.hydrationEnabled.collectAsStateWithLifecycle()
     val hydrationTargetMode by viewModel.hydrationTargetMode.collectAsStateWithLifecycle()
@@ -143,6 +145,22 @@ fun SettingsScreen(
         }
         onShowMessage(context.getString(messageRes))
         viewModel.consumeNutritionSnackbarResult()
+    }
+
+    LaunchedEffect(hydrationSnackbarResult) {
+        val result = hydrationSnackbarResult ?: return@LaunchedEffect
+        val messageRes = when (result) {
+            HydrationExportSnackbarResult.REMOVED_SUCCESS ->
+                R.string.hc_hydration_remove_result_success
+            HydrationExportSnackbarResult.REMOVE_NO_PERMISSION ->
+                R.string.hc_hydration_remove_result_no_permission
+            HydrationExportSnackbarResult.UNAVAILABLE ->
+                R.string.hc_hydration_remove_result_unavailable
+            HydrationExportSnackbarResult.REMOVE_ERROR ->
+                R.string.hc_hydration_remove_result_error
+        }
+        onShowMessage(context.getString(messageRes))
+        viewModel.consumeHydrationSnackbarResult()
     }
 
     val notificationPermissionLauncher = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -1222,6 +1240,22 @@ fun SettingsScreen(
                         },
                         onSyncNow = viewModel::onSyncNutritionNowClick,
                         onConfirmRemoveExported = viewModel::onRemoveExportedNutritionClick
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HydrationHealthConnectSection(
+                        uiState = hydrationExportUiState,
+                        onToggleWrite = { enabled ->
+                            viewModel.onHydrationWriteToggled(enabled) { perms ->
+                                permissionLauncher?.launch(perms)
+                            }
+                        },
+                        onReRequestPermission = {
+                            viewModel.onRequestHydrationPermissionClick { perms ->
+                                permissionLauncher?.launch(perms)
+                            }
+                        },
+                        onSyncNow = viewModel::onSyncHydrationNowClick,
+                        onConfirmRemoveExported = viewModel::onRemoveExportedHydrationClick
                     )
                 }
             }

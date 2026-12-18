@@ -172,7 +172,8 @@ class HealthConnectScreenLayoutTest {
                 ),
                 expectedTexts = listOf(
                     context.getString(R.string.health_connect_rationale_title),
-                    context.getString(R.string.health_connect_rationale_body)
+                    context.getString(R.string.health_connect_rationale_body),
+                    context.getString(R.string.health_connect_rationale_write_note)
                 )
             )
         }
@@ -416,6 +417,7 @@ class HealthConnectScreenLayoutTest {
 
             val rationaleTitle = context.getString(R.string.health_connect_rationale_title)
             val rationaleBody = context.getString(R.string.health_connect_rationale_body)
+            val rationaleWriteNote = context.getString(R.string.health_connect_rationale_write_note)
 
             for (tag in listOf(
                 "health_connect_back_button",
@@ -435,12 +437,14 @@ class HealthConnectScreenLayoutTest {
             }
             composeRule.onNodeWithText(rationaleTitle).performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText(rationaleBody).performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText(rationaleWriteNote).performScrollTo().assertIsDisplayed()
 
             // Switch to PermissionsRationaleContent and verify identical rationale & privacy strings
             composeRule.runOnIdle { showRationale = true }
             composeRule.waitForIdle()
             composeRule.onNodeWithText(rationaleTitle).performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText(rationaleBody).performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText(rationaleWriteNote).performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithTag("health_connect_rationale_open_settings_button")
                 .performScrollTo()
                 .assertIsDisplayed()

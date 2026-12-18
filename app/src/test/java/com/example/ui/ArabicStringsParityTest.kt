@@ -58,6 +58,36 @@ class ArabicStringsParityTest {
         "other"
     )
 
+    private val pendingPhase48BKeys = setOf(
+        "hc_hydration_section_subtitle",
+        "hc_hydration_switch_title",
+        "hc_hydration_switch_help",
+        "hc_hydration_permission_denied_note",
+        "hc_hydration_banner_permission_removed",
+        "hc_hydration_action_rerequest_permission",
+        "hc_hydration_status_label",
+        "hc_hydration_status_disabled",
+        "hc_hydration_status_no_permission",
+        "hc_hydration_status_unavailable",
+        "hc_hydration_status_idle",
+        "hc_hydration_status_syncing",
+        "hc_hydration_status_error",
+        "hc_hydration_last_export_format",
+        "hc_hydration_last_export_never",
+        "hc_hydration_counts_format",
+        "hc_hydration_action_sync_now",
+        "hc_hydration_action_remove_exported",
+        "hc_hydration_remove_confirm_title",
+        "hc_hydration_remove_confirm_body",
+        "hc_hydration_remove_confirm_action",
+        "hc_hydration_remove_result_success",
+        "hc_hydration_remove_result_no_permission",
+        "hc_hydration_remove_result_unavailable",
+        "hc_hydration_remove_result_error",
+        "hc_hydration_remove_also_off_note",
+        "health_connect_rationale_write_note"
+    )
+
     @Test
     fun arabicXmlWellFormedAndEscapingValid() {
         val paths = listOf(
@@ -520,6 +550,7 @@ class ArabicStringsParityTest {
             return "license body text"
         }
         if (entry.value.isBlank()) return "blank"
+        if (entry.name in pendingPhase48BKeys) return "pending Phase 48B Arabic translation"
         if (entry.name in directionalSymbolKeys || entry.name == "hydration_entry_time_format") return null
         if (!hasTranslatableLetters(entry.value)) return "no translatable letters"
         return null

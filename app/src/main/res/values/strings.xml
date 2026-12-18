@@ -2166,4 +2166,33 @@
     <string name="export_csv_weight_empty">No weight entries in selected range</string>
     <string name="export_csv_weight_action">Export weight log CSV</string>
     <string name="export_csv_weight_note">Exports date, weight in kg and lb, and notes.</string>
+
+    <!-- Phase 48B Part 2: Write Hydration to Health Connect (pending Arabic translation) -->
+    <string name="hc_hydration_section_subtitle">Water export</string>
+    <string name="hc_hydration_switch_title">Write water to Health Connect</string>
+    <string name="hc_hydration_switch_help">Writes logged water as hydration records (one record per entry, last 30 days only). Other apps with permission can read them. If you also track water in another app, Health Connect totals can count both. Turning this off stops writing without deleting records.</string>
+    <string name="hc_hydration_permission_denied_note">Permission not granted. Writing water to Health Connect stays off.</string>
+    <string name="hc_hydration_banner_permission_removed">Permission removed in Health Connect. Nothing is being written.</string>
+    <string name="hc_hydration_action_rerequest_permission">Grant permission</string>
+    <string name="hc_hydration_status_label">Status: %1$s</string>
+    <string name="hc_hydration_status_disabled">Off</string>
+    <string name="hc_hydration_status_no_permission">Permission needed</string>
+    <string name="hc_hydration_status_unavailable">Unavailable</string>
+    <string name="hc_hydration_status_idle">Up to date</string>
+    <string name="hc_hydration_status_syncing">Syncing\u2026</string>
+    <string name="hc_hydration_status_error">Sync incomplete</string>
+    <string name="hc_hydration_last_export_format">Last export: %1$s</string>
+    <string name="hc_hydration_last_export_never">Not synced yet</string>
+    <string name="hc_hydration_counts_format">Exported: %1$s · Pending: %2$s</string>
+    <string name="hc_hydration_action_sync_now">Sync now</string>
+    <string name="hc_hydration_action_remove_exported">Remove exported records</string>
+    <string name="hc_hydration_remove_confirm_title">Remove exported records?</string>
+    <string name="hc_hydration_remove_confirm_body">This removes the water records this app wrote to Health Connect.\n\n\u2022 Your water log in this app is not changed.\n\u2022 Records from other apps are not affected.</string>
+    <string name="hc_hydration_remove_confirm_action">Remove</string>
+    <string name="hc_hydration_remove_result_success">Removed exported water records from Health Connect.</string>
+    <string name="hc_hydration_remove_result_no_permission">Permission needed in Health Connect to remove exported water records.</string>
+    <string name="hc_hydration_remove_result_unavailable">Health Connect is unavailable on this device.</string>
+    <string name="hc_hydration_remove_result_error">Could not remove exported water records. Try again.</string>
+    <string name="hc_hydration_remove_also_off_note">This also turns off writing water to Health Connect so the records are not written again.</string>
+    <string name="health_connect_rationale_write_note">This app can also write data to Health Connect, only if you turn it on in Settings: logged foods with nutrients (nutrition) and logged water (hydration). It never reads nutrition or hydration records from other apps.</string>
 </resources>

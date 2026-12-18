@@ -31,7 +31,9 @@ object AppViewModelProvider {
                     com.example.widget.data.TodayWidgetUpdater.updateAllAsync(app)
                 },
                 nutritionSyncCoordinator = app.container.nutritionSyncCoordinator,
-                nutritionSyncRepository = app.container.nutritionSyncRepository
+                nutritionSyncRepository = app.container.nutritionSyncRepository,
+                hydrationSyncCoordinator = app.container.hydrationSyncCoordinator,
+                hydrationSyncRepository = app.container.hydrationSyncRepository
             )
         }
         initializer {

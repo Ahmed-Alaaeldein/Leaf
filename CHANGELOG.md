@@ -2,6 +2,17 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 48B — Hydration Health Connect Export
+### Part 2 — Settings Hydration Export UI & Rationale Note (English Only)
+Added
+- `app/src/main/java/com/example/settings/ui/HydrationHealthConnectSection.kt`: added parallel Settings composable (`settings_hc_hydration_*` tags) mirroring `NutritionHealthConnectSection` with write toggle, switch help, permission-denied note, permission-removed banner (`Grant permission`), status/counts/last-export summary, responsive narrow/large-font stacking, `Sync now`, and `Remove exported records` confirmation dialog showing the also-off note only when `writeEnabled` is `true`.
+- `app/src/test/java/com/example/settings/ui/SettingsHydrationSyncVmTest.kt`: added 11 unit tests covering toggle OFF/ON with permission checks, grant enabling & coordinator sync, denial note, permission-removed banner, `Remove exported records` disabling switch before deleting and snackbar mapping, and `APP_RESUME` sync only when enabled.
+- `app/src/test/java/com/example/settings/ui/HydrationHealthConnectSectionLayoutTest.kt`: added 5 Robolectric SDK 33 Compose tests covering `412 dp` / `fontScale = 1.3` in English LTR & Arabic RTL, narrow-width `Sync now` stacking, `>= 48 dp` touch targets, and confirmation dialog also-off note visibility.
+
+Changed
+- `app/src/main/res/values/strings.xml` & `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: added 26 `hc_hydration_*` keys + `health_connect_rationale_write_note` (`27` keys total, English only) and registered all `27` keys in `pendingPhase48BKeys`; `values-ar/` left untouched.
+- `app/src/main/java/com/example/settings/ui/SettingsViewModel.kt`, `SettingsScreen.kt`, & `AppViewModelProvider.kt`: wired `HydrationExportUiState`, `HydrationExportSnackbarResult`, `PendingHcRequest.HYDRATION`, `onSettingsResumed` `APP_RESUME` sync, snackbar host feedback, and `HydrationHealthConnectSection` directly below `NutritionHealthConnectSection` in `settings_data_card`.
+- `app/src/main/java/com/example/healthconnect/ui/PermissionsRationaleActivity.kt`, `HealthConnectScreen.kt`, & `HealthConnectScreenLayoutTest.kt`: appended `health_connect_rationale_write_note` after existing rationale body text without altering existing rationale strings.
+
 ### Part 1 — Data Layer, Gateway & Sync Coordinator (No UI, No Strings)
 Added
 - `app/src/main/java/com/example/healthconnect/hydration/data/`: added `HydrationSyncEntity` (`hc_hydration_sync_state`), `HydrationSyncDao`, and `HydrationSyncRepository` (`DefaultHydrationSyncRepository`, `NoOpHydrationSyncRepository`).
