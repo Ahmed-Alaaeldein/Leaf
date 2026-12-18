@@ -143,6 +143,8 @@ class SettingsViewModel(
     val themeMode: StateFlow<ThemeMode> = appSettings.themeMode
     val appVisualTheme: StateFlow<AppVisualTheme> = appSettings.appVisualTheme
     val muscleMapLook: StateFlow<MuscleMapLook> = appSettings.muscleMapLook
+    val liquidGlassBarEnabled: StateFlow<Boolean> = appSettings.liquidGlassBarEnabled
+    val liquidGlassReduceOnPowerSave: StateFlow<Boolean> = appSettings.liquidGlassReduceOnPowerSave
     val appLanguage: StateFlow<AppLanguage> = appSettings.appLanguage
     val profileSettings: StateFlow<ProfileSettings> = appSettings.profileSettings
     val profileSaved: StateFlow<Boolean> = appSettings.profileSaved
@@ -335,6 +337,14 @@ class SettingsViewModel(
 
     fun setMuscleMapLook(look: MuscleMapLook) {
         appSettings.setMuscleMapLook(look)
+    }
+
+    fun setLiquidGlassBarEnabled(enabled: Boolean) {
+        appSettings.setLiquidGlassBarEnabled(enabled)
+    }
+
+    fun setLiquidGlassReduceOnPowerSave(enabled: Boolean) {
+        appSettings.setLiquidGlassReduceOnPowerSave(enabled)
     }
 
     fun setAppLanguage(language: AppLanguage) {

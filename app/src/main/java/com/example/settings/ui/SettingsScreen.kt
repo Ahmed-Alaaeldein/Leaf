@@ -83,6 +83,8 @@ fun SettingsScreen(
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
     val currentVisualTheme by viewModel.appVisualTheme.collectAsStateWithLifecycle()
     val currentMuscleMapLook by viewModel.muscleMapLook.collectAsStateWithLifecycle()
+    val liquidGlassBarEnabled by viewModel.liquidGlassBarEnabled.collectAsStateWithLifecycle()
+    val liquidGlassReduceOnPowerSave by viewModel.liquidGlassReduceOnPowerSave.collectAsStateWithLifecycle()
     val currentAppLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
     val profileSettings by viewModel.profileSettings.collectAsStateWithLifecycle()
     val isProfileSaved by viewModel.profileSaved.collectAsStateWithLifecycle()
@@ -411,6 +413,17 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("muscle_map_look_helper")
+                    )
+
+                    Spacer(modifier = Modifier.height(Spacing12))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(modifier = Modifier.height(Spacing12))
+
+                    LiquidGlassSettingsRows(
+                        barEnabled = liquidGlassBarEnabled,
+                        reduceOnPowerSave = liquidGlassReduceOnPowerSave,
+                        onBarEnabledChange = viewModel::setLiquidGlassBarEnabled,
+                        onReduceOnPowerSaveChange = viewModel::setLiquidGlassReduceOnPowerSave
                     )
 
                     Spacer(modifier = Modifier.height(Spacing12))

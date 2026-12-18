@@ -2,6 +2,16 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 50A — Liquid Glass Bottom Bar
+### Part 2 — Settings UI & English Strings (No Arabic, No Bar Changes)
+Added
+- `app/src/main/java/com/example/settings/ui/LiquidGlassSettingsRows.kt`: added `LiquidGlassSettingsRows` inside `settings/ui/` using `appSwitchColors()`, `appSwitchThumbContent(...)`, `MinTouchTarget` (`48.dp`), `settings_row_liquid_glass_bar` / `settings_liquid_glass_bar_switch`, and `settings_row_liquid_glass_reduce_power_save` / `settings_liquid_glass_reduce_power_save_switch` (secondary switch disabled, row non-clickable, and title/helper colored `onSurfaceVariant` at `0.38f` alpha when primary switch is OFF).
+- `app/src/test/java/com/example/settings/ui/SettingsLiquidGlassVmTest.kt`: added 2 pure-JVM tests verifying default `StateFlow` values and persistence through `DefaultAppSettings`.
+- `app/src/test/java/com/example/settings/ui/LiquidGlassSettingsRowsTest.kt`: added 2 Robolectric SDK 33 Compose tests covering English LTR & Arabic RTL at `412 dp` and `fontScale = 1.3`, all four tags, `>= 48 dp` touch targets, disabled/non-clickable secondary state when primary is OFF, and interactive toggling.
+
+Changed
+- `app/src/main/res/values/strings.xml` & `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: added the 4 English keys (`liquid_glass_bar_title`, `liquid_glass_bar_help`, `liquid_glass_reduce_power_save_title`, `liquid_glass_reduce_power_save_help`) and registered them in `pendingPhase50AKeys` and `skipReasonFor(...)`; `values-ar/` left untouched.
+- `app/src/main/java/com/example/settings/ui/SettingsViewModel.kt` & `app/src/main/java/com/example/settings/ui/SettingsScreen.kt`: exposed `liquidGlassBarEnabled` / `liquidGlassReduceOnPowerSave` flows and setters on `SettingsViewModel` and placed `LiquidGlassSettingsRows(...)` inside `settings_theme_card` between the muscle map look block and the language section. No bar, `MainBottomBar`, `MainScreen`, or Part 1 resolver/tint files changed.
+
 ### Part 1 — Settings, Backup Registry, Tier Resolver & Tint Tokens (No UI, No Strings)
 Added
 - `app/src/main/java/com/example/ui/glass/GlassTierResolver.kt`: added `GlassTier` (`OFF`, `STATIC`, `BLUR`, `REFRACT`), `GlassEnvironmentState`, pure `resolveGlassTier(...)` (thermal `>= PowerManager.THERMAL_STATUS_SEVERE` forces `STATIC` regardless of `reduceOnPowerSave`; power save forces `STATIC` when `reduceOnPowerSave` is true; SDK `33+ -> REFRACT`, `31..32 -> BLUR`, `<= 30 -> STATIC`), `GlassEnvironmentProvider` (`NoOpGlassEnvironmentProvider`), and `AndroidGlassEnvironmentProvider`.
