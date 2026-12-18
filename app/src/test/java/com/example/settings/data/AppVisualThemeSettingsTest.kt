@@ -214,4 +214,21 @@ class AppVisualThemeSettingsTest {
         assertEquals(AppLanguage.ARABIC, settings.appLanguage.value)
         assertEquals(false, settings.arabicPdfEnabled.value)
     }
+
+    @Test
+    fun liquidGlassDefaultsPersistAndReload() {
+        val prefs = InMemoryPrefs()
+        val initial = DefaultAppSettings(prefs)
+        assertEquals(false, initial.liquidGlassBarEnabled.value)
+        assertEquals(true, initial.liquidGlassReduceOnPowerSave.value)
+
+        initial.setLiquidGlassBarEnabled(true)
+        initial.setLiquidGlassReduceOnPowerSave(false)
+        assertEquals(true, initial.liquidGlassBarEnabled.value)
+        assertEquals(false, initial.liquidGlassReduceOnPowerSave.value)
+
+        val reloaded = DefaultAppSettings(prefs)
+        assertEquals(true, reloaded.liquidGlassBarEnabled.value)
+        assertEquals(false, reloaded.liquidGlassReduceOnPowerSave.value)
+    }
 }

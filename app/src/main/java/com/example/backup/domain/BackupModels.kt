@@ -128,6 +128,8 @@ object BackupPreferenceRegistry {
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_training_extra_ml", PrefValueType.INT),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "hydration_volume_unit", PrefValueType.STRING),
         BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "safety_condition_mode", PrefValueType.BOOLEAN),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "liquid_glass_bar_enabled", PrefValueType.BOOLEAN),
+        BackupPrefClassification.Included(PrefStore.APP_SETTINGS, "liquid_glass_reduce_on_power_save", PrefValueType.BOOLEAN),
 
         // app_settings — EXPLICITLY EXCLUDED keys (6 keys)
         BackupPrefClassification.Excluded(

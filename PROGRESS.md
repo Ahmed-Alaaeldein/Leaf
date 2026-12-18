@@ -1,6 +1,6 @@
-Phase 49C: Stage 3 Safety Notes Content Placement
-- [x] Placed `reference/safety_notes.json` (`sha256: ec4bc053...`, 15 nutrients, 36 ingredients)
-- [x] Placed `reference/safety_notes_ar.json` (`sha256: 3e6b891b...`, 15 nutrients, 36 ingredients)
-- [x] Updated `SafetyNotesParserAndAssetTest.kt` (counts 15/36, phosphorus resolution, pending sodium)
-- [x] Verified all `com.example.safety.*` tests pass (36/36) and `compile_applet` ok
-- Done earlier: Phase 48B Parts 1–3, Phase 49A–49B, Phase 48A Parts 1–4, Phase 47A–47B
+Phase 50A Part 1: Liquid Glass Bottom Bar (Settings, Tier Resolver & Tint Tokens)
+- [x] Added `liquid_glass_bar_enabled` (false) and `liquid_glass_reduce_on_power_save` (true) to `AppSettings` & `BackupPreferenceRegistry`
+- [x] Added `GlassTierResolver.kt` (`GlassTier`, `resolveGlassTier` with thermal >= SEVERE always -> STATIC, `GlassEnvironmentProvider` & Android impl)
+- [x] Added `LiquidGlassTint.kt` (named alphas 0.82/0.88/0.78/0.78, Classic Light `onPrimaryContainer`, blended contrast helper)
+- [x] Verified Part 1 + existing test suite (`12` test classes pass, `0` fail) & `compile_applet`
+- Done earlier: Phase 49C, Phase 48B Parts 1–3, Phase 49A–49B, Phase 48A Parts 1–4

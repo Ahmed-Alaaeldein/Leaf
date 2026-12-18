@@ -294,6 +294,14 @@ interface AppSettings {
         get() = MutableStateFlow(false)
     fun setSafetyConditionMode(enabled: Boolean) {}
 
+    val liquidGlassBarEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setLiquidGlassBarEnabled(enabled: Boolean) {}
+
+    val liquidGlassReduceOnPowerSave: StateFlow<Boolean>
+        get() = MutableStateFlow(true)
+    fun setLiquidGlassReduceOnPowerSave(enabled: Boolean) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -849,6 +857,29 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putBoolean(KEY_SAFETY_CONDITION_MODE, enabled).apply()
     }
 
+    private val _liquidGlassBarEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_LIQUID_GLASS_BAR_ENABLED, false)
+    )
+    override val liquidGlassBarEnabled: StateFlow<Boolean> = _liquidGlassBarEnabled.asStateFlow()
+
+    override fun setLiquidGlassBarEnabled(enabled: Boolean) {
+        if (_liquidGlassBarEnabled.value == enabled) return
+        _liquidGlassBarEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_LIQUID_GLASS_BAR_ENABLED, enabled).apply()
+    }
+
+    private val _liquidGlassReduceOnPowerSave = MutableStateFlow(
+        prefs.getBoolean(KEY_LIQUID_GLASS_REDUCE_ON_POWER_SAVE, true)
+    )
+    override val liquidGlassReduceOnPowerSave: StateFlow<Boolean> =
+        _liquidGlassReduceOnPowerSave.asStateFlow()
+
+    override fun setLiquidGlassReduceOnPowerSave(enabled: Boolean) {
+        if (_liquidGlassReduceOnPowerSave.value == enabled) return
+        _liquidGlassReduceOnPowerSave.value = enabled
+        prefs.edit().putBoolean(KEY_LIQUID_GLASS_REDUCE_ON_POWER_SAVE, enabled).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -1030,6 +1061,8 @@ class DefaultAppSettings internal constructor(
         private const val KEY_HYDRATION_TRAINING_EXTRA_ML = "hydration_training_extra_ml"
         private const val KEY_HYDRATION_VOLUME_UNIT = "hydration_volume_unit"
         private const val KEY_SAFETY_CONDITION_MODE = "safety_condition_mode"
+        private const val KEY_LIQUID_GLASS_BAR_ENABLED = "liquid_glass_bar_enabled"
+        private const val KEY_LIQUID_GLASS_REDUCE_ON_POWER_SAVE = "liquid_glass_reduce_on_power_save"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

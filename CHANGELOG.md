@@ -1,6 +1,17 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 50A — Liquid Glass Bottom Bar
+### Part 1 — Settings, Backup Registry, Tier Resolver & Tint Tokens (No UI, No Strings)
+Added
+- `app/src/main/java/com/example/ui/glass/GlassTierResolver.kt`: added `GlassTier` (`OFF`, `STATIC`, `BLUR`, `REFRACT`), `GlassEnvironmentState`, pure `resolveGlassTier(...)` (thermal `>= PowerManager.THERMAL_STATUS_SEVERE` forces `STATIC` regardless of `reduceOnPowerSave`; power save forces `STATIC` when `reduceOnPowerSave` is true; SDK `33+ -> REFRACT`, `31..32 -> BLUR`, `<= 30 -> STATIC`), `GlassEnvironmentProvider` (`NoOpGlassEnvironmentProvider`), and `AndroidGlassEnvironmentProvider`.
+- `app/src/main/java/com/example/ui/glass/LiquidGlassTint.kt`: added `LiquidGlassAlphaTokens` (`CLASSIC_LIGHT_TINT_ALPHA = 0.82f`, `CLASSIC_DARK_TINT_ALPHA = 0.88f`, `EDITORIAL_LIGHT_TINT_ALPHA = 0.78f`, `EDITORIAL_DARK_TINT_ALPHA = 0.78f`), `effectiveBlendedBackground(...)`, and `resolveLiquidGlassTintPalette(...)` (Classic Light selected icon/text uses `onPrimaryContainer`; hairline rim tokens shared across tiers).
+- `app/src/test/java/com/example/ui/glass/GlassTierResolverTest.kt` & `LiquidGlassContrastTest.kt`: added pure-JVM tests for every SDK boundary (`26/30/31/32/33/36`), power save, thermal `0..6`, switch ON/OFF, and `>= 4.5:1` WCAG contrast against white/black blended backdrops across all 4 theme variants.
+
+Changed
+- `app/src/main/java/com/example/settings/data/AppSettings.kt` & `app/src/main/java/com/example/backup/domain/BackupModels.kt`: added `liquidGlassBarEnabled` (`liquid_glass_bar_enabled`, default `false`) and `liquidGlassReduceOnPowerSave` (`liquid_glass_reduce_on_power_save`, default `true`) as `Included` `BOOLEAN` entries in `BackupPreferenceRegistry`.
+- `app/src/test/java/com/example/backup/AppVisualThemeBackupTest.kt` & `app/src/test/java/com/example/settings/data/AppVisualThemeSettingsTest.kt`: added backup registry and preference persistence tests for both liquid glass flags. No UI, strings, or `MainBottomBar` changes in Part 1.
+
 ## Phase 49C — Stage 3 Safety Notes
 ### Content Placement (15 Nutrients, 36 Ingredients)
 Added

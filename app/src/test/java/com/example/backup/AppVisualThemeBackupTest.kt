@@ -74,4 +74,18 @@ class AppVisualThemeBackupTest {
         )
         assertTrue("arabic_pdf_enabled" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
     }
+
+    @Test
+    fun liquidGlassPrefsRegisteredInBackup() {
+        for (key in listOf("liquid_glass_bar_enabled", "liquid_glass_reduce_on_power_save")) {
+            val entry = BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, key)
+            assertTrue(entry is BackupPrefClassification.Included)
+            assertEquals(PrefValueType.BOOLEAN, (entry as BackupPrefClassification.Included).valueType)
+            assertEquals(
+                PrefValueType.BOOLEAN,
+                BackupPreferenceRegistry.expectedType(PrefStore.APP_SETTINGS, key)
+            )
+            assertTrue(key in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
+        }
+    }
 }
