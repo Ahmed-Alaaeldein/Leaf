@@ -46,6 +46,38 @@ fun resolveGlassTier(
     }
 }
 
+enum class GlassForceTier {
+    NONE,
+    STATIC,
+    BLUR,
+    REFRACT;
+
+    fun toGlassTierOrNull(): GlassTier? = when (this) {
+        NONE -> null
+        STATIC -> GlassTier.STATIC
+        BLUR -> GlassTier.BLUR
+        REFRACT -> GlassTier.REFRACT
+    }
+}
+
+fun applyForcedTier(
+    resolved: GlassTier,
+    forced: GlassTier?,
+    switchEnabled: Boolean,
+    sdkInt: Int,
+    thermalSevere: Boolean = false
+): GlassTier {
+    if (!switchEnabled) return GlassTier.OFF
+    if (thermalSevere) return GlassTier.STATIC
+    if (forced == null || forced == GlassTier.OFF) return resolved
+    val sdkCap = when {
+        sdkInt >= Build.VERSION_CODES.TIRAMISU -> GlassTier.REFRACT
+        sdkInt >= Build.VERSION_CODES.S -> GlassTier.BLUR
+        else -> GlassTier.STATIC
+    }
+    return if (forced.ordinal <= sdkCap.ordinal) forced else sdkCap
+}
+
 fun interface GlassRegistration {
     fun unregister()
 }

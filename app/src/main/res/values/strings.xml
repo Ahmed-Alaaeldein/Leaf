@@ -1049,6 +1049,12 @@
     <string name="diagnostics_stack_sampler_description">Slows the app while on. Use only for measuring.</string>
     <string name="diagnostics_sampled_badge">(sampled)</string>
     <string name="diagnostics_sampled_summary">Sampled (%1$d samples, ~%2$d ms; sampler inflates timings): %3$s</string>
+    <string name="diagnostics_glass_tier_title">Liquid glass tier override</string>
+    <string name="diagnostics_glass_tier_help">Forces the bottom bar glass tier when the liquid glass bar switch is on. Clamped to the device Android version; severe thermal status still falls back to STATIC.</string>
+    <string name="diagnostics_glass_tier_none">Auto (NONE)</string>
+    <string name="diagnostics_glass_tier_static">STATIC</string>
+    <string name="diagnostics_glass_tier_blur">BLUR</string>
+    <string name="diagnostics_glass_tier_refract">REFRACT</string>
 
     <!-- Phase 15A: Backup & Restore -->
     <string name="title_backup_restore">Backup &amp; restore</string>

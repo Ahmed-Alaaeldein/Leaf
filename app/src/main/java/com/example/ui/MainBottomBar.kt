@@ -19,13 +19,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
@@ -33,6 +36,9 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.example.R
 import com.example.settings.data.WorkoutsTabMode
+import com.example.ui.glass.GlassTier
+import com.example.ui.glass.LiquidGlassTintPalette
+import com.example.ui.glass.resolveLiquidGlassTintPalette
 import com.example.ui.navigation.FoodDiaryNavArgs
 import com.example.ui.navigation.Screen
 import com.example.ui.theme.LocalLeafTokens
@@ -195,7 +201,8 @@ fun MainBottomBar(
     navBackStackEntry: NavBackStackEntry?,
     workoutsTabModeProvider: () -> WorkoutsTabMode,
     onQuickAddClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    glassTier: GlassTier = GlassTier.OFF
 ) {
     val leftItems = listOf(Screen.Diary, Screen.Foods)
     val rightItems = listOf(Screen.Workouts, Screen.Progress)
@@ -206,6 +213,17 @@ fun MainBottomBar(
     val leafTokens = LocalLeafTokens.current
     val isEditorial = leafTokens.isEditorial
     val topBorderColor = MaterialTheme.colorScheme.outlineVariant
+    val glassPalette = if (glassTier == GlassTier.OFF) {
+        null
+    } else {
+        // Part 3A renders STATIC for STATIC/BLUR/REFRACT; Part 3B adds GraphicsLayer + RenderEffect.
+        val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+        resolveLiquidGlassTintPalette(
+            isEditorial = isEditorial,
+            isDark = isDark,
+            colorScheme = MaterialTheme.colorScheme
+        )
+    }
 
     // The 16.dp top crown padding sits directly inside bottomBar's measured Box height
     // so Scaffold innerPadding clears the raised Add button on every screen automatically.
@@ -215,17 +233,33 @@ fun MainBottomBar(
             .testTag("bottom_navigation_container")
     ) {
         NavigationBar(
-            containerColor = if (isEditorial) {
-                MaterialTheme.colorScheme.surfaceContainerLowest
-            } else {
-                MaterialTheme.colorScheme.surface
+            containerColor = when {
+                glassPalette != null -> Color.Transparent
+                isEditorial -> MaterialTheme.colorScheme.surfaceContainerLowest
+                else -> MaterialTheme.colorScheme.surface
             },
-            tonalElevation = if (isEditorial) Spacing0 else NavigationBarElevation,
+            tonalElevation = if (glassPalette != null || isEditorial) Spacing0 else NavigationBarElevation,
             windowInsets = NavigationBarDefaults.windowInsets,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = com.example.ui.theme.Spacing8)
                 .padding(top = Spacing16)
+                .let { base ->
+                    if (glassPalette != null) {
+                        base.drawBehind {
+                            drawRect(color = glassPalette.effectiveTintColor)
+                            val rimPx = 1.dp.toPx()
+                            drawLine(
+                                color = glassPalette.rimHighlightColor,
+                                start = Offset(0f, rimPx / 2f),
+                                end = Offset(size.width, rimPx / 2f),
+                                strokeWidth = rimPx
+                            )
+                        }
+                    } else {
+                        base
+                    }
+                }
                 .let { base ->
                     if (isEditorial) {
                         base.drawWithContent {
@@ -250,6 +284,7 @@ fun MainBottomBar(
                     screen = screen,
                     selected = selected,
                     isEditorial = isEditorial,
+                    glassPalette = glassPalette,
                     onClick = {
                         navigateOnBottomTabSelected(
                             navController = navController,
@@ -272,6 +307,7 @@ fun MainBottomBar(
                     screen = screen,
                     selected = selected,
                     isEditorial = isEditorial,
+                    glassPalette = glassPalette,
                     onClick = {
                         navigateOnBottomTabSelected(
                             navController = navController,
@@ -313,6 +349,7 @@ private fun RowScope.MainBottomNavItem(
     screen: Screen,
     selected: Boolean,
     isEditorial: Boolean,
+    glassPalette: LiquidGlassTintPalette?,
     onClick: () -> Unit
 ) {
     val leafTokens = LocalLeafTokens.current
@@ -353,16 +390,22 @@ private fun RowScope.MainBottomNavItem(
                 overflow = TextOverflow.Ellipsis
             )
         },
-        colors = if (isEditorial) {
-            NavigationBarItemDefaults.colors(
+        colors = when {
+            glassPalette != null -> NavigationBarItemDefaults.colors(
+                selectedIconColor = glassPalette.selectedIconColor,
+                selectedTextColor = glassPalette.selectedTextColor,
+                indicatorColor = glassPalette.selectedIndicatorColor,
+                unselectedIconColor = glassPalette.unselectedIconColor,
+                unselectedTextColor = glassPalette.unselectedTextColor
+            )
+            isEditorial -> NavigationBarItemDefaults.colors(
                 selectedIconColor = MaterialTheme.colorScheme.primary,
                 selectedTextColor = MaterialTheme.colorScheme.primary,
                 indicatorColor = Color.Transparent,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        } else {
-            NavigationBarItemDefaults.colors(
+            else -> NavigationBarItemDefaults.colors(
                 selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 selectedTextColor = MaterialTheme.colorScheme.primary,
                 indicatorColor = MaterialTheme.colorScheme.primaryContainer,

@@ -1,6 +1,7 @@
-Phase 50A Part 2: Liquid Glass Settings UI (English Strings, ViewModel, Appearance Rows)
-- [x] Added 4 English keys (`liquid_glass_*`) to `values/strings.xml` and `pendingPhase50AKeys` to `ArabicStringsParityTest.kt`
-- [x] Exposed `liquidGlassBarEnabled` / `liquidGlassReduceOnPowerSave` flows & setters in `SettingsViewModel.kt`
-- [x] Created `LiquidGlassSettingsRows.kt` (`48dp` targets, disabled secondary row when OFF, RTL/1.3x safe) in `SettingsScreen` Appearance card
-- [x] Added `SettingsLiquidGlassVmTest` & `LiquidGlassSettingsRowsTest` (SDK 33); all 28 test classes pass & `compile_applet` green
-- Done earlier: Phase 50A Part 1, Phase 49C, Phase 48B Parts 1–3, Phase 49A–49B, Phase 48A Parts 1–4
+Phase 50A Part 3A: Liquid Glass Arabic Placement, Tier Wiring, OFF/STATIC Bar & Diagnostics Override
+- [x] Placed `values-ar/liquid_glass_strings.xml` verbatim (`sha256: 26684647...de6cd`, 4 keys) & wired into `ArabicStringsParityTest`
+- [x] Added `GlassForceTier` & `applyForcedTier(...)` in `GlassTierResolver.kt`, `liquid_glass_force_tier` (`Excluded`) in `AppSettings`/`BackupModels`
+- [x] Wired `AndroidGlassEnvironmentProvider` (ON-only `DisposableEffect` + `ON_RESUME`) & `glassTier` in `MainScreen` -> `MainShell` -> `MainBottomBar`
+- [x] Added `glassTier` `OFF` (unchanged) & `STATIC` (`Color.Transparent`, `drawBehind` tint + `1.dp` rim, palette item colors) in `MainBottomBar.kt`
+- [x] Added developer `diagnostics_glass_tier_*` selector card (`NONE/STATIC/BLUR/REFRACT`) in `DiagnosticsScreen.kt`
+- Done earlier: Phase 50A Parts 1–2, Phase 49C, Phase 48B Parts 1–3, Phase 49A–49B, Phase 48A Parts 1–4

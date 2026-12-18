@@ -19,6 +19,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import android.app.Activity
+import android.os.Build
+import android.os.PowerManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -63,6 +65,10 @@ import com.example.settings.ui.ProfileEnergyScreen
 import com.example.settings.ui.ProfileEnergyViewModel
 import com.example.settings.ui.SettingsScreen
 import com.example.settings.ui.SettingsViewModel
+import com.example.ui.glass.AndroidGlassEnvironmentProvider
+import com.example.ui.glass.GlassTier
+import com.example.ui.glass.applyForcedTier
+import com.example.ui.glass.resolveGlassTier
 import com.example.ui.navigation.FoodDiaryNavArgs
 import com.example.ui.navigation.Screen
 import com.example.ui.theme.LeafSnackbarHost
@@ -306,6 +312,44 @@ fun MainScreen(
         lifecycleOwner = lifecycleOwner
     )
 
+    val liquidGlassBarEnabled by app.container.appSettings.liquidGlassBarEnabled.collectAsStateWithLifecycle()
+    val glassTier = if (liquidGlassBarEnabled) {
+        val reduceOnPowerSave by app.container.appSettings.liquidGlassReduceOnPowerSave.collectAsStateWithLifecycle()
+        val forceTier by app.container.appSettings.liquidGlassForceTier.collectAsStateWithLifecycle()
+        val envProvider = remember(context) { AndroidGlassEnvironmentProvider(context) }
+        var envState by remember(envProvider) { mutableStateOf(envProvider.currentState()) }
+        DisposableEffect(envProvider, lifecycleOwner) {
+            envState = envProvider.currentState()
+            val registration = envProvider.register { envState = it }
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                    envState = envProvider.currentState()
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+                registration.unregister()
+            }
+        }
+        val resolved = resolveGlassTier(
+            switchEnabled = true,
+            sdkInt = Build.VERSION.SDK_INT,
+            isPowerSave = envState.isPowerSave,
+            thermalStatus = envState.thermalStatus,
+            reduceOnPowerSave = reduceOnPowerSave
+        )
+        applyForcedTier(
+            resolved = resolved,
+            forced = forceTier.toGlassTierOrNull(),
+            switchEnabled = true,
+            sdkInt = Build.VERSION.SDK_INT,
+            thermalSevere = envState.thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE
+        )
+    } else {
+        GlassTier.OFF
+    }
+
     MainShell(
         navController = navController,
         currentDestination = navBackStackEntry?.destination,
@@ -314,6 +358,7 @@ fun MainScreen(
         hideNavChrome = hideBottomBar,
         snackbarHostState = snackbarHostState,
         onQuickAddClick = { showQuickAddSheet = true },
+        glassTier = glassTier,
         modifier = modifier
     ) { navModifier ->
         NavHost(
@@ -1176,6 +1221,7 @@ fun MainShell(
     snackbarHostState: SnackbarHostState,
     onQuickAddClick: () -> Unit,
     modifier: Modifier = Modifier,
+    glassTier: GlassTier = GlassTier.OFF,
     navHostContent: @Composable (Modifier) -> Unit
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -1208,7 +1254,8 @@ fun MainShell(
                             currentDestination = currentDestination,
                             navBackStackEntry = navBackStackEntry,
                             workoutsTabModeProvider = workoutsTabModeProvider,
-                            onQuickAddClick = onQuickAddClick
+                            onQuickAddClick = onQuickAddClick,
+                            glassTier = glassTier
                         )
                     }
                 }

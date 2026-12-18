@@ -34,6 +34,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.WorkoutFitnessApplication
+import com.example.settings.data.AppSettings
+import com.example.ui.glass.GlassForceTier
 import com.example.ui.theme.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -907,17 +910,22 @@ object TabSwitchDiagnosticsTracker {
 /**
  * Diagnostics sub-screen reachable via Settings > Diagnostics.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DiagnosticsScreen(
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    appSettings: AppSettings? = null
 ) {
     val context = LocalContext.current
+    val resolvedAppSettings = appSettings
+        ?: (context.applicationContext as? WorkoutFitnessApplication)?.container?.appSettings
     val clipboardManager = LocalClipboardManager.current
     val isEnabled by TabSwitchDiagnosticsTracker.enabledFlow.collectAsState()
     val isStackSamplerEnabled by TabSwitchDiagnosticsTracker.stackSamplerEnabledFlow.collectAsState()
     val records by TabSwitchDiagnosticsTracker.recordsFlow.collectAsState()
+    val fallbackTierFlow = remember { MutableStateFlow(GlassForceTier.NONE) }
+    val forcedGlassTier by (resolvedAppSettings?.liquidGlassForceTier ?: fallbackTierFlow).collectAsState()
 
     Scaffold(
         topBar = {
@@ -1268,6 +1276,63 @@ fun DiagnosticsScreen(
                                         modifier = Modifier.testTag("diagnostics_record_sample_key_${record.id}_$idx")
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Card(
+                    shape = leafPick(CardShape) { leafCardShape() },
+                    colors = leafPick(CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { leafCardColors() },
+                    border = leafPick(BorderStroke(CardBorderWidth, MaterialTheme.colorScheme.outline)) { leafCardBorder() },
+                    elevation = CardDefaults.cardElevation(defaultElevation = LocalLeafTokens.current.cardElevation),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("diagnostics_glass_tier_card")
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(Spacing16)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.diagnostics_glass_tier_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(Spacing4))
+                        Text(
+                            text = stringResource(R.string.diagnostics_glass_tier_help),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(Spacing12))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing8),
+                            verticalArrangement = Arrangement.spacedBy(Spacing8)
+                        ) {
+                            listOf(
+                                GlassForceTier.NONE to R.string.diagnostics_glass_tier_none,
+                                GlassForceTier.STATIC to R.string.diagnostics_glass_tier_static,
+                                GlassForceTier.BLUR to R.string.diagnostics_glass_tier_blur,
+                                GlassForceTier.REFRACT to R.string.diagnostics_glass_tier_refract
+                            ).forEach { (tier, labelRes) ->
+                                val selected = forcedGlassTier == tier
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { resolvedAppSettings?.setLiquidGlassForceTier(tier) },
+                                    label = { Text(stringResource(labelRes)) },
+                                    shape = leafPick(FilterChipDefaults.shape) { leafChipShape() },
+                                    colors = leafPick(FilterChipDefaults.filterChipColors()) { leafFilterChipColors() },
+                                    border = leafPick(FilterChipDefaults.filterChipBorder(enabled = true, selected = selected)) {
+                                        leafFilterChipBorder(selected = selected)
+                                    },
+                                    modifier = Modifier
+                                        .defaultMinSize(minHeight = MinTouchTarget)
+                                        .testTag("diagnostics_glass_tier_${tier.name.lowercase(Locale.ROOT)}")
+                                )
                             }
                         }
                     }

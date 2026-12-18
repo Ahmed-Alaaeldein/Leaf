@@ -11,6 +11,7 @@ import com.example.settings.domain.WeightGoal
 import com.example.settings.domain.WeightUnit
 import com.example.reminders.domain.RemindersCodec
 import com.example.reminders.domain.RemindersConfig
+import com.example.ui.glass.GlassForceTier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -301,6 +302,10 @@ interface AppSettings {
     val liquidGlassReduceOnPowerSave: StateFlow<Boolean>
         get() = MutableStateFlow(true)
     fun setLiquidGlassReduceOnPowerSave(enabled: Boolean) {}
+
+    val liquidGlassForceTier: StateFlow<GlassForceTier>
+        get() = MutableStateFlow(GlassForceTier.NONE)
+    fun setLiquidGlassForceTier(tier: GlassForceTier) {}
 
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
@@ -880,6 +885,23 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putBoolean(KEY_LIQUID_GLASS_REDUCE_ON_POWER_SAVE, enabled).apply()
     }
 
+    private val initialLiquidGlassForceTier: GlassForceTier = run {
+        val saved = prefs.getString(KEY_LIQUID_GLASS_FORCE_TIER, GlassForceTier.NONE.name)
+        try {
+            GlassForceTier.valueOf(saved ?: GlassForceTier.NONE.name)
+        } catch (_: Exception) {
+            GlassForceTier.NONE
+        }
+    }
+    private val _liquidGlassForceTier = MutableStateFlow(initialLiquidGlassForceTier)
+    override val liquidGlassForceTier: StateFlow<GlassForceTier> = _liquidGlassForceTier.asStateFlow()
+
+    override fun setLiquidGlassForceTier(tier: GlassForceTier) {
+        if (_liquidGlassForceTier.value == tier) return
+        _liquidGlassForceTier.value = tier
+        prefs.edit().putString(KEY_LIQUID_GLASS_FORCE_TIER, tier.name).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -1063,6 +1085,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_SAFETY_CONDITION_MODE = "safety_condition_mode"
         private const val KEY_LIQUID_GLASS_BAR_ENABLED = "liquid_glass_bar_enabled"
         private const val KEY_LIQUID_GLASS_REDUCE_ON_POWER_SAVE = "liquid_glass_reduce_on_power_save"
+        private const val KEY_LIQUID_GLASS_FORCE_TIER = "liquid_glass_force_tier"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

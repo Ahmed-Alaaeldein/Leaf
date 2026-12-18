@@ -162,6 +162,11 @@ object BackupPreferenceRegistry {
             "hc_hydration_last_write_ms",
             "Device-local Health Connect hydration last write timestamp; local sync state must remain per-device."
         ),
+        BackupPrefClassification.Excluded(
+            PrefStore.APP_SETTINGS,
+            "liquid_glass_force_tier",
+            "Developer diagnostics glass tier override is device-local and must not transfer via backup."
+        ),
 
         // nutrient_targets — INCLUDED key (1 key)
         BackupPrefClassification.Included(PrefStore.NUTRIENT_TARGETS, "targets_data", PrefValueType.STRING)

@@ -2,6 +2,19 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 50A — Liquid Glass Bottom Bar
+### Part 3A — Arabic Placement, Tier Wiring, OFF/STATIC Bar & Diagnostics Force-Tier Override
+Added
+- `app/src/main/res/values-ar/liquid_glass_strings.xml`: placed attached Arabic strings verbatim (`4` `<string>` entries matching `values/strings.xml`, `750` bytes, `sha256: 26684647594c362f067874fcf1e4b21126cc1581b08d28c6b0758e41d90de6cd`).
+- `app/src/test/java/com/example/ui/MainBottomBarGlassTierTest.kt`: added 4 Robolectric SDK 33 `@GraphicsMode(NATIVE)` Compose UI tests covering `OFF` across all 4 theme variants (exact tags & tab order), `STATIC` tags & `>= 48.dp` touch targets, Editorial `STATIC` `2.dp` `primary` indicator pixel verification, and Diagnostics force-tier selector persistence & `>= 48.dp` targets.
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase50AKeys` and its `skipReasonFor(...)` rule, and wired `values-ar/liquid_glass_strings.xml` into XML well-formedness/escaping, key parity (`4` `liquid_glass_*` keys), duplicate-key, and placeholder parity checks.
+- `app/src/main/java/com/example/ui/glass/GlassTierResolver.kt` & `GlassTierResolverTest.kt`: added `GlassForceTier` (`NONE`, `STATIC`, `BLUR`, `REFRACT`) and pure `applyForcedTier(..., thermalSevere: Boolean = false)` (switch OFF -> `OFF`; thermal severe -> `STATIC`; null -> `resolved`; otherwise clamped to SDK `33+ REFRACT`, `31..32 BLUR`, `<=30 STATIC`) plus pure-JVM boundary tests.
+- `app/src/main/java/com/example/settings/data/AppSettings.kt`, `app/src/main/java/com/example/backup/domain/BackupModels.kt`, & `AppVisualThemeBackupTest.kt`: added `liquid_glass_force_tier` (`GlassForceTier.NONE` default) as an `Excluded` preference in `BackupPreferenceRegistry`.
+- `app/src/main/java/com/example/ui/MainScreen.kt`: wired `AndroidGlassEnvironmentProvider` inside `if (liquidGlassBarEnabled)` with one `remember` provider, `DisposableEffect` registration/unregistration, `ON_RESUME` re-poll, `resolveGlassTier` + `applyForcedTier`, passing only `glassTier` down to `MainShell` -> `MainBottomBar` (zero overhead/listeners when OFF; `MainNavigationRail` and `hideNavChrome` untouched).
+- `app/src/main/java/com/example/ui/MainBottomBar.kt`: added `glassTier: GlassTier = GlassTier.OFF`; kept `OFF` byte-for-byte in behavior with zero extra modifiers/allocations; for `STATIC` (also rendered for `BLUR`/`REFRACT` ahead of Part 3B) used `Color.Transparent`, `Spacing0` tonal elevation, `drawBehind` with `palette.effectiveTintColor` + `1.dp` top hairline `palette.rimHighlightColor`, `LiquidGlassTintPalette` item colors, and preserved Editorial `1.dp` top rule, `2.dp` `primary` indicator, FAB, `16.dp` crown, `8.dp` padding, window insets, and all tags.
+- `app/src/main/res/values/strings.xml` & `app/src/main/java/com/example/settings/ui/DiagnosticsScreen.kt`: added English-only `diagnostics_glass_tier_*` strings (skipped by `"diagnostics_"` parity prefix) and developer `diagnostics_glass_tier_card` with 4 `>= 48.dp` `FilterChip` options.
+
 ### Part 2 — Settings UI & English Strings (No Arabic, No Bar Changes)
 Added
 - `app/src/main/java/com/example/settings/ui/LiquidGlassSettingsRows.kt`: added `LiquidGlassSettingsRows` inside `settings/ui/` using `appSwitchColors()`, `appSwitchThumbContent(...)`, `MinTouchTarget` (`48.dp`), `settings_row_liquid_glass_bar` / `settings_liquid_glass_bar_switch`, and `settings_row_liquid_glass_reduce_power_save` / `settings_liquid_glass_reduce_power_save_switch` (secondary switch disabled, row non-clickable, and title/helper colored `onSurfaceVariant` at `0.38f` alpha when primary switch is OFF).

@@ -82,4 +82,71 @@ class GlassTierResolverTest {
             }
         }
     }
+
+    @Test
+    fun applyForcedTierReturnsOffWhenSwitchDisabledEvenWithOverrideOrThermal() {
+        for (sdk in listOf(30, 31, 32, 33)) {
+            for (forced in listOf(null, GlassTier.STATIC, GlassTier.BLUR, GlassTier.REFRACT)) {
+                for (thermalSevere in listOf(false, true)) {
+                    assertEquals(
+                        GlassTier.OFF,
+                        applyForcedTier(
+                            resolved = GlassTier.REFRACT,
+                            forced = forced,
+                            switchEnabled = false,
+                            sdkInt = sdk,
+                            thermalSevere = thermalSevere
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun applyForcedTierThermalSevereAlwaysWinsOverForcedOverride() {
+        for (sdk in listOf(30, 31, 32, 33)) {
+            for (forced in listOf(null, GlassTier.STATIC, GlassTier.BLUR, GlassTier.REFRACT)) {
+                assertEquals(
+                    GlassTier.STATIC,
+                    applyForcedTier(
+                        resolved = GlassTier.REFRACT,
+                        forced = forced,
+                        switchEnabled = true,
+                        sdkInt = sdk,
+                        thermalSevere = true
+                    )
+                )
+            }
+        }
+    }
+
+    @Test
+    fun applyForcedTierPassesThroughResolvedWhenNullAndClampsToSdk() {
+        assertEquals(null, GlassForceTier.NONE.toGlassTierOrNull())
+        assertEquals(GlassTier.STATIC, GlassForceTier.STATIC.toGlassTierOrNull())
+        assertEquals(GlassTier.BLUR, GlassForceTier.BLUR.toGlassTierOrNull())
+        assertEquals(GlassTier.REFRACT, GlassForceTier.REFRACT.toGlassTierOrNull())
+
+        for (resolved in listOf(GlassTier.STATIC, GlassTier.BLUR, GlassTier.REFRACT)) {
+            assertEquals(resolved, applyForcedTier(resolved, null, switchEnabled = true, sdkInt = 33))
+        }
+
+        // SDK 30 clamps everything to STATIC
+        assertEquals(GlassTier.STATIC, applyForcedTier(GlassTier.STATIC, GlassTier.STATIC, true, 30))
+        assertEquals(GlassTier.STATIC, applyForcedTier(GlassTier.STATIC, GlassTier.BLUR, true, 30))
+        assertEquals(GlassTier.STATIC, applyForcedTier(GlassTier.STATIC, GlassTier.REFRACT, true, 30))
+
+        // SDK 31 and 32 cap REFRACT at BLUR
+        for (sdk in listOf(31, 32)) {
+            assertEquals(GlassTier.STATIC, applyForcedTier(GlassTier.BLUR, GlassTier.STATIC, true, sdk))
+            assertEquals(GlassTier.BLUR, applyForcedTier(GlassTier.STATIC, GlassTier.BLUR, true, sdk))
+            assertEquals(GlassTier.BLUR, applyForcedTier(GlassTier.BLUR, GlassTier.REFRACT, true, sdk))
+        }
+
+        // SDK 33 allows STATIC, BLUR, and REFRACT
+        assertEquals(GlassTier.STATIC, applyForcedTier(GlassTier.REFRACT, GlassTier.STATIC, true, 33))
+        assertEquals(GlassTier.BLUR, applyForcedTier(GlassTier.REFRACT, GlassTier.BLUR, true, 33))
+        assertEquals(GlassTier.REFRACT, applyForcedTier(GlassTier.STATIC, GlassTier.REFRACT, true, 33))
+    }
 }

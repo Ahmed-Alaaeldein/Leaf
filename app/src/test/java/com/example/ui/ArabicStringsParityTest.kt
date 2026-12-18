@@ -58,13 +58,6 @@ class ArabicStringsParityTest {
         "other"
     )
 
-    private val pendingPhase50AKeys = setOf(
-        "liquid_glass_bar_title",
-        "liquid_glass_bar_help",
-        "liquid_glass_reduce_power_save_title",
-        "liquid_glass_reduce_power_save_help"
-    )
-
     @Test
     fun arabicXmlWellFormedAndEscapingValid() {
         val paths = listOf(
@@ -77,7 +70,8 @@ class ArabicStringsParityTest {
             "values-ar/safety_strings.xml",
             "values-ar/hydration_strings.xml",
             "values-ar/export_csv_strings.xml",
-            "values-ar/hc_hydration_strings.xml"
+            "values-ar/hc_hydration_strings.xml",
+            "values-ar/liquid_glass_strings.xml"
         )
         for (relPath in paths) {
             val file = resolveResFile(relPath)
@@ -99,6 +93,7 @@ class ArabicStringsParityTest {
         val hydrationStringsFile = resolveResFile("values-ar/hydration_strings.xml")
         val exportCsvStringsFile = resolveResFile("values-ar/export_csv_strings.xml")
         val hcHydrationFile = resolveResFile("values-ar/hc_hydration_strings.xml")
+        val liquidGlassFile = resolveResFile("values-ar/liquid_glass_strings.xml")
         assertTrue("Missing ${nutrientNamesFile.path}", nutrientNamesFile.isFile)
         assertTrue("Missing ${pdfObsFile.path}", pdfObsFile.isFile)
         assertTrue("Missing ${pdfReportFile.path}", pdfReportFile.isFile)
@@ -108,6 +103,7 @@ class ArabicStringsParityTest {
         assertTrue("Missing ${hydrationStringsFile.path}", hydrationStringsFile.isFile)
         assertTrue("Missing ${exportCsvStringsFile.path}", exportCsvStringsFile.isFile)
         assertTrue("Missing ${hcHydrationFile.path}", hcHydrationFile.isFile)
+        assertTrue("Missing ${liquidGlassFile.path}", liquidGlassFile.isFile)
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(parseDocument(arStringsFile), "values-ar/strings.xml")
@@ -120,6 +116,7 @@ class ArabicStringsParityTest {
         val hydrationStringsList = extractStringsWithDuplicateCheck(parseDocument(hydrationStringsFile), "values-ar/hydration_strings.xml")
         val exportCsvStringsList = extractStringsWithDuplicateCheck(parseDocument(exportCsvStringsFile), "values-ar/export_csv_strings.xml")
         val hcHydrationList = extractStringsWithDuplicateCheck(parseDocument(hcHydrationFile), "values-ar/hc_hydration_strings.xml")
+        val liquidGlassList = extractStringsWithDuplicateCheck(parseDocument(liquidGlassFile), "values-ar/liquid_glass_strings.xml")
 
         assertTrue("Expected at least 1363 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1363)
         assertEquals("←", arList.firstOrNull { it.name == "foods_my_foods_arrow" }?.value)
@@ -137,6 +134,7 @@ class ArabicStringsParityTest {
         assertEquals(31, hydrationStringsList.size)
         assertEquals(10, exportCsvStringsList.size)
         assertEquals(27, hcHydrationList.size)
+        assertEquals(4, liquidGlassList.size)
 
         val violations = mutableListOf<String>()
 
@@ -275,6 +273,27 @@ class ArabicStringsParityTest {
             }
         }
 
+        val allowedLiquidGlassKeys = setOf(
+            "liquid_glass_bar_title",
+            "liquid_glass_bar_help",
+            "liquid_glass_reduce_power_save_title",
+            "liquid_glass_reduce_power_save_help"
+        )
+        for (entry in liquidGlassList) {
+            val en = enStrings[entry.name]
+            if (en == null) {
+                violations.add("[liquid_glass_strings.xml] Key '${entry.name}' does not exist in values/strings.xml")
+                continue
+            }
+            if (entry.name !in allowedLiquidGlassKeys) {
+                violations.add("[liquid_glass_strings.xml] Only Phase 50A liquid_glass_* keys are allowed here: '${entry.name}'")
+            }
+            val skipReason = skipReasonFor(en)
+            if (skipReason != null) {
+                violations.add("[liquid_glass_strings.xml] Key '${entry.name}' must be skipped ($skipReason)")
+            }
+        }
+
         val allSeen = HashMap<String, String>()
         for ((fileLabel, list) in listOf(
             "values-ar/strings.xml" to arList,
@@ -286,7 +305,8 @@ class ArabicStringsParityTest {
             "values-ar/safety_strings.xml" to safetyStringsList,
             "values-ar/hydration_strings.xml" to hydrationStringsList,
             "values-ar/export_csv_strings.xml" to exportCsvStringsList,
-            "values-ar/hc_hydration_strings.xml" to hcHydrationList
+            "values-ar/hc_hydration_strings.xml" to hcHydrationList,
+            "values-ar/liquid_glass_strings.xml" to liquidGlassList
         )) {
             for (item in list) {
                 val prev = allSeen.put(item.name, fileLabel)
@@ -325,7 +345,8 @@ class ArabicStringsParityTest {
             parseDocument(resolveResFile("values-ar/safety_strings.xml")),
             parseDocument(resolveResFile("values-ar/hydration_strings.xml")),
             parseDocument(resolveResFile("values-ar/export_csv_strings.xml")),
-            parseDocument(resolveResFile("values-ar/hc_hydration_strings.xml"))
+            parseDocument(resolveResFile("values-ar/hc_hydration_strings.xml")),
+            parseDocument(resolveResFile("values-ar/liquid_glass_strings.xml"))
         )
         for (arDoc in arDocs) {
             assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)
@@ -548,7 +569,6 @@ class ArabicStringsParityTest {
         ) {
             return "license body text"
         }
-        if (entry.name in pendingPhase50AKeys) return "pending Phase 50A translation"
         if (entry.value.isBlank()) return "blank"
         if (entry.name in directionalSymbolKeys || entry.name == "hydration_entry_time_format") return null
         if (!hasTranslatableLetters(entry.value)) return "no translatable letters"

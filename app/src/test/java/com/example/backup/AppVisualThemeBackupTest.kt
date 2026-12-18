@@ -87,5 +87,8 @@ class AppVisualThemeBackupTest {
             )
             assertTrue(key in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
         }
+        val forceTierEntry = BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "liquid_glass_force_tier")
+        assertTrue(forceTierEntry is BackupPrefClassification.Excluded)
+        assertTrue("liquid_glass_force_tier" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
     }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="liquid_glass_bar_title">شريط الزجاج السائل</string>
+    <string name="liquid_glass_bar_help">يمنح الشريط السفلي مظهر الزجاج المصنفر على Android 12 والإصدارات الأحدث. إيقافه يُبقي الشريط القياسي.</string>
+    <string name="liquid_glass_reduce_power_save_title">تبسيط الشريط عند توفير الطاقة</string>
+    <string name="liquid_glass_reduce_power_save_help">يستخدم شريطاً مصنفراً بسيطاً أثناء تفعيل وضع توفير الطاقة. كما يُبسَّط الشريط تلقائياً إذا سخن الهاتف.</string>
+</resources>
