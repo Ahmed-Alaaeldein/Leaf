@@ -320,7 +320,7 @@ private fun FoodsPortraitContent(
                     EmptyStateCard(
                         title = stringResource(R.string.foods_favorites_empty_title),
                         subtitle = stringResource(R.string.foods_favorites_empty_subtitle),
-                        icon = painterResource(R.drawable.ic_star_outline),
+                        icon = painterResource(R.drawable.ic_favorite_border),
                         testTag = "foods_favorites_empty_card"
                     )
                 }
@@ -637,7 +637,7 @@ private fun FoodsLandscapeCompactContent(
                                 EmptyStateCard(
                                     title = stringResource(R.string.foods_favorites_empty_title),
                                     subtitle = stringResource(R.string.foods_favorites_empty_subtitle),
-                                    icon = painterResource(R.drawable.ic_star_outline),
+                                    icon = painterResource(R.drawable.ic_favorite_border),
                                     testTag = "foods_favorites_empty_card"
                                 )
                             }
@@ -888,7 +888,7 @@ private fun FoodsFilterBar(
                 leadingIcon = {
                     Icon(
                         painter = painterResource(
-                            if (favoritesOnly) R.drawable.ic_star else R.drawable.ic_star_outline
+                            if (favoritesOnly) R.drawable.ic_favorite else R.drawable.ic_favorite_border
                         ),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
@@ -1189,7 +1189,7 @@ private fun FavoriteStarIconButton(
     ) {
         Icon(
             painter = painterResource(
-                if (isFavorite) R.drawable.ic_star else R.drawable.ic_star_outline
+                if (isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border
             ),
             contentDescription = stringResource(
                 if (isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite

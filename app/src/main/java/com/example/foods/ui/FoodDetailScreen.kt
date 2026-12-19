@@ -212,7 +212,7 @@ fun FoodDetailScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(
-                                        if (uiState.isFavorite) R.drawable.ic_star else R.drawable.ic_star_outline
+                                        if (uiState.isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border
                                     ),
                                     contentDescription = stringResource(
                                         if (uiState.isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite

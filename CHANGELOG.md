@@ -1,6 +1,20 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 53B — Heart for Favorites, Play Icon for "Start a routine"
+Added
+- `app/src/main/res/drawable/ic_favorite.xml`, `ic_favorite_border.xml`, `ic_play_arrow.xml`: `24dp` / viewport `24` vector drawables with `#FFFFFFFF` fill matching `ic_star_outline.xml`.
+
+Changed
+- `app/src/main/java/com/example/foods/ui/FoodsScreen.kt` (`:323, :640, :891, :1192`) and `app/src/main/java/com/example/foods/ui/FoodDetailScreen.kt` (`:215`): replaced `ic_star` with `ic_favorite` and `ic_star_outline` with `ic_favorite_border`. Tint rules, `48.dp` touch target, and test tags (`food_favorite_star_*`, `foods_favorites_chip`) are unchanged.
+- `app/src/main/java/com/example/ui/QuickAddSheet.kt:236`: switched `START_ROUTINE` `iconRes` from `R.drawable.ic_star` to `R.drawable.ic_play_arrow`.
+- `app/src/main/res/values/strings.xml:2214`: updated `foods_favorites_empty_subtitle` to `"Tap the heart on any food to save it here."` (`values-ar/` untouched; `action_add_favorite` / `action_remove_favorite` unchanged).
+- `DayReportScreen.kt:524` (`R.drawable.ic_star`) and `ic_star.xml` kept untouched.
+
+Removed
+- `app/src/main/res/drawable/ic_star_outline.xml`: deleted after grep confirmed zero references remaining in `app/src/`.
+- Verified: `compile_applet` succeeded (vector XMLs parsed/compiled; visual preview not rendered in this headless container); `FavoritesLayoutTest` `5/5`, `FavoritesViewModelTest` `6/6`, `ArabicStringsParityTest` `5/5`, `WeightLogLayoutTest` `8/8`, `LandscapeFoodsAndDialogsTest` `2/2` standalone, `QuickAddAndBottomNavTest` `8/8` standalone (`34/34` pass); production changes `34` lines (`<= 60`); no `.git` repository.
+
 ## Phase 53A — Arabic PDF Defaults to ON
 Changed
 - `app/src/main/java/com/example/settings/data/AppSettings.kt:669`: changed default of `KEY_ARABIC_PDF_ENABLED` from `false` to `true`. No migration added; a saved `false` stays `false`, and `BackupModels.kt:120` classification is unchanged.

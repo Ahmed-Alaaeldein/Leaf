@@ -233,7 +233,7 @@ fun QuickAddSheetContent(
             action = QuickAddAction.START_ROUTINE,
             titleRes = R.string.quick_add_start_routine,
             subtitle = stringResource(R.string.quick_add_start_routine_subtitle),
-            iconRes = R.drawable.ic_star,
+            iconRes = R.drawable.ic_play_arrow,
             testTag = "quick_add_action_start_routine"
         ),
         QuickAddOptionUi(

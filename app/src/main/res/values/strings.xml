@@ -2211,7 +2211,7 @@
     <!-- Phase 52B: Favorite foods (pending Arabic translation) -->
     <string name="foods_favorites_filter_chip">Favorites</string>
     <string name="foods_favorites_empty_title">No favorite foods yet</string>
-    <string name="foods_favorites_empty_subtitle">Tap the star on any food to save it here.</string>
+    <string name="foods_favorites_empty_subtitle">Tap the heart on any food to save it here.</string>
     <string name="action_add_favorite">Add to favorites</string>
     <string name="action_remove_favorite">Remove from favorites</string>
 </resources>
