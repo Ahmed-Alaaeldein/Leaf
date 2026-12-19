@@ -100,6 +100,7 @@ object LocaleHelper {
         systemLocale: Locale = resolveSystemLocale(context)
     ): Context {
         val resolution = resolveLocale(language, systemLocale)
+        AppLocaleHolder.current = resolution.effectiveLocale
         val currentLocale = readConfigLocale(context.resources.configuration)
         val currentDir = context.resources.configuration.layoutDirection
 

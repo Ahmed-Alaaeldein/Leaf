@@ -167,7 +167,8 @@ fun ProgressBodyMeasurementsCardContent(
     modifier: Modifier = Modifier
 ) {
     val cardDescription = stringResource(R.string.body_meas_card_content_desc)
-    val dateFormatter = remember { PinnedLocaleFormatters.dateOfPattern("MMM d") }
+    val displayLocale = com.example.util.AppLocaleHolder.current
+    val dateFormatter = remember(displayLocale) { PinnedLocaleFormatters.dateOfPattern("MMM d", displayLocale) }
 
     Card(
         shape = leafPick(CardShape) { leafCardShape() },

@@ -466,7 +466,8 @@ private fun NutritionTrendBarChart(
 ) {
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val dateFormatter = remember { PinnedLocaleFormatters.dateOfPattern("d MMM") }
+    val displayLocale = com.example.util.AppLocaleHolder.current
+    val dateFormatter = remember(displayLocale) { PinnedLocaleFormatters.dateOfPattern("d MMM", displayLocale) }
 
     val barColor = MaterialTheme.colorScheme.primary
     val tickColor = MaterialTheme.colorScheme.outlineVariant

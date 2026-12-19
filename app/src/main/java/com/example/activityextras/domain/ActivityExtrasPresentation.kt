@@ -108,7 +108,7 @@ fun formatActivitySessionTime(
     instant: Instant,
     is24Hour: Boolean,
     zoneId: ZoneId = ZoneId.systemDefault(),
-    locale: Locale = Locale.getDefault()
+    locale: Locale = com.example.util.AppLocaleHolder.current
 ): String {
     val pattern = if (is24Hour) "HH:mm" else "h:mm a"
     return PinnedLocaleFormatters.dateOfPattern(pattern, locale).format(instant.atZone(zoneId))
@@ -147,7 +147,7 @@ fun buildProgressActivityExtrasUiState(
     is24Hour: Boolean = true,
     appLabelLookup: (String) -> String? = { null },
     zoneId: ZoneId = ZoneId.systemDefault(),
-    locale: Locale = Locale.getDefault()
+    locale: Locale = com.example.util.AppLocaleHolder.current
 ): ProgressActivityExtrasUiState {
     if (enabledMetrics.isEmpty() || result is ActivityExtrasDayResult.Disabled) {
         return ProgressActivityExtrasUiState.Hidden

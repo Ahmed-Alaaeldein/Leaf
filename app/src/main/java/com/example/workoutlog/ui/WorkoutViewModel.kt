@@ -266,8 +266,9 @@ class WorkoutViewModel(
             sessionFlow,
             profileFlow,
             auxFlow,
-            prBadgesFlow
-        ) { session, profile, aux, prBadgesByExercise ->
+            prBadgesFlow,
+            appSettings.appLanguage
+        ) { session, profile, aux, prBadgesByExercise, _ ->
             val durationToggled = aux.durationToggled
             val prevSessions = aux.prevSessions
             val dialogs = aux.dialogs

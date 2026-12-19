@@ -87,7 +87,7 @@ object HydrationFormatting {
     fun formatEntryTime(
         loggedAtMs: Long,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        locale: Locale = Locale.getDefault()
+        locale: Locale = com.example.util.AppLocaleHolder.current
     ): String {
         val localTime = Instant.ofEpochMilli(loggedAtMs).atZone(zoneId).toLocalTime()
         val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)

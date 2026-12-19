@@ -75,4 +75,40 @@ class FoodsFtsQueryTest {
         assertEquals("", buildFtsMatchQuery("OR NOT"))
         assertEquals("", buildFtsMatchQuery("and or not"))
     }
+
+    @Test
+    fun testPluralStemmingMatchesRequiredWordsAndGuards() {
+        // "oes" -> drop "es"
+        assertEquals("\"sweet*\" \"potato*\"", buildFtsMatchQuery("sweet potatoes"))
+        assertEquals("\"tomato*\"", buildFtsMatchQuery("tomatoes"))
+
+        // "ies" -> drop "ies" (prefix matches berry/berries)
+        assertEquals("\"berr*\"", buildFtsMatchQuery("berries"))
+        assertEquals("\"strawberr*\"", buildFtsMatchQuery("strawberries"))
+
+        // "ses"/"xes"/"ches"/"shes" -> drop "es"
+        assertEquals("\"gas*\"", buildFtsMatchQuery("gases"))
+        assertEquals("\"box*\"", buildFtsMatchQuery("boxes"))
+        assertEquals("\"peach*\"", buildFtsMatchQuery("peaches"))
+        assertEquals("\"dish*\"", buildFtsMatchQuery("dishes"))
+
+        // single trailing "s" -> drop "s"
+        assertEquals("\"egg*\"", buildFtsMatchQuery("eggs"))
+        assertEquals("\"oat*\"", buildFtsMatchQuery("oats"))
+        assertEquals("\"almond*\"", buildFtsMatchQuery("almonds"))
+
+        // unchanged words: "ss", "us", "is", non-plural, short token, and 3-letter stem guard
+        assertEquals("\"glass*\"", buildFtsMatchQuery("glass"))
+        assertEquals("\"hummus*\"", buildFtsMatchQuery("hummus"))
+        assertEquals("\"rice*\"", buildFtsMatchQuery("rice"))
+        assertEquals("\"pies*\"", buildFtsMatchQuery("pies"))
+        assertEquals("\"iris*\"", buildFtsMatchQuery("iris"))
+        assertEquals("\"bus*\"", buildFtsMatchQuery("bus"))
+
+        // mixed case preserved while stemming
+        assertEquals("\"Sweet*\" \"Potato*\"", buildFtsMatchQuery("Sweet Potatoes"))
+
+        // numerics not stemmed, symbols stripped, operators filtered
+        assertEquals("\"2024*\" \"100s*\" \"potato*\"", buildFtsMatchQuery("2024 AND 100s OR NOT (potatoes)!"))
+    }
 }

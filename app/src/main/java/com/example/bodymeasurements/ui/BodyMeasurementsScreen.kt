@@ -231,7 +231,8 @@ fun BodyMeasurementsScreenContent(
     onDismissDelete: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val dateFormatter = remember { PinnedLocaleFormatters.dateOfPattern("MMM d, yyyy") }
+    val displayLocale = com.example.util.AppLocaleHolder.current
+    val dateFormatter = remember(displayLocale) { PinnedLocaleFormatters.dateOfPattern("MMM d, yyyy", displayLocale) }
     val hasManualCompositionEntries = remember(uiState.adoptedByMetric) {
         BodyMeasurementsUiState.MANUAL_COMPOSITION_METRICS.any {
             !uiState.adoptedByMetric[it].isNullOrEmpty()

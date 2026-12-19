@@ -254,7 +254,8 @@ class DiaryViewModel(
         _trackerResult,
         appSettings.trackerEnergyMode,
         appSettings.trackerEnergyEnabled,
-        appSettings.safetyConditionMode
+        appSettings.safetyConditionMode,
+        appSettings.appLanguage
     ) { args: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         val entries = args[0] as List<DiaryEntryEntity>

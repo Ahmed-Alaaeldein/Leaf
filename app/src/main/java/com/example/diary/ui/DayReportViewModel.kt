@@ -163,7 +163,8 @@ class DayReportViewModel(
         appSettings.profileSaved,
         appSettings.profileSettings,
         nutrientTargetsRepository.targetStorageData,
-        appSettings.safetyConditionMode
+        appSettings.safetyConditionMode,
+        appSettings.appLanguage
     ) { args: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         val entries = args[0] as List<DiaryEntryEntity>

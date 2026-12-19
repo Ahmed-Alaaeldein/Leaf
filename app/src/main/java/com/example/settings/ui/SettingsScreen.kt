@@ -1372,6 +1372,7 @@ fun SettingsScreen(
             RemindersSettingsCard(
                 config = remindersConfig,
                 permissionBannerState = reminderPermissionBannerState,
+                appLanguage = currentAppLanguage,
                 onToggleMaster = { enabled ->
                     viewModel.setMasterRemindersEnabled(
                         enabled = enabled,

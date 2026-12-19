@@ -396,7 +396,8 @@ fun BackupRestoreScreenContent(
                     )
                     Spacer(modifier = Modifier.height(Spacing8))
 
-                    val formattedDate = remember(uiState.lastBackupTimestampMs) {
+                    val displayLocale = com.example.util.AppLocaleHolder.current
+                    val formattedDate = remember(uiState.lastBackupTimestampMs, displayLocale) {
                         formatTimestampForDisplay(uiState.lastBackupTimestampMs)
                     }
                     Text(

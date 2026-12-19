@@ -74,11 +74,12 @@ fun WeightLogScreen(
     val context = LocalContext.current
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
-    val dateFormatter = remember {
-        PinnedLocaleFormatters.dateOfPattern("EEE, MMM d, yyyy")
+    val displayLocale = com.example.util.AppLocaleHolder.current
+    val dateFormatter = remember(displayLocale) {
+        PinnedLocaleFormatters.dateOfPattern("EEE, MMM d, yyyy", displayLocale)
     }
-    val historyDateFormatter = remember {
-        PinnedLocaleFormatters.dateOfPattern("MMM d, yyyy")
+    val historyDateFormatter = remember(displayLocale) {
+        PinnedLocaleFormatters.dateOfPattern("MMM d, yyyy", displayLocale)
     }
 
     LaunchedEffect(viewModel) {

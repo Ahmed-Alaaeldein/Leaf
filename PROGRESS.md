@@ -1,7 +1,6 @@
-Phase 51A (Step 0 ONLY — Plan, no code changes): Language switch not fully applied until restart
-- [x] Q1 formatters: Diary header (`DiaryViewModel.kt:243`) & Reminders time (`RemindersSettingsCard.kt:433`) both call `PinnedLocaleFormatters.dateOfPattern` -> defaults to `Locale.getDefault()`; 0 `SimpleDateFormat`/`Locale.setDefault`/`String.format` without explicit locale
-- [x] Q2 strings: Diary `"Today"` (`DiaryScreen.kt:685`) & ALL Reminders labels (`RemindersSettingsCard.kt`) use `stringResource(...)` in Compose; Arabic exists in `values-ar/strings.xml:83,1383-1416`; only `CustomFoodFormViewModel.kt:438-439` calls `getString(R...)` in a ViewModel
-- [x] Q3 trace: `SettingsScreen.kt:461-462` calls `setAppLanguage` (`apply()`) then `recreate()`; `LocaleHelper.localized` wraps via `createConfigurationContext` without calling `Locale.setDefault`/`LocaleList.setDefault`; no `configChanges` or `LocalContext` override
-- [ ] UNVERIFIED on device: exact Android 16 mechanism leaving `stringResource(...)` English while `Locale.getDefault()` formatters show Arabic until cold restart; likely mismatch between `Locale.getDefault()` and `Activity` `Resources`/wrapper lifecycle on `recreate()`
-- [ ] Q4 proposed smallest fix (no library, no `LocaleManager`): pass explicit `displayLocale` from `LocalConfiguration`/app language to formatters + make `LocaleHelper.localized` sync `Locale.setDefault`/`LocaleList.setDefault` (and verify/harden `attachBaseContext` + `applyOverrideConfiguration` or diagnostic log) + commit before `recreate()`
-- Done earlier: Phase 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, Phase 49C, Phase 48B
+Phase 52B: Favorite foods — Step 0 plan only (no code changes)
+- [x] Q1–Q5 audited against codebase: no existing favorites feature (`grep` empty)
+- [x] Q1: Diary add-food and Foods tab share `FoodsScreen` (`MainScreen.kt:420-422,602-632`); `FoodCardItem`, `RecentFrequentFoodCardItem`, `FoodDetailScreen`, `MyFoodItemCard`, `RecipePickerDialog` are separate
+- [x] Q2: Recommend Option A — `favorite_foods(food_id PK, created_at)` in `UserDatabase` v7 -> v8 (`AutoMigration` + `KNOWN_USER_DB_SCHEMA_HASHES`); Option B `STRING_SET` loses order on export (`BackupZipCodec.kt:578`)
+- [x] Q3–Q5: Star toggle + collapsible Favorites section/filter plan (2 parts, each `<= 300` lines), English strings + RTL/48dp risks, test plan
+- Done earlier: Phase 51C, Phase 52A, Phase 51A, Phase 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, Phase 49C, Phase 48B

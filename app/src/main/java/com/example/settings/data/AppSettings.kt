@@ -338,10 +338,12 @@ interface AppSettings {
 }
 
 class DefaultAppSettings internal constructor(
-    private val prefs: SharedPreferences
+    private val prefs: SharedPreferences,
+    private val appContext: Context? = null
 ) : AppSettings {
     constructor(context: Context) : this(
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
+        appContext = context.applicationContext ?: context
     )
 
     private val initialTheme: ThemeMode = run {
@@ -922,6 +924,9 @@ class DefaultAppSettings internal constructor(
 
     override fun setAppLanguage(language: AppLanguage) {
         if (_appLanguage.value == language) return
+        val systemLocale = appContext?.let { com.example.util.LocaleHelper.resolveSystemLocale(it) }
+            ?: java.util.Locale.getDefault()
+        com.example.util.AppLocaleHolder.update(language, systemLocale)
         prefs.edit().putString(KEY_APP_LANGUAGE, language.name).apply()
         _appLanguage.value = language
     }

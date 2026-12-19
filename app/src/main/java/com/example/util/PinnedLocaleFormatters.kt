@@ -41,11 +41,11 @@ object PinnedLocaleFormatters {
     fun formatDecimalFixed(value: Double, pattern: String): String =
         DecimalFormat(pattern, latinDecimalSymbols).format(value)
 
-    fun dateOfPattern(pattern: String, displayLocale: Locale = Locale.getDefault()): DateTimeFormatter =
+    fun dateOfPattern(pattern: String, displayLocale: Locale = AppLocaleHolder.current): DateTimeFormatter =
         DateTimeFormatter.ofPattern(pattern, displayLocale)
             .withDecimalStyle(DecimalStyle.STANDARD)
 
-    fun localizedDate(dateStyle: FormatStyle, displayLocale: Locale = Locale.getDefault()): DateTimeFormatter =
+    fun localizedDate(dateStyle: FormatStyle, displayLocale: Locale = AppLocaleHolder.current): DateTimeFormatter =
         DateTimeFormatter.ofLocalizedDate(dateStyle)
             .withLocale(displayLocale)
             .withDecimalStyle(DecimalStyle.STANDARD)
@@ -53,7 +53,7 @@ object PinnedLocaleFormatters {
     fun localizedDateTime(
         dateStyle: FormatStyle,
         timeStyle: FormatStyle,
-        displayLocale: Locale = Locale.getDefault()
+        displayLocale: Locale = AppLocaleHolder.current
     ): DateTimeFormatter =
         DateTimeFormatter.ofLocalizedDateTime(dateStyle, timeStyle)
             .withLocale(displayLocale)

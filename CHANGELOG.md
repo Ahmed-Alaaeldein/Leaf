@@ -1,6 +1,34 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 51C — Dates/Times Follow App Language (Not `Locale.getDefault()`)
+Added
+- `app/src/main/java/com/example/util/AppLocaleHolder.kt`: single source of truth (`object AppLocaleHolder`, `@Volatile var current: Locale = Locale.getDefault()`, `update(language, systemLocale)`) populated from `LocaleHelper.resolveLocale(language, systemLocale).effectiveLocale`.
+- `app/src/test/java/com/example/util/AppLocaleHolderTest.kt`: 3 pure-JVM tests verifying `SYSTEM`/`ENGLISH`/`ARABIC` on Arabic and English OS locales, Arabic month + ASCII digits for `2026-12-19`, and `"Dec"` in English (`3/3` pass).
+- `app/src/test/java/com/example/settings/ui/AppLanguageDateTimeSwitchTest.kt`: Robolectric SDK 33 test verifying `ENGLISH -> ARABIC -> ENGLISH` updates `DiaryUiState.formattedDate` and `formatLocalTime(context, 09:00)` without process restart while keeping ASCII digits and `ص` (`1/1` pass).
+
+Changed
+- `app/src/main/java/com/example/util/LocaleHelper.kt:103`: updates `AppLocaleHolder.current = resolution.effectiveLocale` inside `localized()`.
+- `app/src/main/java/com/example/util/PinnedLocaleFormatters.kt:44,48,56`: replaced `Locale.getDefault()` defaults on `dateOfPattern`, `localizedDate`, and `localizedDateTime` with `AppLocaleHolder.current`; kept `DecimalStyle.STANDARD` / Latin digits unchanged.
+- `app/src/main/java/com/example/hydration/ui/HydrationFormatting.kt:90` and `app/src/main/java/com/example/activityextras/domain/ActivityExtrasPresentation.kt:111,150`: switched default locale parameter from `Locale.getDefault()` to `AppLocaleHolder.current`.
+- `app/src/main/java/com/example/settings/data/AppSettings.kt:340-347,924-931`: added optional `appContext: Context? = null` on `internal constructor`; `setAppLanguage` resolves `systemLocale` and calls `AppLocaleHolder.update(language, systemLocale)` before saving prefs and updating `_appLanguage.value`.
+- `app/src/main/java/com/example/diary/ui/DiaryViewModel.kt:257-258`, `app/src/main/java/com/example/diary/ui/DayReportViewModel.kt:166-167`, `app/src/main/java/com/example/workoutlog/ui/WorkoutViewModel.kt:265-271`: combined `appSettings.appLanguage` into date-producing flows (chosen over storing `LocalDate` to keep diff minimal and `DiaryUiState.formattedDate` reactive).
+- `app/src/main/java/com/example/settings/ui/RemindersSettingsCard.kt` and `app/src/main/java/com/example/settings/ui/SettingsScreen.kt:1375`: passed `appLanguage`, remembered `AppLocaleHolder.current`, forwarded `displayLocale` to all 6 `ReminderRow` calls, and defaulted `formatLocalTime` to `AppLocaleHolder.current`.
+- Added `displayLocale` as a `remember` key in `WeightLogScreen.kt:77-83`, `ProgressBodyMeasurementsCard.kt:170-171`, `BodyMeasurementsScreen.kt:234-235`, `NutritionTrendScreen.kt:469-470`, and `BackupRestoreScreen.kt:399-401`.
+- Remaining `Locale.getDefault()` in `app/src/main/java/` (fallbacks only): `AppSettings.kt:928` (no-`Context` JVM constructor), `Theme.kt:155` (null `LocalConfiguration` locale), `LocaleHelper.kt:148,151` (null `Configuration` locale), `AppLocaleHolder.kt:14` (initial value before first `localized()`/`update()`).
+- Verified: `compile_applet` succeeded; combined 7-class run `27/28` (`AppLocaleHolderTest` `3/3`, `AppLanguageDateTimeSwitchTest` `1/1`, `LocaleHelperTest` `7/7`, `ArabicStringsParityTest` `5/5`, `DiaryCopyViewModelTest` `3/3`, `DiaryViewModelEnergyTest` `8/8`; `LocaleWrapRobolectricTest` hit `ZipFileSystemProvider` `FileSystemAlreadyExistsException` when sharing JVM fork with SDK-33 tests); `LocaleWrapRobolectricTest` passed `1/1` standalone; production diff ~`75` lines (`<= 300`); no `.git` repository.
+
+## Phase 52A — Food Search: Plural/Singular Stemming & Token-AND Custom Food Search
+Changed
+- `app/src/main/java/com/example/foods/data/FoodsRepository.kt`: added `internal fun stemSearchToken(token: String)` (length >= 4, skips tokens containing digits, keeps original when resulting stem < 3 chars; handles trailing `oes`, `ies`, `ses`/`xes`/`ches`/`shes`, and single `s` excluding `ss`/`us`/`is`) and applied it in `buildFtsMatchQuery` before appending `*`, keeping existing sanitization and `AND`/`OR`/`NOT` filtering intact.
+- `app/src/main/java/com/example/customfoods/data/CustomFoodDao.kt`: replaced substring `LIKE` `@Query` on `searchCustomFoods` with `@RawQuery(observedEntities = [CustomFoodEntity::class])` (`SimpleSQLiteQuery`) applying `stemSearchToken` to each whitespace-separated token and AND-ing `(name LIKE ? ESCAPE '\' OR category LIKE ? ESCAPE '\')` with escaped bound args, preserving `ORDER BY updated_at DESC` and blank-query fallback to `getAllCustomFoods()`.
+- `app/src/test/java/com/example/foods/data/FoodsFtsQueryTest.kt`: added `testPluralStemmingMatchesRequiredWordsAndGuards` (`8/8` pass) covering `sweet potatoes`, `tomatoes`, `berries`, `strawberries`, `gases`, `boxes`, `peaches`, `dishes`, `eggs`, `oats`, `almonds`, unchanged `glass`/`hummus`/`rice`/`pies`/`iris`/`bus`, mixed case, numerics/symbols, and operator filtering.
+
+Added
+- `app/src/test/java/com/example/foods/data/FoodsFtsPluralSearchDatabaseTest.kt`: Robolectric SDK 33 in-memory `FoodDatabase` FTS4 test with real SR Legacy `168483` (`"Sweet potato, cooked, baked in skin, flesh, without salt"`) and Foundation `2346404` (`"Sweet potatoes, orange flesh, without skin, raw"`) confirming `"sweet potatoes cooked"`, `"sweet potato cooked"`, `"cooked sweet potatoes"`, and `"sweet potatoes"` all return `168483`, and `"sweet potato"` returns both (`2/2` pass).
+- `app/src/test/java/com/example/customfoods/data/CustomFoodSearchDatabaseTest.kt`: Robolectric SDK 33 in-memory `CustomFoodDatabase` test verifying out-of-order token-AND, plural stemming, cross-column `name`/`category` matching, `%`/`_` LIKE escaping, blank query, and `updated_at DESC` order (`3/3` pass).
+- Verified: `compile_applet` succeeded; 4 test classes `15/15` pass (`FoodsFtsQueryTest` `8/8`, `FoodsFtsPluralSearchDatabaseTest` `2/2`, `CustomFoodSearchDatabaseTest` `3/3`, `FoodSourceFilterDatabaseTest` `2/2`); production diff `51` net / `65` changed lines (`<= 120`); no `.git` repository.
+
 ## Phase 51B — Liquid Glass: No Backdrop on SurfaceView Routes
 Changed
 - `app/src/main/java/com/example/ui/glass/GlassTierResolver.kt`: added `SURFACE_VIEW_ROUTES` (`workouts`, `workouts_pick`, `workouts_pick_routine`, `progress`, `exercise` — all bar-visible routes hosting Filament `SurfaceView`, `TextureView`, or `AndroidView` surfaces; `muscle_3d_lab` and `barcode_scanner` already hide the bottom bar) and pure `glassTierForRoute(tier, route, surfaceViewRoutes)` downgrading `BLUR`/`REFRACT` to `STATIC` on matching exact, path-arg, or query-arg routes while leaving `null`, non-listed routes, and `STATIC`/`OFF` unchanged.

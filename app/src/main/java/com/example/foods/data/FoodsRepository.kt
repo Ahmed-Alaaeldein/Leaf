@@ -556,10 +556,37 @@ class DefaultFoodsRepository(
 }
 
 /**
+ * Applies a conservative plural-to-singular stem to a search token so plurals match singular
+ * food descriptions under prefix/LIKE search (e.g. "potatoes" -> "potato", "berries" -> "berr").
+ * - Leaves tokens of length <= 3 and tokens containing digits unchanged.
+ * - Keeps the original token when stemming would leave fewer than 3 characters (e.g. "pies").
+ */
+internal fun stemSearchToken(token: String): String {
+    if (token.length <= 3 || token.any { it.isDigit() }) return token
+    val lower = token.lowercase(java.util.Locale.ROOT)
+    val dropCount = when {
+        lower.endsWith("oes") -> 2
+        lower.endsWith("ies") -> 3
+        lower.endsWith("ses") ||
+            lower.endsWith("xes") ||
+            lower.endsWith("ches") ||
+            lower.endsWith("shes") -> 2
+        lower.endsWith("s") &&
+            !lower.endsWith("ss") &&
+            !lower.endsWith("us") &&
+            !lower.endsWith("is") -> 1
+        else -> 0
+    }
+    if (dropCount == 0 || token.length - dropCount < 3) return token
+    return token.dropLast(dropCount)
+}
+
+/**
  * Builds a sanitized FTS4 MATCH query string.
  * - Strips double quotes from user tokens first so they cannot break the query syntax.
  * - Replaces hyphens, colons, parentheses, and any non-alphanumeric/non-whitespace symbols with spaces.
  * - Filters out empty tokens and FTS boolean operators (AND, OR, NOT).
+ * - Applies conservative singular stemming (length >= 4, min stem length 3, skips numerics).
  * - Each sanitized token becomes "token*" (quotes around token + asterisk inside).
  * - Empty or symbol-only queries return an empty string. Never throws on invalid inputs.
  */
@@ -584,5 +611,5 @@ fun buildFtsMatchQuery(query: String): String {
 
     if (tokens.isEmpty()) return ""
 
-    return tokens.joinToString(" ") { "\"$it*\"" }
+    return tokens.joinToString(" ") { "\"${stemSearchToken(it)}*\"" }
 }

@@ -1,5 +1,7 @@
 package com.example.settings.ui
 
+import com.example.settings.data.AppLanguage
+import com.example.util.AppLocaleHolder
 import com.example.util.PinnedLocaleFormatters
 import android.content.Context
 import android.text.format.DateFormat
@@ -42,9 +44,11 @@ internal fun RemindersSettingsCard(
     onUpdateDays: (ReminderId, Set<DayOfWeek>) -> Unit,
     onGrantPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    appLanguage: AppLanguage = AppLanguage.SYSTEM,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val displayLocale = remember(appLanguage, AppLocaleHolder.current) { AppLocaleHolder.current }
     var editingTimeForReminder by remember { mutableStateOf<SingleReminderConfig?>(null) }
 
     Card(
@@ -159,6 +163,7 @@ internal fun RemindersSettingsCard(
                     config = config.breakfast,
                     title = stringResource(R.string.settings_reminders_meal_breakfast),
                     context = context,
+                    displayLocale = displayLocale,
                     onToggle = { onToggleReminder(ReminderId.MEAL_BREAKFAST, it) },
                     onEditTimeClick = { editingTimeForReminder = config.breakfast }
                 )
@@ -167,6 +172,7 @@ internal fun RemindersSettingsCard(
                     config = config.lunch,
                     title = stringResource(R.string.settings_reminders_meal_lunch),
                     context = context,
+                    displayLocale = displayLocale,
                     onToggle = { onToggleReminder(ReminderId.MEAL_LUNCH, it) },
                     onEditTimeClick = { editingTimeForReminder = config.lunch }
                 )
@@ -175,6 +181,7 @@ internal fun RemindersSettingsCard(
                     config = config.dinner,
                     title = stringResource(R.string.settings_reminders_meal_dinner),
                     context = context,
+                    displayLocale = displayLocale,
                     onToggle = { onToggleReminder(ReminderId.MEAL_DINNER, it) },
                     onEditTimeClick = { editingTimeForReminder = config.dinner }
                 )
@@ -183,6 +190,7 @@ internal fun RemindersSettingsCard(
                     config = config.snack,
                     title = stringResource(R.string.settings_reminders_meal_snack),
                     context = context,
+                    displayLocale = displayLocale,
                     onToggle = { onToggleReminder(ReminderId.MEAL_SNACK, it) },
                     onEditTimeClick = { editingTimeForReminder = config.snack }
                 )
@@ -192,6 +200,7 @@ internal fun RemindersSettingsCard(
                     config = config.weighIn,
                     title = stringResource(R.string.settings_reminders_weigh_in),
                     context = context,
+                    displayLocale = displayLocale,
                     onToggle = { onToggleReminder(ReminderId.WEIGH_IN, it) },
                     onEditTimeClick = { editingTimeForReminder = config.weighIn }
                 )
@@ -211,6 +220,7 @@ internal fun RemindersSettingsCard(
                     config = config.workout,
                     title = stringResource(R.string.settings_reminders_workout),
                     context = context,
+                    displayLocale = displayLocale,
                     onToggle = { onToggleReminder(ReminderId.WORKOUT, it) },
                     onEditTimeClick = { editingTimeForReminder = config.workout }
                 )
@@ -304,11 +314,12 @@ private fun ReminderRow(
     config: SingleReminderConfig,
     title: String,
     context: Context,
+    displayLocale: Locale,
     onToggle: (Boolean) -> Unit,
     onEditTimeClick: () -> Unit
 ) {
     val tag = config.id.name.lowercase(Locale.ROOT)
-    val formattedTime = formatLocalTime(context, config.time)
+    val formattedTime = formatLocalTime(context, config.time, displayLocale)
     val statusText = if (config.enabled) {
         stringResource(R.string.settings_reminders_a11y_on)
     } else {
@@ -427,8 +438,12 @@ private fun WeekdaySelector(
     }
 }
 
-fun formatLocalTime(context: Context, time: LocalTime): String {
+fun formatLocalTime(
+    context: Context,
+    time: LocalTime,
+    locale: Locale = AppLocaleHolder.current
+): String {
     val is24Hour = DateFormat.is24HourFormat(context)
     val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-    return time.format(PinnedLocaleFormatters.dateOfPattern(pattern))
+    return time.format(PinnedLocaleFormatters.dateOfPattern(pattern, locale))
 }

@@ -4,7 +4,11 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Transaction
+import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
+import com.example.foods.data.stemSearchToken
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -22,12 +26,33 @@ interface CustomFoodDao {
     @Query("SELECT * FROM custom_foods ORDER BY updated_at DESC")
     fun getAllCustomFoods(): Flow<List<CustomFoodEntity>>
 
-    @Query("""
-        SELECT * FROM custom_foods 
-        WHERE name LIKE '%' || :query || '%' OR category LIKE '%' || :query || '%'
-        ORDER BY updated_at DESC
-    """)
-    fun searchCustomFoods(query: String): Flow<List<CustomFoodEntity>>
+    @RawQuery(observedEntities = [CustomFoodEntity::class])
+    fun searchCustomFoodsRaw(query: SupportSQLiteQuery): Flow<List<CustomFoodEntity>>
+
+    fun searchCustomFoods(query: String): Flow<List<CustomFoodEntity>> {
+        val tokens = query.trim()
+            .split("\\s+".toRegex())
+            .filter { it.isNotBlank() }
+            .map { stemSearchToken(it) }
+        if (tokens.isEmpty()) return getAllCustomFoods()
+
+        val whereClause = tokens.joinToString(" AND ") {
+            "(name LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\')"
+        }
+        val args = Array<Any?>(tokens.size * 2) { index ->
+            val escaped = tokens[index / 2]
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            "%$escaped%"
+        }
+        return searchCustomFoodsRaw(
+            SimpleSQLiteQuery(
+                "SELECT * FROM custom_foods WHERE $whereClause ORDER BY updated_at DESC",
+                args
+            )
+        )
+    }
 
     @Query("SELECT * FROM custom_foods WHERE id = :id LIMIT 1")
     fun getCustomFoodById(id: String): Flow<CustomFoodEntity?>
