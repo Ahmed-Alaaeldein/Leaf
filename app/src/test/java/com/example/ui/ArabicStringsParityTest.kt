@@ -58,14 +58,6 @@ class ArabicStringsParityTest {
         "other"
     )
 
-    private val pendingPhase52BKeys = setOf(
-        "foods_favorites_filter_chip",
-        "foods_favorites_empty_title",
-        "foods_favorites_empty_subtitle",
-        "action_add_favorite",
-        "action_remove_favorite"
-    )
-
     @Test
     fun arabicXmlWellFormedAndEscapingValid() {
         val paths = listOf(
@@ -79,7 +71,8 @@ class ArabicStringsParityTest {
             "values-ar/hydration_strings.xml",
             "values-ar/export_csv_strings.xml",
             "values-ar/hc_hydration_strings.xml",
-            "values-ar/liquid_glass_strings.xml"
+            "values-ar/liquid_glass_strings.xml",
+            "values-ar/favorites_strings.xml"
         )
         for (relPath in paths) {
             val file = resolveResFile(relPath)
@@ -102,6 +95,7 @@ class ArabicStringsParityTest {
         val exportCsvStringsFile = resolveResFile("values-ar/export_csv_strings.xml")
         val hcHydrationFile = resolveResFile("values-ar/hc_hydration_strings.xml")
         val liquidGlassFile = resolveResFile("values-ar/liquid_glass_strings.xml")
+        val favoritesStringsFile = resolveResFile("values-ar/favorites_strings.xml")
         assertTrue("Missing ${nutrientNamesFile.path}", nutrientNamesFile.isFile)
         assertTrue("Missing ${pdfObsFile.path}", pdfObsFile.isFile)
         assertTrue("Missing ${pdfReportFile.path}", pdfReportFile.isFile)
@@ -112,6 +106,7 @@ class ArabicStringsParityTest {
         assertTrue("Missing ${exportCsvStringsFile.path}", exportCsvStringsFile.isFile)
         assertTrue("Missing ${hcHydrationFile.path}", hcHydrationFile.isFile)
         assertTrue("Missing ${liquidGlassFile.path}", liquidGlassFile.isFile)
+        assertTrue("Missing ${favoritesStringsFile.path}", favoritesStringsFile.isFile)
 
         val enStrings = extractStringsWithDuplicateCheck(enDoc, "values/strings.xml").associateBy { it.name }
         val arList = extractStringsWithDuplicateCheck(parseDocument(arStringsFile), "values-ar/strings.xml")
@@ -125,6 +120,7 @@ class ArabicStringsParityTest {
         val exportCsvStringsList = extractStringsWithDuplicateCheck(parseDocument(exportCsvStringsFile), "values-ar/export_csv_strings.xml")
         val hcHydrationList = extractStringsWithDuplicateCheck(parseDocument(hcHydrationFile), "values-ar/hc_hydration_strings.xml")
         val liquidGlassList = extractStringsWithDuplicateCheck(parseDocument(liquidGlassFile), "values-ar/liquid_glass_strings.xml")
+        val favoritesStringsList = extractStringsWithDuplicateCheck(parseDocument(favoritesStringsFile), "values-ar/favorites_strings.xml")
 
         assertTrue("Expected at least 1363 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1363)
         assertEquals("←", arList.firstOrNull { it.name == "foods_my_foods_arrow" }?.value)
@@ -143,6 +139,7 @@ class ArabicStringsParityTest {
         assertEquals(10, exportCsvStringsList.size)
         assertEquals(27, hcHydrationList.size)
         assertEquals(4, liquidGlassList.size)
+        assertEquals(5, favoritesStringsList.size)
 
         val violations = mutableListOf<String>()
 
@@ -302,6 +299,28 @@ class ArabicStringsParityTest {
             }
         }
 
+        val allowedFavoritesKeys = setOf(
+            "foods_favorites_filter_chip",
+            "foods_favorites_empty_title",
+            "foods_favorites_empty_subtitle",
+            "action_add_favorite",
+            "action_remove_favorite"
+        )
+        for (entry in favoritesStringsList) {
+            val en = enStrings[entry.name]
+            if (en == null) {
+                violations.add("[favorites_strings.xml] Key '${entry.name}' does not exist in values/strings.xml")
+                continue
+            }
+            if (entry.name !in allowedFavoritesKeys) {
+                violations.add("[favorites_strings.xml] Only Phase 52B favorites keys are allowed here: '${entry.name}'")
+            }
+            val skipReason = skipReasonFor(en)
+            if (skipReason != null) {
+                violations.add("[favorites_strings.xml] Key '${entry.name}' must be skipped ($skipReason)")
+            }
+        }
+
         val allSeen = HashMap<String, String>()
         for ((fileLabel, list) in listOf(
             "values-ar/strings.xml" to arList,
@@ -314,7 +333,8 @@ class ArabicStringsParityTest {
             "values-ar/hydration_strings.xml" to hydrationStringsList,
             "values-ar/export_csv_strings.xml" to exportCsvStringsList,
             "values-ar/hc_hydration_strings.xml" to hcHydrationList,
-            "values-ar/liquid_glass_strings.xml" to liquidGlassList
+            "values-ar/liquid_glass_strings.xml" to liquidGlassList,
+            "values-ar/favorites_strings.xml" to favoritesStringsList
         )) {
             for (item in list) {
                 val prev = allSeen.put(item.name, fileLabel)
@@ -354,7 +374,8 @@ class ArabicStringsParityTest {
             parseDocument(resolveResFile("values-ar/hydration_strings.xml")),
             parseDocument(resolveResFile("values-ar/export_csv_strings.xml")),
             parseDocument(resolveResFile("values-ar/hc_hydration_strings.xml")),
-            parseDocument(resolveResFile("values-ar/liquid_glass_strings.xml"))
+            parseDocument(resolveResFile("values-ar/liquid_glass_strings.xml")),
+            parseDocument(resolveResFile("values-ar/favorites_strings.xml"))
         )
         for (arDoc in arDocs) {
             assertStringPlaceholdersAndFormattingMatch(enDoc, arDoc)
@@ -571,7 +592,6 @@ class ArabicStringsParityTest {
     private fun skipReasonFor(entry: StringEntry): String? {
         if (!entry.translatable) return "translatable=false"
         if (entry.name in skippedExactKeys) return "exact skip key"
-        if (entry.name in pendingPhase52BKeys) return "pending Phase 52B Arabic translation"
         if (skippedPrefixes.any { entry.name.startsWith(it) }) return "skipped prefix"
         if (entry.name.startsWith("license_") &&
             (entry.name.endsWith("_text") || entry.name.endsWith("_body"))

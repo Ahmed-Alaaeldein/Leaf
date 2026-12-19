@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 53E — Place Arabic Favorites Strings (Resources + Parity Test Only, 0 Production Code Lines)
+Added
+- `app/src/main/res/values-ar/favorites_strings.xml`: copied byte-for-byte from attachment (`public/assets/aistudio/favorites_strings_2e74ebdb.xml`, `560` bytes, `sha256` `2e74ebdb57fcc11c188184a5126b836c4a6443f9a920eb07879c8ae53d6c8dff`, `cmp -s` `BYTE_IDENTICAL`). Contains the 5 keys (`foods_favorites_filter_chip`, `foods_favorites_empty_title`, `foods_favorites_empty_subtitle`, `action_add_favorite`, `action_remove_favorite`), confirmed present in `app/src/main/res/values/strings.xml:2212-2216` and absent from all other `values-ar/` files.
+
+Changed
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase52BKeys` and its `skipReasonFor` waiver branch, and registered `"values-ar/favorites_strings.xml"` in the explicit `values-ar/` lists inside `arabicXmlWellFormedAndEscapingValid()`, `arabicKeysExistInEnglishAndRespectSkipList()` (with `assertEquals(5, favoritesStringsList.size)`, an `allowedFavoritesKeys` allowlist check, and `allSeen` duplicate check), and `arabicStringPlaceholdersAndFormattingMatch()`.
+- Verified (offline SDK 36 `JAVA_TOOL_OPTIONS`): `ArabicStringsParityTest` `5/5`, `FavoritesLayoutTest` `5/5`, `FavoritesViewModelTest` `6/6` (`16/16` passed, `0` failed, `0` errors, `0` skipped); `compile_applet` succeeded with zero duplicate-resource errors (`mergeDebugResources` + `processDebugResources`); `0` production Kotlin code lines modified; no `.git` repository (`NO_GIT_REPO`).
+
 ## Phase 53D — Unified Robolectric SDK 36 Across Entire Test Suite (Tests Only, 0 Production Lines)
 Added
 - `app/src/test/resources/robolectric.properties`: single line `sdk=36` (did not previously exist) so the 5 Robolectric classes without an explicit `@Config(sdk = ...)` explicitly resolve to SDK 36 (`targetSdk = 36` in `app/build.gradle.kts:16`).

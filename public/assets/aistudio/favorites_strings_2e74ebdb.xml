@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phase 52B: Favorite foods -->
+    <string name="foods_favorites_filter_chip">المفضلة</string>
+    <string name="foods_favorites_empty_title">لا توجد أطعمة مفضلة بعد</string>
+    <string name="foods_favorites_empty_subtitle">اضغط على القلب في أي طعام لحفظه هنا.</string>
+    <string name="action_add_favorite">إضافة إلى المفضلة</string>
+    <string name="action_remove_favorite">إزالة من المفضلة</string>
+</resources>
