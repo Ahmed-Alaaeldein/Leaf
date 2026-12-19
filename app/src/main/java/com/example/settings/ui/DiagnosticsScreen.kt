@@ -926,6 +926,10 @@ fun DiagnosticsScreen(
     val records by TabSwitchDiagnosticsTracker.recordsFlow.collectAsState()
     val fallbackTierFlow = remember { MutableStateFlow(GlassForceTier.NONE) }
     val forcedGlassTier by (resolvedAppSettings?.liquidGlassForceTier ?: fallbackTierFlow).collectAsState()
+    val fallbackTextureViewFlow = remember { MutableStateFlow(false) }
+    val muscle3dTextureView by (
+        resolvedAppSettings?.muscle3dTextureViewEnabled ?: fallbackTextureViewFlow
+        ).collectAsState()
 
     Scaffold(
         topBar = {
@@ -1334,6 +1338,37 @@ fun DiagnosticsScreen(
                                         .testTag("diagnostics_glass_tier_${tier.name.lowercase(Locale.ROOT)}")
                                 )
                             }
+                        }
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            modifier = Modifier.padding(vertical = Spacing12)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.diagnostics_3d_texture_view_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(Spacing4))
+                                Text(
+                                    text = stringResource(R.string.diagnostics_3d_texture_view_help),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(Spacing16))
+                            Switch(
+                                checked = muscle3dTextureView,
+                                onCheckedChange = { resolvedAppSettings?.setMuscle3dTextureViewEnabled(it) },
+                                modifier = Modifier
+                                    .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
+                                    .testTag("diagnostics_3d_texture_view_switch")
+                            )
                         }
                     }
                 }

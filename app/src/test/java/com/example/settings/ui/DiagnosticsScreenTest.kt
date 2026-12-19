@@ -1,5 +1,6 @@
 package com.example.settings.ui
 
+import android.content.Context
 import android.os.Looper
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.example.settings.data.DefaultAppSettings
 import com.example.ui.TabSwitchWrapper
 import com.example.ui.theme.WorkoutFitnessTheme
 import org.junit.After
@@ -472,5 +475,31 @@ class DiagnosticsScreenTest {
 
         composeTestRule.onNodeWithTag("diagnostics_clear_button")
             .assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun textureViewSwitchTogglesSetting() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("app_settings", Context.MODE_PRIVATE).edit().clear().commit()
+        val settings = DefaultAppSettings(context)
+
+        composeTestRule.setContent {
+            WorkoutFitnessTheme {
+                DiagnosticsScreen(onNavigateBack = {}, appSettings = settings)
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("diagnostics_list")
+            .performScrollToNode(hasTestTag("diagnostics_3d_texture_view_switch"))
+        composeTestRule.onNodeWithTag("diagnostics_3d_texture_view_switch")
+            .assertIsDisplayed()
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
+
+        assertFalse(settings.muscle3dTextureViewEnabled.value)
+        composeTestRule.onNodeWithTag("diagnostics_3d_texture_view_switch").performClick()
+        composeTestRule.waitForIdle()
+        assertTrue(settings.muscle3dTextureViewEnabled.value)
     }
 }

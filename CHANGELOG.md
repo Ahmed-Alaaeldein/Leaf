@@ -1,6 +1,21 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 54A — Diagnostics TextureView Switch for 3D + Liquid Glass BLUR
+Added
+- `app/src/main/java/com/example/muscle3d/ui/Muscle3dViewType.kt` (`5` lines): `LocalMuscle3dUseTextureView = compositionLocalOf { false }`.
+- `app/src/main/res/values/strings.xml:1058-1059` (`2` lines): English-only `diagnostics_3d_texture_view_title` and `diagnostics_3d_texture_view_help`.
+- `app/src/test/java/com/example/ui/TextureViewGlassTest.kt` (`128` lines): Robolectric Compose test `textureViewEnablesBlurOn3dRoutes` verifying `TAG_GLASS_SOURCE_WRAPPER` and `TAG_GLASS_BACKDROP_LAYER` appear on `Workouts` and `Progress` when `LocalMuscle3dUseTextureView` is `true` and disappear when `false`, plus `textureViewSettingDefaultsFalse`.
+
+Changed
+- `app/src/main/java/com/example/settings/data/AppSettings.kt:310-312,911-921,1110`: added `muscle3dTextureViewEnabled` (default `false`), `setMuscle3dTextureViewEnabled`, and `KEY_MUSCLE_3D_TEXTURE_VIEW = "muscle_3d_texture_view"`.
+- `app/src/main/java/com/example/backup/domain/BackupModels.kt:170-174`: classified `"muscle_3d_texture_view"` as `BackupPrefClassification.Excluded`.
+- `app/src/main/java/com/example/settings/ui/DiagnosticsScreen.kt:929-932,1342-1372`: added `diagnostics_3d_texture_view_switch` (`48.dp` minimum target) inside `diagnostics_glass_tier_card`.
+- `app/src/main/java/com/example/ui/MainScreen.kt:323,361,1220,1254-1260`: collected `muscle3dUseTextureView`, provided `LocalMuscle3dUseTextureView` around `MainShell`, and passed `surfaceViewRoutes = if (useTextureView) emptySet() else SURFACE_VIEW_ROUTES` to `glassTierForRoute`.
+- `app/src/main/java/com/example/muscle3d/ui/FilamentMuscleRenderer.kt`: in `Render` (`:341-449`), switches between `SurfaceView` and `TextureView` keyed by `key(viewportView)`; in `FilamentMuscleSession` (`:503,514,742,774,853,863-866,927-984,1104`), branches `UiHelper.attachTo(SurfaceView/TextureView)`, runs `eng.flushAndWait()` before `createSwapChain` on `TextureView` resize/window change, documents accepted `UiHelper.detach()` `Surface` GC behavior with explicit `destroySwapChain` + `flushAndWait`, and logs `view=TextureView|SurfaceView` in `Muscle3dPerf`.
+- Added unit/Robolectric tests in `AppVisualThemeBackupTest.kt:95-100`, `GlassTierResolverTest.kt:203-209`, and `DiagnosticsScreenTest.kt:480-504`.
+- Verified: `compile_applet` succeeded; full `:app:testDebugUnitTest` (offline SDK 36) `334` suites, `2106` tests, `2106` passed, `0` failed, `0` errors, `0` skipped; pixels, frame rate, and flicker unverified in headless container; `NO_GIT_REPO`.
+
 ## Phase 54 Step 0 — TextureView Feasibility & Design Report for 3D + Liquid Glass BLUR (Plan Only, 0 Code Changes)
 Investigated (read-only)
 - Inventoried all `SurfaceView`, `TextureView`, and `AndroidView` sites in `app/src/main/java/`: single Filament `SurfaceView` (`FilamentMuscleRenderer.kt:339-347`) gated by `ResumedOnly3dViewportHost` (`Muscle3dViewport.kt:164-239`) and hosted on `WorkoutsScreen.kt:1506`, `ProgressVolumeComponents.kt:231`, `ExerciseMusclesFigure.kt:399`, and `Muscle3dLabScreen.kt:476,534`; plus `VideoMediaDisplay.kt:131-169` (`TextureView`), `ExerciseDetailScreen.kt:1202-1226` (`ImageView` GIF), and `CameraBarcodePreview.kt:80-89,201-206` (CameraX `PreviewView.ImplementationMode.COMPATIBLE`, `hideBottomBar == true`).

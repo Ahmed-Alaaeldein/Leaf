@@ -307,6 +307,10 @@ interface AppSettings {
         get() = MutableStateFlow(GlassForceTier.NONE)
     fun setLiquidGlassForceTier(tier: GlassForceTier) {}
 
+    val muscle3dTextureViewEnabled: StateFlow<Boolean>
+        get() = MutableStateFlow(false)
+    fun setMuscle3dTextureViewEnabled(enabled: Boolean) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -904,6 +908,18 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putString(KEY_LIQUID_GLASS_FORCE_TIER, tier.name).apply()
     }
 
+    private val _muscle3dTextureViewEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_MUSCLE_3D_TEXTURE_VIEW, false)
+    )
+    override val muscle3dTextureViewEnabled: StateFlow<Boolean> =
+        _muscle3dTextureViewEnabled.asStateFlow()
+
+    override fun setMuscle3dTextureViewEnabled(enabled: Boolean) {
+        if (_muscle3dTextureViewEnabled.value == enabled) return
+        _muscle3dTextureViewEnabled.value = enabled
+        prefs.edit().putBoolean(KEY_MUSCLE_3D_TEXTURE_VIEW, enabled).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -1091,6 +1107,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_LIQUID_GLASS_BAR_ENABLED = "liquid_glass_bar_enabled"
         private const val KEY_LIQUID_GLASS_REDUCE_ON_POWER_SAVE = "liquid_glass_reduce_on_power_save"
         private const val KEY_LIQUID_GLASS_FORCE_TIER = "liquid_glass_force_tier"
+        private const val KEY_MUSCLE_3D_TEXTURE_VIEW = "muscle_3d_texture_view"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

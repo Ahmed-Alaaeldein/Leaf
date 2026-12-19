@@ -91,4 +91,11 @@ class AppVisualThemeBackupTest {
         assertTrue(forceTierEntry is BackupPrefClassification.Excluded)
         assertTrue("liquid_glass_force_tier" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
     }
+
+    @Test
+    fun textureViewPrefExcludedInBackup() {
+        val entry = BackupPreferenceRegistry.classify(PrefStore.APP_SETTINGS, "muscle_3d_texture_view")
+        assertTrue(entry is BackupPrefClassification.Excluded)
+        assertTrue("muscle_3d_texture_view" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
+    }
 }

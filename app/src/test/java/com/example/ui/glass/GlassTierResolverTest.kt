@@ -199,4 +199,12 @@ class GlassTierResolverTest {
         assertEquals(GlassTier.STATIC, glassTierForRoute(GlassTier.REFRACT, "media_tab?mode=video", custom))
         assertEquals(GlassTier.BLUR, glassTierForRoute(GlassTier.BLUR, "custom_view_other/42", custom))
     }
+
+    @Test
+    fun emptySetKeepsBlurOn3dRoutes() {
+        for (route in listOf("workouts", "progress", "exercise/abc")) {
+            assertEquals(GlassTier.BLUR, glassTierForRoute(GlassTier.BLUR, route, emptySet()))
+            assertEquals(GlassTier.STATIC, glassTierForRoute(GlassTier.BLUR, route, SURFACE_VIEW_ROUTES))
+        }
+    }
 }

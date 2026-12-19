@@ -22,6 +22,7 @@ import android.app.Activity
 import android.os.Build
 import android.os.PowerManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -67,6 +68,7 @@ import com.example.settings.ui.SettingsScreen
 import com.example.settings.ui.SettingsViewModel
 import com.example.ui.glass.AndroidGlassEnvironmentProvider
 import com.example.ui.glass.GlassTier
+import com.example.muscle3d.ui.LocalMuscle3dUseTextureView
 import com.example.ui.glass.SURFACE_VIEW_ROUTES
 import com.example.ui.glass.applyForcedTier
 import com.example.ui.glass.glassSource
@@ -318,6 +320,7 @@ fun MainScreen(
     )
 
     val liquidGlassBarEnabled by app.container.appSettings.liquidGlassBarEnabled.collectAsStateWithLifecycle()
+    val muscle3dUseTextureView by app.container.appSettings.muscle3dTextureViewEnabled.collectAsStateWithLifecycle()
     val glassTier = if (liquidGlassBarEnabled) {
         val reduceOnPowerSave by app.container.appSettings.liquidGlassReduceOnPowerSave.collectAsStateWithLifecycle()
         val forceTier by app.container.appSettings.liquidGlassForceTier.collectAsStateWithLifecycle()
@@ -355,22 +358,23 @@ fun MainScreen(
         GlassTier.OFF
     }
 
-    MainShell(
-        navController = navController,
-        currentDestination = navBackStackEntry?.destination,
-        navBackStackEntry = navBackStackEntry,
-        workoutsTabModeProvider = { app.container.appSettings.workoutsTabMode.value },
-        hideNavChrome = hideBottomBar,
-        snackbarHostState = snackbarHostState,
-        onQuickAddClick = { showQuickAddSheet = true },
-        glassTier = glassTier,
-        modifier = modifier
-    ) { navModifier ->
-        NavHost(
+    CompositionLocalProvider(LocalMuscle3dUseTextureView provides muscle3dUseTextureView) {
+        MainShell(
             navController = navController,
-            startDestination = if (!isFirstRunDone) Screen.InitialSetup.route else Screen.Diary.route,
-            modifier = navModifier
-        ) {
+            currentDestination = navBackStackEntry?.destination,
+            navBackStackEntry = navBackStackEntry,
+            workoutsTabModeProvider = { app.container.appSettings.workoutsTabMode.value },
+            hideNavChrome = hideBottomBar,
+            snackbarHostState = snackbarHostState,
+            onQuickAddClick = { showQuickAddSheet = true },
+            glassTier = glassTier,
+            modifier = modifier
+        ) { navModifier ->
+            NavHost(
+                navController = navController,
+                startDestination = if (!isFirstRunDone) Screen.InitialSetup.route else Screen.Diary.route,
+                modifier = navModifier
+            ) {
             composable(Screen.InitialSetup.route) {
                 InitialProfileSetupScreen(
                     onCalculateTarget = {
@@ -1213,6 +1217,7 @@ fun MainScreen(
                 )
             }
         }
+        }
     }
 }
 
@@ -1246,10 +1251,12 @@ fun MainShell(
             } else {
                 WindowInsets.safeDrawing
             }
+            val useTextureView = LocalMuscle3dUseTextureView.current
+            val surfaceViewRoutes = if (useTextureView) emptySet() else SURFACE_VIEW_ROUTES
             val effectiveTier = glassTierForRoute(
                 tier = glassTier,
                 route = currentDestination?.route,
-                surfaceViewRoutes = SURFACE_VIEW_ROUTES
+                surfaceViewRoutes = surfaceViewRoutes
             )
             val showGlassBackdrop = !isLandscapeCompact && !hideNavChrome &&
                 effectiveTier.ordinal >= GlassTier.BLUR.ordinal &&

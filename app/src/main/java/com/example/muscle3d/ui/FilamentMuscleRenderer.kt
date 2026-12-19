@@ -14,11 +14,13 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.Surface
 import android.view.SurfaceView
+import android.view.TextureView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -336,106 +338,113 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
         val latestState by rememberUpdatedState(state)
         val latestCallbacks by rememberUpdatedState(callbacks)
         val context = LocalContext.current
-        val surfaceView = remember { SurfaceView(context) }
-        var session by remember { mutableStateOf<FilamentMuscleSession?>(null) }
-
-        AndroidView(
-            factory = { surfaceView },
-            modifier = modifier
-                .fillMaxSize()
-                .testTag("muscle_3d_filament_surface")
-        )
-
-        // Single cleanup path: leaving composition (e.g. RESUMED -> STARTED) destroys the session immediately.
-        DisposableEffect(surfaceView) {
-            onDispose {
-                session?.destroy()
-                session = null
-            }
+        val useTextureView = LocalMuscle3dUseTextureView.current
+        val viewportView: android.view.View = remember(useTextureView) {
+            if (useTextureView) TextureView(context) else SurfaceView(context)
         }
 
-        // Single creation path: reuse held Engine+asset immediately on HIT, or read GLB bytes off-main on MISS.
-        LaunchedEffect(surfaceView) {
-            val view = surfaceView
-            val initial = latestState
-            val isHit = Muscle3dEngineHolder.isHitFor(initial)
-            val fromSuffix = Muscle3dEngineHolder.perfFromSuffix()
-            Log.i(
-                Muscle3dEngineHolder.PERF_TAG,
-                "Muscle3dPerf event=${if (isHit) "HIT" else "MISS"} ms=0 screen=${initial.screenName}$fromSuffix"
+        key(viewportView) {
+            var session by remember { mutableStateOf<FilamentMuscleSession?>(null) }
+
+            AndroidView(
+                factory = { viewportView },
+                modifier = modifier
+                    .fillMaxSize()
+                    .testTag("muscle_3d_filament_surface")
             )
 
-            val localBuffer: ByteBuffer?
-            val localNativeColors: Map<Long, Int>?
-            if (isHit) {
-                localBuffer = null
-                localNativeColors = null
-                ensureNativeColorsCachedOffMain(view.context.applicationContext, initial)
-            } else {
-                val loaded = try {
-                    loadGlbDirectBufferOffMain(view.context.applicationContext, initial)
-                } catch (ce: CancellationException) {
-                    throw ce
-                } catch (_: Throwable) {
-                    latestCallbacks.onRendererError()
-                    return@LaunchedEffect
+            // Single cleanup path: leaving composition (e.g. RESUMED -> STARTED) or flipping view type
+            // destroys this view's session once immediately.
+            DisposableEffect(viewportView) {
+                onDispose {
+                    session?.destroy()
+                    session = null
                 }
-                localBuffer = loaded?.first
-                localNativeColors = loaded?.second
-            }
-            if (!isHit && localBuffer == null) {
-                latestCallbacks.onRendererError()
-                return@LaunchedEffect
             }
 
-            currentCoroutineContext().ensureActive()
-            val created = FilamentMuscleSession(
-                surfaceView = view,
-                initialState = latestState,
-                initialDirectBuffer = localBuffer,
-                initialNativeBaseColors = localNativeColors,
-                onMeshPicked = { nodeIndex -> latestCallbacks.onMeshPicked(nodeIndex) },
-                onFrameTimeAverageUpdated = { avgMs -> latestCallbacks.onFrameTimeAverageUpdated(avgMs) },
-                onGestureDebugUpdated = { debug -> latestCallbacks.onGestureDebugUpdated(debug) },
-                onRendererReady = { gpuMs, memBytes -> latestCallbacks.onRendererReady(gpuMs, memBytes) },
-                onRendererError = { latestCallbacks.onRendererError() }
-            )
-            session = created
-        }
+            // Single creation path: reuse held Engine+asset immediately on HIT, or read GLB bytes off-main on MISS.
+            LaunchedEffect(viewportView) {
+                val view = viewportView
+                val initial = latestState
+                val isHit = Muscle3dEngineHolder.isHitFor(initial)
+                val fromSuffix = Muscle3dEngineHolder.perfFromSuffix()
+                Log.i(
+                    Muscle3dEngineHolder.PERF_TAG,
+                    "Muscle3dPerf event=${if (isHit) "HIT" else "MISS"} ms=0 screen=${initial.screenName}$fromSuffix"
+                )
 
-        LaunchedEffect(
-            session,
-            state.glbPayload,
-            state.glbAssetPath,
-            state.selectedNodeIndex,
-            state.visibleNodeIndices,
-            state.backgroundColorArgb,
-            state.highlightColorArgb,
-            state.resetCameraTrigger,
-            state.renderMode,
-            state.studioPalette,
-            state.initialYawRad
-        ) {
-            val activeSession = session ?: return@LaunchedEffect
-            val view = surfaceView
-            if (activeSession.needsAssetReload(state)) {
-                val reloaded = try {
-                    loadGlbDirectBufferOffMain(view.context.applicationContext, state)
-                } catch (ce: CancellationException) {
-                    throw ce
-                } catch (_: Throwable) {
+                val localBuffer: ByteBuffer?
+                val localNativeColors: Map<Long, Int>?
+                if (isHit) {
+                    localBuffer = null
+                    localNativeColors = null
+                    ensureNativeColorsCachedOffMain(view.context.applicationContext, initial)
+                } else {
+                    val loaded = try {
+                        loadGlbDirectBufferOffMain(view.context.applicationContext, initial)
+                    } catch (ce: CancellationException) {
+                        throw ce
+                    } catch (_: Throwable) {
+                        latestCallbacks.onRendererError()
+                        return@LaunchedEffect
+                    }
+                    localBuffer = loaded?.first
+                    localNativeColors = loaded?.second
+                }
+                if (!isHit && localBuffer == null) {
                     latestCallbacks.onRendererError()
                     return@LaunchedEffect
                 }
-                if (reloaded == null) {
-                    latestCallbacks.onRendererError()
-                    return@LaunchedEffect
-                }
+
                 currentCoroutineContext().ensureActive()
-                activeSession.applyState(state, reloaded.first, reloaded.second)
-            } else {
-                ensureNativeColorsCachedOffMain(view.context.applicationContext, state)
-                activeSession.applyState(state, reloadDirectBuffer = null)
+                val created = FilamentMuscleSession(
+                    viewportView = view,
+                    initialState = latestState,
+                    initialDirectBuffer = localBuffer,
+                    initialNativeBaseColors = localNativeColors,
+                    onMeshPicked = { nodeIndex -> latestCallbacks.onMeshPicked(nodeIndex) },
+                    onFrameTimeAverageUpdated = { avgMs -> latestCallbacks.onFrameTimeAverageUpdated(avgMs) },
+                    onGestureDebugUpdated = { debug -> latestCallbacks.onGestureDebugUpdated(debug) },
+                    onRendererReady = { gpuMs, memBytes -> latestCallbacks.onRendererReady(gpuMs, memBytes) },
+                    onRendererError = { latestCallbacks.onRendererError() }
+                )
+                session = created
+            }
+
+            LaunchedEffect(
+                session,
+                state.glbPayload,
+                state.glbAssetPath,
+                state.selectedNodeIndex,
+                state.visibleNodeIndices,
+                state.backgroundColorArgb,
+                state.highlightColorArgb,
+                state.resetCameraTrigger,
+                state.renderMode,
+                state.studioPalette,
+                state.initialYawRad
+            ) {
+                val activeSession = session ?: return@LaunchedEffect
+                val view = viewportView
+                if (activeSession.needsAssetReload(state)) {
+                    val reloaded = try {
+                        loadGlbDirectBufferOffMain(view.context.applicationContext, state)
+                    } catch (ce: CancellationException) {
+                        throw ce
+                    } catch (_: Throwable) {
+                        latestCallbacks.onRendererError()
+                        return@LaunchedEffect
+                    }
+                    if (reloaded == null) {
+                        latestCallbacks.onRendererError()
+                        return@LaunchedEffect
+                    }
+                    currentCoroutineContext().ensureActive()
+                    activeSession.applyState(state, reloaded.first, reloaded.second)
+                } else {
+                    ensureNativeColorsCachedOffMain(view.context.applicationContext, state)
+                    activeSession.applyState(state, reloadDirectBuffer = null)
+                }
             }
         }
     }
@@ -491,7 +500,7 @@ object FilamentMuscleViewportFactory : Muscle3dViewportFactory {
  * deterministically on [destroy] (called when leaving RESUMED / composition disposal).
  */
 internal class FilamentMuscleSession(
-    private val surfaceView: SurfaceView,
+    private val viewportView: android.view.View,
     initialState: Muscle3dViewportState,
     initialDirectBuffer: ByteBuffer?,
     initialNativeBaseColors: Map<Long, Int>? = null,
@@ -502,6 +511,7 @@ internal class FilamentMuscleSession(
     private val onRendererError: () -> Unit
 ) {
     private val screenName: String = initialState.screenName
+    private val viewTypeLabel: String = if (viewportView is TextureView) "TextureView" else "SurfaceView"
     private val choreographer: Choreographer = Choreographer.getInstance()
     private val frameTimeWindow = FrameTimeWindow(windowSize = 120)
 
@@ -729,7 +739,7 @@ internal class FilamentMuscleSession(
                 val firstFrameMs = (SystemClock.elapsedRealtime() - entryStartTimeMs).coerceAtLeast(0L)
                 Log.i(
                     Muscle3dEngineHolder.PERF_TAG,
-                    "Muscle3dPerf event=tab_entry_to_3d_first_frame ms=$firstFrameMs screen=$screenName"
+                    "Muscle3dPerf event=tab_entry_to_3d_first_frame ms=$firstFrameMs screen=$screenName view=$viewTypeLabel"
                 )
             }
         }
@@ -761,7 +771,7 @@ internal class FilamentMuscleSession(
         val fromSuffix = Muscle3dEngineHolder.perfFromSuffix()
         Log.i(
             Muscle3dEngineHolder.PERF_TAG,
-            "Muscle3dPerf event=session_init ms=$sessionInitMs screen=$screenName$fromSuffix"
+            "Muscle3dPerf event=session_init ms=$sessionInitMs screen=$screenName view=$viewTypeLabel$fromSuffix"
         )
     }
 
@@ -840,7 +850,7 @@ internal class FilamentMuscleSession(
         try {
             Muscle3dSessionCoordinator.shared.deactivate(coordinatorHandle)
             choreographer.removeFrameCallback(frameCallback)
-            surfaceView.setOnTouchListener(null)
+            viewportView.setOnTouchListener(null)
 
             val eng = engine
             if (eng != null) {
@@ -850,6 +860,9 @@ internal class FilamentMuscleSession(
                 nodeIndexToEntity.clear()
                 entityToNodeIndex.clear()
 
+                // Accepted on TextureView: UiHelper.detach() clears the SurfaceTextureListener so
+                // onSurfaceTextureDestroyed does not eagerly release UiHelper's Surface wrapper (released by GC).
+                // The explicit destroySwapChain + flushAndWait below ensures no GPU resource leaks.
                 uiHelper?.detach()
                 uiHelper = null
                 displayHelper?.detach()
@@ -911,7 +924,7 @@ internal class FilamentMuscleSession(
     }
 
     private fun setupSurfaceCallbacks() {
-        val helperDisplay = DisplayHelper(surfaceView.context)
+        val helperDisplay = DisplayHelper(viewportView.context)
         displayHelper = helperDisplay
 
         val helperUi = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
@@ -919,11 +932,16 @@ internal class FilamentMuscleSession(
             override fun onNativeWindowChanged(surface: Surface) {
                 if (destroyed) return
                 val eng = engine ?: return
-                swapChain?.let { eng.destroySwapChain(it) }
+                swapChain?.let { old ->
+                    eng.destroySwapChain(old)
+                    if (viewportView is TextureView) {
+                        eng.flushAndWait()
+                    }
+                }
                 swapChain = eng.createSwapChain(surface)
-                surfaceView.display?.let { helperDisplay.attach(renderer!!, it) }
-                val w = surfaceView.width
-                val h = surfaceView.height
+                viewportView.display?.let { helperDisplay.attach(renderer!!, it) }
+                val w = viewportView.width
+                val h = viewportView.height
                 if (w > 0 && h > 0) {
                     view?.viewport = Viewport(0, 0, w, h)
                     camera?.setProjection(45.0, w.toDouble() / h.toDouble(), 0.1, 100.0, Camera.Fov.VERTICAL)
@@ -958,14 +976,18 @@ internal class FilamentMuscleSession(
                 camera?.setProjection(45.0, aspect, 0.1, 100.0, Camera.Fov.VERTICAL)
             }
         }
-        helperUi.attachTo(surfaceView)
+        when (viewportView) {
+            is SurfaceView -> helperUi.attachTo(viewportView)
+            is TextureView -> helperUi.attachTo(viewportView)
+            else -> error("Unsupported 3D viewport view: ${viewportView::class.java.name}")
+        }
         uiHelper = helperUi
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupTouchGestures() {
         val scaleDetector = ScaleGestureDetector(
-            surfaceView.context,
+            viewportView.context,
             object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
                 override fun onScale(detector: ScaleGestureDetector): Boolean {
                     val factor = detector.scaleFactor
@@ -979,7 +1001,7 @@ internal class FilamentMuscleSession(
         )
 
         val gestureDetector = GestureDetector(
-            surfaceView.context,
+            viewportView.context,
             object : GestureDetector.SimpleOnGestureListener() {
                 override fun onDown(e: MotionEvent): Boolean = true
 
@@ -1011,7 +1033,7 @@ internal class FilamentMuscleSession(
             }
         )
 
-        surfaceView.setOnTouchListener { view, event ->
+        viewportView.setOnTouchListener { view, event ->
             if (destroyed) return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN ->
@@ -1079,7 +1101,7 @@ internal class FilamentMuscleSession(
                     yawRad = yawRad,
                     pitchRad = pitchRad,
                     cameraDistance = distance,
-                    viewportHeightPx = surfaceView.height.toDouble(),
+                    viewportHeightPx = viewportView.height.toDouble(),
                     modelHalfExtents = modelPanHalfExtents
                 )
                 updateCameraLookAt()
@@ -1089,13 +1111,13 @@ internal class FilamentMuscleSession(
 
     private fun performPick(touchX: Int, touchY: Int) {
         val activeView = view ?: return
-        val height = surfaceView.height
-        val width = surfaceView.width
+        val height = viewportView.height
+        val width = viewportView.width
         if (width <= 0 || height <= 0) return
 
         val filamentX = touchX.coerceIn(0, width - 1)
         val filamentY = (height - 1 - touchY).coerceIn(0, height - 1)
-        val handler = surfaceView.handler ?: return
+        val handler = viewportView.handler ?: return
 
         activeView.pick(filamentX, filamentY, handler) { result ->
             if (destroyed) return@pick
