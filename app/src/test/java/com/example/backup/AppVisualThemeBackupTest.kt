@@ -98,4 +98,16 @@ class AppVisualThemeBackupTest {
         assertTrue(entry is BackupPrefClassification.Excluded)
         assertTrue("muscle_3d_texture_view" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS))
     }
+
+    @Test
+    fun contentCapturePrefExcluded() {
+        val entry = BackupPreferenceRegistry.classify(
+            PrefStore.APP_SETTINGS,
+            "compose_content_capture_disabled"
+        )
+        assertTrue(entry is BackupPrefClassification.Excluded)
+        assertTrue(
+            "compose_content_capture_disabled" in BackupPreferenceRegistry.allKeysFor(PrefStore.APP_SETTINGS)
+        )
+    }
 }

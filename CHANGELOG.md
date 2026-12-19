@@ -1,6 +1,23 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 55A — Content-Capture Opt-Out A/B Switch, Profileable `releaseLike`, Optional Compose Compiler Reports
+Verified bytecode (`ui-release/jars/classes.jar`, `ui-android` BOM `2024.09.00`)
+- `androidx.compose.ui.contentcapture.ContentCaptureManager` is `@ExperimentalComposeUiApi` (`ACC_PUBLIC ACC_INTERFACE`). `ContentCaptureManager$Companion.isEnabled(): Boolean` and `setEnabled(Boolean)` are `ACC_PUBLIC ACC_FINAL` with `@ExperimentalComposeUiApi`, no `@InternalComposeUiApi`/`@RestrictTo`, and no `$ui_release` name mangling; `AndroidContentCaptureManager.isEnabled$ui_release()` checks `Companion.isEnabled() && contentCaptureSession != null` at lines 183, 417, 439, and 2078.
+
+Added
+- `app/src/releaseLike/AndroidManifest.xml` (`6` lines): `<profileable android:shell="true" />` scoped strictly to `releaseLike` (`grep` on merged manifests confirms present only at `app/build/intermediates/merged_manifest/releaseLike/processReleaseLikeMainManifest/AndroidManifest.xml:66`, absent in `debug`/`release`).
+- `app/src/test/java/com/example/settings/data/ContentCaptureSettingTest.kt`: `4` Robolectric/unit tests (`defaultContentCaptureDisabledIsTrue`, `contentCapturePrefPersistsReload`, `contentCaptureExcludedFromBackup`, `startupAppliesContentCapturePolicy`).
+
+Changed
+- `app/src/main/java/com/example/settings/data/AppSettings.kt:315-317,923-933,1110`: added `composeContentCaptureDisabled` (`StateFlow<Boolean>`, default `true`), `setComposeContentCaptureDisabled`, and `KEY_COMPOSE_CONTENT_CAPTURE_DISABLED = "compose_content_capture_disabled"`.
+- `app/src/main/java/com/example/backup/domain/BackupModels.kt:175-179`: classified `"compose_content_capture_disabled"` as `BackupPrefClassification.Excluded`.
+- `app/src/main/java/com/example/WorkoutFitnessApplication.kt:7-8,31,76-84`: added `applyContentCapturePolicy()` right after `DefaultAppContainer(this)` setting `ContentCaptureManager.isEnabled = !container.appSettings.composeContentCaptureDisabled.value` under `@OptIn(ExperimentalComposeUiApi::class)` and `try/catch`.
+- `app/src/main/res/values/strings.xml:1061-1062` & `app/src/main/java/com/example/settings/ui/DiagnosticsScreen.kt:933-936,1372-1402`: added English-only `diagnostics_content_capture_title` / `diagnostics_content_capture_help` and `diagnostics_content_capture_switch` (`>= 48.dp` target) inside `diagnostics_glass_tier_card`.
+- `app/build.gradle.kts:93-100`: added opt-in `composeCompiler` reports/metrics gated on `-PcomposeReports=true` (`org.jetbrains.kotlin.plugin.compose` `2.2.10` -> `app/build/compose_reports/`).
+- Added tests `AppVisualThemeBackupTest.contentCapturePrefExcluded` and `DiagnosticsScreenTest.contentCaptureSwitchToggles`.
+- Verified: `compile_applet` succeeded; `:app:compileReleaseLikeKotlin -PcomposeReports=true` emitted `app-classes.txt`, `app-composables.csv`, `app-composables.txt` into `app/build/compose_reports/`; targeted tests `55/55` passed (`ContentCaptureSettingTest` `4`, `AppVisualThemeBackupTest` `8`, `AppVisualThemeSettingsTest` `18`, `DiagnosticsScreenTest` `20`, `ArabicStringsParityTest` `5`); full `:app:testDebugUnitTest` (offline SDK 36) `336` suites, `2117` tests, `2117` passed, `0` failed, `0` errors, `0` skipped; on-device frame/tab-switch timings cannot be measured here (`NO_GIT_REPO`).
+
 ## Phase 55 Step 0 — Read-Only Performance Investigation (Why Tab Switches & App Feel Slow)
 Investigated (read-only; 0 code, test, resource, or Gradle files edited)
 - **Navigation & frame cost (`MainScreen.kt`, `MainBottomBar.kt`, `navigation-compose-2.8.9` / `navigation-runtime-2.8.9`):** All 4 bottom tabs (`Diary`, `Foods`, `Workouts`, `Progress`) use `EnterTransition.None`/`ExitTransition.None` (`MainScreen.kt:396-399,598-601,896-899,991-994`) and `saveState = true`/`restoreState = true` (`MainBottomBar.kt:172-178`). Bytecode (`NavController.popEntryFromBackStack`, `NavHostKt.NavHost`) confirms ViewModels stay alive in `NavControllerViewModel`, but `AnimatedContent` + `SaveableStateHolder` unmounts the outgoing tab's Compose composition/slot table on every switch, forcing full fresh composition, measure, layout, and draw (`60-76 ms` `Choreographer$FrameHandler` frame). Glass is zero-cost when OFF (`MainScreen.kt:322,358,1256-1301`).

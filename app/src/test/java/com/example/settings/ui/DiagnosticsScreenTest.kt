@@ -502,4 +502,30 @@ class DiagnosticsScreenTest {
         composeTestRule.waitForIdle()
         assertTrue(settings.muscle3dTextureViewEnabled.value)
     }
+
+    @Test
+    fun contentCaptureSwitchToggles() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("app_settings", Context.MODE_PRIVATE).edit().clear().commit()
+        val settings = DefaultAppSettings(context)
+
+        composeTestRule.setContent {
+            WorkoutFitnessTheme {
+                DiagnosticsScreen(onNavigateBack = {}, appSettings = settings)
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("diagnostics_list")
+            .performScrollToNode(hasTestTag("diagnostics_content_capture_switch"))
+        composeTestRule.onNodeWithTag("diagnostics_content_capture_switch")
+            .assertIsDisplayed()
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
+
+        assertTrue(settings.composeContentCaptureDisabled.value)
+        composeTestRule.onNodeWithTag("diagnostics_content_capture_switch").performClick()
+        composeTestRule.waitForIdle()
+        assertFalse(settings.composeContentCaptureDisabled.value)
+    }
 }

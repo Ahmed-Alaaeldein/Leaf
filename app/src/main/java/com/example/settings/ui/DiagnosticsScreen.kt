@@ -930,6 +930,10 @@ fun DiagnosticsScreen(
     val muscle3dTextureView by (
         resolvedAppSettings?.muscle3dTextureViewEnabled ?: fallbackTextureViewFlow
         ).collectAsState()
+    val fallbackContentCaptureFlow = remember { MutableStateFlow(true) }
+    val composeContentCaptureDisabled by (
+        resolvedAppSettings?.composeContentCaptureDisabled ?: fallbackContentCaptureFlow
+        ).collectAsState()
 
     Scaffold(
         topBar = {
@@ -1368,6 +1372,37 @@ fun DiagnosticsScreen(
                                 modifier = Modifier
                                     .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
                                     .testTag("diagnostics_3d_texture_view_switch")
+                            )
+                        }
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            modifier = Modifier.padding(vertical = Spacing12)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.diagnostics_content_capture_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(Spacing4))
+                                Text(
+                                    text = stringResource(R.string.diagnostics_content_capture_help),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(Spacing16))
+                            Switch(
+                                checked = composeContentCaptureDisabled,
+                                onCheckedChange = { resolvedAppSettings?.setComposeContentCaptureDisabled(it) },
+                                modifier = Modifier
+                                    .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
+                                    .testTag("diagnostics_content_capture_switch")
                             )
                         }
                     }

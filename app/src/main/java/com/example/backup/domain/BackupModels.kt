@@ -172,6 +172,11 @@ object BackupPreferenceRegistry {
             "muscle_3d_texture_view",
             "Developer diagnostics 3D view type is device-local and must not transfer via backup."
         ),
+        BackupPrefClassification.Excluded(
+            PrefStore.APP_SETTINGS,
+            "compose_content_capture_disabled",
+            "Developer diagnostics content-capture switch is device-local and must not transfer via backup."
+        ),
 
         // nutrient_targets — INCLUDED key (1 key)
         BackupPrefClassification.Included(PrefStore.NUTRIENT_TARGETS, "targets_data", PrefValueType.STRING)

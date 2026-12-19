@@ -90,6 +90,14 @@ ksp {
   arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+composeCompiler {
+  if (providers.gradleProperty("composeReports").orNull == "true") {
+    val reportsDir = layout.buildDirectory.dir("compose_reports")
+    reportsDestination.set(reportsDir)
+    metricsDestination.set(reportsDir)
+  }
+}
+
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
 secrets {
   propertiesFileName = ".env"

@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.util.Log
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.contentcapture.ContentCaptureManager
 import com.example.di.AppContainer
 import com.example.di.DefaultAppContainer
 import com.example.foods.data.ImportState
@@ -29,6 +31,7 @@ class WorkoutFitnessApplication : Application() {
         super.onCreate()
         com.example.backup.data.StartupRestoreApplier.applyPendingOrRecoverBeforeDbInit(this)
         container = DefaultAppContainer(this)
+        applyContentCapturePolicy()
         container.nutritionSyncCoordinator.start()
         container.hydrationSyncCoordinator.start()
         com.example.settings.ui.TabSwitchDiagnosticsTracker.setDeveloperOptionsUnlocked(
@@ -72,6 +75,15 @@ class WorkoutFitnessApplication : Application() {
         }
         if (reason != null) {
             Muscle3dEngineHolder.release(reason)
+        }
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    internal fun applyContentCapturePolicy() {
+        try {
+            ContentCaptureManager.isEnabled = !container.appSettings.composeContentCaptureDisabled.value
+        } catch (t: Throwable) {
+            Log.w("WorkoutFitnessApp", "Failed to apply Compose ContentCapture policy", t)
         }
     }
 }

@@ -312,6 +312,10 @@ interface AppSettings {
         get() = MutableStateFlow(false)
     fun setMuscle3dTextureViewEnabled(enabled: Boolean) {}
 
+    val composeContentCaptureDisabled: StateFlow<Boolean>
+        get() = MutableStateFlow(true)
+    fun setComposeContentCaptureDisabled(disabled: Boolean) {}
+
     companion object {
         const val REST_TIMER_MIN_SECONDS = 15
         const val REST_TIMER_MAX_SECONDS = 600
@@ -921,6 +925,18 @@ class DefaultAppSettings internal constructor(
         prefs.edit().putBoolean(KEY_MUSCLE_3D_TEXTURE_VIEW, enabled).apply()
     }
 
+    private val _composeContentCaptureDisabled = MutableStateFlow(
+        prefs.getBoolean(KEY_COMPOSE_CONTENT_CAPTURE_DISABLED, true)
+    )
+    override val composeContentCaptureDisabled: StateFlow<Boolean> =
+        _composeContentCaptureDisabled.asStateFlow()
+
+    override fun setComposeContentCaptureDisabled(disabled: Boolean) {
+        if (_composeContentCaptureDisabled.value == disabled) return
+        _composeContentCaptureDisabled.value = disabled
+        prefs.edit().putBoolean(KEY_COMPOSE_CONTENT_CAPTURE_DISABLED, disabled).apply()
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         if (_themeMode.value == mode) return
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
@@ -1109,6 +1125,7 @@ class DefaultAppSettings internal constructor(
         private const val KEY_LIQUID_GLASS_REDUCE_ON_POWER_SAVE = "liquid_glass_reduce_on_power_save"
         private const val KEY_LIQUID_GLASS_FORCE_TIER = "liquid_glass_force_tier"
         private const val KEY_MUSCLE_3D_TEXTURE_VIEW = "muscle_3d_texture_view"
+        private const val KEY_COMPOSE_CONTENT_CAPTURE_DISABLED = "compose_content_capture_disabled"
 
         private const val KEY_SEX = "profile_sex"
         private const val KEY_AGE = "profile_age"

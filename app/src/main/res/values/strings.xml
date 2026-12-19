@@ -1058,6 +1058,8 @@
     <string name="diagnostics_glass_tier_refract">REFRACT</string>
     <string name="diagnostics_3d_texture_view_title">3D view uses TextureView</string>
     <string name="diagnostics_3d_texture_view_help">Experimental. Lets the liquid glass bar blur behind the 3D view on Workouts, Progress and Exercise. May reduce frame rate. Takes effect when you reopen the screen.</string>
+    <string name="diagnostics_content_capture_title">Disable Compose content capture</string>
+    <string name="diagnostics_content_capture_help">Removes a 30-40 ms main-thread pass after switching to heavy tabs. Takes effect after you close and reopen the app.</string>
 
     <!-- Phase 15A: Backup & Restore -->
     <string name="title_backup_restore">Backup &amp; restore</string>
