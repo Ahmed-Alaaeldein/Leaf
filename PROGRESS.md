@@ -1,7 +1,7 @@
-Phase 53E: Place Arabic favorites strings (resources + parity test only, 0 production code lines)
-- [x] Placed `app/src/main/res/values-ar/favorites_strings.xml` byte-for-byte from `public/assets/aistudio/favorites_strings_2e74ebdb.xml` (`sha256` = `2e74ebdb57fcc11c188184a5126b836c4a6443f9a920eb07879c8ae53d6c8dff`, `cmp -s` `BYTE_IDENTICAL`)
-- [x] Verified all 5 keys exist in `app/src/main/res/values/strings.xml:2212-2216` and had 0 pre-existing duplicates in `values-ar/`
-- [x] Updated `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: removed `pendingPhase52BKeys` & its `skipReasonFor` branch; added `values-ar/favorites_strings.xml` to well-formedness, key/duplicate, and placeholder checks
-- [x] Gradle unit tests (offline SDK 36): `ArabicStringsParityTest` `5/5`, `FavoritesLayoutTest` `5/5`, `FavoritesViewModelTest` `6/6` (`16/16` pass, `0` failed/errors/skipped)
-- [x] `compile_applet` succeeded (`mergeDebugResources` + `processDebugResources` + Kotlin build, zero duplicate-resource errors); no `.git` repo
-- Done earlier: Phase 53D, 53C, 53B, 53A, 52B-2, 52B-1, 52B Step 0, 51C, 52A, 51A, 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, 49C, 48B
+Phase 54 Step 0: Feasibility & design report on TextureView for 3D muscle view + Liquid Glass BLUR (PLAN ONLY, 0 code changes)
+- [x] Inventoried all 4 `AndroidView` call sites in `app/src/main/java/`: Filament `SurfaceView` (`FilamentMuscleRenderer.kt:339`) across 4 host screens (`Workouts`, `Progress`, `ExerciseDetail`, `Muscle3dLab`), `VideoMediaDisplay` `TextureView` (`VideoMediaDisplay.kt:131`), `ImageView` GIF (`ExerciseDetailScreen.kt:1202`), CameraX `COMPATIBLE` `PreviewView` (`CameraBarcodePreview.kt:80,201`)
+- [x] Inspected Filament 1.70.2 `UiHelper` & `TextureViewHandler` bytecode (`attachTo(TextureView)` supported; `onSurfaceTextureSizeChanged` triggers `onNativeWindowChanged`; `mSurface` finalizer note on `detach()`)
+- [x] Inspected Compose 1.7.2 `GraphicsLayerV29` + `AndroidViewHolder` + `AndroidViewsHandler` bytecode (`RecordingCanvas` / `RenderNode` captures `TextureView` as HWUI `TextureLayer` unlike `SurfaceView` hole)
+- [x] Designed small reversible toggle (`KEY_MUSCLE_3D_TEXTURE_VIEW`, default `false`, Diagnostics-only switch, `BackupModels` Excluded, `diagnostics_*` strings) + telemetry & phone verification checklist
+- [x] Confirmed zero production/test/Gradle/resource files modified; no `.git` repo (`NO_GIT_REPO`)
+- Done earlier: Phase 53E, 53D, 53C, 53B, 53A, 52B-2, 52B-1, 52B Step 0, 51C, 52A, 51A, 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, 49C, 48B

@@ -1,6 +1,13 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 54 Step 0 — TextureView Feasibility & Design Report for 3D + Liquid Glass BLUR (Plan Only, 0 Code Changes)
+Investigated (read-only)
+- Inventoried all `SurfaceView`, `TextureView`, and `AndroidView` sites in `app/src/main/java/`: single Filament `SurfaceView` (`FilamentMuscleRenderer.kt:339-347`) gated by `ResumedOnly3dViewportHost` (`Muscle3dViewport.kt:164-239`) and hosted on `WorkoutsScreen.kt:1506`, `ProgressVolumeComponents.kt:231`, `ExerciseMusclesFigure.kt:399`, and `Muscle3dLabScreen.kt:476,534`; plus `VideoMediaDisplay.kt:131-169` (`TextureView`), `ExerciseDetailScreen.kt:1202-1226` (`ImageView` GIF), and `CameraBarcodePreview.kt:80-89,201-206` (CameraX `PreviewView.ImplementationMode.COMPATIBLE`, `hideBottomBar == true`).
+- Inspected `filament-android-1.70.2-runtime.jar` (`UiHelper`, `UiHelper$TextureViewHandler`, `UiHelper$SurfaceHolderHandler`, `DisplayHelper`, `SwapChain`): confirmed `UiHelper.attachTo(TextureView)` exists, honors `isOpaque()` (default `true`), differs from `SurfaceHolderHandler` by firing `onNativeWindowChanged` on every `onSurfaceTextureSizeChanged`, and leaves `mSurface` release to GC finalizer when `detach()` removes the listener before window destruction.
+- Inspected Compose `ui-release` & `ui-graphics-release` (`GraphicsLayerV29`, `AndroidViewHolder$layoutNode$1$coreModifier$2`, `AndroidViewsHandler.drawView`): confirmed `GlassBackdrop.kt` (`glassSource` + `glassBackdropEffect`) records into a `RenderNode`'s `RecordingCanvas`, where `TextureView` renders as a HWUI `TextureLayer` rather than a SurfaceFlinger hole.
+- Documented Q1–Q8 design plan for a reversible Diagnostics switch (`muscle_3d_texture_view`, default `false`, `BackupModels` `Excluded`, `diagnostics_*` strings, `key(useTextureView)` recreation while retaining `Muscle3dEngineHolder`) and phone verification checklist for unverified runtime GPU/frame-time/pixel behavior. Zero production or test files modified (`NO_GIT_REPO`).
+
 ## Phase 53E — Place Arabic Favorites Strings (Resources + Parity Test Only, 0 Production Code Lines)
 Added
 - `app/src/main/res/values-ar/favorites_strings.xml`: copied byte-for-byte from attachment (`public/assets/aistudio/favorites_strings_2e74ebdb.xml`, `560` bytes, `sha256` `2e74ebdb57fcc11c188184a5126b836c4a6443f9a920eb07879c8ae53d6c8dff`, `cmp -s` `BYTE_IDENTICAL`). Contains the 5 keys (`foods_favorites_filter_chip`, `foods_favorites_empty_title`, `foods_favorites_empty_subtitle`, `action_add_favorite`, `action_remove_favorite`), confirmed present in `app/src/main/res/values/strings.xml:2212-2216` and absent from all other `values-ar/` files.
