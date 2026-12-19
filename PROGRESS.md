@@ -1,7 +1,7 @@
-Phase 53F: Per-export PDF language choice with two buttons (EN & AR), replacing Developer Options switch
-- [x] `ExportModels.kt` + `ExportDataGatherer.kt` + `AppContainer.kt`: `PendingExportRequest.pdfLanguage: PdfLanguage?`, explicit AR/EN providers (`null` preserves prior path), keeping existing English font fallback
-- [x] `ExportViewModel.kt` + `ExportScreen.kt`: `prepareExport(datasetType, pdfLanguage)`, removed `showPdfEnglishOnlyNote`, stacked `export_pdf_en_button` and `export_pdf_ar_button` (`MinTouchTarget`)
-- [x] `SettingsScreen.kt` + `AppSettings.kt` + `values*/strings.xml`: removed `settings_row_arabic_pdf` UI & `export_pdf_english_only_note`; deprecated `arabicPdfEnabled` kept for backup restore
-- [x] Updated/added tests (`PdfLanguageChoiceTest`, `ExportViewModelTest`, `ExportScreenLayoutTest`, `ArabicPdfLocaleAndStringsTest`, `ArabicStringsParityTest`)
-- [x] Verified: `compile_applet` succeeded; full `:app:testDebugUnitTest` (offline SDK 36) `335` suites, `2111` tests, `2111` passed, `0` failed, `0` errors, `0` skipped; `NO_GIT_REPO`
-- Done earlier: Phase 54A, 54 Step 0, 53E, 53D, 53C, 53B, 53A, 52B-2, 52B-1, 52B Step 0, 51C, 52A, 51A, 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, 49C, 48B
+Phase 55 Step 0: Read-only performance investigation — why tab switches & app feel slow (0 code/Gradle/resource edits)
+- [x] Audited `NavHost`/`MainBottomBar`/`MainScreen`: `EnterTransition.None`, `saveState = true`, `AnimatedContent` + `SaveableStateHolder` unmounts outgoing Compose subtree on every switch -> full re-composition/layout/draw (`60-76 ms` `Choreographer$FrameHandler`)
+- [x] Audited `AndroidContentCaptureManager` (`ui-release-runtime.jar`) & 4 tabs (`Diary`, `Foods`, `Workouts`, `Progress`): `isEnabled` defaults `true` and `onStart` sets `IMPORTANT_FOR_CONTENT_CAPTURE_YES`; `DiaryScreen`/`ProgressScreen` non-lazy `Column.verticalScroll`; `WhileSubscribed(5000)` restarts
+- [x] Audited `app/build.gradle.kts`, `AndroidManifest.xml`, `AppSettings.kt`, `WorkoutFitnessApplication.kt`, `assets/`: `release` & `releaseLike` lack R8 (`isMinifyEnabled = false`), Baseline Profile, and `<profileable>`; `3D` tears down/recreates `SurfaceView`/`SwapChain` (`flushAndWait`) per visit
+- [x] Mapped ranked Q1–Q10 fixes + device verification plan (R8, Baseline Profile, `ContentCaptureManager.isEnabled = false`, retain/hide or lazy-list tabs, `WhileSubscribed` -> `Lazily`/`Eagerly`, `SwapChain`/2D off-main prewarm, formatters)
+- [x] Verified read-only constraint: zero `.kt`/`.kts`/`.xml`/`.pro` edits; `NO_GIT_REPO`
+- Done earlier: Phase 53F, 54A, 54 Step 0, 53E, 53D, 53C, 53B, 53A, 52B-2, 52B-1, 52B Step 0, 51C, 52A, 51A, 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, 49C, 48B
