@@ -33,7 +33,7 @@ class CustomDbMig4To5Test {
     }
 
     @Test
-    fun migratesV4ToV5PreservesRecipesAddsLogTable() = runBlocking {
+    fun `custom db v4 to v5 adds log table`() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val dbName = "custom_mig_4_5.db"
         val dbFile = context.getDatabasePath(dbName)

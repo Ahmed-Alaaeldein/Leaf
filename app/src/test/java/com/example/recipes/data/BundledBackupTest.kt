@@ -121,7 +121,7 @@ class BundledBackupTest {
     }
 
     @Test
-    fun v5BackupCountsAndRetainsBundledLogOnRestore() = runBlocking {
+    fun `v5 backup keeps bundled log`() = runBlocking {
         val liveUser = openUserDb()
         val liveCustom = openCustomDb()
         val foodDb = Room.inMemoryDatabaseBuilder(context, FoodDatabase::class.java)

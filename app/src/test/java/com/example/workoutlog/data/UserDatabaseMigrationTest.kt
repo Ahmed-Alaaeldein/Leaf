@@ -42,7 +42,7 @@ class UserDatabaseMigrationTest {
     }
 
     @Test
-    fun autoMigration_1_to_2_preservesDiaryData_andEnablesWorkoutTables() = runBlocking {
+    fun `user db v1 to v2 keeps diary`() = runBlocking {
         // Step 1: Create a database at Version 1 using raw SQLite with v1 schema matching 1.json
         val dbFile = context.getDatabasePath(dbName)
         dbFile.parentFile?.mkdirs()

@@ -181,7 +181,7 @@ class BackupZipCodecAndValidationTest {
     }
 
     @Test
-    fun `sha256 mismatch in archive rejects cleanly`() {
+    fun `sha256 mismatch rejects archive`() {
         val archive = buildValidArchive(tamperUserHash = true)
         val err = runCatching {
             BackupZipCodec.extractAndVerifyArchive(archive, tempFolder.newFolder("out_hash"), testAppId)
@@ -299,7 +299,7 @@ class BackupZipCodecAndValidationTest {
     }
 
     @Test
-    fun `prefs restore drops unknown and bad types`() {
+    fun `prefs restore drops unknown keys`() {
         val maliciousJson = """
             {
               "store": "app_settings",

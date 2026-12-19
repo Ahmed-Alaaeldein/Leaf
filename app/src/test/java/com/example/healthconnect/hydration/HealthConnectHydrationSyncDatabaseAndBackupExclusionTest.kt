@@ -88,7 +88,7 @@ class HealthConnectHydrationSyncDatabaseAndBackupExclusionTest {
     }
 
     @Test
-    fun `hydration sync dao supports upsert, counts, pending queries, batch delete, and clearAll`() = runBlocking {
+    fun `hydration sync dao crud queries`() = runBlocking {
         val db = openSyncDb()
         val repo = DefaultHydrationSyncRepository(db.hydrationSyncDao())
 
@@ -127,7 +127,7 @@ class HealthConnectHydrationSyncDatabaseAndBackupExclusionTest {
     }
 
     @Test
-    fun `health connect sync database auto-migrates v1 to v2 preserving nutrition rows`() = runBlocking {
+    fun `hc sync db v1 to v2 keeps rows`() = runBlocking {
         val dbPath = context.getDatabasePath(HealthConnectSyncDatabase.DATABASE_NAME)
         dbPath.parentFile?.mkdirs()
 
@@ -180,7 +180,7 @@ class HealthConnectHydrationSyncDatabaseAndBackupExclusionTest {
     }
 
     @Test
-    fun `waterLogDao observeFromDate filters by minEpochDay and emits changes cleanly`() = runBlocking {
+    fun `waterLogDao observeFromDate filters`() = runBlocking {
         val userDb = openUserDb()
         val waterRepo = DefaultWaterLogRepository(userDb.waterLogDao())
 

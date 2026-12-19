@@ -106,7 +106,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `custom food database auto-migrates cleanly from v5 to v6 preserving all 6 existing tables`() = runBlocking {
+    fun `custom db v5 to v6 keeps tables`() = runBlocking {
         val dbName = "safety_mig_v5_v6.db"
         val dbFile = context.getDatabasePath(dbName)
         dbFile.parentFile?.mkdirs()
@@ -170,7 +170,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `deleting a custom food cascades to custom_food_safety_tags while editing preserves tags`() = runBlocking {
+    fun `delete cascades tags edit keeps them`() = runBlocking {
         val db = Room.databaseBuilder(context, CustomFoodDatabase::class.java, "safety_cascade.db")
             .addCallback(CustomFoodDatabase.DB_CALLBACK)
             .allowMainThreadQueries()
@@ -216,7 +216,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `v5 fitbak archive restores cleanly into CustomFoodDatabase v6`() = runBlocking {
+    fun `v5 fitbak restores custom db v6`() = runBlocking {
         val archiveFile = buildV5FitbakArchive()
         val liveUser = openUserDb()
         val liveCustom = openCustomDb()
@@ -258,7 +258,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `safety tags and mode survive backup round trip`() = runBlocking {
+    fun `safety tags survive backup round trip`() = runBlocking {
         val userDb = openUserDb()
         val customDb = openCustomDb()
         val customRepo = DefaultCustomFoodsRepository(customDb.customFoodDao())
@@ -333,7 +333,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `safetyConditionMode defaults to false and persists changes in DefaultAppSettings`() {
+    fun `safety mode defaults false and saves`() {
         val settings1 = DefaultAppSettings(context)
         assertFalse(settings1.safetyConditionMode.value)
 
@@ -348,7 +348,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `filtered nutrient lookup keeps requested keys only`() = runBlocking {
+    fun `nutrient lookup keeps requested keys`() = runBlocking {
         val foodDb = Room.databaseBuilder(context, FoodDatabase::class.java, "safety_food_ref_query.db")
             .allowMainThreadQueries()
             .build()
@@ -420,7 +420,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `tag CRUD and batch reads work through CustomFoodsRepository and RoutingFoodsRepository`() = runBlocking {
+    fun `tag crud and batch reads via repos`() = runBlocking {
         val foodDb = Room.databaseBuilder(context, FoodDatabase::class.java, "safety_food_ref_query.db")
             .allowMainThreadQueries()
             .build()

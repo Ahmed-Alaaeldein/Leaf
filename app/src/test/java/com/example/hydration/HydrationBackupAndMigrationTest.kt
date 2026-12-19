@@ -85,7 +85,7 @@ class HydrationBackupAndMigrationTest {
     }
 
     @Test
-    fun `user database auto-migrates cleanly from v6 to v7 while preserving diary, weight, and body measurements`() = runBlocking {
+    fun `v6 to latest migration keeps user data`() = runBlocking {
         val dbName = "hydration_mig_v6_v7.db"
         val dbFile = context.getDatabasePath(dbName)
         dbFile.parentFile?.mkdirs()
@@ -103,7 +103,7 @@ class HydrationBackupAndMigrationTest {
             assertTrue(c.moveToFirst())
             c.getInt(0)
         }
-        assertEquals(7, version)
+        assertEquals(readLatestSchemaFixture("com.example.diary.data.UserDatabase").first, version)
 
         // Verify v6 tables survived untouched
         val diaryRows = migrated.diaryDao().getEntriesForDateSync(20050L)
@@ -133,7 +133,7 @@ class HydrationBackupAndMigrationTest {
     }
 
     @Test
-    fun `v6 fitbak archive restores cleanly into v7 and migrates schema`() = runBlocking {
+    fun `v6 fitbak restores and migrates`() = runBlocking {
         val archiveFile = buildV6FitbakArchive()
         val liveUser = openUserDb()
         val liveCustom = openCustomDb()
@@ -172,7 +172,7 @@ class HydrationBackupAndMigrationTest {
     }
 
     @Test
-    fun `water_log DAO queries cover observeByDate, sum, latest with tiebreak, range, update, delete, and empty day`() = runBlocking {
+    fun `water log dao queries`() = runBlocking {
         val db = Room.databaseBuilder(context, UserDatabase::class.java, "hydration_dao_queries.db")
             .addCallback(UserDatabase.DB_CALLBACK)
             .allowMainThreadQueries()
@@ -383,6 +383,18 @@ class HydrationBackupAndMigrationTest {
             db.version = version
         }
         return actualHash
+    }
+
+    private fun readLatestSchemaFixture(dbClassFqn: String): Pair<Int, String> {
+        val root = resolveProjectRoot()
+        val schemaDir = File(root, "app/schemas/$dbClassFqn")
+        assertTrue("Missing schema dir: ${schemaDir.absolutePath}", schemaDir.isDirectory)
+        val latestFile = schemaDir.listFiles { file ->
+            file.isFile && file.extension == "json" && file.nameWithoutExtension.toIntOrNull() != null
+        }?.maxByOrNull { it.nameWithoutExtension.toInt() }
+            ?: error("No numbered schema JSON found in ${schemaDir.absolutePath}")
+        val dbObj = JSONObject(latestFile.readText(Charsets.UTF_8)).getJSONObject("database")
+        return dbObj.getInt("version") to dbObj.getString("identityHash")
     }
 
     private fun resolveProjectRoot(): File {

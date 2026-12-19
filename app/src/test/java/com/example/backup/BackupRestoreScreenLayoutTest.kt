@@ -113,7 +113,7 @@ class BackupRestoreScreenLayoutTest {
 
     @Test
     @Config(qualifiers = "w320dp-h640dp")
-    fun `narrow 320dp 2x dark renders without clip`() {
+    fun `narrow 320dp 2x dark has no clip`() {
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalDensity provides Density(density = 1f, fontScale = 2.0f)

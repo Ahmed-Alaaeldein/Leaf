@@ -44,7 +44,7 @@ class ExerciseDatabaseFileUpgradeTest {
     }
 
     @Test
-    fun test_realOnDiskV1Database_wipedAndRecreatedAtV2_byRoomDestructiveMigration() = runBlocking {
+    fun `exercise db v1 recreated at v2`() = runBlocking {
         // Step 1: Create a genuine v1 SQLite database on disk matching ExerciseDatabase 1.json
         val v1Db = SQLiteDatabase.openOrCreateDatabase(dbFile, null)
         v1Db.version = 1

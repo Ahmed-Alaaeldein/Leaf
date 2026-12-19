@@ -84,7 +84,7 @@ class HealthConnectSyncDatabaseAndBackupExclusionTest {
     }
 
     @Test
-    fun `nutrition sync dao supports upsert, counts, pending queries, batch delete, and clearAll`() = runBlocking {
+    fun `nutrition sync dao crud queries`() = runBlocking {
         val db = openSyncDb()
         val repo = DefaultNutritionSyncRepository(db.nutritionSyncDao())
 

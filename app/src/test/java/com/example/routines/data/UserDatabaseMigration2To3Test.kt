@@ -45,7 +45,7 @@ class UserDatabaseMigration2To3Test {
     }
 
     @Test
-    fun autoMigration_2_to_3_preservesDiaryAndWorkout_andAddsRoutineTablesWithPlans() = runBlocking {
+    fun `user db v2 to v3 adds routines`() = runBlocking {
         // Step 1: Create a database at Version 2 matching 2.json
         val dbFile = context.getDatabasePath(dbName)
         dbFile.parentFile?.mkdirs()

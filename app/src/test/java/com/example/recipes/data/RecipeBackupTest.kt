@@ -94,7 +94,7 @@ class RecipeBackupTest {
     }
 
     @Test
-    fun realV3CustomDatabaseRestoresAndMigratesToV4() = runBlocking {
+    fun `v3 custom db restores to v4`() = runBlocking {
         val archiveFile = buildV3CustomFitbakArchive(overrideCustomHash = null)
         val liveUser = openUserDb()
         val liveCustom = openCustomDb()
@@ -140,7 +140,7 @@ class RecipeBackupTest {
     }
 
     @Test
-    fun v4BackupIncludesNewTablesInManifestCounts() = runBlocking {
+    fun `v4 backup counts new tables`() = runBlocking {
         val liveUser = openUserDb()
         val liveCustom = openCustomDb()
         val foodDb = Room.inMemoryDatabaseBuilder(context, FoodDatabase::class.java)

@@ -262,7 +262,7 @@ class BackupRoundTripTest {
     }
 
     @Test
-    fun `water_log and hydration settings round trip`() = runBlocking {
+    fun `hydration logs and prefs round trip`() = runBlocking {
         val userDb = openFreshUserDb()
         val customDb = openFreshCustomDb()
 
@@ -751,7 +751,7 @@ class BackupRoundTripTest {
     }
 
     @Test
-    fun `auto backup disabled and rules files removed`() {
+    fun `auto backup off and rules removed`() {
         val root = resolveProjectRoot()
         val dataExtraction = File(root, "app/src/main/res/xml/data_extraction_rules.xml")
         val backupRules = File(root, "app/src/main/res/xml/backup_rules.xml")

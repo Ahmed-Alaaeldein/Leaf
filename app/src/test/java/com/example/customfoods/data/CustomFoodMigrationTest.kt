@@ -38,7 +38,7 @@ class CustomFoodMigrationTest {
     }
 
     @Test
-    fun autoMigration_1_to_2_preservesExistingData_andAppliesDefaults() = runBlocking {
+    fun `custom db v1 to v2 keeps data`() = runBlocking {
         // Step 1: Create a database at Version 1 using raw SQLite with v1 schema
         val dbFile = context.getDatabasePath(dbName)
         dbFile.parentFile?.mkdirs()
@@ -167,7 +167,7 @@ class CustomFoodMigrationTest {
     }
 
     @Test
-    fun autoMigration_2_to_3_preservesAllV2Rows_andAddsUniqueBarcodeIndex() = runBlocking {
+    fun `custom db v2 to v3 adds barcode idx`() = runBlocking {
         val dbFile = context.getDatabasePath(dbName)
         dbFile.parentFile?.mkdirs()
 

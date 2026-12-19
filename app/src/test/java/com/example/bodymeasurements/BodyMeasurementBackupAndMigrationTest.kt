@@ -87,7 +87,7 @@ class BodyMeasurementBackupAndMigrationTest {
     }
 
     @Test
-    fun `user database auto-migrates cleanly from v5 to v6 while preserving weight_entries`() = runBlocking {
+    fun `v5 to latest migration keeps weight`() = runBlocking {
         val dbName = "bm_mig_v5_v6.db"
         val dbFile = context.getDatabasePath(dbName)
         dbFile.parentFile?.mkdirs()
@@ -150,7 +150,7 @@ class BodyMeasurementBackupAndMigrationTest {
     }
 
     @Test
-    fun `v5 fitbak archive restores cleanly into v6 and migrates schema`() = runBlocking {
+    fun `v5 fitbak restores and migrates`() = runBlocking {
         val archiveFile = buildV5FitbakArchive()
         val liveUser = openUserDb()
         val liveCustom = openCustomDb()

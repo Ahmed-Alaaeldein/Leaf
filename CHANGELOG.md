@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 53C — Stale User-DB Version Assertion & Long Test Names (Tests Only, 0 Production Lines)
+Changed
+- `app/src/test/java/com/example/hydration/HydrationBackupAndMigrationTest.kt`: replaced stale `assertEquals(7, version)` (`:106`) with `readLatestSchemaFixture("com.example.diary.data.UserDatabase").first` (added helper matching `BackupRoundTripTest.kt:1156-1166`); kept source archive `assertEquals(6, summary.userDbVersion)` (`:153`); renamed the 3 tests to `v6 to latest migration keeps user data`, `v6 fitbak restores and migrates`, and `water log dao queries`.
+- Mechanically renamed all 30 test methods `> 40` chars across all 15 Robolectric disk/DB/backup/file test classes to `<= 40` chars (no logic or assertion changes):
+  - `HydrationBackupAndMigrationTest.kt` (3), `BodyMeasurementBackupAndMigrationTest.kt` (2), `BackupRoundTripTest.kt` (2), `BackupZipCodecAndValidationTest.kt` (2), `BackupRestoreScreenLayoutTest.kt` (1), `SafetyStorageAndBackupTest.kt` (7), `CustomFoodMigrationTest.kt` (2), `ExerciseDatabaseFileUpgradeTest.kt` (1), `HealthConnectHydrationSyncDatabaseAndBackupExclusionTest.kt` (3), `HealthConnectSyncDatabaseAndBackupExclusionTest.kt` (1), `UserDatabaseMigrationTest.kt` (1), `UserDatabaseMigration2To3Test.kt` (1), `BundledBackupTest.kt` (1), `CustomDbMig4To5Test.kt` (1), `RecipeBackupTest.kt` (2).
+- Part 2 stale-version sweep: only `HydrationBackupAndMigrationTest.kt:106` was `STALE`; left `SOURCE-FIXTURE`, `CUSTOMFOODDB`, and current-v8 assertions in `FavoritesMigrationBackupTest.kt:116,148,173` untouched.
+- Verified standalone per class (0 failures, 0 errors, 0 skipped): all 16 classes passed (`74/74` total); `compile_applet` not re-run (0 production lines changed); no `.git` repository.
+
 ## Phase 53B — Heart for Favorites, Play Icon for "Start a routine"
 Added
 - `app/src/main/res/drawable/ic_favorite.xml`, `ic_favorite_border.xml`, `ic_play_arrow.xml`: `24dp` / viewport `24` vector drawables with `#FFFFFFFF` fill matching `ic_star_outline.xml`.
