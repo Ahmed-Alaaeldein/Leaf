@@ -2,6 +2,14 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 50A — Liquid Glass Bottom Bar
+### FIX3 — `body_meas_hc_switch` 48dp Tap Target Proof (Test File Only, No Production Changes)
+Added
+- `app/src/test/java/com/example/bodymeasurements/BodyMeasurementsLayoutTest.kt`: added `` `hc switch tap target is 48dp` `` rendering `BodyMeasurementsSyncCard(hcEnabled = false)` under Classic Dark, `320dp`, `Density(density = 1f, fontScale = 2.0f)`, RTL. Bounds: `left=252.0 top=106.0 right=304.0 bottom=138.0 width=52.0 height=32.0` (`root=(0,0)-(320,369)`). Off-node tap results via `onRoot().performTouchInput { click(...) }`: `a_left_7dp (245.0, 122.0) = false` (7dp outside the already-`52dp`-wide switch / 33dp from center), `b_top_7dp (278.0, 99.0) = true`, `c_bottom_7dp (278.0, 145.0) = true`.
+
+Changed
+- `app/src/test/java/com/example/bodymeasurements/BodyMeasurementsLayoutTest.kt:186-187`: because the real touch target is `52dp x 48dp` (wrapping in `Box(Modifier.minimumInteractiveComponentSize())` would keep the exact same `52dp x 48dp` bounds and would not make `a_left_7dp` fire), made no production change, replaced only the switch's `assertHeightIsAtLeast(48.dp)` / `assertWidthIsAtLeast(48.dp)` with a comment pointing to the new tap test (which asserts `bounds.width >= 48f`, `b_top_7dp == true`, `c_bottom_7dp == true`, and `a_left_7dp == false`), and kept all other 48dp assertions.
+- Verified (SDK 33, no SDK 36 override): `BodyMeasurementsLayoutTest` `8/8` pass; full `com.example.bodymeasurements.*` package `39/39` pass across 7 classes.
+
 ### FIX2 — MAX_PATH Renames, Layout Diagnostics & Clipped-Window Test Fixes (Test Files Only)
 Changed
 - `app/src/test/java/com/example/healthconnect/hydration/HealthConnectHydrationSyncDatabaseAndBackupExclusionTest.kt:197`: renamed to `` `hydration sync db excluded from fitbak` `` (`4/4` pass, SDK 33).

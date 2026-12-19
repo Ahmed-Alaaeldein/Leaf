@@ -5,17 +5,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -29,6 +33,7 @@ import com.example.bodymeasurements.domain.UnitMixupHint
 import com.example.bodymeasurements.ui.BodyMeasurementsHcBannerState
 import com.example.bodymeasurements.ui.BodyMeasurementsManualEntryDialog
 import com.example.bodymeasurements.ui.BodyMeasurementsScreenContent
+import com.example.bodymeasurements.ui.BodyMeasurementsSyncCard
 import com.example.bodymeasurements.ui.BodyMeasurementsUiState
 import com.example.bodymeasurements.ui.ManualEntryDialogState
 import com.example.bodymeasurements.ui.ProgressBodyMeasurementSummaryItem
@@ -178,9 +183,8 @@ class BodyMeasurementsLayoutTest {
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("body_meas_list").performScrollToNode(hasTestTag("body_meas_hc_switch"))
-        composeRule.onNodeWithTag("body_meas_hc_switch")
-            .assertHeightIsAtLeast(48.dp)
-            .assertWidthIsAtLeast(48.dp)
+        // Switch track is 52dp x 32dp; Modifier.minimumInteractiveComponentSize() expands its real
+        // touch target to 52dp x 48dp. Verified by `hc switch tap target is 48dp`.
         composeRule.onNodeWithTag("body_meas_list").performScrollToNode(hasTestTag("body_meas_imported_section"))
         composeRule.onNodeWithTag("body_meas_imported_section").assertIsDisplayed()
         composeRule.onNodeWithTag("body_meas_adopt_101").assertHeightIsAtLeast(48.dp)
@@ -432,5 +436,76 @@ class BodyMeasurementsLayoutTest {
         composeRule.onNodeWithTag("body_meas_manual_visceral_helper").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("body_meas_manual_source_field").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("body_meas_manual_save_button").performScrollTo().assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun `hc switch tap target is 48dp`() {
+        val toggleCalls = mutableListOf<Boolean>()
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = 1f, fontScale = 2.0f),
+                LocalLayoutDirection provides LayoutDirection.Rtl
+            ) {
+                WorkoutFitnessTheme(
+                    themeMode = ThemeMode.DARK,
+                    visualTheme = AppVisualTheme.CLASSIC
+                ) {
+                    Box(modifier = Modifier.width(320.dp)) {
+                        BodyMeasurementsSyncCard(
+                            hcEnabled = false,
+                            bannerState = BodyMeasurementsHcBannerState.AllGranted,
+                            isSyncing = false,
+                            lastSyncMs = null,
+                            zoneId = ZoneOffset.UTC,
+                            onToggleHcEnabled = { toggleCalls.add(it) },
+                            onGrantPermissionsClick = {},
+                            onInstallOrUpdateClick = {},
+                            onOpenHcSettingsClick = {},
+                            onSyncNowClick = {}
+                        )
+                    }
+                }
+            }
+        }
+
+        val bounds = composeRule.onNodeWithTag("body_meas_hc_switch").fetchSemanticsNode().boundsInRoot
+        println("HC_SWITCH_BOUNDS: left=${bounds.left} top=${bounds.top} right=${bounds.right} bottom=${bounds.bottom} width=${bounds.width} height=${bounds.height}")
+        val rootBounds = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+        println("ROOT_BOUNDS: left=${rootBounds.left} top=${rootBounds.top} right=${rootBounds.right} bottom=${rootBounds.bottom}")
+
+        // Material3 Switch is 52dp x 32dp (already >= 48dp wide), so minimumInteractiveComponentSize()
+        // pads vertically by 8dp top/bottom to achieve 52dp x 48dp without adding horizontal padding.
+        org.junit.Assert.assertTrue(
+            "Expected switch width >= 48dp (px at density=1f), got ${bounds.width}",
+            bounds.width >= 48f
+        )
+
+        val points = listOf(
+            "a_left_7dp" to Offset(bounds.left - 7f, (bounds.top + bounds.bottom) / 2f),
+            "b_top_7dp" to Offset((bounds.left + bounds.right) / 2f, bounds.top - 7f),
+            "c_bottom_7dp" to Offset((bounds.left + bounds.right) / 2f, bounds.bottom + 7f)
+        )
+        val results = mutableMapOf<String, Boolean>()
+        for ((label, offset) in points) {
+            toggleCalls.clear()
+            composeRule.onRoot().performTouchInput { click(offset) }
+            composeRule.waitForIdle()
+            val fired = toggleCalls.isNotEmpty()
+            results[label] = fired
+            println("HC_SWITCH_TAP $label offset=(${offset.x}, ${offset.y}) fired=$fired calls=$toggleCalls")
+        }
+
+        org.junit.Assert.assertFalse(
+            "Expected a_left_7dp (7dp outside 52dp-wide switch) not to fire, results=$results",
+            results.getValue("a_left_7dp")
+        )
+        org.junit.Assert.assertTrue(
+            "Expected b_top_7dp (7dp above 32dp track) to fire within 48dp height target, results=$results",
+            results.getValue("b_top_7dp")
+        )
+        org.junit.Assert.assertTrue(
+            "Expected c_bottom_7dp (7dp below 32dp track) to fire within 48dp height target, results=$results",
+            results.getValue("c_bottom_7dp")
+        )
     }
 }
