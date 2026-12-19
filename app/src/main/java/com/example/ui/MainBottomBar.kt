@@ -36,8 +36,11 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.example.R
 import com.example.settings.data.WorkoutsTabMode
+import com.example.ui.glass.GlassBackdropState
 import com.example.ui.glass.GlassTier
 import com.example.ui.glass.LiquidGlassTintPalette
+import com.example.ui.glass.TAG_GLASS_BACKDROP_LAYER
+import com.example.ui.glass.glassBackdropEffect
 import com.example.ui.glass.resolveLiquidGlassTintPalette
 import com.example.ui.navigation.FoodDiaryNavArgs
 import com.example.ui.navigation.Screen
@@ -202,7 +205,8 @@ fun MainBottomBar(
     workoutsTabModeProvider: () -> WorkoutsTabMode,
     onQuickAddClick: () -> Unit,
     modifier: Modifier = Modifier,
-    glassTier: GlassTier = GlassTier.OFF
+    glassTier: GlassTier = GlassTier.OFF,
+    glassBackdropState: GlassBackdropState? = null
 ) {
     val leftItems = listOf(Screen.Diary, Screen.Foods)
     val rightItems = listOf(Screen.Workouts, Screen.Progress)
@@ -216,7 +220,7 @@ fun MainBottomBar(
     val glassPalette = if (glassTier == GlassTier.OFF) {
         null
     } else {
-        // Part 3A renders STATIC for STATIC/BLUR/REFRACT; Part 3B adds GraphicsLayer + RenderEffect.
+        // REFRACT temporarily renders as BLUR in Phase 50A-3B-1.
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         resolveLiquidGlassTintPalette(
             isEditorial = isEditorial,
@@ -232,6 +236,19 @@ fun MainBottomBar(
             .fillMaxWidth()
             .testTag("bottom_navigation_container")
     ) {
+        if (glassBackdropState != null &&
+            glassTier.ordinal >= GlassTier.BLUR.ordinal &&
+            !glassBackdropState.isDisabled
+        ) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .padding(horizontal = com.example.ui.theme.Spacing8)
+                    .padding(top = Spacing16)
+                    .glassBackdropEffect(glassBackdropState)
+                    .testTag(TAG_GLASS_BACKDROP_LAYER)
+            )
+        }
         NavigationBar(
             containerColor = when {
                 glassPalette != null -> Color.Transparent

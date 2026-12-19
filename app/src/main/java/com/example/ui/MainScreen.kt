@@ -68,6 +68,9 @@ import com.example.settings.ui.SettingsViewModel
 import com.example.ui.glass.AndroidGlassEnvironmentProvider
 import com.example.ui.glass.GlassTier
 import com.example.ui.glass.applyForcedTier
+import com.example.ui.glass.glassSource
+import com.example.ui.glass.isGlassBackdropDisabledForSession
+import com.example.ui.glass.rememberGlassBackdropState
 import com.example.ui.glass.resolveGlassTier
 import com.example.ui.navigation.FoodDiaryNavArgs
 import com.example.ui.navigation.Screen
@@ -1241,6 +1244,14 @@ fun MainShell(
             } else {
                 WindowInsets.safeDrawing
             }
+            val showGlassBackdrop = !isLandscapeCompact && !hideNavChrome &&
+                glassTier.ordinal >= GlassTier.BLUR.ordinal &&
+                !isGlassBackdropDisabledForSession()
+            val glassBackdropState = if (showGlassBackdrop) {
+                rememberGlassBackdropState()
+            } else {
+                null
+            }
             Scaffold(
                 modifier = Modifier
                     .weight(1f)
@@ -1255,17 +1266,23 @@ fun MainShell(
                             navBackStackEntry = navBackStackEntry,
                             workoutsTabModeProvider = workoutsTabModeProvider,
                             onQuickAddClick = onQuickAddClick,
-                            glassTier = glassTier
+                            glassTier = glassTier,
+                            glassBackdropState = glassBackdropState
                         )
                     }
                 }
             ) { innerPadding ->
-                val navModifier = if (isLandscapeCompact) {
+                val baseNavModifier = if (isLandscapeCompact) {
                     Modifier
                         .padding(innerPadding)
                         .consumeWindowInsets(innerPadding)
                 } else {
                     Modifier.padding(innerPadding)
+                }
+                val navModifier = if (glassBackdropState != null) {
+                    baseNavModifier.glassSource(glassBackdropState)
+                } else {
+                    baseNavModifier
                 }
                 navHostContent(navModifier)
             }

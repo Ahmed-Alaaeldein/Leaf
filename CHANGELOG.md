@@ -2,6 +2,18 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 50A — Liquid Glass Bottom Bar
+### Part 3B-1 — Option B Backdrop + BLUR Tier (No AGSL, No Option C)
+Added
+- `app/src/main/java/com/example/ui/glass/GlassBackdropGeometry.kt`: pure vertical-mirror transform helper (`computeGlassBackdropMapping`, `GlassBackdropMapping`) mapping bar-local coordinates across the NavHost bottom edge (`gapPx` clamped `>= 0`, `usableStripHeightPx = min(barHeight, srcHeight - gap)`, `scaleY = -1f`, returns `null` for non-positive/non-finite sizes or full-cover gaps).
+- `app/src/main/java/com/example/ui/glass/GlassBackdrop.kt`: `GlassBackdropState` (`rememberGraphicsLayer()`), `LiquidGlassBlurRadius = 20.dp`, `Modifier.glassSource(state)` (Rule C2: records NavHost once with no effect, tag `glass_source_wrapper`), `Modifier.glassBackdropEffect(state)` (`@RequiresApi(31)` isolated `BlurEffect` with `TileMode.Clamp` + `clip = true` on a bar-sized layer, `clipRect` + `withTransform` mirrored `drawLayer`), and once-per-process `Log.w` + session-disable fallback to `STATIC`.
+- `app/src/test/java/com/example/ui/glass/GlassBackdropGeometryTest.kt`: 10 pure-JVM unit tests covering gap 0, gap 16dp, `barHeight > srcHeight`, negative gap, RTL/horizontal offsets, zero sizes, full-cover gap, and non-finite inputs.
+
+Changed
+- `app/src/main/java/com/example/ui/MainBottomBar.kt`: added optional `glassBackdropState: GlassBackdropState? = null`; when `glassTier >= BLUR` and backdrop is active, draws a sibling bar-sized `Box` (`tag = glass_backdrop_layer`) matching the `NavigationBar` tint rect behind `NavigationBar` so tint, rim, icons, labels, indicator, and FAB render crisp above it. `OFF`/`STATIC` remain unchanged with no extra node/layer.
+- `app/src/main/java/com/example/ui/MainScreen.kt`: inside `MainShell` only, remembers `GlassBackdropState` only when `!isLandscapeCompact && !hideNavChrome && glassTier >= BLUR && !isGlassBackdropDisabledForSession()`, passes it to `MainBottomBar`, and appends `.glassSource(glassBackdropState)` to `navModifier`.
+- `app/src/test/java/com/example/ui/MainBottomBarGlassTierTest.kt`: added 2 Robolectric SDK 33 native tests asserting `OFF`/`STATIC` omit both backdrop tags and `BLUR`/`REFRACT` expose both tags with bar-sized backdrop bounds while tab navigation still works (pixels/RenderEffect are not verified by Robolectric).
+- Verified: `compile_applet` succeeded; `GlassTierResolverTest` (`7/7`), `GlassBackdropGeometryTest` (`10/10`), `MainBottomBarGlassTierTest` (`6/6`), `QuickAddAndBottomNavTest` (`8/8`), `LandscapeNavigationAndShellTest` (`7/7`), `ArabicStringsParityTest` (`5/5`) — total `43/43` pass.
+
 ### FIX3 — `body_meas_hc_switch` 48dp Tap Target Proof (Test File Only, No Production Changes)
 Added
 - `app/src/test/java/com/example/bodymeasurements/BodyMeasurementsLayoutTest.kt`: added `` `hc switch tap target is 48dp` `` rendering `BodyMeasurementsSyncCard(hcEnabled = false)` under Classic Dark, `320dp`, `Density(density = 1f, fontScale = 2.0f)`, RTL. Bounds: `left=252.0 top=106.0 right=304.0 bottom=138.0 width=52.0 height=32.0` (`root=(0,0)-(320,369)`). Off-node tap results via `onRoot().performTouchInput { click(...) }`: `a_left_7dp (245.0, 122.0) = false` (7dp outside the already-`52dp`-wide switch / 33dp from center), `b_top_7dp (278.0, 99.0) = true`, `c_bottom_7dp (278.0, 145.0) = true`.

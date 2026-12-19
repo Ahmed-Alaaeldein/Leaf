@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -39,6 +42,8 @@ import com.example.settings.data.WorkoutsTabMode
 import com.example.settings.ui.DiagnosticsScreen
 import com.example.ui.glass.GlassForceTier
 import com.example.ui.glass.GlassTier
+import com.example.ui.glass.TAG_GLASS_BACKDROP_LAYER
+import com.example.ui.glass.TAG_GLASS_SOURCE_WRAPPER
 import com.example.ui.navigation.Screen
 import com.example.ui.theme.WorkoutFitnessTheme
 import org.junit.Assert.assertEquals
@@ -298,5 +303,125 @@ class MainBottomBarGlassTierTest {
         composeRule.onNodeWithTag("diagnostics_glass_tier_refract").performClick()
         composeRule.waitForIdle()
         assertEquals(GlassForceTier.REFRACT, appSettings.liquidGlassForceTier.value)
+    }
+
+    @Test
+    fun offAndStaticTiersCreateNoBackdropTagsAndKeepBarTagsUnchanged() {
+        var tierState by mutableStateOf(GlassTier.OFF)
+        composeRule.setContent {
+            WorkoutFitnessTheme(themeMode = ThemeMode.LIGHT, visualTheme = AppVisualTheme.CLASSIC) {
+                val navController = rememberNavController()
+                val backStackEntry by navController.currentBackStackEntryAsState()
+                val snackbarHostState = remember { SnackbarHostState() }
+                Box(modifier = Modifier.width(412.dp).height(800.dp)) {
+                    MainShell(
+                        navController = navController,
+                        currentDestination = backStackEntry?.destination,
+                        navBackStackEntry = backStackEntry,
+                        workoutsTabModeProvider = { WorkoutsTabMode.LIBRARY },
+                        hideNavChrome = false,
+                        snackbarHostState = snackbarHostState,
+                        onQuickAddClick = {},
+                        glassTier = tierState
+                    ) { navModifier ->
+                        NavHost(
+                            navController = navController,
+                            startDestination = Screen.Diary.route,
+                            modifier = navModifier.fillMaxSize()
+                        ) {
+                            composable(Screen.Diary.route) { Text("Diary") }
+                            composable(Screen.Foods.route) { Text("Foods") }
+                            composable(Screen.Workouts.route) { Text("Workouts") }
+                            composable(Screen.Progress.route) { Text("Progress") }
+                        }
+                    }
+                }
+            }
+        }
+
+        for (tier in listOf(GlassTier.OFF, GlassTier.STATIC)) {
+            composeRule.runOnIdle { tierState = tier }
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertDoesNotExist()
+            composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertDoesNotExist()
+            composeRule.onNodeWithTag("bottom_navigation_container").assertIsDisplayed()
+            composeRule.onNodeWithTag("bottom_navigation_bar").assertIsDisplayed()
+            composeRule.onNodeWithTag("bottom_bar_add_button").assertIsDisplayed()
+            for (tag in listOf("tab_diary", "tab_foods", "tab_workouts", "tab_progress")) {
+                composeRule.onNodeWithTag(tag).assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test
+    fun blurAndRefractTiersExposeBothBarSizedBackdropTagsAndTabsStillNavigate() {
+        var tierState by mutableStateOf(GlassTier.BLUR)
+        var currentRoute: String? = null
+        composeRule.setContent {
+            WorkoutFitnessTheme(themeMode = ThemeMode.DARK, visualTheme = AppVisualTheme.EDITORIAL) {
+                val navController = rememberNavController()
+                val backStackEntry by navController.currentBackStackEntryAsState()
+                currentRoute = backStackEntry?.destination?.route
+                val snackbarHostState = remember { SnackbarHostState() }
+                Box(modifier = Modifier.width(412.dp).height(800.dp)) {
+                    MainShell(
+                        navController = navController,
+                        currentDestination = backStackEntry?.destination,
+                        navBackStackEntry = backStackEntry,
+                        workoutsTabModeProvider = { WorkoutsTabMode.LIBRARY },
+                        hideNavChrome = false,
+                        snackbarHostState = snackbarHostState,
+                        onQuickAddClick = {},
+                        glassTier = tierState
+                    ) { navModifier ->
+                        NavHost(
+                            navController = navController,
+                            startDestination = Screen.Diary.route,
+                            modifier = navModifier.fillMaxSize()
+                        ) {
+                            composable(Screen.Diary.route) { Text("Diary") }
+                            composable(Screen.Foods.route) { Text("Foods") }
+                            composable(Screen.Workouts.route) { Text("Workouts") }
+                            composable(Screen.Progress.route) { Text("Progress") }
+                        }
+                    }
+                }
+            }
+        }
+
+        for (tier in listOf(GlassTier.BLUR, GlassTier.REFRACT)) {
+            composeRule.runOnIdle { tierState = tier }
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertExists()
+            val barBounds = composeRule.onNodeWithTag("bottom_navigation_bar")
+                .assertIsDisplayed()
+                .fetchSemanticsNode().boundsInRoot
+            val backdropBounds = composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER)
+                .assertExists()
+                .fetchSemanticsNode().boundsInRoot
+
+            // Rule C2: backdrop effect layer is strictly bar-sized (tint rect), not full-screen.
+            assertEquals("Backdrop top should match bar tint top in $tier", barBounds.top, backdropBounds.top, 1f)
+            assertEquals("Backdrop height should match bar height in $tier", barBounds.height, backdropBounds.height, 1f)
+            assertEquals("Backdrop width should match bar width in $tier", barBounds.width, backdropBounds.width, 1f)
+
+            composeRule.onNodeWithTag("tab_foods").performClick()
+            composeRule.waitForIdle()
+            assertEquals(Screen.Foods.route, currentRoute)
+
+            composeRule.onNodeWithTag("tab_workouts").performClick()
+            composeRule.waitForIdle()
+            assertEquals(Screen.Workouts.route, currentRoute)
+
+            composeRule.onNodeWithTag("tab_progress").performClick()
+            composeRule.waitForIdle()
+            assertEquals(Screen.Progress.route, currentRoute)
+
+            composeRule.onNodeWithTag("tab_diary").performClick()
+            composeRule.waitForIdle()
+            assertEquals(Screen.Diary.route, currentRoute)
+        }
     }
 }
