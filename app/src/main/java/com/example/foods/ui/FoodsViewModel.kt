@@ -7,6 +7,8 @@ import com.example.customfoods.domain.isCustomId
 import com.example.diary.data.DiaryEntryEntity
 import com.example.diary.data.DiaryRepository
 import com.example.diary.domain.RecentFrequentFoodUiItem
+import com.example.favorites.data.FavoritesRepository
+import com.example.favorites.data.NoOpFavoritesRepository
 import com.example.foods.data.FoodEntity
 import com.example.foods.data.FoodsRepository
 import com.example.foods.domain.FoodSourceFilterLogic
@@ -31,20 +33,23 @@ class FoodsViewModel(
     private val diaryRepository: DiaryRepository,
     private val customFoodsRepository: CustomFoodsRepository,
     private val appSettings: AppSettings,
-    private val clock: Clock = Clock.systemDefaultZone()
+    private val clock: Clock = Clock.systemDefaultZone(),
+    private val favoritesRepository: FavoritesRepository = NoOpFavoritesRepository
 ) : ViewModel() {
 
     constructor(
         foodsRepository: FoodsRepository,
         diaryRepository: DiaryRepository,
         customFoodsRepository: CustomFoodsRepository,
-        appSettings: AppSettings
+        appSettings: AppSettings,
+        favoritesRepository: FavoritesRepository = NoOpFavoritesRepository
     ) : this(
         foodsRepository = foodsRepository,
         diaryRepository = diaryRepository,
         customFoodsRepository = customFoodsRepository,
         appSettings = appSettings,
-        clock = Clock.systemDefaultZone()
+        clock = Clock.systemDefaultZone(),
+        favoritesRepository = favoritesRepository
     )
 
     val customFoodsCount: StateFlow<Int> = customFoodsRepository.getAllCustomFoods()

@@ -114,7 +114,8 @@ class FoodDetailViewModel(
     private val recipeRepository: com.example.recipes.data.RecipeRepository? = null,
     private val appSettings: AppSettings? = null,
     private val referenceValuesRepository: ReferenceValuesRepository? = null,
-    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository
+    private val safetyNotesRepository: SafetyNotesRepository = NoOpSafetyNotesRepository,
+    private val favoritesRepository: com.example.favorites.data.FavoritesRepository = com.example.favorites.data.NoOpFavoritesRepository
 ) : ViewModel() {
 
     private val rawFoodId: String = checkNotNull(savedStateHandle["foodId"])

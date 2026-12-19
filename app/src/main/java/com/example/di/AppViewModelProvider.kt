@@ -113,7 +113,8 @@ object AppViewModelProvider {
                     foodsRepository = app.container.foodsRepository,
                     diaryRepository = app.container.diaryRepository,
                     customFoodsRepository = app.container.customFoodsRepository,
-                    appSettings = app.container.appSettings
+                    appSettings = app.container.appSettings,
+                    favoritesRepository = app.container.favoritesRepository
                 )
             } finally {
                 Trace.endSection()
@@ -148,7 +149,8 @@ object AppViewModelProvider {
                 recipeRepository = app.container.recipeRepository,
                 appSettings = app.container.appSettings,
                 referenceValuesRepository = app.container.referenceValuesRepository,
-                safetyNotesRepository = app.container.safetyNotesRepository
+                safetyNotesRepository = app.container.safetyNotesRepository,
+                favoritesRepository = app.container.favoritesRepository
             )
         }
         initializer {

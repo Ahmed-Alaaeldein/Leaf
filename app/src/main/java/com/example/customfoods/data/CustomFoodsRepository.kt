@@ -58,7 +58,8 @@ interface CustomFoodsRepository {
 
 class DefaultCustomFoodsRepository(
     private val customFoodDao: CustomFoodDao,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val onFoodDeleted: suspend (String) -> Unit = {}
 ) : CustomFoodsRepository {
 
     override fun getAllCustomFoods(): Flow<List<CustomFoodEntity>> {
@@ -297,5 +298,6 @@ class DefaultCustomFoodsRepository(
 
     override suspend fun deleteCustomFood(id: String) {
         customFoodDao.deleteCustomFood(id)
+        onFoodDeleted(id)
     }
 }

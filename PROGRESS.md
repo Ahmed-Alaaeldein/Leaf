@@ -1,6 +1,7 @@
-Phase 52B: Favorite foods — Step 0 plan only (no code changes)
-- [x] Q1–Q5 audited against codebase: no existing favorites feature (`grep` empty)
-- [x] Q1: Diary add-food and Foods tab share `FoodsScreen` (`MainScreen.kt:420-422,602-632`); `FoodCardItem`, `RecentFrequentFoodCardItem`, `FoodDetailScreen`, `MyFoodItemCard`, `RecipePickerDialog` are separate
-- [x] Q2: Recommend Option A — `favorite_foods(food_id PK, created_at)` in `UserDatabase` v7 -> v8 (`AutoMigration` + `KNOWN_USER_DB_SCHEMA_HASHES`); Option B `STRING_SET` loses order on export (`BackupZipCodec.kt:578`)
-- [x] Q3–Q5: Star toggle + collapsible Favorites section/filter plan (2 parts, each `<= 300` lines), English strings + RTL/48dp risks, test plan
-- Done earlier: Phase 51C, Phase 52A, Phase 51A, Phase 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, Phase 49C, Phase 48B
+Phase 52B-1: Favorite foods — Part 1: storage + repository (no UI)
+- [x] Added `FavoriteFoodEntity`, `FavoriteFoodDao`, `FavoritesRepository` (`Default` with `Clock` + `NoOp`) under `com.example.favorites.data`
+- [x] `UserDatabase` v7 -> v8 (`AutoMigration(7,8)`, no FK); exported & re-saved `app/schemas/.../UserDatabase/8.json` (`26212` bytes, hash `3470236a7b763c481f518e41d9687f50`); added v8 to `KNOWN_USER_DB_SCHEMA_HASHES` (kept v1–v7)
+- [x] Wired `favoritesRepository` in `AppContainer` & `AppViewModelProvider` (`FoodsViewModel`/`FoodDetailViewModel` optional param, no UI); `DefaultCustomFoodsRepository.deleteCustomFood` (also used by `RecipeRepository.deleteRecipe`) prunes favorites
+- [x] Backup `tableRowCounts` is dynamic from SQLite (no hard-coded table list in `BackupModels`); fixed stale `schemaVersion == 7` in `BackupRoundTripTest.kt:296`
+- [x] Verified: `FavoritesMigrationBackupTest` `7/7`, `BodyMeasurementBackupAndMigrationTest` `2/2`, `BackupZipCodecAndValidationTest` `14/14`, `BackupRoundTripTest` `19/19` (`42/42` pass); `compile_applet` succeeded; no `.git` repo
+- Done earlier: Phase 52B Step 0, 51C, 52A, 51A, 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, 49C, 48B

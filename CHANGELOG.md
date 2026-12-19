@@ -1,6 +1,23 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 52B-1 — Favorite Foods: Part 1 (Storage + Repository Only, No UI)
+Added
+- `app/src/main/java/com/example/favorites/data/FavoriteFoodEntity.kt`: `favorite_foods(food_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)` with no foreign keys so USDA and `"CUSTOM:"` IDs survive `food_reference.db` re-import and `.fitbak` restore.
+- `app/src/main/java/com/example/favorites/data/FavoriteFoodDao.kt`: `insert` (`REPLACE`), `deleteById`, `observeFavoriteIds`, `observeFavoritesOrdered` (`ORDER BY created_at DESC, food_id ASC`), `isFavorite`, `existsSync`, `getAllOrderedSync`.
+- `app/src/main/java/com/example/favorites/data/FavoritesRepository.kt`: `FavoritesRepository` interface, `Clock`-injectable `DefaultFavoritesRepository` (`toggleFavorite`, `removeFavorite`, `observeFavoriteIds`, `observeFavoritesOrdered`, `isFavorite`), and `NoOpFavoritesRepository`.
+- `app/schemas/com.example.diary.data.UserDatabase/8.json`: exported Room v8 schema (`26212` bytes, `identityHash = "3470236a7b763c481f518e41d9687f50"`), re-saved via file tool so it is included in the change set.
+- `app/src/test/java/com/example/favorites/FavoritesMigrationBackupTest.kt`: Robolectric SDK 33 tests (class `28` chars, methods `<= 34` chars) covering v7->v8 `AutoMigration` preserving `weight_entries`/`water_log`/`body_measurements`, v7 `.fitbak` restore -> v8 open, backup round-trip preserving favorite order + `favorite_foods` count, toggle twice removal, fake `Clock` `created_at DESC` ordering, separate USDA/`CUSTOM:` IDs, and custom-food delete pruning (`7/7` pass).
+
+Changed
+- `app/src/main/java/com/example/diary/data/UserDatabase.kt`: bumped `version = 7` -> `8`, added `FavoriteFoodEntity`, `AutoMigration(from = 7, to = 8)`, and `abstract fun favoriteFoodDao(): FavoriteFoodDao`.
+- `app/src/main/java/com/example/backup/data/BackupRestoreEngine.kt:1624`: added `8 to "3470236a7b763c481f518e41d9687f50"` to `KNOWN_USER_DB_SCHEMA_HASHES`, keeping all v1–v7 historical hashes intact (`tableRowCounts` is dynamically queried from SQLite at `:1342,1375-1388`; no hard-coded list in `BackupModels`).
+- `app/src/main/java/com/example/customfoods/data/CustomFoodsRepository.kt`: added optional `onFoodDeleted: suspend (String) -> Unit = {}` callback invoked in `deleteCustomFood` (also covers `RecipeRepository.deleteRecipe`, which delegates at `:378`).
+- `app/src/main/java/com/example/di/AppContainer.kt`: exposed `favoritesRepository` (default `NoOpFavoritesRepository`, `DefaultFavoritesRepository` in `DefaultAppContainer`) and wired `onFoodDeleted = { favoritesRepository.removeFavorite(it) }` into `DefaultCustomFoodsRepository`.
+- `app/src/main/java/com/example/foods/ui/FoodsViewModel.kt`, `app/src/main/java/com/example/foods/ui/FoodDetailViewModel.kt`, `app/src/main/java/com/example/di/AppViewModelProvider.kt`: added optional `favoritesRepository = NoOpFavoritesRepository` parameter and wired `app.container.favoritesRepository` (no UI changes).
+- `app/src/test/java/com/example/backup/BackupRoundTripTest.kt:296`: replaced stale hard-coded `7` assertion with `readLatestSchemaFixture("com.example.diary.data.UserDatabase").first`.
+- Verified: `compile_applet` succeeded; `FavoritesMigrationBackupTest` `7/7`, `BodyMeasurementBackupAndMigrationTest` `2/2`, `BackupZipCodecAndValidationTest` `14/14`, `BackupRoundTripTest` `19/19` (`42/42` pass); no `.git` repository.
+
 ## Phase 51C — Dates/Times Follow App Language (Not `Locale.getDefault()`)
 Added
 - `app/src/main/java/com/example/util/AppLocaleHolder.kt`: single source of truth (`object AppLocaleHolder`, `@Volatile var current: Locale = Locale.getDefault()`, `update(language, systemLocale)`) populated from `LocaleHelper.resolveLocale(language, systemLocale).effectiveLocale`.

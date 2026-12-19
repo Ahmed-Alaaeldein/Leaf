@@ -1620,7 +1620,8 @@ class BackupRestoreEngine(
             4 to "c5ffa963ecd23e6db713531880ea8505",
             5 to "6b301ad8a6cbad3b9f60efa5a3e05dd0",
             6 to "a39d77b0c35f95bcc028ecbe4d286a5b",
-            7 to "61ca1236925257a9653c1008d0669c62"
+            7 to "61ca1236925257a9653c1008d0669c62",
+            8 to "3470236a7b763c481f518e41d9687f50"
         )
 
         /**

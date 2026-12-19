@@ -93,6 +93,8 @@ interface AppContainer {
         get() = com.example.healthconnect.hydration.domain.NoOpHydrationSyncCoordinator
     val waterLogRepository: com.example.hydration.data.WaterLogRepository
         get() = com.example.hydration.data.NoOpWaterLogRepository
+    val favoritesRepository: com.example.favorites.data.FavoritesRepository
+        get() = com.example.favorites.data.NoOpFavoritesRepository
     val safetyNotesRepository: com.example.safety.data.SafetyNotesRepository
         get() = com.example.safety.data.NoOpSafetyNotesRepository
     val hydrationUseCase: com.example.hydration.domain.HydrationUseCase
@@ -143,7 +145,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     override val customFoodsRepository: CustomFoodsRepository by lazy {
-        DefaultCustomFoodsRepository(customFoodDatabase.customFoodDao())
+        DefaultCustomFoodsRepository(
+            customFoodDao = customFoodDatabase.customFoodDao(),
+            onFoodDeleted = { foodId -> favoritesRepository.removeFavorite(foodId) }
+        )
     }
 
     override val foodDao: FoodDao by lazy {
@@ -430,6 +435,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val waterLogRepository: com.example.hydration.data.WaterLogRepository by lazy {
         com.example.hydration.data.DefaultWaterLogRepository(
             dao = userDatabase.waterLogDao()
+        )
+    }
+
+    override val favoritesRepository: com.example.favorites.data.FavoritesRepository by lazy {
+        com.example.favorites.data.DefaultFavoritesRepository(
+            dao = userDatabase.favoriteFoodDao()
         )
     }
 
