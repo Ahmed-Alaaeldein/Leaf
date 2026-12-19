@@ -410,8 +410,8 @@ class ProgressMuscleTapFeedbackTest {
         }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("progress_2d_fallback_container").assertIsDisplayed()
-        composeRule.onNodeWithTag("muscle_map_figure").assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_2d_fallback_container").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("muscle_map_figure").performScrollTo().assertIsDisplayed()
 
         composeRule.runOnIdle { viewModel.onRegionSelected(MuscleRegion.CHEST) }
         composeRule.waitForIdle()

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -149,7 +150,7 @@ class BodyMeasurementsLayoutTest {
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)
             .assertWidthIsAtLeast(48.dp)
-        composeRule.onNodeWithTag("progress_body_meas_item_BODY_FAT").assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_body_meas_item_BODY_FAT", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -258,12 +259,12 @@ class BodyMeasurementsLayoutTest {
         }
 
         composeRule.onNodeWithTag("body_meas_manual_entry_dialog").assertIsDisplayed()
-        composeRule.onNodeWithTag("body_meas_manual_feet_field").assertIsDisplayed()
-        composeRule.onNodeWithTag("body_meas_manual_inches_field").assertIsDisplayed()
-        composeRule.onNodeWithTag("body_meas_manual_error_text").assertIsDisplayed()
-        composeRule.onNodeWithTag("body_meas_manual_mixup_hint").assertIsDisplayed()
-        composeRule.onNodeWithTag("body_meas_manual_source_field").assertIsDisplayed()
-        composeRule.onNodeWithTag("body_meas_manual_save_button").assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithTag("body_meas_manual_feet_field").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_inches_field").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_error_text").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_mixup_hint").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_source_field").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_save_button").performScrollTo().assertHeightIsAtLeast(48.dp)
     }
 
     @Test
@@ -428,8 +429,8 @@ class BodyMeasurementsLayoutTest {
             }
         }
 
-        composeRule.onNodeWithTag("body_meas_manual_visceral_helper").assertIsDisplayed()
-        composeRule.onNodeWithTag("body_meas_manual_source_field").assertIsDisplayed()
-        composeRule.onNodeWithTag("body_meas_manual_save_button").assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithTag("body_meas_manual_visceral_helper").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_source_field").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("body_meas_manual_save_button").performScrollTo().assertHeightIsAtLeast(48.dp)
     }
 }

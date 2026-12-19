@@ -2,6 +2,18 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 50A — Liquid Glass Bottom Bar
+### FIX2 — MAX_PATH Renames, Layout Diagnostics & Clipped-Window Test Fixes (Test Files Only)
+Changed
+- `app/src/test/java/com/example/healthconnect/hydration/HealthConnectHydrationSyncDatabaseAndBackupExclusionTest.kt:197`: renamed to `` `hydration sync db excluded from fitbak` `` (`4/4` pass, SDK 33).
+- `app/src/test/java/com/example/healthconnect/nutrition/HealthConnectSyncDatabaseAndBackupExclusionTest.kt:126`: renamed to `` `nutrition sync db excluded from fitbak` `` (`2/2` pass, SDK 33).
+- `app/src/test/java/com/example/safety/SafetyStorageAndBackupTest.kt:261,351`: renamed to `` `safety tags and mode survive backup round trip` `` and `` `filtered nutrient lookup keeps requested keys only` `` (`7/7` pass, SDK 33).
+- `app/src/test/java/com/example/bodymeasurements/BodyMeasurementsLayoutTest.kt`: added `useUnmergedTree = true` for `progress_body_meas_item_BODY_FAT` (merged into clickable `Card` at `ProgressBodyMeasurementsCard.kt:181-187`) and `performScrollTo()` for `CLIPPED-BY-WINDOW` assertions in both manual-entry dialog tests (`BodyMeasurementsManualDialog.kt:175` `verticalScroll`), leaving test a) untouched (`6/7` pass, SDK 33).
+- `app/src/test/java/com/example/progress/ui/ProgressMuscleTapFeedbackTest.kt:413-414`: added `performScrollTo()` before `assertIsDisplayed()` on `progress_2d_fallback_container` and `muscle_map_figure` (`CLIPPED-BY-WINDOW`: `t=551..763` > `470dp` root; `3/3` pass, SDK 36 offline).
+
+Reported / Stopped (No Production Code Edits)
+- `REAL DEFECT` in `BodyMeasurementsLayoutTest.screen renders Classic dark 320dp 2x font scale RTL with 48dp targets`: `body_meas_hc_switch` (`Node #55` at `(236, 248)-(288, 280)px`) measures `32.0.dp` tall inside the `470.0.dp` window because `BodyMeasurementsSyncCard.kt:119-125` (and `:150-156`) applies `.minimumInteractiveComponentSize()` before `.testTag("body_meas_hc_switch")`, attaching the tag to the inner `Switch` instead of the `48.dp` target wrapper.
+- MAX_PATH audit: all 4 renamed tests are `< 240` chars with `C:\Users\ahmed\AppData\Local\Temp\` + 20-digit suffix (`139–161` chars simple name, `158–197` chars FQCN, `181–203` chars incl. `\data\databases\health_connect_sync.db-wal`). Audited `261` other `> 55`-char `@Test` methods across `53` classes referencing `BackupRestoreEngine`/Room/`getDatabasePath` (none renamed).
+
 ### FIX1 — Stale Test Assertions & SDK-36 Offline Diagnostic Run (No Production Changes)
 Changed
 - `app/src/test/java/com/example/bodymeasurements/BodyMeasurementBackupAndMigrationTest.kt`: replaced hard-coded `6` assertion at line `108` with `resolveCurrentUserDbVersion()` (reads `@Database(version = ...)` from `UserDatabase.kt` since `@Database` has `BINARY`/`CLASS` retention), added the same `PRAGMA user_version` assertion after v5 `.fitbak` restore, and fixed the stale manifest table key `"bundled_recipes"` -> `"bundled_recipe_log"` (matching `CustomFoodDatabase/5.json`) in `buildV5FitbakArchive()` (`2/2` pass).

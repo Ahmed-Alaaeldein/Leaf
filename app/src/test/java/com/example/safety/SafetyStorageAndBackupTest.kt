@@ -258,7 +258,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `backup round trip preserves custom_food_safety_tags and safety_condition_mode setting`() = runBlocking {
+    fun `safety tags and mode survive backup round trip`() = runBlocking {
         val userDb = openUserDb()
         val customDb = openCustomDb()
         val customRepo = DefaultCustomFoodsRepository(customDb.customFoodDao())
@@ -348,7 +348,7 @@ class SafetyStorageAndBackupTest {
     }
 
     @Test
-    fun `filtered getNutrientsForFoodIdsByKeys returns only requested keys and keeps missing or null nutrients absent`() = runBlocking {
+    fun `filtered nutrient lookup keeps requested keys only`() = runBlocking {
         val foodDb = Room.databaseBuilder(context, FoodDatabase::class.java, "safety_food_ref_query.db")
             .allowMainThreadQueries()
             .build()

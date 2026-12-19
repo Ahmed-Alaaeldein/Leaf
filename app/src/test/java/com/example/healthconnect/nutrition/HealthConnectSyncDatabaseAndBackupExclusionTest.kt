@@ -123,7 +123,7 @@ class HealthConnectSyncDatabaseAndBackupExclusionTest {
     }
 
     @Test
-    fun `backup engine never includes health_connect_sync_db in fitbak archive`() = runBlocking {
+    fun `nutrition sync db excluded from fitbak`() = runBlocking {
         val userDb = openUserDb()
         val customDb = openCustomDb()
         val syncDb = openSyncDb()
