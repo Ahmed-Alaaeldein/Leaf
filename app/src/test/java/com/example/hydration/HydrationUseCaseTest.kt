@@ -64,7 +64,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [36], application = Application::class)
 class HydrationUseCaseTest {
 
     private lateinit var context: Context

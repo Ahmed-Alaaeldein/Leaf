@@ -56,7 +56,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class, qualifiers = "w412dp-h800dp")
+@Config(sdk = [36], application = Application::class, qualifiers = "w412dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MainBottomBarGlassTierTest {
 

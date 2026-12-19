@@ -95,7 +95,7 @@ import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [36])
 class SafetyViewModelsTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()

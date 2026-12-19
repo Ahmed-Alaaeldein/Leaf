@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [36], application = Application::class)
 class UserDbMig4To5Test {
 
     private var migratedDb: UserDatabase? = null

@@ -56,7 +56,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [36])
 class AppLanguageDateTimeSwitchTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()

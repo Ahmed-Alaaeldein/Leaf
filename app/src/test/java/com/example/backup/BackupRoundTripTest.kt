@@ -57,7 +57,7 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [36], application = Application::class)
 class BackupRoundTripTest {
 
     @get:Rule

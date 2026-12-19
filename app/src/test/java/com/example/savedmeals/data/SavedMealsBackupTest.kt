@@ -50,7 +50,7 @@ import java.time.ZoneOffset
 import java.util.zip.ZipFile
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [36], application = Application::class)
 class SavedMealsBackupTest {
 
     @get:Rule

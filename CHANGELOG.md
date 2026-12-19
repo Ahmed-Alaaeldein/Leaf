@@ -1,6 +1,17 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 53D — Unified Robolectric SDK 36 Across Entire Test Suite (Tests Only, 0 Production Lines)
+Added
+- `app/src/test/resources/robolectric.properties`: single line `sdk=36` (did not previously exist) so the 5 Robolectric classes without an explicit `@Config(sdk = ...)` explicitly resolve to SDK 36 (`targetSdk = 36` in `app/build.gradle.kts:16`).
+
+Changed
+- Switched all `55` test files with `@Config(sdk = [33], ...)` to `sdk = [36]` while preserving all other `@Config` arguments (`application = Application::class`, `manifest = Config.NONE`, `qualifiers`); confirmed zero remaining `sdk = [33]` annotations in `app/src/test/`.
+- Left `app/build.gradle.kts` (`targetSdk = 36`, `forkEvery = 200`) and all test logic/assertions unchanged.
+- Verified with offline SDK-36 `JAVA_TOOL_OPTIONS` (`16-robolectric-13921718-i7`):
+  - Shared-JVM 15-class group: `80/80` passed (`0` failures, `0` errors, `0` skipped; `LocaleWrapRobolectricTest` `1/1`, `DiagnosticsScreenTest` `18/18`, zero `FileSystemAlreadyExistsException` or `UnsatisfiedLinkError`).
+  - Full `:app:testDebugUnitTest` single invocation: `2m 59s`, `BUILD SUCCESSFUL`; `2101` total (`2101` passed, `0` failed, `0` errors, `0` skipped across `333` test XML suites); `compile_applet` not re-run (0 production lines changed); no `.git` repository.
+
 ## Phase 53C — Stale User-DB Version Assertion & Long Test Names (Tests Only, 0 Production Lines)
 Changed
 - `app/src/test/java/com/example/hydration/HydrationBackupAndMigrationTest.kt`: replaced stale `assertEquals(7, version)` (`:106`) with `readLatestSchemaFixture("com.example.diary.data.UserDatabase").first` (added helper matching `BackupRoundTripTest.kt:1156-1166`); kept source archive `assertEquals(6, summary.userDbVersion)` (`:153`); renamed the 3 tests to `v6 to latest migration keeps user data`, `v6 fitbak restores and migrates`, and `water log dao queries`.

@@ -60,7 +60,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [36])
 class DiaryCopyLayoutAndMenuTest {
 
     @get:Rule

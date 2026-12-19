@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * catalog parity with `foodsdata/nutrients.json`, and [DefaultSafetyNotesRepository] localization fallback.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [36])
 class SafetyNotesParserAndAssetTest {
 
     private val context: Context

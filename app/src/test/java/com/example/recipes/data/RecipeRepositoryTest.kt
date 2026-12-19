@@ -42,7 +42,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [36], application = Application::class)
 class RecipeRepositoryTest {
 
     private lateinit var context: Context

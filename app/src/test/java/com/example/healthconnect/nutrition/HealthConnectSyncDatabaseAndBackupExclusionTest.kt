@@ -50,7 +50,7 @@ import java.util.zip.ZipFile
  * [com.example.healthconnect.nutrition.data.NutritionSyncDao], and [BackupRestoreEngine] exclusion.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [36], application = Application::class)
 class HealthConnectSyncDatabaseAndBackupExclusionTest {
 
     @get:Rule

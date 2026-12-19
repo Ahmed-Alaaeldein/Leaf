@@ -54,7 +54,7 @@ import java.util.zip.ZipFile
  * and [BackupRestoreEngine] exclusion of `health_connect_sync.db`.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [36], application = Application::class)
 class HealthConnectHydrationSyncDatabaseAndBackupExclusionTest {
 
     @get:Rule

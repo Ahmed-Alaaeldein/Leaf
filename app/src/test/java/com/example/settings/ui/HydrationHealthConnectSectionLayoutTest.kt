@@ -45,7 +45,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [36], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HydrationHealthConnectSectionLayoutTest {
 
