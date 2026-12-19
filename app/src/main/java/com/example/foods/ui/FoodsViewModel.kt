@@ -79,6 +79,9 @@ class FoodsViewModel(
         )
     )
 
+    private val _favoritesOnly = MutableStateFlow(false)
+    val favoritesOnly: StateFlow<Boolean> = _favoritesOnly.asStateFlow()
+
     init {
         viewModelScope.launch {
             combine(
@@ -101,6 +104,13 @@ class FoodsViewModel(
                 }
             }
         }
+        viewModelScope.launch {
+            favoritesRepository.observeFavoriteIds().collect { ids ->
+                if (ids.isEmpty() && _favoritesOnly.value) {
+                    _favoritesOnly.value = false
+                }
+            }
+        }
     }
 
     fun setSourceFilter(source: String) {
@@ -115,6 +125,38 @@ class FoodsViewModel(
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    val favoriteFoodIds: StateFlow<Set<String>> = favoritesRepository.observeFavoriteIds()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptySet()
+        )
+
+    private fun matchesSourceFilter(food: FoodEntity, filter: String): Boolean {
+        return when (filter) {
+            FoodSourceFilterLogic.FILTER_ALL -> true
+            FoodSourceFilterLogic.FILTER_CUSTOM -> food.source == "CUSTOM" || isCustomId(food.id)
+            else -> food.source == filter
+        }
+    }
+
+    val favoriteFoods: StateFlow<List<FoodEntity>> = combine(
+        favoritesRepository.observeFavoritesOrdered(),
+        appSettings.foodSourceFilter
+    ) { ordered, filter ->
+        if (ordered.isEmpty()) {
+            emptyList()
+        } else {
+            val ids = ordered.map { it.foodId }
+            val resolved = foodsRepository.getFoodsByIds(ids)
+            ids.mapNotNull { id -> resolved[id] }.filter { matchesSourceFilter(it, filter) }
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
 
     private fun todayEpochDay(): Long = LocalDate.now(clock).toEpochDay()
 
@@ -141,13 +183,7 @@ class FoodsViewModel(
 
                 val foodEntityMap = foodsRepository.getFoodsByIds(allCandidateIds)
 
-                fun matchesFilter(food: FoodEntity): Boolean {
-                    return when (filter) {
-                        FoodSourceFilterLogic.FILTER_ALL -> true
-                        FoodSourceFilterLogic.FILTER_CUSTOM -> food.source == "CUSTOM" || isCustomId(food.id)
-                        else -> food.source == filter
-                    }
-                }
+                fun matchesFilter(food: FoodEntity): Boolean = matchesSourceFilter(food, filter)
 
                 // Build Recent foods: up to 10
                 val recentList = mutableListOf<RecentFrequentFoodUiItem>()
@@ -240,8 +276,13 @@ class FoodsViewModel(
         initialValue = emptyList()
     )
 
-    val supplementFoodIds: StateFlow<Set<String>> = combine(searchResults, recentFoods, frequentFoods) { results, recent, frequent ->
-        val allIds = (results.map { it.id } + recent.map { it.food.id } + frequent.map { it.food.id }).distinct()
+    val supplementFoodIds: StateFlow<Set<String>> = combine(
+        searchResults,
+        recentFoods,
+        frequentFoods,
+        favoriteFoods
+    ) { results, recent, frequent, favorites ->
+        val allIds = (results.map { it.id } + recent.map { it.food.id } + frequent.map { it.food.id } + favorites.map { it.id }).distinct()
         val customIds = allIds.filter { isCustomId(it) }
         if (customIds.isNotEmpty()) {
             foodsRepository.getSupplementFoodIds(customIds)
@@ -260,6 +301,20 @@ class FoodsViewModel(
 
     fun clearSearch() {
         _searchQuery.value = ""
+    }
+
+    fun toggleFavorite(foodId: String) {
+        viewModelScope.launch {
+            favoritesRepository.toggleFavorite(foodId)
+        }
+    }
+
+    fun toggleFavoritesOnly() {
+        if (_favoritesOnly.value) {
+            _favoritesOnly.value = false
+        } else if (favoriteFoodIds.value.isNotEmpty()) {
+            _favoritesOnly.value = true
+        }
     }
 
     fun retryImport() {

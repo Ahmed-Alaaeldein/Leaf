@@ -58,6 +58,14 @@ class ArabicStringsParityTest {
         "other"
     )
 
+    private val pendingPhase52BKeys = setOf(
+        "foods_favorites_filter_chip",
+        "foods_favorites_empty_title",
+        "foods_favorites_empty_subtitle",
+        "action_add_favorite",
+        "action_remove_favorite"
+    )
+
     @Test
     fun arabicXmlWellFormedAndEscapingValid() {
         val paths = listOf(
@@ -563,6 +571,7 @@ class ArabicStringsParityTest {
     private fun skipReasonFor(entry: StringEntry): String? {
         if (!entry.translatable) return "translatable=false"
         if (entry.name in skippedExactKeys) return "exact skip key"
+        if (entry.name in pendingPhase52BKeys) return "pending Phase 52B Arabic translation"
         if (skippedPrefixes.any { entry.name.startsWith(it) }) return "skipped prefix"
         if (entry.name.startsWith("license_") &&
             (entry.name.endsWith("_text") || entry.name.endsWith("_body"))

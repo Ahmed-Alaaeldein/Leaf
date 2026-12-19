@@ -68,6 +68,7 @@ data class FoodDetailUiState(
     val note: String? = null,
     val isRecipe: Boolean = false,
     val isEstimateRecipe: Boolean = false,
+    val isFavorite: Boolean = false,
     val safetyEvaluation: SafetyNotesEngine.SingleFoodSafetyEvaluation? = null,
     val safetyAdviceCodes: Map<SafetyAdviceCode, String> = emptyMap()
 )
@@ -260,8 +261,9 @@ class FoodDetailViewModel(
         foodReferenceFlow,
         servingInputFlow,
         foodsRepository.observeSafetyTagIdsForFood(foodId),
-        safetyProfileContextFlow
-    ) { ref, input, safetyTagIds, safetyContext ->
+        safetyProfileContextFlow,
+        favoritesRepository.isFavorite(foodId)
+    ) { ref, input, safetyTagIds, safetyContext, isFav ->
         val parsedAmount = NumberInputNormalizer.parseDoubleOrNull(input.amountStr)
         val isValid = ServingCalculator.isValidAmount(parsedAmount)
         val validAmount = if (isValid && parsedAmount != null) parsedAmount else 0.0
@@ -351,6 +353,7 @@ class FoodDetailViewModel(
             note = ref.note,
             isRecipe = ref.isRecipe,
             isEstimateRecipe = ref.isEstimateRecipe,
+            isFavorite = isFav,
             safetyEvaluation = safetyEval,
             safetyAdviceCodes = safetyDoc.adviceCodes
         )
@@ -378,6 +381,12 @@ class FoodDetailViewModel(
 
     fun onDateSelected(date: LocalDate) {
         _selectedDate.value = date
+    }
+
+    fun toggleFavorite() {
+        viewModelScope.launch {
+            favoritesRepository.toggleFavorite(foodId)
+        }
     }
 
     fun addToDiary() {

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -44,6 +45,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -199,30 +202,51 @@ fun FoodDetailScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
                         )
-
-                        if (uiState.food?.source == "SAMPLE") {
-                            Spacer(modifier = Modifier.width(Spacing8))
-                            Box(
+                        uiState.food?.let { food ->
+                            IconButton(
+                                onClick = viewModel::toggleFavorite,
                                 modifier = Modifier
-                                    .background(
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        shape = RoundedCornerShape(Spacing4)
-                                    )
-                                    .padding(horizontal = Spacing8, vertical = Spacing4)
-                                    .testTag("sample_data_badge")
+                                    .minimumInteractiveComponentSize()
+                                    .size(MinTouchTarget)
+                                    .testTag("food_favorite_star_${food.id}")
                             ) {
-                                Text(
-                                    text = stringResource(R.string.badge_sample_data),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                Icon(
+                                    painter = painterResource(
+                                        if (uiState.isFavorite) R.drawable.ic_star else R.drawable.ic_star_outline
+                                    ),
+                                    contentDescription = stringResource(
+                                        if (uiState.isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite
+                                    ),
+                                    tint = if (uiState.isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(24.dp)
                                 )
                             }
-                        } else if (uiState.isCustomFood) {
-                            Spacer(modifier = Modifier.width(Spacing8))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(Spacing4)
-                            ) {
+                        }
+                    }
+
+                    if (uiState.food?.source == "SAMPLE" || uiState.isCustomFood) {
+                        Spacer(modifier = Modifier.height(Spacing4))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing4),
+                            verticalArrangement = Arrangement.spacedBy(Spacing4)
+                        ) {
+                            if (uiState.food?.source == "SAMPLE") {
+                                Box(
+                                    modifier = Modifier
+                                        .background(
+                                            color = MaterialTheme.colorScheme.secondaryContainer,
+                                            shape = RoundedCornerShape(Spacing4)
+                                        )
+                                        .padding(horizontal = Spacing8, vertical = Spacing4)
+                                        .testTag("sample_data_badge")
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.badge_sample_data),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                }
+                            } else if (uiState.isCustomFood) {
                                 Box(
                                     modifier = Modifier
                                         .background(

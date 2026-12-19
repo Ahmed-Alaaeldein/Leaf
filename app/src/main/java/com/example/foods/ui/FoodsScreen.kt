@@ -37,6 +37,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -46,6 +47,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -114,6 +116,9 @@ fun FoodsScreen(
     val sourceFilter by viewModel.sourceFilter.collectAsStateWithLifecycle()
     val sourceMenuItems by viewModel.sourceMenuItems.collectAsStateWithLifecycle()
     val supplementFoodIds by viewModel.supplementFoodIds.collectAsStateWithLifecycle()
+    val favoriteFoodIds by viewModel.favoriteFoodIds.collectAsStateWithLifecycle()
+    val favoriteFoods by viewModel.favoriteFoods.collectAsStateWithLifecycle()
+    val favoritesOnly by viewModel.favoritesOnly.collectAsStateWithLifecycle()
 
     var isFilterMenuExpanded by remember { mutableStateOf(false) }
 
@@ -130,6 +135,9 @@ fun FoodsScreen(
                 sourceFilter = sourceFilter,
                 sourceMenuItems = sourceMenuItems,
                 supplementFoodIds = supplementFoodIds,
+                favoriteFoodIds = favoriteFoodIds,
+                favoriteFoods = favoriteFoods,
+                favoritesOnly = favoritesOnly,
                 isFilterMenuExpanded = isFilterMenuExpanded,
                 onFilterMenuExpandedChange = { isFilterMenuExpanded = it },
                 onSearchQueryChanged = viewModel::onSearchQueryChanged,
@@ -139,6 +147,8 @@ fun FoodsScreen(
                 onRetryImport = viewModel::retryImport,
                 onFoodSelected = onFoodSelected,
                 onFoodSelectedWithPrefill = onFoodSelectedWithPrefill,
+                onToggleFavorite = viewModel::toggleFavorite,
+                onToggleFavoritesOnly = viewModel::toggleFavoritesOnly,
                 onCreateFood = onCreateFood,
                 onMyFoodsClick = onMyFoodsClick,
                 addToMeal = addToMeal,
@@ -155,6 +165,9 @@ fun FoodsScreen(
                 sourceFilter = sourceFilter,
                 sourceMenuItems = sourceMenuItems,
                 supplementFoodIds = supplementFoodIds,
+                favoriteFoodIds = favoriteFoodIds,
+                favoriteFoods = favoriteFoods,
+                favoritesOnly = favoritesOnly,
                 isFilterMenuExpanded = isFilterMenuExpanded,
                 onFilterMenuExpandedChange = { isFilterMenuExpanded = it },
                 onSearchQueryChanged = viewModel::onSearchQueryChanged,
@@ -164,6 +177,8 @@ fun FoodsScreen(
                 onRetryImport = viewModel::retryImport,
                 onFoodSelected = onFoodSelected,
                 onFoodSelectedWithPrefill = onFoodSelectedWithPrefill,
+                onToggleFavorite = viewModel::toggleFavorite,
+                onToggleFavoritesOnly = viewModel::toggleFavoritesOnly,
                 onCreateFood = onCreateFood,
                 onMyFoodsClick = onMyFoodsClick,
                 addToMeal = addToMeal,
@@ -184,6 +199,9 @@ private fun FoodsPortraitContent(
     sourceFilter: String,
     sourceMenuItems: List<SourceMenuItem>,
     supplementFoodIds: Set<String>,
+    favoriteFoodIds: Set<String>,
+    favoriteFoods: List<FoodEntity>,
+    favoritesOnly: Boolean,
     isFilterMenuExpanded: Boolean,
     onFilterMenuExpandedChange: (Boolean) -> Unit,
     onSearchQueryChanged: (String) -> Unit,
@@ -193,6 +211,8 @@ private fun FoodsPortraitContent(
     onRetryImport: () -> Unit,
     onFoodSelected: (String) -> Unit,
     onFoodSelectedWithPrefill: ((String, Double, String) -> Unit)? = null,
+    onToggleFavorite: (String) -> Unit,
+    onToggleFavoritesOnly: () -> Unit,
     onCreateFood: () -> Unit,
     onMyFoodsClick: () -> Unit,
     addToMeal: MealType?,
@@ -249,14 +269,17 @@ private fun FoodsPortraitContent(
 
             Spacer(modifier = Modifier.height(Spacing8))
 
-            FoodsSourceFilterBox(
+            FoodsFilterBar(
                 sourceFilter = sourceFilter,
                 sourceMenuItems = sourceMenuItems,
                 enabled = importState !is ImportState.Importing && importState !is ImportState.Error,
                 expanded = isFilterMenuExpanded,
                 onExpandedChange = onFilterMenuExpandedChange,
                 onSourceSelected = onSourceSelected,
-                dropdownMaxHeight = null
+                dropdownMaxHeight = null,
+                showFavoritesChip = favoriteFoodIds.isNotEmpty(),
+                favoritesOnly = favoritesOnly,
+                onToggleFavoritesOnly = onToggleFavoritesOnly
             )
 
             Spacer(modifier = Modifier.height(Spacing8))
@@ -280,6 +303,46 @@ private fun FoodsPortraitContent(
                     .weight(1f)
             ) {
                 FoodsImportErrorContent(onRetryImport = onRetryImport)
+            }
+        } else if (favoritesOnly) {
+            val shownFavorites = if (searchQuery.isBlank()) {
+                favoriteFoods
+            } else {
+                searchResults.filter { it.id in favoriteFoodIds }
+            }
+            if (shownFavorites.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = ScreenMaxWidth)
+                        .padding(top = Spacing24)
+                ) {
+                    EmptyStateCard(
+                        title = stringResource(R.string.foods_favorites_empty_title),
+                        subtitle = stringResource(R.string.foods_favorites_empty_subtitle),
+                        icon = painterResource(R.drawable.ic_star_outline),
+                        testTag = "foods_favorites_empty_card"
+                    )
+                }
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = Spacing24),
+                    verticalArrangement = Arrangement.spacedBy(Spacing8),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = ScreenMaxWidth)
+                        .testTag("foods_results_list")
+                ) {
+                    items(items = shownFavorites, key = { "fav_${it.id}" }) { food ->
+                        FoodCardItem(
+                            food = food,
+                            isSupplement = food.id in supplementFoodIds,
+                            isFavorite = food.id in favoriteFoodIds,
+                            onFoodSelected = onFoodSelected,
+                            onToggleFavorite = onToggleFavorite
+                        )
+                    }
+                }
             }
         } else if (searchQuery.isBlank()) {
             LazyColumn(
@@ -331,8 +394,10 @@ private fun FoodsPortraitContent(
                         RecentFrequentFoodCardItem(
                             item = item,
                             isSupplement = item.food.id in supplementFoodIds,
+                            isFavorite = item.food.id in favoriteFoodIds,
                             onFoodSelected = onFoodSelected,
-                            onFoodSelectedWithPrefill = onFoodSelectedWithPrefill
+                            onFoodSelectedWithPrefill = onFoodSelectedWithPrefill,
+                            onToggleFavorite = onToggleFavorite
                         )
                     }
                 }
@@ -355,8 +420,10 @@ private fun FoodsPortraitContent(
                         RecentFrequentFoodCardItem(
                             item = item,
                             isSupplement = item.food.id in supplementFoodIds,
+                            isFavorite = item.food.id in favoriteFoodIds,
                             onFoodSelected = onFoodSelected,
-                            onFoodSelectedWithPrefill = onFoodSelectedWithPrefill
+                            onFoodSelectedWithPrefill = onFoodSelectedWithPrefill,
+                            onToggleFavorite = onToggleFavorite
                         )
                     }
                 }
@@ -402,7 +469,9 @@ private fun FoodsPortraitContent(
                         FoodCardItem(
                             food = food,
                             isSupplement = food.id in supplementFoodIds,
-                            onFoodSelected = onFoodSelected
+                            isFavorite = food.id in favoriteFoodIds,
+                            onFoodSelected = onFoodSelected,
+                            onToggleFavorite = onToggleFavorite
                         )
                     }
                 }
@@ -423,6 +492,9 @@ private fun FoodsLandscapeCompactContent(
     sourceFilter: String,
     sourceMenuItems: List<SourceMenuItem>,
     supplementFoodIds: Set<String>,
+    favoriteFoodIds: Set<String>,
+    favoriteFoods: List<FoodEntity>,
+    favoritesOnly: Boolean,
     isFilterMenuExpanded: Boolean,
     onFilterMenuExpandedChange: (Boolean) -> Unit,
     onSearchQueryChanged: (String) -> Unit,
@@ -432,6 +504,8 @@ private fun FoodsLandscapeCompactContent(
     onRetryImport: () -> Unit,
     onFoodSelected: (String) -> Unit,
     onFoodSelectedWithPrefill: ((String, Double, String) -> Unit)? = null,
+    onToggleFavorite: (String) -> Unit,
+    onToggleFavoritesOnly: () -> Unit,
     onCreateFood: () -> Unit,
     onMyFoodsClick: () -> Unit,
     addToMeal: MealType?,
@@ -485,8 +559,13 @@ private fun FoodsLandscapeCompactContent(
                 }
             }
             else -> {
-                val showRecentBranch = searchQuery.isBlank()
+                val shownFavorites = if (favoritesOnly) {
+                    if (searchQuery.isBlank()) favoriteFoods else searchResults.filter { it.id in favoriteFoodIds }
+                } else emptyList()
+                val showRecentBranch = !favoritesOnly && searchQuery.isBlank()
                 val listTag = when {
+                    favoritesOnly && shownFavorites.isNotEmpty() -> "foods_results_list"
+                    favoritesOnly -> "foods_empty_list"
                     showRecentBranch -> "recent_foods_list"
                     searchResults.isNotEmpty() -> "foods_results_list"
                     else -> "foods_empty_list"
@@ -538,18 +617,42 @@ private fun FoodsLandscapeCompactContent(
                     }
 
                     item(key = "foods_source_filter_row") {
-                        FoodsSourceFilterBox(
+                        FoodsFilterBar(
                             sourceFilter = sourceFilter,
                             sourceMenuItems = sourceMenuItems,
                             enabled = true,
                             expanded = isFilterMenuExpanded,
                             onExpandedChange = onFilterMenuExpandedChange,
                             onSourceSelected = onSourceSelected,
-                            dropdownMaxHeight = 220.dp
+                            dropdownMaxHeight = 220.dp,
+                            showFavoritesChip = favoriteFoodIds.isNotEmpty(),
+                            favoritesOnly = favoritesOnly,
+                            onToggleFavoritesOnly = onToggleFavoritesOnly
                         )
                     }
 
-                    if (showRecentBranch) {
+                    if (favoritesOnly) {
+                        if (shownFavorites.isEmpty()) {
+                            item(key = "foods_favorites_empty_card") {
+                                EmptyStateCard(
+                                    title = stringResource(R.string.foods_favorites_empty_title),
+                                    subtitle = stringResource(R.string.foods_favorites_empty_subtitle),
+                                    icon = painterResource(R.drawable.ic_star_outline),
+                                    testTag = "foods_favorites_empty_card"
+                                )
+                            }
+                        } else {
+                            items(items = shownFavorites, key = { "fav_${it.id}" }) { food ->
+                                FoodCardItem(
+                                    food = food,
+                                    isSupplement = food.id in supplementFoodIds,
+                                    isFavorite = food.id in favoriteFoodIds,
+                                    onFoodSelected = onFoodSelected,
+                                    onToggleFavorite = onToggleFavorite
+                                )
+                            }
+                        }
+                    } else if (showRecentBranch) {
                         if (sourceFilter != FoodSourceFilterLogic.FILTER_ALL) {
                             item(key = "search_in_source_hint") {
                                 Text(
@@ -589,8 +692,10 @@ private fun FoodsLandscapeCompactContent(
                                 RecentFrequentFoodCardItem(
                                     item = item,
                                     isSupplement = item.food.id in supplementFoodIds,
+                                    isFavorite = item.food.id in favoriteFoodIds,
                                     onFoodSelected = onFoodSelected,
-                                    onFoodSelectedWithPrefill = onFoodSelectedWithPrefill
+                                    onFoodSelectedWithPrefill = onFoodSelectedWithPrefill,
+                                    onToggleFavorite = onToggleFavorite
                                 )
                             }
                         }
@@ -613,8 +718,10 @@ private fun FoodsLandscapeCompactContent(
                                 RecentFrequentFoodCardItem(
                                     item = item,
                                     isSupplement = item.food.id in supplementFoodIds,
+                                    isFavorite = item.food.id in favoriteFoodIds,
                                     onFoodSelected = onFoodSelected,
-                                    onFoodSelectedWithPrefill = onFoodSelectedWithPrefill
+                                    onFoodSelectedWithPrefill = onFoodSelectedWithPrefill,
+                                    onToggleFavorite = onToggleFavorite
                                 )
                             }
                         }
@@ -644,7 +751,9 @@ private fun FoodsLandscapeCompactContent(
                             FoodCardItem(
                                 food = food,
                                 isSupplement = food.id in supplementFoodIds,
-                                onFoodSelected = onFoodSelected
+                                isFavorite = food.id in favoriteFoodIds,
+                                onFoodSelected = onFoodSelected,
+                                onToggleFavorite = onToggleFavorite
                             )
                         }
                     }
@@ -740,6 +849,57 @@ private fun FoodsSearchField(
             .fillMaxWidth()
             .testTag("foods_search_field")
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FoodsFilterBar(
+    sourceFilter: String,
+    sourceMenuItems: List<SourceMenuItem>,
+    enabled: Boolean,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onSourceSelected: (String) -> Unit,
+    dropdownMaxHeight: androidx.compose.ui.unit.Dp?,
+    showFavoritesChip: Boolean,
+    favoritesOnly: Boolean,
+    onToggleFavoritesOnly: () -> Unit
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing8),
+        verticalArrangement = Arrangement.spacedBy(Spacing4),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        FoodsSourceFilterBox(
+            sourceFilter = sourceFilter,
+            sourceMenuItems = sourceMenuItems,
+            enabled = enabled,
+            expanded = expanded,
+            onExpandedChange = onExpandedChange,
+            onSourceSelected = onSourceSelected,
+            dropdownMaxHeight = dropdownMaxHeight
+        )
+        if (showFavoritesChip) {
+            FilterChip(
+                selected = favoritesOnly,
+                onClick = onToggleFavoritesOnly,
+                enabled = enabled,
+                label = { Text(stringResource(R.string.foods_favorites_filter_chip)) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(
+                            if (favoritesOnly) R.drawable.ic_star else R.drawable.ic_star_outline
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
+                modifier = Modifier
+                    .heightIn(min = MinTouchTarget)
+                    .testTag("foods_favorites_chip")
+            )
+        }
+    }
 }
 
 @Composable
@@ -1014,12 +1174,40 @@ private fun FoodsEmptySearchContent(
     }
 }
 
+@Composable
+private fun FavoriteStarIconButton(
+    foodId: String,
+    isFavorite: Boolean,
+    onToggleFavorite: (String) -> Unit
+) {
+    IconButton(
+        onClick = { onToggleFavorite(foodId) },
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .size(MinTouchTarget)
+            .testTag("food_favorite_star_$foodId")
+    ) {
+        Icon(
+            painter = painterResource(
+                if (isFavorite) R.drawable.ic_star else R.drawable.ic_star_outline
+            ),
+            contentDescription = stringResource(
+                if (isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite
+            ),
+            tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FoodCardItem(
     food: FoodEntity,
     isSupplement: Boolean = false,
+    isFavorite: Boolean = false,
     onFoodSelected: (String) -> Unit,
+    onToggleFavorite: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -1036,7 +1224,7 @@ private fun FoodCardItem(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing16, vertical = Spacing12)
+                .padding(start = Spacing16, end = Spacing4, top = Spacing12, bottom = Spacing12)
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -1118,6 +1306,11 @@ private fun FoodCardItem(
                     }
                 }
             }
+            FavoriteStarIconButton(
+                foodId = food.id,
+                isFavorite = isFavorite,
+                onToggleFavorite = onToggleFavorite
+            )
         }
     }
 }
@@ -1127,8 +1320,10 @@ private fun FoodCardItem(
 private fun RecentFrequentFoodCardItem(
     item: RecentFrequentFoodUiItem,
     isSupplement: Boolean = false,
+    isFavorite: Boolean = false,
     onFoodSelected: (String) -> Unit,
     onFoodSelectedWithPrefill: ((String, Double, String) -> Unit)?,
+    onToggleFavorite: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -1151,7 +1346,7 @@ private fun RecentFrequentFoodCardItem(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing16, vertical = Spacing12)
+                .padding(start = Spacing16, end = Spacing4, top = Spacing12, bottom = Spacing12)
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -1251,6 +1446,11 @@ private fun RecentFrequentFoodCardItem(
                     }
                 }
             }
+            FavoriteStarIconButton(
+                foodId = item.food.id,
+                isFavorite = isFavorite,
+                onToggleFavorite = onToggleFavorite
+            )
         }
     }
 }

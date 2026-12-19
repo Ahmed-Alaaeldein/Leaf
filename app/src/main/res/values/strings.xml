@@ -2207,4 +2207,11 @@
     <string name="liquid_glass_bar_help">Gives the bottom bar a frosted glass look on Android 12 and newer. Off keeps the standard bar.</string>
     <string name="liquid_glass_reduce_power_save_title">Simplify in battery saver</string>
     <string name="liquid_glass_reduce_power_save_help">Uses a plain frosted bar while battery saver is on. The bar is also simplified automatically if the phone gets hot.</string>
+
+    <!-- Phase 52B: Favorite foods (pending Arabic translation) -->
+    <string name="foods_favorites_filter_chip">Favorites</string>
+    <string name="foods_favorites_empty_title">No favorite foods yet</string>
+    <string name="foods_favorites_empty_subtitle">Tap the star on any food to save it here.</string>
+    <string name="action_add_favorite">Add to favorites</string>
+    <string name="action_remove_favorite">Remove from favorites</string>
 </resources>

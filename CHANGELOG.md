@@ -1,6 +1,21 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 52B-2 — Favorite Foods: Part 2 (UI)
+Added
+- `app/src/main/res/drawable/ic_star_outline.xml`: outline star vector matching `ic_star.xml` (`24dp` viewport, tintable `#FFFFFFFF`).
+- `app/src/main/res/values/strings.xml`: 5 English-only strings (`foods_favorites_filter_chip`, `foods_favorites_empty_title`, `foods_favorites_empty_subtitle`, `action_add_favorite`, `action_remove_favorite`); Arabic deferred via `pendingPhase52BKeys` in `ArabicStringsParityTest.kt`.
+- `app/src/test/java/com/example/favorites/FavoritesViewModelTest.kt`: 6 unit tests covering toggle ordering, source filter, search filter, last-favorite auto-reset, deleted custom food removal, and `FoodDetailViewModel` favorite toggle (`6/6` pass).
+- `app/src/test/java/com/example/favorites/FavoritesLayoutTest.kt`: 5 Robolectric Compose tests covering `48.dp` star target in RTL `2x`, star tap not selecting row, chip hidden when empty, empty card when filtered out, and `FoodDetailScreen` star target next to food name (`5/5` pass).
+
+Changed
+- `app/src/main/java/com/example/foods/ui/FoodsViewModel.kt`: added `favoritesOnly` (declared before `init` so the empty-ids collector cannot observe it uninitialized), `favoriteFoodIds`, `matchesSourceFilter`, `favoriteFoods` (ordered `created_at DESC`, missing IDs omitted, filtered by source filter), `toggleFavorite`, `toggleFavoritesOnly`, and included `favoriteFoods` IDs in `supplementFoodIds`.
+- `app/src/main/java/com/example/foods/ui/FoodDetailViewModel.kt`: added `isFavorite` to `FoodDetailUiState` and `toggleFavorite()`.
+- `app/src/main/java/com/example/foods/ui/FoodsScreen.kt`: added `FoodsFilterBar` (`FlowRow` with `FoodsSourceFilterBox` + single `"Favorites"` `FilterChip` `foods_favorites_chip` shown only when `favoriteFoodIds.isNotEmpty()`), `favoritesOnly` branch in portrait and landscape with `EmptyStateCard` (`foods_favorites_empty_card`), and `FavoriteStarIconButton` (`minimumInteractiveComponentSize().size(MinTouchTarget)`, `24.dp` icon, `food_favorite_star_$foodId`) on both `FoodCardItem` and `RecentFrequentFoodCardItem` (`MyFoodItemCard` and `RecipePickerDialog` untouched).
+- `app/src/main/java/com/example/foods/ui/FoodDetailScreen.kt`: added `48.dp` star `IconButton` next to the food name inside the name card `Row` and moved `SAMPLE`/`CUSTOM` badges below into a `FlowRow`.
+- `app/src/test/java/com/example/ui/ArabicStringsParityTest.kt`: added `pendingPhase52BKeys` with the 5 new keys.
+- Verified: `compile_applet` succeeded; `FavoritesViewModelTest` `6/6`, `FavoritesLayoutTest` `5/5`, `ArabicStringsParityTest` `5/5`, `FoodsRecentFrequentViewModelTest` `4/4` (`20/20` pass); no `.git` repository.
+
 ## Phase 52B-1 — Favorite Foods: Part 1 (Storage + Repository Only, No UI)
 Added
 - `app/src/main/java/com/example/favorites/data/FavoriteFoodEntity.kt`: `favorite_foods(food_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)` with no foreign keys so USDA and `"CUSTOM:"` IDs survive `food_reference.db` re-import and `.fitbak` restore.
