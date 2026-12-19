@@ -1,6 +1,18 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 53A — Arabic PDF Defaults to ON
+Changed
+- `app/src/main/java/com/example/settings/data/AppSettings.kt:669`: changed default of `KEY_ARABIC_PDF_ENABLED` from `false` to `true`. No migration added; a saved `false` stays `false`, and `BackupModels.kt:120` classification is unchanged.
+- `app/src/main/java/com/example/export/domain/PdfLocaleResolver.kt:17`: updated KDoc to note `(default ON)`.
+- Left `app/src/main/java/com/example/export/domain/AndroidPdfObservationTextResolver.kt:16` unchanged because both production call sites (`AppContainer.kt:256-259, 264-267`) and all test call sites (`ArabicPdfRenderingFallbackTest.kt:147, 180, 182, 256, 258`) pass `resolvePdfLanguage` explicitly.
+- Strings untouched (`developer_setting_arabic_pdf_desc` in `values/strings.xml:1865` and `values-ar/strings.xml:1632` do not say "default off").
+- `app/src/test/java/com/example/settings/data/AppVisualThemeSettingsTest.kt`: updated `defaultArabicPdfEnabledIsFalse` -> `defaultArabicPdfEnabledIsTrue` (`:189-192`) and `olderBackupDefaultsToArabicPdfDisabled` -> `olderBackupDefaultsToArabicPdfEnabled` (`:210-216`) to assert `true`.
+
+Added
+- `app/src/test/java/com/example/settings/data/ArabicPdfDefaultTest.kt`: 4 unit tests (class `20` chars, methods `<= 31` chars) verifying fresh-install default `true`, saved `false` stays `false`, Arabic app + default setting gives `PdfLanguage.AR`, and English app gives `PdfLanguage.EN` (`4/4` pass).
+- Verified: `compile_applet` succeeded; `ArabicPdfDefaultTest` `4/4`, `AppVisualThemeSettingsTest` `18/18`, `ArabicPdfLocaleAndStringsTest` `5/5`, `ArabicPdfRenderingFallbackTest` `4/4`, `AppVisualThemeBackupTest` `6/6`, `ExportViewModelTest` `7/7` (`44/44` pass); production diff `2` lines (`<= 40`); no `.git` repository.
+
 ## Phase 52B-2 — Favorite Foods: Part 2 (UI)
 Added
 - `app/src/main/res/drawable/ic_star_outline.xml`: outline star vector matching `ic_star.xml` (`24dp` viewport, tintable `#FFFFFFFF`).

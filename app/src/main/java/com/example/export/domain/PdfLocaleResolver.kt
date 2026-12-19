@@ -14,7 +14,7 @@ enum class PdfLanguage {
 /**
  * Single source of truth for deciding which language a generated PDF report uses.
  * Arabic is used ONLY when the resolved app language is Arabic AND the developer
- * switch `arabic_pdf_enabled` is ON. Otherwise the PDF always resolves to English.
+ * switch `arabic_pdf_enabled` is ON (default ON). Otherwise the PDF always resolves to English.
  */
 object PdfLocaleResolver {
 

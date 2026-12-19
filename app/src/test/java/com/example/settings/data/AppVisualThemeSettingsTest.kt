@@ -186,9 +186,9 @@ class AppVisualThemeSettingsTest {
     }
 
     @Test
-    fun defaultArabicPdfEnabledIsFalse() {
+    fun defaultArabicPdfEnabledIsTrue() {
         val settings = DefaultAppSettings(InMemoryPrefs())
-        assertEquals(false, settings.arabicPdfEnabled.value)
+        assertEquals(true, settings.arabicPdfEnabled.value)
     }
 
     @Test
@@ -207,12 +207,12 @@ class AppVisualThemeSettingsTest {
     }
 
     @Test
-    fun olderBackupDefaultsToArabicPdfDisabled() {
+    fun olderBackupDefaultsToArabicPdfEnabled() {
         val prefs = InMemoryPrefs()
         prefs.edit().putString("app_language", AppLanguage.ARABIC.name).commit()
         val settings = DefaultAppSettings(prefs)
         assertEquals(AppLanguage.ARABIC, settings.appLanguage.value)
-        assertEquals(false, settings.arabicPdfEnabled.value)
+        assertEquals(true, settings.arabicPdfEnabled.value)
     }
 
     @Test

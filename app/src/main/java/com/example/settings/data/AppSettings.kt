@@ -666,7 +666,7 @@ class DefaultAppSettings internal constructor(
     }
 
     private val _arabicPdfEnabled = MutableStateFlow(
-        prefs.getBoolean(KEY_ARABIC_PDF_ENABLED, false)
+        prefs.getBoolean(KEY_ARABIC_PDF_ENABLED, true)
     )
     override val arabicPdfEnabled: StateFlow<Boolean> = _arabicPdfEnabled.asStateFlow()
 
