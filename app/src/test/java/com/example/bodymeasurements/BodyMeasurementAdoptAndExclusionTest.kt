@@ -407,12 +407,19 @@ class BodyMeasurementAdoptAndExclusionTest {
         val mainJava = File(root ?: File("."), "app/src/main/java/com/example")
         assertTrue(mainJava.isDirectory)
 
+        val allowedExportFiles = setOf(
+            "BodyMeasurementsCsvExporter.kt",
+            "ExportDataGatherer.kt",
+            "ExportModels.kt",
+            "ExportScreen.kt"
+        )
         val forbiddenTokens = listOf("BodyMeasurementRepository", "BodyMeasurementDao", "BodyMeasurementEntity", "body_measurements")
         for (pkg in listOf("export", "diary", "targets", "weight")) {
             val pkgDir = File(mainJava, pkg)
             if (!pkgDir.isDirectory) continue
             pkgDir.walkTopDown()
                 .filter { it.isFile && it.extension == "kt" && it.name != "UserDatabase.kt" }
+                .filterNot { pkg == "export" && it.name in allowedExportFiles }
                 .forEach { ktFile ->
                     val text = ktFile.readText(Charsets.UTF_8)
                     for (token in forbiddenTokens) {

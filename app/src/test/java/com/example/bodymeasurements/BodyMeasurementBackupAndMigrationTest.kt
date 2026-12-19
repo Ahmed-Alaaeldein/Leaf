@@ -105,7 +105,7 @@ class BodyMeasurementBackupAndMigrationTest {
             assertTrue(c.moveToFirst())
             c.getInt(0)
         }
-        assertEquals(6, version)
+        assertEquals(resolveCurrentUserDbVersion(), version)
 
         // Existing v5 weight_entries survived untouched
         val weight = migrated.weightEntryDao().getByDateSync(20050L)
@@ -178,6 +178,11 @@ class BodyMeasurementBackupAndMigrationTest {
         assertEquals(StartupRestoreResult.RESTORED, engine.consumeStartupRestoreResult())
 
         val restoredUser = openUserDb()
+        val restoredVersion = restoredUser.openHelper.readableDatabase.query("PRAGMA user_version").use { c ->
+            assertTrue(c.moveToFirst())
+            c.getInt(0)
+        }
+        assertEquals(resolveCurrentUserDbVersion(), restoredVersion)
         assertEquals(74.2, restoredUser.weightEntryDao().getByDateSync(20050L)!!.weightKg, 0.0001)
         assertEquals(0, restoredUser.bodyMeasurementDao().countAllSync())
     }
@@ -258,7 +263,7 @@ class BodyMeasurementBackupAndMigrationTest {
                     sha256 = BackupZipCodec.sha256Hex(customDbFile),
                     byteSize = customDbFile.length(),
                     tableRowCounts = mapOf(
-                        "bundled_recipes" to 0L,
+                        "bundled_recipe_log" to 0L,
                         "custom_food_nutrients" to 0L,
                         "custom_food_portions" to 0L,
                         "custom_foods" to 0L,
@@ -327,6 +332,15 @@ class BodyMeasurementBackupAndMigrationTest {
             db.version = version
         }
         return actualHash
+    }
+
+    private fun resolveCurrentUserDbVersion(): Int {
+        // @Database has BINARY/CLASS retention, so reflection cannot read it at runtime.
+        val userDbFile = File(resolveProjectRoot(), "app/src/main/java/com/example/diary/data/UserDatabase.kt")
+        val match = Regex("""@Database\s*\([\s\S]*?\bversion\s*=\s*(\d+)""")
+            .find(userDbFile.readText(Charsets.UTF_8))
+            ?: error("Could not read @Database(version = ...) from ${userDbFile.path}")
+        return match.groupValues[1].toInt()
     }
 
     private fun resolveProjectRoot(): File {

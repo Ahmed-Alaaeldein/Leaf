@@ -2,6 +2,15 @@
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
 ## Phase 50A — Liquid Glass Bottom Bar
+### FIX1 — Stale Test Assertions & SDK-36 Offline Diagnostic Run (No Production Changes)
+Changed
+- `app/src/test/java/com/example/bodymeasurements/BodyMeasurementBackupAndMigrationTest.kt`: replaced hard-coded `6` assertion at line `108` with `resolveCurrentUserDbVersion()` (reads `@Database(version = ...)` from `UserDatabase.kt` since `@Database` has `BINARY`/`CLASS` retention), added the same `PRAGMA user_version` assertion after v5 `.fitbak` restore, and fixed the stale manifest table key `"bundled_recipes"` -> `"bundled_recipe_log"` (matching `CustomFoodDatabase/5.json`) in `buildV5FitbakArchive()` (`2/2` pass).
+- `app/src/test/java/com/example/bodymeasurements/BodyMeasurementAdoptAndExclusionTest.kt`: narrowed `architecture proof` check to allow `body_measurements` references in `export/` only for `BodyMeasurementsCsvExporter.kt`, `ExportDataGatherer.kt`, `ExportModels.kt`, and `ExportScreen.kt`, while keeping `diary`, `targets`, and `weight` forbidden (`6/6` pass).
+
+Reported (No Edits)
+- SDK-36 offline (`dependency.dir=.../16-robolectric-13921718-i7`): `BodyMeasurementsLayoutTest` (`0/7`), `HealthConnectHydrationSyncDatabaseAndBackupExclusionTest` (`0/4`), `HealthConnectSyncDatabaseAndBackupExclusionTest` (`0/2`), and `SafetyStorageAndBackupTest` (`0/7`) all declare `@Config(sdk = [33])` and fail locating the SDK-33 jar inside the SDK-36 dir; `ProgressMuscleTapFeedbackTest` (`@Config(sdk = [36])`) is `2/3` (`tappingRegionIn2dFallbackUpdatesSelectionSemanticsAndShowsDetailCard` fails at line `413`).
+- Native SDK-33 run (without SDK-36 `dependency.dir`): `HealthConnectHydrationSyncDatabaseAndBackupExclusionTest` (`4/4`), `HealthConnectSyncDatabaseAndBackupExclusionTest` (`2/2`), `SafetyStorageAndBackupTest` (`7/7`), and `BodyMeasurementsLayoutTest` (`3/7`: `32.0.dp` vs `48.0.dp` height + 3 `not displayed` assertions).
+
 ### Part 3A — Arabic Placement, Tier Wiring, OFF/STATIC Bar & Diagnostics Force-Tier Override
 Added
 - `app/src/main/res/values-ar/liquid_glass_strings.xml`: placed attached Arabic strings verbatim (`4` `<string>` entries matching `values/strings.xml`, `750` bytes, `sha256: 26684647594c362f067874fcf1e4b21126cc1581b08d28c6b0758e41d90de6cd`).
