@@ -128,12 +128,8 @@ class ArabicPdfLocaleAndStringsTest {
             assertEquals("Mismatch for key '$key'", expected, enStrings[key])
         }
 
-        assertEquals("The PDF report is exported in English.", enStrings["export_pdf_english_only_note"])
-        assertEquals("Arabic PDF (experimental)", enStrings["developer_setting_arabic_pdf"])
-        assertEquals(
-            "Export PDF report in Arabic and RTL layout when app language is Arabic.",
-            enStrings["developer_setting_arabic_pdf_desc"]
-        )
+        assertEquals("Create PDF in English", enStrings["export_action_create_pdf_en"])
+        assertEquals("Create PDF in Arabic", enStrings["export_action_create_pdf_ar"])
     }
 
     @Test
@@ -217,9 +213,8 @@ class ArabicPdfLocaleAndStringsTest {
 
         // UI / pre-existing keys are in values-ar/strings.xml:
         assertTrue("export_pdf_section_observations" in arStrings)
-        assertTrue("export_pdf_english_only_note" in arStrings)
-        assertTrue("developer_setting_arabic_pdf" in arStrings)
-        assertTrue("developer_setting_arabic_pdf_desc" in arStrings)
+        assertTrue("export_action_create_pdf_en" in arStrings)
+        assertTrue("export_action_create_pdf_ar" in arStrings)
 
         // All 49 translatable report keys are now in values-ar/pdf_report_strings.xml:
         val translatedPdfReportKeys = listOf(

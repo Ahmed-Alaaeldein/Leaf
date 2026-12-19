@@ -9,6 +9,7 @@ import com.example.export.domain.ExportDataGatherer
 import com.example.export.domain.ExportDatasetType
 import com.example.export.domain.ExportDatePreset
 import com.example.export.domain.ExportOutcome
+import com.example.export.domain.PdfLanguage
 import com.example.foods.data.FoodEntity
 import com.example.foods.data.FoodMacros
 import com.example.foods.data.FoodNutrientAmount
@@ -543,45 +544,25 @@ class ExportViewModelTest {
         }
 
     @Test
-    fun `showPdfEnglishOnlyNote is true only when app language is Arabic and Arabic PDF switch is off`() =
-        runTest(dispatcher) {
-            val appSettings = DefaultAppSettings(application)
-            val gatherer = ExportDataGatherer(
-                diaryRepository = StubDiaryRepository(),
-                foodsRepository = StubFoodsRepository(),
-                workoutLogRepository = StubWorkoutLogRepository(),
-                exerciseRepository = StubExerciseRepository(),
-                appSettings = appSettings,
-                referenceValuesRepository = DefaultReferenceValuesRepository(application),
-                nutrientTargetsRepository = DefaultNutrientTargetsRepository(application),
-                clock = fixedClock,
-                ioDispatcher = dispatcher
-            )
-            val vm = ExportViewModel(
-                application = application,
-                gatherer = gatherer,
-                clock = fixedClock,
-                sinkOpener = RecordingSinkOpener(),
-                ioDispatcher = dispatcher
-            )
-            advanceUntilIdle()
-
-            // Default English + switch OFF -> false
-            assertFalse(vm.uiState.value.showPdfEnglishOnlyNote)
-
-            // English + switch ON -> false
-            appSettings.setArabicPdfEnabled(true)
-            advanceUntilIdle()
-            assertFalse(vm.uiState.value.showPdfEnglishOnlyNote)
-
-            // Arabic + switch ON -> false
-            appSettings.setAppLanguage(com.example.settings.data.AppLanguage.ARABIC)
-            advanceUntilIdle()
-            assertFalse(vm.uiState.value.showPdfEnglishOnlyNote)
-
-            // Arabic + switch OFF -> true
-            appSettings.setArabicPdfEnabled(false)
-            advanceUntilIdle()
-            assertTrue(vm.uiState.value.showPdfEnglishOnlyNote)
+    fun preparePdfArCarriesArLanguage() = runTest(dispatcher) {
+        val diaryRepo = object : StubDiaryRepository() {
+            override suspend fun countEntriesInRange(startEpochDay: Long, endEpochDay: Long): Int = 2
         }
+        val vm = createPdfTestViewModel(diaryRepo = diaryRepo)
+        advanceUntilIdle()
+
+        val arReq = vm.prepareExport(ExportDatasetType.PRINTABLE_PDF_REPORT, PdfLanguage.AR)
+        assertNotNull(arReq)
+        assertEquals(PdfLanguage.AR, arReq!!.pdfLanguage)
+        assertEquals(PdfLanguage.AR, vm.uiState.value.pendingRequest?.pdfLanguage)
+
+        val enReq = vm.prepareExport(ExportDatasetType.PRINTABLE_PDF_REPORT, PdfLanguage.EN)
+        assertNotNull(enReq)
+        assertEquals(PdfLanguage.EN, enReq!!.pdfLanguage)
+        assertEquals(PdfLanguage.EN, vm.uiState.value.pendingRequest?.pdfLanguage)
+
+        val nullReq = vm.prepareExport(ExportDatasetType.PRINTABLE_PDF_REPORT)
+        assertNotNull(nullReq)
+        assertNull(nullReq!!.pdfLanguage)
+    }
 }

@@ -1,6 +1,23 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 53F — Per-Export PDF Language Selection
+Added
+- `app/src/test/java/com/example/export/domain/PdfLanguageChoiceTest.kt`: 4 Robolectric tests (`en button exports english`, `ar button exports arabic`, `null language keeps old behavior`, `ar falls back when fonts missing`) verifying `PendingExportRequest.pdfLanguage` overrides `pdfStringProvider` language/direction, `null` preserves prior behavior, and missing Arabic fonts still fall back to English.
+- `app/src/main/res/values/strings.xml:971-972` & `app/src/main/res/values-ar/strings.xml:868-869`: added `export_action_create_pdf_en` (`"Create PDF in English"` / `"إنشاء PDF بالإنجليزية"`) and `export_action_create_pdf_ar` (`"Create PDF in Arabic"` / `"إنشاء PDF بالعربية"`).
+
+Changed
+- `app/src/main/java/com/example/export/domain/ExportModels.kt:95`: added `val pdfLanguage: PdfLanguage? = null` to `PendingExportRequest`.
+- `app/src/main/java/com/example/export/domain/ExportDataGatherer.kt:79-80,495-533`: added optional `arabicObservationTextResolver` and `arabicPdfStringProvider`; branched `exportPdfReport` on `request.pdfLanguage` (`AR`, `EN`, `null`), preserving English fallback + `Log.w` when `PdfArabicFonts` cannot load.
+- `app/src/main/java/com/example/di/AppContainer.kt:274-281`: wired explicit `PdfLanguage.AR` `AndroidPdfObservationTextResolver` and `AndroidPdfStringProvider` into `ExportDataGatherer`.
+- `app/src/main/java/com/example/export/ui/ExportViewModel.kt:84-95,126-142,243-280`: removed `showPdfEnglishOnlyNote` state/collector/helper and added `pdfLanguage: PdfLanguage? = null` to `prepareExport` (non-persisted, PDF-only).
+- `app/src/main/java/com/example/export/ui/ExportScreen.kt:129-134,151,865-891`: added `onExportPdf` callback and replaced single `export_pdf_button` + note with two full-width stacked buttons (`export_pdf_en_button`, `export_pdf_ar_button`, `heightIn(min = MinTouchTarget)`).
+- `app/src/main/java/com/example/settings/ui/SettingsScreen.kt:1512-1518`: removed `settings_row_arabic_pdf` / `settings_arabic_pdf_switch` row and duplicate divider.
+- `app/src/main/java/com/example/settings/data/AppSettings.kt:242`: kept `arabicPdfEnabled` and `"arabic_pdf_enabled"` backup restore support with deprecation comment.
+- `app/src/main/res/values/strings.xml` & `app/src/main/res/values-ar/strings.xml`: removed `export_action_create_pdf`, `export_pdf_english_only_note`, `developer_setting_arabic_pdf`, and `developer_setting_arabic_pdf_desc`.
+- Updated `ArabicStringsParityTest.kt:125-131` (count threshold `>= 1361`, new PDF button keys), `ArabicPdfLocaleAndStringsTest.kt:131-132,216-217`, `ExportViewModelTest.kt:547-567` (replaced `showPdfEnglishOnlyNote` test with `preparePdfArCarriesArLanguage`), and `ExportScreenLayoutTest.kt:428-440,525-600` (`pdfButtonsStackedNoNote`).
+- Verified: `compile_applet` succeeded; full `:app:testDebugUnitTest` (offline SDK 36) `335` suites, `2111` tests, `2111` passed, `0` failed, `0` errors, `0` skipped; actual PDF files/pixels on device not verified (`NO_GIT_REPO`).
+
 ## Phase 54A — Diagnostics TextureView Switch for 3D + Liquid Glass BLUR
 Added
 - `app/src/main/java/com/example/muscle3d/ui/Muscle3dViewType.kt` (`5` lines): `LocalMuscle3dUseTextureView = compositionLocalOf { false }`.

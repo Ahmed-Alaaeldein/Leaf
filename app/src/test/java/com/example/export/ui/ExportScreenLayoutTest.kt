@@ -30,6 +30,7 @@ import com.example.export.domain.ExportDatasetType
 import com.example.export.domain.ExportDatePreset
 import com.example.export.domain.ExportDateRange
 import com.example.export.domain.ExportProgress
+import com.example.export.domain.PdfLanguage
 import com.example.settings.data.ThemeMode
 import com.example.ui.theme.WorkoutFitnessTheme
 import org.junit.Assert.assertFalse
@@ -424,15 +425,18 @@ class ExportScreenLayoutTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("export_pdf_card").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("export_pdf_button").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("export_pdf_en_button").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("export_pdf_ar_button").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("export_pdf_english_only_note").assertDoesNotExist()
         composeRule.onNodeWithText("Log nutrition entries or workouts in this range to create a PDF report.")
             .performScrollTo()
             .assertIsDisplayed()
 
-        // Only workouts present -> PDF button enabled
+        // Only workouts present -> both PDF buttons enabled
         state = sampleState(nutritionCount = 0, sessionCount = 2, setCount = 6)
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("export_pdf_button").performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithTag("export_pdf_en_button").performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithTag("export_pdf_ar_button").performScrollTo().assertIsEnabled()
     }
 
     @Test
@@ -516,6 +520,40 @@ class ExportScreenLayoutTest {
         composeRule.onNodeWithTag("export_exit_dialog").assertIsDisplayed()
     }
 
+    @Test
+    @Config(qualifiers = "w320dp-h800dp")
+    fun pdfButtonsStackedNoNote() {
+        val clickedLanguages = ArrayList<PdfLanguage>()
+        composeRule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = baseDensity.density, fontScale = 2.0f)
+            ) {
+                WorkoutFitnessTheme(themeMode = ThemeMode.LIGHT) {
+                    Box(modifier = Modifier.size(width = 320.dp, height = 800.dp)) {
+                        ExportScreenContent(
+                            uiState = sampleState(),
+                            onNavigateBack = {},
+                            onSelectPreset = {},
+                            onCustomStartSelected = {},
+                            onCustomEndSelected = {},
+                            onIncludeEmptyDaysChanged = {},
+                            onExportClick = {},
+                            onCancelExport = {},
+                            onDismissOutcome = {},
+                            onExportPdf = { lang -> clickedLanguages.add(lang) }
+                        )
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        assertPdfCardAndButtonBounds(width = 320.dp)
+        composeRule.onNodeWithTag("export_pdf_en_button").performScrollTo().performClick()
+        composeRule.onNodeWithTag("export_pdf_ar_button").performScrollTo().performClick()
+        assertTrue(clickedLanguages == listOf(PdfLanguage.EN, PdfLanguage.AR))
+    }
+
     private fun verifyPdfCardFits(width: Dp, height: Dp, fontScale: Float) {
         composeRule.setContent {
             val baseDensity = LocalDensity.current
@@ -545,6 +583,7 @@ class ExportScreenLayoutTest {
 
     private fun assertPdfCardAndButtonBounds(width: Dp) {
         val maxRight = width + 1.dp
+        composeRule.onNodeWithTag("export_pdf_english_only_note").assertDoesNotExist()
         val cardBounds = composeRule.onNodeWithTag("export_pdf_card")
             .performScrollTo()
             .assertIsDisplayed()
@@ -552,13 +591,23 @@ class ExportScreenLayoutTest {
         assertTrue("pdf card clipped right: $cardBounds", cardBounds.right <= maxRight)
         assertTrue("pdf card clipped left: $cardBounds", cardBounds.left >= (-1).dp)
 
-        val btnBounds = composeRule.onNodeWithTag("export_pdf_button")
+        val enBounds = composeRule.onNodeWithTag("export_pdf_en_button")
             .performScrollTo()
             .assertIsDisplayed()
             .assertIsEnabled()
             .getUnclippedBoundsInRoot()
-        assertTrue("pdf button clipped right: $btnBounds", btnBounds.right <= maxRight)
-        assertTrue("pdf button clipped left: $btnBounds", btnBounds.left >= (-1).dp)
-        assertTrue("pdf button height < 48dp: $btnBounds", (btnBounds.bottom - btnBounds.top) >= 47.dp)
+        assertTrue("en button clipped right: $enBounds", enBounds.right <= maxRight)
+        assertTrue("en button clipped left: $enBounds", enBounds.left >= (-1).dp)
+        assertTrue("en button height < 48dp: $enBounds", (enBounds.bottom - enBounds.top) >= 47.dp)
+
+        val arBounds = composeRule.onNodeWithTag("export_pdf_ar_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertIsEnabled()
+            .getUnclippedBoundsInRoot()
+        assertTrue("ar button clipped right: $arBounds", arBounds.right <= maxRight)
+        assertTrue("ar button clipped left: $arBounds", arBounds.left >= (-1).dp)
+        assertTrue("ar button height < 48dp: $arBounds", (arBounds.bottom - arBounds.top) >= 47.dp)
+        assertTrue("ar button must be stacked below en button: en=$enBounds ar=$arBounds", enBounds.bottom <= arBounds.top)
     }
 }

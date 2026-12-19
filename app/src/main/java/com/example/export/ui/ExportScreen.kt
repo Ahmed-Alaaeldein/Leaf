@@ -126,6 +126,12 @@ fun ExportScreen(
         },
         onCancelExport = viewModel::cancelExport,
         onDismissOutcome = viewModel::dismissOutcome,
+        onExportPdf = { pdfLanguage ->
+            val request = viewModel.prepareExport(ExportDatasetType.PRINTABLE_PDF_REPORT, pdfLanguage)
+            if (request != null) {
+                createPdfDocumentLauncher.launch(request.suggestedFileName)
+            }
+        },
         modifier = modifier
     )
 }
@@ -142,6 +148,7 @@ fun ExportScreenContent(
     onExportClick: (ExportDatasetType) -> Unit,
     onCancelExport: () -> Unit,
     onDismissOutcome: () -> Unit,
+    onExportPdf: (PdfLanguage) -> Unit = { onExportClick(ExportDatasetType.PRINTABLE_PDF_REPORT) },
     modifier: Modifier = Modifier
 ) {
     var pickerTarget by rememberSaveable { mutableStateOf<ExportDatePickerTarget?>(null) }
@@ -853,29 +860,34 @@ fun ExportScreenContent(
                         modifier = Modifier.testTag("export_pdf_hint_text")
                     )
 
-                    if (uiState.showPdfEnglishOnlyNote) {
-                        Spacer(modifier = Modifier.height(Spacing4))
-                        Text(
-                            text = stringResource(R.string.export_pdf_english_only_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag("export_pdf_english_only_note")
-                        )
-                    }
-
                     Spacer(modifier = Modifier.height(Spacing12))
 
                     Button(
-                        onClick = { onExportClick(ExportDatasetType.PRINTABLE_PDF_REPORT) },
+                        onClick = { onExportPdf(PdfLanguage.EN) },
                         enabled = uiState.canExport(ExportDatasetType.PRINTABLE_PDF_REPORT),
                         shape = leafPick(CardShape) { leafButtonShape() },
                         colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = MinTouchTarget)
-                            .testTag("export_pdf_button")
+                            .testTag("export_pdf_en_button")
                     ) {
-                        Text(text = stringResource(R.string.export_action_create_pdf))
+                        Text(text = stringResource(R.string.export_action_create_pdf_en))
+                    }
+
+                    Spacer(modifier = Modifier.height(Spacing8))
+
+                    Button(
+                        onClick = { onExportPdf(PdfLanguage.AR) },
+                        enabled = uiState.canExport(ExportDatasetType.PRINTABLE_PDF_REPORT),
+                        shape = leafPick(CardShape) { leafButtonShape() },
+                        colors = leafPick(ButtonDefaults.buttonColors()) { leafPrimaryButtonColors() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = MinTouchTarget)
+                            .testTag("export_pdf_ar_button")
+                    ) {
+                        Text(text = stringResource(R.string.export_action_create_pdf_ar))
                     }
                 }
             }

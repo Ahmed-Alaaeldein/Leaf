@@ -968,7 +968,8 @@
     <string name="export_exit_dialog_stop">Stop</string>
     <string name="export_section_pdf">Printable report (PDF)</string>
     <string name="export_pdf_description">A4 summary of nutrition averages, top workouts, and 7-day muscle volume figures for this range.</string>
-    <string name="export_action_create_pdf">Create PDF report</string>
+    <string name="export_action_create_pdf_en">Create PDF in English</string>
+    <string name="export_action_create_pdf_ar">Create PDF in Arabic</string>
     <string name="export_pdf_empty_hint">Log nutrition entries or workouts in this range to create a PDF report.</string>
     <string name="export_pdf_progress_pages">Page %1$d of %2$d</string>
     <string name="export_pdf_status_success">Saved %1$s (%2$d pages).</string>
@@ -1861,11 +1862,6 @@
     <string name="food_category_supplement">Supplement</string>
     <string name="food_category_recipe">Recipe</string>
     <string name="food_portion_one_serving">1 serving</string>
-
-    <!-- Phase 44A Part 7A: Developer setting and export note -->
-    <string name="developer_setting_arabic_pdf">Arabic PDF (experimental)</string>
-    <string name="developer_setting_arabic_pdf_desc">Export PDF report in Arabic and RTL layout when app language is Arabic.</string>
-    <string name="export_pdf_english_only_note">The PDF report is exported in English.</string>
 
     <!-- Phase 44A Part 7A: PDF Report Strings (pending Arabic translation in 7B) -->
     <string name="export_pdf_report_title">Fitness &amp; Nutrition Report</string>

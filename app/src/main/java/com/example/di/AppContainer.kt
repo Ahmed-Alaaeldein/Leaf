@@ -270,7 +270,15 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
                 resolvePdfLanguage = { com.example.export.domain.PdfLanguage.EN }
             ),
             pdfFontLoader = { com.example.export.domain.PdfArabicFonts.loadOrNull(context) },
-            bodyMeasurementRepository = bodyMeasurementRepository
+            bodyMeasurementRepository = bodyMeasurementRepository,
+            arabicObservationTextResolver = com.example.export.domain.AndroidPdfObservationTextResolver(
+                context = context,
+                resolvePdfLanguage = { com.example.export.domain.PdfLanguage.AR }
+            ),
+            arabicPdfStringProvider = com.example.export.domain.AndroidPdfStringProvider(
+                baseContext = context,
+                resolvePdfLanguage = { com.example.export.domain.PdfLanguage.AR }
+            )
         )
     }
 

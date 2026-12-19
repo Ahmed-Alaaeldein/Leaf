@@ -122,10 +122,13 @@ class ArabicStringsParityTest {
         val liquidGlassList = extractStringsWithDuplicateCheck(parseDocument(liquidGlassFile), "values-ar/liquid_glass_strings.xml")
         val favoritesStringsList = extractStringsWithDuplicateCheck(parseDocument(favoritesStringsFile), "values-ar/favorites_strings.xml")
 
-        assertTrue("Expected at least 1363 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1363)
+        assertTrue("Expected at least 1361 Arabic strings in strings.xml, found ${arList.size}", arList.size >= 1361)
         assertEquals("←", arList.firstOrNull { it.name == "foods_my_foods_arrow" }?.value)
         assertEquals("الملاحظات", arList.firstOrNull { it.name == "export_pdf_section_observations" }?.value)
-        assertEquals("يُصدَّر ملف PDF باللغة الإنجليزية حالياً.", arList.firstOrNull { it.name == "export_pdf_english_only_note" }?.value)
+        assertEquals("Create PDF in English", enStrings["export_action_create_pdf_en"]?.value)
+        assertEquals("Create PDF in Arabic", enStrings["export_action_create_pdf_ar"]?.value)
+        assertEquals("إنشاء PDF بالإنجليزية", arList.firstOrNull { it.name == "export_action_create_pdf_en" }?.value)
+        assertEquals("إنشاء PDF بالعربية", arList.firstOrNull { it.name == "export_action_create_pdf_ar" }?.value)
 
         assertEquals(98, nutrientList.count { it.name.startsWith("nutrient_name_") })
         assertEquals(6, nutrientList.count { it.name.startsWith("category_") })

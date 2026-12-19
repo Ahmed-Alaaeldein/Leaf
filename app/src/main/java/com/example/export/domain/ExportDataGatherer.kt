@@ -75,7 +75,9 @@ class ExportDataGatherer(
     private val englishObservationTextResolver: PdfObservationTextResolver? = null,
     private val englishPdfStringProvider: PdfStringProvider = EnglishPdfStringProvider,
     private val pdfFontLoader: (() -> PdfTypefaceSet?)? = null,
-    private val bodyMeasurementRepository: BodyMeasurementRepository? = null
+    private val bodyMeasurementRepository: BodyMeasurementRepository? = null,
+    private val arabicObservationTextResolver: PdfObservationTextResolver? = null,
+    private val arabicPdfStringProvider: PdfStringProvider? = null
 ) {
 
     val appLanguageFlow: StateFlow<AppLanguage> get() = appSettings.appLanguage
@@ -490,7 +492,21 @@ class ExportDataGatherer(
                 totalEstimatedRows = 0
             )
         )
-        val requestedRtl = pdfStringProvider.isRtl
+        val requestedStrings = when (request.pdfLanguage) {
+            PdfLanguage.AR -> arabicPdfStringProvider ?: pdfStringProvider
+            PdfLanguage.EN -> englishPdfStringProvider
+            null -> pdfStringProvider
+        }
+        val requestedObsResolver = when (request.pdfLanguage) {
+            PdfLanguage.AR -> arabicObservationTextResolver ?: observationTextResolver
+            PdfLanguage.EN -> englishObservationTextResolver ?: observationTextResolver
+            null -> observationTextResolver
+        }
+        val requestedRtl = when (request.pdfLanguage) {
+            PdfLanguage.AR -> requestedStrings.isRtl
+            PdfLanguage.EN -> false
+            null -> pdfStringProvider.isRtl
+        }
         val arabicFonts: PdfTypefaceSet? = if (requestedRtl) {
             pdfFontLoader?.invoke()
         } else {
@@ -508,11 +524,11 @@ class ExportDataGatherer(
                 "Arabic PDF requested but Noto Sans Arabic fonts could not be loaded; falling back to English PDF."
             )
         }
-        val effectiveStrings = if (fellBackToEnglish) englishPdfStringProvider else pdfStringProvider
+        val effectiveStrings = if (fellBackToEnglish) englishPdfStringProvider else requestedStrings
         val effectiveObsResolver = if (fellBackToEnglish) {
-            englishObservationTextResolver ?: observationTextResolver
+            englishObservationTextResolver ?: requestedObsResolver
         } else {
-            observationTextResolver
+            requestedObsResolver
         }
 
         val snapshot = gatherPdfReportSnapshot(

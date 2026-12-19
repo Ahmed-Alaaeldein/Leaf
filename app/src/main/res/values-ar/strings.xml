@@ -865,7 +865,8 @@
     <string name="export_exit_dialog_stop">إيقاف</string>
     <string name="export_section_pdf">تقرير قابل للطباعة (PDF)</string>
     <string name="export_pdf_description">ملخص A4 لمتوسطات التغذية وأبرز التمارين وأشكال حجم التمرين العضلي خلال 7 أيام لهذا النطاق.</string>
-    <string name="export_action_create_pdf">إنشاء تقرير PDF</string>
+    <string name="export_action_create_pdf_en">إنشاء PDF بالإنجليزية</string>
+    <string name="export_action_create_pdf_ar">إنشاء PDF بالعربية</string>
     <string name="export_pdf_empty_hint">سجّل إدخالات تغذية أو تمارين في هذا النطاق لإنشاء تقرير PDF.</string>
     <string name="export_pdf_progress_pages">صفحة %1$d من %2$d</string>
     <string name="export_pdf_status_success">تم حفظ %1$s (%2$d صفحات).</string>
@@ -1626,9 +1627,4 @@
 
     <!-- Phase 44A Part 7 Addition: PDF Observations section header -->
     <string name="export_pdf_section_observations">الملاحظات</string>
-
-    <!-- Phase 44A Part 7A: Developer setting and export note -->
-    <string name="developer_setting_arabic_pdf">ملف PDF بالعربية (تجريبي)</string>
-    <string name="developer_setting_arabic_pdf_desc">تصدير ملف PDF باللغة العربية وباتجاه من اليمين لليسار عندما تكون لغة التطبيق هي العربية.</string>
-    <string name="export_pdf_english_only_note">يُصدَّر ملف PDF باللغة الإنجليزية حالياً.</string>
 </resources>

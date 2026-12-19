@@ -239,6 +239,7 @@ interface AppSettings {
         get() = MutableStateFlow(false)
     fun setDeveloperOptionsUnlocked(unlocked: Boolean) {}
 
+    // Deprecated: PDF language is chosen per export (Phase 53F); kept so old backups restore.
     val arabicPdfEnabled: StateFlow<Boolean>
         get() = MutableStateFlow(false)
     fun setArabicPdfEnabled(enabled: Boolean) {}

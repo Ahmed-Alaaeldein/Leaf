@@ -91,7 +91,8 @@ data class PendingExportRequest(
     val datasetType: ExportDatasetType,
     val resolvedRange: ExportDateRange,
     val includeEmptyDays: Boolean,
-    val suggestedFileName: String
+    val suggestedFileName: String,
+    val pdfLanguage: PdfLanguage? = null
 )
 
 data class ExportProgress(
