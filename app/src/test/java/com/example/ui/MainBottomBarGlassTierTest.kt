@@ -410,18 +410,96 @@ class MainBottomBarGlassTierTest {
             composeRule.onNodeWithTag("tab_foods").performClick()
             composeRule.waitForIdle()
             assertEquals(Screen.Foods.route, currentRoute)
+            composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertExists()
+            composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertExists()
 
+            // Workouts and Progress are in SURFACE_VIEW_ROUTES -> backdrop must be absent.
             composeRule.onNodeWithTag("tab_workouts").performClick()
             composeRule.waitForIdle()
             assertEquals(Screen.Workouts.route, currentRoute)
+            composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertDoesNotExist()
+            composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertDoesNotExist()
 
             composeRule.onNodeWithTag("tab_progress").performClick()
             composeRule.waitForIdle()
             assertEquals(Screen.Progress.route, currentRoute)
+            composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertDoesNotExist()
+            composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertDoesNotExist()
 
             composeRule.onNodeWithTag("tab_diary").performClick()
             composeRule.waitForIdle()
             assertEquals(Screen.Diary.route, currentRoute)
+            composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertExists()
+            composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertExists()
         }
+    }
+
+    @Test
+    fun surfaceViewRouteWithBlurOmitsBackdropTagsWhileDiaryKeepsThemAndNavWorks() {
+        var currentRoute: String? = null
+        composeRule.setContent {
+            WorkoutFitnessTheme(themeMode = ThemeMode.LIGHT, visualTheme = AppVisualTheme.CLASSIC) {
+                val navController = rememberNavController()
+                val backStackEntry by navController.currentBackStackEntryAsState()
+                currentRoute = backStackEntry?.destination?.route
+                val snackbarHostState = remember { SnackbarHostState() }
+                Box(modifier = Modifier.width(412.dp).height(800.dp)) {
+                    MainShell(
+                        navController = navController,
+                        currentDestination = backStackEntry?.destination,
+                        navBackStackEntry = backStackEntry,
+                        workoutsTabModeProvider = { WorkoutsTabMode.LIBRARY },
+                        hideNavChrome = false,
+                        snackbarHostState = snackbarHostState,
+                        onQuickAddClick = {},
+                        glassTier = GlassTier.BLUR
+                    ) { navModifier ->
+                        NavHost(
+                            navController = navController,
+                            startDestination = Screen.Workouts.route,
+                            modifier = navModifier.fillMaxSize()
+                        ) {
+                            composable(Screen.Diary.route) { Text("Diary") }
+                            composable(Screen.Foods.route) { Text("Foods") }
+                            composable(Screen.Workouts.route) { Text("Workouts") }
+                            composable(Screen.Progress.route) { Text("Progress") }
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        // Starting on Workouts (SurfaceView route) with BLUR: no backdrop tags, bar tags intact.
+        assertEquals(Screen.Workouts.route, currentRoute)
+        composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertDoesNotExist()
+        composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertDoesNotExist()
+        composeRule.onNodeWithTag("bottom_navigation_container").assertIsDisplayed()
+        composeRule.onNodeWithTag("bottom_navigation_bar").assertIsDisplayed()
+        composeRule.onNodeWithTag("bottom_bar_add_button").assertIsDisplayed()
+        for (tag in listOf("tab_diary", "tab_foods", "tab_workouts", "tab_progress")) {
+            composeRule.onNodeWithTag(tag).assertIsDisplayed()
+        }
+
+        // Navigate to Diary: both tags appear.
+        composeRule.onNodeWithTag("tab_diary").performClick()
+        composeRule.waitForIdle()
+        assertEquals(Screen.Diary.route, currentRoute)
+        composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertExists()
+        composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertExists()
+
+        // Navigate to Progress (SurfaceView route): both tags disappear cleanly.
+        composeRule.onNodeWithTag("tab_progress").performClick()
+        composeRule.waitForIdle()
+        assertEquals(Screen.Progress.route, currentRoute)
+        composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertDoesNotExist()
+        composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertDoesNotExist()
+
+        // Navigate back to Diary: both tags return without crashing.
+        composeRule.onNodeWithTag("tab_diary").performClick()
+        composeRule.waitForIdle()
+        assertEquals(Screen.Diary.route, currentRoute)
+        composeRule.onNodeWithTag(TAG_GLASS_SOURCE_WRAPPER).assertExists()
+        composeRule.onNodeWithTag(TAG_GLASS_BACKDROP_LAYER).assertExists()
     }
 }

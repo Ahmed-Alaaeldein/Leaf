@@ -149,4 +149,54 @@ class GlassTierResolverTest {
         assertEquals(GlassTier.BLUR, applyForcedTier(GlassTier.REFRACT, GlassTier.BLUR, true, 33))
         assertEquals(GlassTier.REFRACT, applyForcedTier(GlassTier.STATIC, GlassTier.REFRACT, true, 33))
     }
+
+    @Test
+    fun glassTierForRouteDowngradesBlurAndRefractOnSurfaceViewRoutes() {
+        val listed = listOf(
+            "workouts",
+            "workouts_pick/{epochDay}",
+            "workouts_pick/20500",
+            "workouts_pick_routine/{routineId}",
+            "workouts_pick_routine/7",
+            "progress",
+            "progress?window=7",
+            "exercise/{key}",
+            "exercise/barbell_squat"
+        )
+        for (route in listed) {
+            assertEquals("BLUR -> STATIC on $route", GlassTier.STATIC, glassTierForRoute(GlassTier.BLUR, route))
+            assertEquals("REFRACT -> STATIC on $route", GlassTier.STATIC, glassTierForRoute(GlassTier.REFRACT, route))
+            assertEquals("STATIC unchanged on $route", GlassTier.STATIC, glassTierForRoute(GlassTier.STATIC, route))
+            assertEquals("OFF unchanged on $route", GlassTier.OFF, glassTierForRoute(GlassTier.OFF, route))
+        }
+    }
+
+    @Test
+    fun glassTierForRouteLeavesNullAndNonListedRoutesUnchanged() {
+        val nonListed = listOf(
+            null,
+            "diary",
+            "foods",
+            "foods?meal={meal}&epochDay={epochDay}",
+            "workout/20500",
+            "workout/{epochDay}",
+            "routines",
+            "settings",
+            "profile",
+            "day_report/20500"
+        )
+        for (route in nonListed) {
+            for (tier in GlassTier.entries) {
+                assertEquals("$tier unchanged on $route", tier, glassTierForRoute(tier, route))
+            }
+        }
+    }
+
+    @Test
+    fun glassTierForRouteHandlesTemplateEntriesInCustomSet() {
+        val custom = setOf("custom_view/{id}", "media_tab?mode={mode}")
+        assertEquals(GlassTier.STATIC, glassTierForRoute(GlassTier.BLUR, "custom_view/42", custom))
+        assertEquals(GlassTier.STATIC, glassTierForRoute(GlassTier.REFRACT, "media_tab?mode=video", custom))
+        assertEquals(GlassTier.BLUR, glassTierForRoute(GlassTier.BLUR, "custom_view_other/42", custom))
+    }
 }

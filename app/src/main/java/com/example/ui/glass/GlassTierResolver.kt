@@ -78,6 +78,37 @@ fun applyForcedTier(
     return if (forced.ordinal <= sdkCap.ordinal) forced else sdkCap
 }
 
+/**
+ * Route bases that show the bottom bar and compose a SurfaceView (Filament 3D viewport)
+ * or TextureView/AndroidView media surface. Recording these routes into a GraphicsLayer
+ * breaks SurfaceView placement, so the glass bar downgrades BLUR/REFRACT to STATIC here.
+ */
+val SURFACE_VIEW_ROUTES: Set<String> = setOf(
+    "workouts",
+    "workouts_pick",
+    "workouts_pick_routine",
+    "progress",
+    "exercise"
+)
+
+/**
+ * Downgrades [GlassTier.BLUR] and [GlassTier.REFRACT] to [GlassTier.STATIC] when [route]
+ * matches any entry in [surfaceViewRoutes] (exact match, `/...` path arg, or `?...` query arg).
+ * Null routes, non-listed routes, and STATIC/OFF tiers are returned unchanged.
+ */
+fun glassTierForRoute(
+    tier: GlassTier,
+    route: String?,
+    surfaceViewRoutes: Set<String> = SURFACE_VIEW_ROUTES
+): GlassTier {
+    if (route == null || tier.ordinal < GlassTier.BLUR.ordinal) return tier
+    val isSurfaceViewRoute = surfaceViewRoutes.any { entry ->
+        val base = entry.substringBefore('?').substringBefore("/{").trimEnd('/')
+        base.isNotEmpty() && (route == base || route.startsWith("$base/") || route.startsWith("$base?"))
+    }
+    return if (isSurfaceViewRoute) GlassTier.STATIC else tier
+}
+
 fun interface GlassRegistration {
     fun unregister()
 }

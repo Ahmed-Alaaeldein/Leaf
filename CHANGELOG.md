@@ -1,6 +1,14 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 51B — Liquid Glass: No Backdrop on SurfaceView Routes
+Changed
+- `app/src/main/java/com/example/ui/glass/GlassTierResolver.kt`: added `SURFACE_VIEW_ROUTES` (`workouts`, `workouts_pick`, `workouts_pick_routine`, `progress`, `exercise` — all bar-visible routes hosting Filament `SurfaceView`, `TextureView`, or `AndroidView` surfaces; `muscle_3d_lab` and `barcode_scanner` already hide the bottom bar) and pure `glassTierForRoute(tier, route, surfaceViewRoutes)` downgrading `BLUR`/`REFRACT` to `STATIC` on matching exact, path-arg, or query-arg routes while leaving `null`, non-listed routes, and `STATIC`/`OFF` unchanged.
+- `app/src/main/java/com/example/ui/MainScreen.kt`: inside `MainShell`, derives `effectiveTier = glassTierForRoute(glassTier, currentDestination?.route, SURFACE_VIEW_ROUTES)` before creating `GlassBackdropState`, and passes `effectiveTier` to `MainBottomBar` so no `glass_source_wrapper` or `glass_backdrop_layer` exists on `SURFACE_VIEW_ROUTES`.
+- `app/src/test/java/com/example/ui/glass/GlassTierResolverTest.kt`: added 3 pure-JVM tests (`10/10` pass) covering `BLUR`/`REFRACT -> STATIC` on listed routes and args, `STATIC`/`OFF` unchanged, `null` and non-listed routes (incl. singular `workout/20500`) unchanged, and custom template entries.
+- `app/src/test/java/com/example/ui/MainBottomBarGlassTierTest.kt`: updated `blurAndRefractTiers...` and added `surfaceViewRouteWithBlurOmitsBackdropTagsWhileDiaryKeepsThemAndNavWorks` (`7/7` pass) verifying both backdrop tags are absent on `Workouts`/`Progress` and present on `Diary`/`Foods` with working tab navigation both ways.
+- Verified: `compile_applet` succeeded; 5 test classes `37/37` pass; production diff `42` lines (`<= 120`).
+
 ## Phase 50A — Liquid Glass Bottom Bar
 ### Part 3B-1 — Option B Backdrop + BLUR Tier (No AGSL, No Option C)
 Added

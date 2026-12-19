@@ -1,7 +1,7 @@
-Phase 50A-3B-1: Option B Backdrop + BLUR Tier (No AGSL, No Option C)
-- [x] `GlassBackdropGeometry.kt` (58 lines) + `GlassBackdropGeometryTest.kt` (`10/10` pass): pure vertical-mirror mapping & zero/neg/NaN guards
-- [x] `GlassBackdrop.kt` (194 lines): `GlassBackdropState`, Rule-C2 `glassSource` (no effect on full-screen layer), bar-sized `glassBackdropEffect` (`BlurEffect` 20.dp `@RequiresApi(31)`, `TileMode.Clamp`), once-per-process `Log.w` + session fallback to STATIC
-- [x] `MainScreen.kt` (+19 lines) & `MainBottomBar.kt` (+19 lines): wired ONLY when `tier >= BLUR` & bar visible; `OFF`/`STATIC` create no layer, wrapper Box, or tags; `REFRACT` renders as `BLUR`
-- [x] Verified: `compile_applet` succeeded; 6 test classes `43/43` pass (Robolectric does not render `RenderEffect` pixels)
-- [x] Total production diff: `294` lines (`<= 300`); no `.git` repo in workspace
-- Done earlier: Phase 50A-FIX3, FIX2, FIX1, Parts 1–3A, Phase 49C, Phase 48B Parts 1–3
+Phase 51A (Step 0 ONLY — Plan, no code changes): Language switch not fully applied until restart
+- [x] Q1 formatters: Diary header (`DiaryViewModel.kt:243`) & Reminders time (`RemindersSettingsCard.kt:433`) both call `PinnedLocaleFormatters.dateOfPattern` -> defaults to `Locale.getDefault()`; 0 `SimpleDateFormat`/`Locale.setDefault`/`String.format` without explicit locale
+- [x] Q2 strings: Diary `"Today"` (`DiaryScreen.kt:685`) & ALL Reminders labels (`RemindersSettingsCard.kt`) use `stringResource(...)` in Compose; Arabic exists in `values-ar/strings.xml:83,1383-1416`; only `CustomFoodFormViewModel.kt:438-439` calls `getString(R...)` in a ViewModel
+- [x] Q3 trace: `SettingsScreen.kt:461-462` calls `setAppLanguage` (`apply()`) then `recreate()`; `LocaleHelper.localized` wraps via `createConfigurationContext` without calling `Locale.setDefault`/`LocaleList.setDefault`; no `configChanges` or `LocalContext` override
+- [ ] UNVERIFIED on device: exact Android 16 mechanism leaving `stringResource(...)` English while `Locale.getDefault()` formatters show Arabic until cold restart; likely mismatch between `Locale.getDefault()` and `Activity` `Resources`/wrapper lifecycle on `recreate()`
+- [ ] Q4 proposed smallest fix (no library, no `LocaleManager`): pass explicit `displayLocale` from `LocalConfiguration`/app language to formatters + make `LocaleHelper.localized` sync `Locale.setDefault`/`LocaleList.setDefault` (and verify/harden `attachBaseContext` + `applyOverrideConfiguration` or diagnostic log) + commit before `recreate()`
+- Done earlier: Phase 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, Phase 49C, Phase 48B

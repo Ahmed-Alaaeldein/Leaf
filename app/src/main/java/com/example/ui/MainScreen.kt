@@ -67,8 +67,10 @@ import com.example.settings.ui.SettingsScreen
 import com.example.settings.ui.SettingsViewModel
 import com.example.ui.glass.AndroidGlassEnvironmentProvider
 import com.example.ui.glass.GlassTier
+import com.example.ui.glass.SURFACE_VIEW_ROUTES
 import com.example.ui.glass.applyForcedTier
 import com.example.ui.glass.glassSource
+import com.example.ui.glass.glassTierForRoute
 import com.example.ui.glass.isGlassBackdropDisabledForSession
 import com.example.ui.glass.rememberGlassBackdropState
 import com.example.ui.glass.resolveGlassTier
@@ -1244,8 +1246,13 @@ fun MainShell(
             } else {
                 WindowInsets.safeDrawing
             }
+            val effectiveTier = glassTierForRoute(
+                tier = glassTier,
+                route = currentDestination?.route,
+                surfaceViewRoutes = SURFACE_VIEW_ROUTES
+            )
             val showGlassBackdrop = !isLandscapeCompact && !hideNavChrome &&
-                glassTier.ordinal >= GlassTier.BLUR.ordinal &&
+                effectiveTier.ordinal >= GlassTier.BLUR.ordinal &&
                 !isGlassBackdropDisabledForSession()
             val glassBackdropState = if (showGlassBackdrop) {
                 rememberGlassBackdropState()
@@ -1266,7 +1273,7 @@ fun MainShell(
                             navBackStackEntry = navBackStackEntry,
                             workoutsTabModeProvider = workoutsTabModeProvider,
                             onQuickAddClick = onQuickAddClick,
-                            glassTier = glassTier,
+                            glassTier = effectiveTier,
                             glassBackdropState = glassBackdropState
                         )
                     }
