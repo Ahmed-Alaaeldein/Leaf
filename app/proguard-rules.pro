@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Phase 55B: shrink+optimize only; no renaming (reflection/JSON safety, readable stack traces)
+-dontobfuscate

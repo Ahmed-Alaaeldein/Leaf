@@ -53,9 +53,11 @@ android {
     }
     create("releaseLike") {
       initWith(getByName("release"))
+      val minify = providers.gradleProperty("minifyReleaseLike").orNull == "true"
       isDebuggable = false
-      isMinifyEnabled = false
-      isShrinkResources = false
+      isMinifyEnabled = minify
+      isShrinkResources = minify
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("debugConfig")
       matchingFallbacks += listOf("release")
     }

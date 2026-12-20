@@ -1,8 +1,8 @@
-Phase 55A: Content-capture opt-out A/B switch (default ON), profileable releaseLike, optional Compose compiler reports
-- [x] Verified `ui-release/jars/classes.jar` `ContentCaptureManager.Companion` (`isEnabled()`/`setEnabled(boolean)`): `ACC_PUBLIC ACC_FINAL` with `@ExperimentalComposeUiApi` (no `@InternalComposeUiApi`/`@RestrictTo` or `$ui_release` mangling); `AndroidContentCaptureManager.isEnabled$ui_release()` gates semantics/layout listeners
-- [x] Added `composeContentCaptureDisabled` (`KEY_COMPOSE_CONTENT_CAPTURE_DISABLED`, default `true`) in `AppSettings.kt`, `Excluded` in `BackupModels.kt`, `applyContentCapturePolicy()` in `WorkoutFitnessApplication.kt`, and `diagnostics_content_capture_switch` in `DiagnosticsScreen.kt` + `strings.xml` (71 prod Kotlin+XML lines)
-- [x] Added `app/src/releaseLike/AndroidManifest.xml` (`<profileable android:shell="true" />`); verified present only in `releaseLike` merged manifest (`debug`/`release` clean)
-- [x] Added opt-in `composeCompiler` reports/metrics (`-PcomposeReports=true` -> `app/build/compose_reports/`) in `app/build.gradle.kts` (`org.jetbrains.kotlin.plugin.compose` `2.2.10`); verified `:app:compileReleaseLikeKotlin -PcomposeReports=true`
-- [x] Added tests (`ContentCaptureSettingTest`, `AppVisualThemeBackupTest`, `DiagnosticsScreenTest`); `compile_applet` OK; targeted `55/55`, full `:app:testDebugUnitTest` `336` suites / `2117` tests (`2117` passed, `0` failed, `0` errors, `0` skipped); `NO_GIT_REPO`
-- Unverified on host: on-device frame/tab-switch times and runtime ContentCapture traces
-- Done earlier: Phase 55 Step 0, 53F, 54A, 54 Step 0, 53E, 53D, 53C, 53B, 53A, 52B-2, 52B-1, 52B Step 0, 51C, 52A, 51A, 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, 49C, 48B
+Phase 55B: R8 shrink+optimize for `releaseLike` behind `-PminifyReleaseLike=true` (default OFF, `-dontobfuscate`)
+- [x] `app/build.gradle.kts:54-62`: gated `isMinifyEnabled`/`isShrinkResources` on `minifyReleaseLike` for `releaseLike` only (`release` stays `isMinifyEnabled = false`); shared `proguard-android-optimize.txt` + `proguard-rules.pro`
+- [x] `app/proguard-rules.pro:23-24`: added `-dontobfuscate` only; 0 extra keep rules needed (Room, Filament, ML Kit, CameraX, Health Connect, Coroutines all covered by consumer rules; Moshi/Retrofit/Coil commented out; `org.json` + `assets/` used; 0 `getIdentifier`/`Class.forName`/`ServiceLoader`)
+- [x] Audited R8 outputs (`configuration.txt`, `seeds.txt`, `usage.txt`, `mapping.txt`, `resources.txt`): 0 R8 warnings/errors, no `missing_rules.txt`; all 5 Room `*_Impl` + Filament JNI classes kept (AutoMigrations inlined); `ImageDiff` unused; 4 `mipmap/ic_launcher_*` kept; no `res/raw/keep.xml` needed
+- [x] Size (`releaseLike`): APK `35,290,226` -> `24,975,935` bytes (`-10,314,291` / `-29.2%`); uncompressed DEX `38,041,232` (4 files) -> `7,582,544` (1 file, `-80.1%`)
+- [x] Full `:app:testDebugUnitTest` (offline SDK 36, debug/no R8): `336` suites, `2117` tests, `2117` passed, `0` failed, `0` errors, `0` skipped; `NO_GIT_REPO`
+- Unverified: on-device runtime behavior of shrunk APK (needs smoke test of all features)
+- Done earlier: Phase 55A, 55 Step 0, 53F, 54A, 54 Step 0, 53E, 53D, 53C, 53B, 53A, 52B-2, 52B-1, 52B Step 0, 51C, 52A, 51A, 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, 49C, 48B

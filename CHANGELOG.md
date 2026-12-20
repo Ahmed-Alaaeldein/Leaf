@@ -1,6 +1,23 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 55B — R8 Shrink+Optimize for `releaseLike` Behind `-PminifyReleaseLike=true` (Default OFF)
+Changed
+- `app/build.gradle.kts:54-62`: gated `isMinifyEnabled = minify` and `isShrinkResources = minify` on `providers.gradleProperty("minifyReleaseLike").orNull == "true"` strictly for `releaseLike` (with `proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")`). `release` remains `isMinifyEnabled = false` (`:42-50`).
+- `app/proguard-rules.pro:23-24`: added `-dontobfuscate` under comment `# Phase 55B: shrink+optimize only; no renaming (reflection/JSON safety, readable stack traces)`. Zero additional keep rules and no `res/raw/keep.xml` needed.
+
+Evidence & R8 Audit (`app/build/outputs/mapping/releaseLike/`)
+- `./gradlew :app:assembleReleaseLike -PminifyReleaseLike=true -x lintVitalReleaseLike`: `BUILD SUCCESSFUL`, `0` R8 warnings/errors, no `missing_rules.txt`.
+- **Moshi/Retrofit/Coil:** commented out in `app/build.gradle.kts:139-155,170`; `0` references in `app/src/main/java/`. All JSON parsing uses `org.json.JSONObject`/`JSONArray`.
+- **Room:** consumer rules (`room-runtime-release/proguard.txt`, `configuration.txt:608`) keep `* extends androidx.room.RoomDatabase { void <init>(); }`. All 5 `*_Impl` DB classes are in `seeds.txt` and `classes.dex`; `AutoMigration_*_Impl` classes were inlined into `UserDatabase_Impl.createAutoMigrations` (`mapping.txt:333286-333288`) and `BaseRoomConnectionManager.onMigrate` (`mapping.txt:291559-291563`).
+- **Filament:** all 3 AARs (`filament-android`, `gltfio-android`, `filament-utils-android` `1.70.2`) ship identical consumer rules (`configuration.txt:617-649,809-874`). Native `.so` inspection confirmed `Material$Parameter`, `NioUtils`, `View$InternalOnPickCallback`, `Material`, `MaterialInstance`, `MaterialProvider$MaterialKey`, `HDRLoader`, and `KTX1Loader` are all in `seeds.txt` and `classes.dex`; `ImageDiff$Result`/`Status` are absent because `ImageDiff` has `0` app references.
+- **ML Kit / CameraX / Health Connect / Coroutines:** all ship consumer rules included in `configuration.txt:151-264,667-721`.
+- **Reflection & Resources:** `0` matches in `app/src/main/java/` for `getIdentifier`, `Class.forName`, `ServiceLoader`, `java.lang.reflect`, `openRawResource`, `R.raw.*`. `RealHealthConnectBodyMeasurementsReader.kt:42,134` passes typed `KClass<T>` (`WeightRecord::class`, etc.) to `ReadRecordsRequest`. Enum `valueOf(String)` kept by `proguard-android-optimize.txt` (`configuration.txt:46-48`). All muscle/exercise/body-map assets live under `assets/` (not shrunk); all 4 `mipmap/ic_launcher_{a,b}{,_round}` are marked reachable in `resources.txt`; `0` app `drawable`/`raw`/`font`/`mipmap` resources were removed.
+- **Size (`app/build/outputs/apk/releaseLike/app-releaseLike.apk`):**
+  - Default (no property): `35,290,226` bytes; uncompressed DEX `38,041,232` bytes (`4` files, compressed `13,255,606`).
+  - `-PminifyReleaseLike=true`: `24,975,935` bytes (`-10,314,291` / `-29.2%`); uncompressed DEX `7,582,544` bytes (`1` file, `-30,458,688` / `-80.1%`, compressed `3,353,386` / `-74.7%`).
+- **Verification:** `:app:testDebugUnitTest` (offline SDK 36 at `/home/appuser/.m2/...`, debug/no R8) `336` suites, `2117` tests, `2117` passed, `0` failed, `0` errors, `0` skipped. Runtime behavior of the shrunk APK is NOT verified here and must be smoke-tested on device (`NO_GIT_REPO`).
+
 ## Phase 55A — Content-Capture Opt-Out A/B Switch, Profileable `releaseLike`, Optional Compose Compiler Reports
 Verified bytecode (`ui-release/jars/classes.jar`, `ui-android` BOM `2024.09.00`)
 - `androidx.compose.ui.contentcapture.ContentCaptureManager` is `@ExperimentalComposeUiApi` (`ACC_PUBLIC ACC_INTERFACE`). `ContentCaptureManager$Companion.isEnabled(): Boolean` and `setEnabled(Boolean)` are `ACC_PUBLIC ACC_FINAL` with `@ExperimentalComposeUiApi`, no `@InternalComposeUiApi`/`@RestrictTo`, and no `$ui_release` name mangling; `AndroidContentCaptureManager.isEnabled$ui_release()` checks `Companion.isEnabled() && contentCaptureSession != null` at lines 183, 417, 439, and 2078.
