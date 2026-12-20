@@ -22,3 +22,9 @@
 
 # Phase 55B: shrink+optimize only; no renaming (reflection/JSON safety, readable stack traces)
 -dontobfuscate
+
+# Phase 55C: ML Kit component registrars are loaded by name from manifest meta-data
+# (firebase-components-16.1.0/proguard.txt keeps the class name without <init>())
+-keep class com.google.mlkit.** implements com.google.firebase.components.ComponentRegistrar {
+    <init>();
+}

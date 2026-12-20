@@ -1,6 +1,23 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 55C — Fix ML Kit Barcode Registrar Constructor Stripped by R8 (`releaseLike`)
+Root Cause (Proven from `configuration.txt`, `usage.txt`, `dexdump`, `javap`)
+- Merged manifest (`app/build/intermediates/merged_manifest/releaseLike/processReleaseLikeMainManifest/AndroidManifest.xml`) declares `MlKitInitProvider` and `MlKitComponentDiscoveryService` with 3 `com.google.firebase.components:*` meta-data registrars: `com.google.mlkit.vision.barcode.internal.BarcodeRegistrar`, `com.google.mlkit.vision.common.internal.VisionCommonRegistrar`, and `com.google.mlkit.common.internal.CommonComponentRegistrar`.
+- `MlKitContext.zzb` (`common-18.11.0-runtime.jar`) calls `ComponentDiscovery.forContext(..., MlKitComponentDiscoveryService.class).discoverLazy()`. `ComponentDiscovery.instantiate(String)` (`firebase-components-16.1.0`) executes `Class.forName(name)` -> `ComponentRegistrar.class.isAssignableFrom(cls)` -> `getDeclaredConstructor().newInstance()`.
+- `firebase-components-16.1.0/proguard.txt` only contains `-keep class * implements com.google.firebase.components.ComponentRegistrar` (no `{ <init>(); }`), so R8 stripped `public void <init>()` from all 3 registrars (`usage.txt` + `dexdump`), causing `BarcodeScanning.getClient(options)` -> `MlKitContext.get(zzg.class)` to return `null` and throw NPE reading inlined `zzg.zza`.
+
+Changed
+- `app/proguard-rules.pro:26-30`: added minimal keep rule `-keep class com.google.mlkit.** implements com.google.firebase.components.ComponentRegistrar { <init>(); }`. No production Kotlin, resource, or Gradle file changed; `release` and `debug` untouched.
+
+Verification
+- Rebuilt `./gradlew :app:assembleReleaseLike -PminifyReleaseLike=true -x lintVitalReleaseLike`: `0` R8 warnings, no `missing_rules.txt`.
+- `seeds.txt` now contains `CommonComponentRegistrar()`, `BarcodeRegistrar()`, and `VisionCommonRegistrar()`. `dexdump` confirms all 3 classes exist in `classes.dex` with both `<init>()V` and `getComponents()Ljava/util/List;`, and `usage.txt` only removes `public static final synthetic int zza`.
+- Size (`app/build/outputs/apk/releaseLike/app-releaseLike.apk`): `24,975,935` B (`0` B APK delta vs Phase 55B `24,975,935` B; `-10,314,291` B vs unshrunk `35,290,226` B); `classes.dex` `7,582,544` -> `7,582,672` B (`+128` B).
+- Manifest-only class audit (`dexdump` on shrunk `classes.dex`): all 23 real manifest classes (`WorkoutFitnessApplication`, `MainActivity`, `PermissionsRationaleActivity`, `ReminderReceiver`, `ReminderRescheduleReceiver`, `TodayWidgetProvider`, `TodayFoodDiaryMidnightReceiver`, `HealthDataSdkService`, `MetadataHolderService`, `Camera2Config$DefaultProvider`, `MlKitComponentDiscoveryService`, `MlKitInitProvider`, `GoogleApiActivity`, `InitializationProvider`, `EmojiCompatInitializer`, `ProcessLifecycleInitializer`, `ProfileInstallerInitializer`, `MultiInstanceInvalidationService`, `ProfileInstallReceiver`, `TransportBackendDiscovery`, `CctBackendFactory`, `JobInfoSchedulerService`, `AlarmManagerSchedulerBroadcastReceiver`) are `PRESENT` with `<init>()V`. The 3 `ABSENT` manifest names (`MainActivityAliasA`, `MainActivityAliasB`, `ViewPermissionUsageActivity`) are `<activity-alias>` entries whose target activities are present.
+- Full `:app:testDebugUnitTest` (offline SDK 36 at `/home/appuser/.m2/...`, does not run R8): `336` suites, `2117` tests, `2117` passed, `0` failed, `0` errors, `0` skipped.
+- Not verified here: cannot run the app on a phone in this container; smoke-test barcode scanning in the rebuilt shrunk APK (`NO_GIT_REPO`).
+
 ## Phase 55B — R8 Shrink+Optimize for `releaseLike` Behind `-PminifyReleaseLike=true` (Default OFF)
 Changed
 - `app/build.gradle.kts:54-62`: gated `isMinifyEnabled = minify` and `isShrinkResources = minify` on `providers.gradleProperty("minifyReleaseLike").orNull == "true"` strictly for `releaseLike` (with `proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")`). `release` remains `isMinifyEnabled = false` (`:42-50`).
