@@ -1,6 +1,18 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 56A — Fix Missing `waitForTag` Waits in `breakdownSheetShowsFloorAndEstimateNotesOnlyWhenApplicable` (Test-Only)
+Changed
+- `app/src/test/java/com/example/hydration/HydrationUiAndViewModelsTest.kt:573-575`: added `waitForTag("diary_hydration_card")` immediately before clicking `diary_hydration_card` and `waitForTag("hydration_log_empty")` immediately after the click, matching sibling tests (`:420`, `:634`, `:638`, `:656`, `:703`). No production code, other tests, timeouts, retries, or Robolectric config changed.
+
+Evidence & Audit
+- `DiaryScreen.kt:155-156,383-390` collects `viewModel.hydrationState` and `viewModel.hydrationEntries` via `collectAsStateWithLifecycle()` and renders `HydrationDetailSheet` inside a `ModalBottomSheet` (`HydrationDiaryComponents.kt:332-514`). `DiaryViewModel.kt:215-233` defines both as async `StateFlow`s (`hydrationState` starts at `HydrationState.Disabled` with `SharingStarted.WhileSubscribed(5000)`; `hydrationEntries` observes `waterLogRepository.observeByDate`).
+- Audit of `HydrationUiAndViewModelsTest.kt`: among `diary_hydration_card`, `hydration_log_empty`, and `hydration_breakdown_*`, only `breakdownSheetShowsFloorAndEstimateNotesOnlyWhenApplicable` lacked `waitForTag` before reading/clicking them (`:573,576-582`). Separately, `dayReportShowsHydrationLineOnFoodDayWhenEnabled` (`:808-809`) and `dayReportShowsHydrationLineOnEmptyAndFoodDaysWhenEnabled_andHidesWhenDisabled` (`:966-967`) read `day_report_*` after only `composeRule.waitForIdle()`, and `customDialogRejectsOutOfRange_andPastDateLogsToSelectedEpochDay` (`:512,515`) reads local dialog tags after `waitForIdle()`; left untouched per stop rule.
+- Verification (offline SDK 36 at `/home/appuser/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7`):
+  - `HydrationUiAndViewModelsTest` 5 consecutive runs: Run 1 `10/10` (`14.218s`), Run 2 `10/10` (`14.565s`), Run 3 `10/10` (`16.079s`), Run 4 `10/10` (`12.263s`), Run 5 `10/10` (`12.729s`) — all `0` failed, `0` errors, `0` skipped.
+  - Full `:app:testDebugUnitTest`: `336` suites, `2117` tests, `2117` passed, `0` failed, `0` errors, `0` skipped (`2m 31s`).
+- Caveat: the original failure is timing-dependent, so these runs cannot prove it never recurs; they show it passes here (`NO_GIT_REPO`).
+
 ## Phase 55C — Fix ML Kit Barcode Registrar Constructor Stripped by R8 (`releaseLike`)
 Root Cause (Proven from `configuration.txt`, `usage.txt`, `dexdump`, `javap`)
 - Merged manifest (`app/build/intermediates/merged_manifest/releaseLike/processReleaseLikeMainManifest/AndroidManifest.xml`) declares `MlKitInitProvider` and `MlKitComponentDiscoveryService` with 3 `com.google.firebase.components:*` meta-data registrars: `com.google.mlkit.vision.barcode.internal.BarcodeRegistrar`, `com.google.mlkit.vision.common.internal.VisionCommonRegistrar`, and `com.google.mlkit.common.internal.CommonComponentRegistrar`.

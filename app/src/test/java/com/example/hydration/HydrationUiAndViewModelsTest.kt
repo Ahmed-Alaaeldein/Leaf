@@ -570,8 +570,9 @@ class HydrationUiAndViewModelsTest {
         }
         composeRule.waitForIdle()
 
+        waitForTag("diary_hydration_card")
         composeRule.onNodeWithTag("diary_hydration_card").performScrollTo().performClick()
-        composeRule.waitForIdle()
+        waitForTag("hydration_log_empty")
 
         composeRule.onNodeWithTag("hydration_log_empty").assertIsDisplayed()
         composeRule.onNodeWithTag("hydration_breakdown_reference").assertIsDisplayed()
