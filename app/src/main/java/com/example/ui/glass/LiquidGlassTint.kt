@@ -32,14 +32,26 @@ fun effectiveBlendedBackground(tintColor: Color, backdrop: Color): Color =
 fun resolveLiquidGlassTintPalette(
     isEditorial: Boolean,
     isDark: Boolean,
-    colorScheme: ColorScheme
+    colorScheme: ColorScheme,
+    glassTier: GlassTier = GlassTier.STATIC
 ): LiquidGlassTintPalette {
     val baseTint = if (isEditorial) colorScheme.surfaceContainerLowest else colorScheme.surface
-    val alpha = when {
+    val baseAlpha = when {
         !isEditorial && !isDark -> LiquidGlassAlphaTokens.CLASSIC_LIGHT_TINT_ALPHA
         !isEditorial && isDark -> LiquidGlassAlphaTokens.CLASSIC_DARK_TINT_ALPHA
         isEditorial && !isDark -> LiquidGlassAlphaTokens.EDITORIAL_LIGHT_TINT_ALPHA
         else -> LiquidGlassAlphaTokens.EDITORIAL_DARK_TINT_ALPHA
+    }
+    val alpha = if (glassTier == GlassTier.REFRACT) {
+        minOf(
+            baseAlpha,
+            maxOf(
+                LiquidGlassRefractTokens.REFRACT_TINT_ALPHA_FLOOR,
+                baseAlpha - LiquidGlassRefractTokens.REFRACT_TINT_ALPHA_DELTA
+            )
+        )
+    } else {
+        baseAlpha
     }
     val selectedIcon = if (!isEditorial) colorScheme.onPrimaryContainer else colorScheme.primary
     val selectedText = when {

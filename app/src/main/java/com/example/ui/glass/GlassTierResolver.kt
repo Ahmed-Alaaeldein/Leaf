@@ -27,7 +27,8 @@ data class GlassEnvironmentState(
  * - Thermal status >= [PowerManager.THERMAL_STATUS_SEVERE] returns [GlassTier.STATIC] whenever
  *   the switch is ON, regardless of [reduceOnPowerSave].
  * - Power save returns [GlassTier.STATIC] only when [reduceOnPowerSave] is true.
- * - Otherwise picks [GlassTier.REFRACT] (API 33+), [GlassTier.BLUR] (API 31..32), or [GlassTier.STATIC] (<= 30).
+ * - Otherwise picks [GlassTier.BLUR] (API 31+) or [GlassTier.STATIC] (<= 30). Automatic
+ *   selection never chooses [GlassTier.REFRACT]; it is reachable only via the Diagnostics override.
  */
 fun resolveGlassTier(
     switchEnabled: Boolean,
@@ -40,7 +41,6 @@ fun resolveGlassTier(
     if (thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) return GlassTier.STATIC
     if (reduceOnPowerSave && isPowerSave) return GlassTier.STATIC
     return when {
-        sdkInt >= Build.VERSION_CODES.TIRAMISU -> GlassTier.REFRACT
         sdkInt >= Build.VERSION_CODES.S -> GlassTier.BLUR
         else -> GlassTier.STATIC
     }

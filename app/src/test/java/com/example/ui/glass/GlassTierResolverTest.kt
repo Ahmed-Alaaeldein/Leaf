@@ -38,7 +38,7 @@ class GlassTierResolverTest {
                 assertEquals(GlassTier.STATIC, resolveGlassTier(true, 30, false, thermal, reduce))
                 assertEquals(GlassTier.BLUR, resolveGlassTier(true, 31, false, thermal, reduce))
                 assertEquals(GlassTier.BLUR, resolveGlassTier(true, 32, false, thermal, reduce))
-                assertEquals(GlassTier.REFRACT, resolveGlassTier(true, 33, false, thermal, reduce))
+                assertEquals(GlassTier.BLUR, resolveGlassTier(true, 33, false, thermal, reduce))
             }
         }
     }
@@ -54,7 +54,7 @@ class GlassTierResolverTest {
         assertEquals(GlassTier.STATIC, resolveGlassTier(true, 30, true, 0, reduceOnPowerSave = false))
         assertEquals(GlassTier.BLUR, resolveGlassTier(true, 31, true, 0, reduceOnPowerSave = false))
         assertEquals(GlassTier.BLUR, resolveGlassTier(true, 32, true, 0, reduceOnPowerSave = false))
-        assertEquals(GlassTier.REFRACT, resolveGlassTier(true, 33, true, 0, reduceOnPowerSave = false))
+        assertEquals(GlassTier.BLUR, resolveGlassTier(true, 33, true, 0, reduceOnPowerSave = false))
     }
 
     @Test
@@ -205,6 +205,30 @@ class GlassTierResolverTest {
         for (route in listOf("workouts", "progress", "exercise/abc")) {
             assertEquals(GlassTier.BLUR, glassTierForRoute(GlassTier.BLUR, route, emptySet()))
             assertEquals(GlassTier.STATIC, glassTierForRoute(GlassTier.BLUR, route, SURFACE_VIEW_ROUTES))
+        }
+    }
+
+    @Test
+    fun autoNeverReturnsRefractOnAnyApi() {
+        for (sdk in listOf(26, 29, 30, 31, 32, 33, 34, 35, 36)) {
+            for (switchOn in listOf(false, true)) {
+                for (powerSave in listOf(false, true)) {
+                    for (reduce in listOf(false, true)) {
+                        for (thermal in thermalRange) {
+                            val tier = resolveGlassTier(switchOn, sdk, powerSave, thermal, reduce)
+                            assertEquals(false, tier == GlassTier.REFRACT)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun emptySetKeepsRefractOn3dRoutes() {
+        for (route in listOf("workouts", "progress", "exercise/abc")) {
+            assertEquals(GlassTier.REFRACT, glassTierForRoute(GlassTier.REFRACT, route, emptySet()))
+            assertEquals(GlassTier.STATIC, glassTierForRoute(GlassTier.REFRACT, route, SURFACE_VIEW_ROUTES))
         }
     }
 }

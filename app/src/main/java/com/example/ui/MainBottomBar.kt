@@ -217,15 +217,19 @@ fun MainBottomBar(
     val leafTokens = LocalLeafTokens.current
     val isEditorial = leafTokens.isEditorial
     val topBorderColor = MaterialTheme.colorScheme.outlineVariant
+    androidx.compose.runtime.SideEffect {
+        com.example.settings.ui.TabSwitchDiagnosticsTracker.setGlassTierName(glassTier.name)
+    }
+
     val glassPalette = if (glassTier == GlassTier.OFF) {
         null
     } else {
-        // REFRACT temporarily renders as BLUR in Phase 50A-3B-1.
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         resolveLiquidGlassTintPalette(
             isEditorial = isEditorial,
             isDark = isDark,
-            colorScheme = MaterialTheme.colorScheme
+            colorScheme = MaterialTheme.colorScheme,
+            glassTier = glassTier
         )
     }
 
@@ -245,7 +249,7 @@ fun MainBottomBar(
                     .matchParentSize()
                     .padding(horizontal = com.example.ui.theme.Spacing8)
                     .padding(top = Spacing16)
-                    .glassBackdropEffect(glassBackdropState)
+                    .glassBackdropEffect(glassBackdropState, glassTier = glassTier)
                     .testTag(TAG_GLASS_BACKDROP_LAYER)
             )
         }

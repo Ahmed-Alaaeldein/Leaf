@@ -380,6 +380,23 @@ class DiagnosticsScreenTest {
     }
 
     @Test
+    fun clipboardHeaderIncludesGlassTier() {
+        TabSwitchDiagnosticsTracker.setEnabled(true)
+        TabSwitchDiagnosticsTracker.setGlassTierName("REFRACT")
+        try {
+            TabSwitchDiagnosticsTracker.onTabTap("Diary", "Foods")
+            TabSwitchDiagnosticsTracker.onFirstFrame("Foods", SystemClock.uptimeMillis())
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1100))
+
+            val text = TabSwitchDiagnosticsTracker.formatForClipboard()
+            assertTrue(text.contains("=== Tab-Switch Timings (Last 1) ==="))
+            assertTrue(text.contains("Glass tier: REFRACT"))
+        } finally {
+            TabSwitchDiagnosticsTracker.setGlassTierName("OFF")
+        }
+    }
+
+    @Test
     fun testTracker_filtersNonMainTabs() {
         TabSwitchDiagnosticsTracker.setEnabled(true)
 

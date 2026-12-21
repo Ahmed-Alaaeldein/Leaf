@@ -1,8 +1,8 @@
-Phase 56A: Fix missing `waitForTag` waits in `breakdownSheetShowsFloorAndEstimateNotesOnlyWhenApplicable` (test-only)
-- [x] Audited `HydrationUiAndViewModelsTest.kt`: only `breakdownSheetShowsFloorAndEstimateNotesOnlyWhenApplicable` (`:573-582`) lacked `waitForTag` for `diary_hydration_card` / `hydration_log_empty` / `hydration_breakdown_*` (noted `day_report_*` checks at `:808-809` and `:966-967` left untouched per stop rule)
-- [x] Confirmed `DiaryScreen.kt:155-156,383-390` + `DiaryViewModel.kt:215-233`: both `hydrationState` and `hydrationEntries` are async `StateFlow`s (`WhileSubscribed(5000)`, initial `Disabled` / Room flow) rendered inside `ModalBottomSheet` (`HydrationDiaryComponents.kt:332-514`)
-- [x] Added `waitForTag("diary_hydration_card")` before `:573` and `waitForTag("hydration_log_empty")` after click in `HydrationUiAndViewModelsTest.kt:573-575` (0 production/config/timeout changes)
-- [x] Ran `HydrationUiAndViewModelsTest` 5 times consecutively (offline SDK 36): `10/10` passed each run (`0` failed, `0` errors, `0` skipped)
-- [x] Full `:app:testDebugUnitTest`: `336` suites, `2117` tests, `2117` passed, `0` failed, `0` errors, `0` skipped; `NO_GIT_REPO`
-- Caveat: timing-dependent failure, so these runs show it passes here rather than proving it can never recur
-- Done earlier: Phase 55C, 55B, 55A, 55 Step 0, 53F, 54A, 54 Step 0, 53E, 53D, 53C, 53B, 53A, 52B-2, 52B-1, 52B Step 0, 51C, 52A, 51A, 51B, 50A-3B-1, FIX3, FIX2, FIX1, Parts 1–3A, 49C, 48B
+Phase 56B: Experimental REFRACT glass tier (Diagnostics-selectable only; default OFF / auto capped at BLUR)
+- [x] `GlassTierResolver.kt:33-46`: removed API 33+ `REFRACT` from `resolveGlassTier` (auto max = `BLUR`); kept `applyForcedTier` `sdkCap` allowing `REFRACT` on API 33+ (`:74`)
+- [x] `GlassBackdrop.kt:44-130,205-213,256-326`: added `LiquidGlassRefractTokens` (`6.dp` blur, `14.dp` band, `10.dp` strength, `0.12f` delta, `0.87f` floor raised from `0.66f` for WCAG 4.5:1), single-pass `LIQUID_GLASS_REFRACT_AGSL`, cached `RefractEffectCache` (`createChainEffect(blur, shader)`), and `buildBackdropRenderEffect` fallback-to-BLUR seam
+- [x] `LiquidGlassTint.kt:32-55`: optional `glassTier` param; `REFRACT` uses `minOf(base, maxOf(floor, base - delta))` (`0.82/0.87/0.78/0.78`); `BLUR`/`STATIC` unchanged
+- [x] `MainBottomBar.kt:220-252` + `DiagnosticsScreen.kt:375-382,855` + `strings.xml:1058`: wired `glassTier`, printed `Glass tier:` in clipboard header, labeled chip `REFRACT (experimental)` (EN-only `diagnostics_*` skip list)
+- [x] Tests added/updated: `GlassRefractTest` (`4`), `GlassTierResolverTest` (`13`), `LiquidGlassContrastTest` (`3`), `DiagnosticsScreenTest` (`21`), `MainBottomBarGlassTierTest` (`7`), `ArabicStringsParityTest` (`5`)
+- [x] Full `:app:testDebugUnitTest` (offline SDK 36): `337` suites, `2126` tests, `2126` passed, `0` failed, `0` errors, `0` skipped (`NO_GIT_REPO`)
+- Done earlier: Phase 56B Step 0, 56A, 55C, 55B, 55A, 55 Step 0, 53F, 54A, 54 Step 0, 53E–53A, 52B, 51C–48B

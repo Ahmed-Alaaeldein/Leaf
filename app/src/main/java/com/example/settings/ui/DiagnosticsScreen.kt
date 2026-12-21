@@ -372,6 +372,14 @@ object TabSwitchDiagnosticsTracker {
     var isStackSamplerEnabled: Boolean = false
         private set
 
+    @Volatile
+    var glassTierName: String = "OFF"
+        private set
+
+    fun setGlassTierName(tierName: String) {
+        glassTierName = tierName
+    }
+
     private var activeSource: FrameMetricsSource? = null
     private var customSourceForTesting: FrameMetricsSource? = null
     private var activeLooperSource: MainLooperMessageSource? = null
@@ -844,6 +852,7 @@ object TabSwitchDiagnosticsTracker {
 
         val sb = StringBuilder()
         sb.append("=== Tab-Switch Timings (Last ").append(count).append(") ===\n")
+        sb.append("Glass tier: ").append(glassTierName).append("\n")
         sb.append("Averages:\n")
         sb.append("• Tap -> First Frame: ").append(avgTapToFrame).append(" ms\n")
         sb.append("• Old Screen Left: ").append(avgOldLeft).append(" ms\n")

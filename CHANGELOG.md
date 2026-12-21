@@ -1,6 +1,40 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 56B — Experimental `REFRACT` Glass Tier (Diagnostics-Selectable Only)
+Changed
+- `app/src/main/java/com/example/ui/glass/GlassTierResolver.kt:30-46`: removed `sdkInt >= TIRAMISU -> GlassTier.REFRACT` from `resolveGlassTier` so automatic selection returns at most `GlassTier.BLUR` (API 31+) or `STATIC` (<=30). Kept `applyForcedTier` `sdkCap` (`:73-77`) allowing explicit Diagnostics override `REFRACT` on API 33+ (capped to `BLUR` on 31–32, `STATIC` on <=30); `SURFACE_VIEW_ROUTES` downgrade untouched.
+- `app/src/main/java/com/example/ui/glass/GlassBackdrop.kt:44-130,205-213,256-326`: added `LiquidGlassRefractTokens` (`REFRACT_BLUR_RADIUS = 6.dp`, `REFRACT_EDGE_BAND_DP = 14.dp`, `REFRACT_STRENGTH_DP = 10.dp`, `REFRACT_TINT_ALPHA_DELTA = 0.12f`, `REFRACT_TINT_ALPHA_FLOOR = 0.87f`), single-pass single-tap `LIQUID_GLASS_REFRACT_AGSL` (guarded `bandPx` and zero-length direction), lazy/cached `RefractEffectCache` (`RuntimeShader` created once, uniforms/chain rebuilt only when size or params change, `createChainEffect(blurEffect, shaderEffect)` applies shader first on sharp backdrop then `6.dp` blur), `buildBackdropRenderEffect` testable fallback seam (any non-`VirtualMachineError` `Throwable` calls `state.reportFailure` and falls back to `BLUR`), and `glassTier: GlassTier = GlassTier.BLUR` parameter on `Modifier.glassBackdropEffect`.
+- `app/src/main/java/com/example/ui/glass/LiquidGlassTint.kt:32-55`: added `glassTier: GlassTier = GlassTier.STATIC` to `resolveLiquidGlassTintPalette`; `REFRACT` applies `minOf(baseAlpha, maxOf(REFRACT_TINT_ALPHA_FLOOR, baseAlpha - REFRACT_TINT_ALPHA_DELTA))`, leaving `BLUR`/`STATIC`/`OFF` untouched. Floor raised from `0.66f` to `0.87f` because `0.66f..0.86f` fail WCAG 4.5:1 for Classic Dark unselected (`#9CA3AF` on `#171A21`) over pure white (`0.87f` -> `4.64:1`). Resulting `REFRACT` alphas: Classic Light `0.82f`, Classic Dark `0.87f`, Editorial Light `0.78f`, Editorial Dark `0.78f`.
+- `app/src/main/java/com/example/ui/MainBottomBar.kt:220-252`: synced effective `glassTier.name` to `TabSwitchDiagnosticsTracker` via `SideEffect`, passed `glassTier` into `resolveLiquidGlassTintPalette` and `glassBackdropEffect`, removed temporary Phase 50A-3B-1 comment.
+- `app/src/main/java/com/example/settings/ui/DiagnosticsScreen.kt:375-382,855`: added `glassTierName` (`@Volatile`, default `"OFF"`) + `setGlassTierName` and printed `"Glass tier: <tier>"` in `TabSwitchDiagnosticsTracker.formatForClipboard()` header.
+- `app/src/main/res/values/strings.xml:1058`: updated `diagnostics_glass_tier_refract` to `"REFRACT (experimental)"` (`diagnostics_*` prefix is excluded from `values-ar/` per `ArabicStringsParityTest.kt:45`).
+
+Tests & Verification
+- Added `app/src/test/java/com/example/ui/glass/GlassRefractTest.kt` (`4` tests: `shaderThrowFallsBackToBlurAndReports`, `api32SkipsRefractAndReturnsBlur`, `api30ReturnsNullEffect`, `refractSuccessReturnsRefractEffect`).
+- Updated `app/src/test/java/com/example/ui/glass/GlassTierResolverTest.kt` (`13` tests: API 33 auto -> `BLUR`, added `autoNeverReturnsRefractOnAnyApi`, `emptySetKeepsRefractOn3dRoutes`).
+- Updated `app/src/test/java/com/example/ui/glass/LiquidGlassContrastTest.kt` (`3` tests: added `refractTintUsesFloorAndPassesWcag45`, `blurAndStaticKeepBaseTintAlpha`).
+- Updated `app/src/test/java/com/example/settings/ui/DiagnosticsScreenTest.kt` (`21` tests: added `clipboardHeaderIncludesGlassTier`).
+- Full `:app:testDebugUnitTest` (offline SDK 36 at `/home/appuser/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7`): `337` suites, `2126` tests, `2126` passed, `0` failed, `0` errors, `0` skipped (`MainBottomBarGlassTierTest` `7/7`, `ArabicStringsParityTest` `5/5`). Exec stream timed out after reports finished; totals parsed from XML timestamps `2026-12-21T07:35:47Z`.
+- Not verified here: AGSL shader compilation (Robolectric does not compile AGSL), visual look, GPU frame cost, or `TextureView` interplay on physical device (`NO_GIT_REPO`).
+
+## Phase 56B Step 0 — REFRACT Feasibility (Read-Only Investigation)
+Scope
+- Read-only; **0** production, test, resource, or Gradle files edited; **0** dependencies added; `NO_GIT_REPO`.
+
+Evidence Checked
+- App source: `GlassTierResolver.kt:1-187`, `GlassBackdrop.kt:1-195`, `GlassBackdropGeometry.kt:1-59`, `LiquidGlassTint.kt:1-63`, `MainBottomBar.kt:215-310`, `MainScreen.kt:318-366,1245-1306`, `FilamentMuscleRenderer.kt:315-420,890-1020`, `DiagnosticsScreen.kt:832-896,1005-1085,1301-1374`, `Dimens.kt:10,12,18,27`, `app/build.gradle.kts:1-178`, `gradle/libs.versions.toml:1-113`.
+- Bytecode (`javap`):
+  - `android.jar` (`compileSdk 36.1`): `android.graphics.RenderEffect` exposes `createRuntimeShaderEffect(RuntimeShader, String)`, `createChainEffect(RenderEffect, RenderEffect)`, `createBlurEffect(...)`; `android.graphics.RuntimeShader` exposes `setInputShader`, `setInputBuffer`, `setFloatUniform`, `setIntUniform`, `setColorUniform`; `View.setRenderEffect` and `RenderNode.setRenderEffect` present.
+  - Resolved Compose cache (`ui-graphics-release-runtime.jar`, `ui-release-runtime.jar`, `material3-release-runtime.jar` under BOM `2024.09.00`): `AndroidRenderEffect_androidKt.asComposeRenderEffect(android.graphics.RenderEffect)`, `AndroidRenderEffect`, `BlurEffect`, `BrushKt.ShaderBrush(Shader)`, `GraphicsLayer.setRenderEffect`, `GraphicsLayerScope.setRenderEffect/getSize/setClip/setCompositingStrategy`, `NavigationBarTokens.ContainerHeight = 80.0.dp`. Note `ui-graphics-android` cache contains both `1.7.0` and `1.7.2`.
+  - `filament-android-1.70.2-runtime.jar`: `UiHelper` defaults `mOpaque = true`; `attachTo(TextureView)` calls `textureView.setOpaque(true)` and installs `UiHelper$TextureViewHandler` (`SurfaceTextureListener`).
+- Official docs (`android docs fetch`): `agsl/using-agsl`, `agsl/index`, `compose/graphics/blur/overview`, `jetpack-compose-performance/references/graphics-performance`, `media3/ui/surface`.
+
+Summary Conclusions
+- Q1–Q3: All APIs needed to chain an AGSL `RuntimeShader` onto `BlurEffect` via `RenderEffect.createChainEffect` + `.asComposeRenderEffect()` on the existing bar-sized `graphicsLayer` exist in Compose 1.7 (BOM `2024.09.00`) + API 33 SDK; **no Compose upgrade needed**. `GlassTierResolver.kt:42-46,73-78` already caps `REFRACT` to `BLUR` (API 31–32) and `STATIC` (<=30).
+- Q4: `SURFACE_VIEW_ROUTES` stay downgraded to `STATIC` (`MainScreen.kt:1255-1260`). On `TextureView` mode (`muscle_3d_texture_view` ON), `TextureView` renders through the app's HW-accelerated `RenderNode` hierarchy, so `GraphicsLayer` recording + `RenderEffect` refraction is expected to work without extra layers — though actual GPU/driver behavior with Filament `TextureView` is unverified here.
+- Q5–Q6: Bar backdrop covers `(width - 16.dp) × (80.dp + bottom nav inset)` (roughly `~228k–620k` pixels across `2.75x–3.5x` densities). Exact GPU frame time and visual artifacts cannot be measured in this container. Conditional **GO** for a minimal single-pass UV-distortion `RuntimeShader` chained on `BlurEffect` (API 33+, gated by existing `REFRACT` Diagnostics chip, keeping `STATIC` fallback on failure).
+
 ## Phase 56A — Fix Missing `waitForTag` Waits in `breakdownSheetShowsFloorAndEstimateNotesOnlyWhenApplicable` (Test-Only)
 Changed
 - `app/src/test/java/com/example/hydration/HydrationUiAndViewModelsTest.kt:573-575`: added `waitForTag("diary_hydration_card")` immediately before clicking `diary_hydration_card` and `waitForTag("hydration_log_empty")` immediately after the click, matching sibling tests (`:420`, `:634`, `:638`, `:656`, `:703`). No production code, other tests, timeouts, retries, or Robolectric config changed.
