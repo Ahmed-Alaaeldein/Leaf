@@ -469,6 +469,16 @@ fun MainScreen(
                 com.example.settings.ui.DiagnosticsScreen(
                     onNavigateBack = {
                         navController.popBackStack()
+                    },
+                    onNavigateToExerciseAnimation = {
+                        navController.navigate(Screen.ExerciseAnimationTest.route)
+                    }
+                )
+            }
+            composable(Screen.ExerciseAnimationTest.route) {
+                com.example.muscle3d.ui.ExerciseAnimationTestScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
                     }
                 )
             }

@@ -924,7 +924,8 @@ object TabSwitchDiagnosticsTracker {
 fun DiagnosticsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    appSettings: AppSettings? = null
+    appSettings: AppSettings? = null,
+    onNavigateToExerciseAnimation: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val resolvedAppSettings = appSettings
@@ -1415,6 +1416,21 @@ fun DiagnosticsScreen(
                             )
                         }
                     }
+                }
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = onNavigateToExerciseAnimation,
+                    shape = leafPick(ButtonDefaults.outlinedShape) { leafButtonShape() },
+                    colors = leafPick(ButtonDefaults.outlinedButtonColors()) { leafOutlinedButtonColors() },
+                    border = leafPick(ButtonDefaults.outlinedButtonBorder(enabled = true)) { leafOutlinedButtonBorder() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(MinTouchTarget)
+                        .testTag("diagnostics_exercise_anim_button")
+                ) {
+                    Text(stringResource(R.string.diagnostics_exercise_anim_button))
                 }
             }
 

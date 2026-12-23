@@ -1,6 +1,21 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 57D — Diagnostics "Exercise Animation Test" Screen
+Added
+- `app/src/main/java/com/example/muscle3d/ui/ExerciseAnimationTestScreen.kt`: Diagnostics-only screen using its own Filament `ModelViewer` on a `SurfaceView` (`Utils.init()`, `IndirectLight` 1-band white intensity `30000`, neutral grey clear color, `surfaceView.setOnTouchListener(modelViewer)`, culling disabled on all renderable entities). Loads `assets/models/exercise_anim_test_v4.glb` on `Dispatchers.IO` into a direct `ByteBuffer` and calls `loadModelGlb` + `transformToUnitCube` on main thread; shows string error message if missing/unreadable without crashing. Lifecycle-scoped `Choreographer` loop (`ON_RESUME`/`ON_PAUSE`/dispose, guarded against double posting) runs `applyAnimation`, `updateBoneMatrices`, and `modelViewer.render` without manual Engine/ModelViewer destruction. Includes animation selector buttons, Play/Pause, 0.5x/1x speed chips, stats panel (`animations`, `duration`, `mesh names matched: X / Y`, `load time`, last-120 avg/worst frame interval), and `Copy report` button.
+- `app/src/main/java/com/example/muscle3d/ui/ExerciseAnimationTestLogic.kt`: pure-Kotlin helpers (`wrapAnimationTime`, `FrameIntervalTracker`, pure-JVM `collectMeshNamesFromRegionsJson`) with no Android dependencies.
+- `app/src/test/java/com/example/muscle3d/ui/ExerciseAnimationTestLogicTest.kt`: 6 pure-JVM unit tests covering time wrapping, 120-frame avg/worst tracking, pause-gap reset, JSON escape handling, invalid/missing JSON, and parsing the bundled `muscle3d_mesh_map.json`.
+
+Changed
+- `app/src/main/java/com/example/ui/navigation/Screen.kt`: added `Screen.ExerciseAnimationTest` (`route = "exercise_animation_test"`).
+- `app/src/main/java/com/example/ui/MainScreen.kt`: wired `onNavigateToExerciseAnimation` from `Screen.Diagnostics` and added `composable(Screen.ExerciseAnimationTest.route)`.
+- `app/src/main/java/com/example/settings/ui/DiagnosticsScreen.kt`: added `onNavigateToExerciseAnimation: () -> Unit = {}` parameter and button with `testTag("diagnostics_exercise_anim_button")`.
+- `app/src/main/res/values/strings.xml`: added English-only `diagnostics_exercise_anim_button` and `diagnostics_anim_*` strings (`diagnostics_*` prefix is skipped in `values-ar/` by `ArabicStringsParityTest`).
+
+Not modified
+- `FilamentMuscleRenderer.kt`, `Muscle3dViewport.kt`, `Muscle3dEngineHolder`, `muscle3d_mesh_map.json`, databases, Gradle files, permissions, and keystores untouched. No `.glb` file added.
+
 ## Phase 56B — Experimental `REFRACT` Glass Tier (Diagnostics-Selectable Only)
 Changed
 - `app/src/main/java/com/example/ui/glass/GlassTierResolver.kt:30-46`: removed `sdkInt >= TIRAMISU -> GlassTier.REFRACT` from `resolveGlassTier` so automatic selection returns at most `GlassTier.BLUR` (API 31+) or `STATIC` (<=30). Kept `applyForcedTier` `sdkCap` (`:73-77`) allowing explicit Diagnostics override `REFRACT` on API 33+ (capped to `BLUR` on 31–32, `STATIC` on <=30); `SURFACE_VIEW_ROUTES` downgrade untouched.

@@ -1060,6 +1060,18 @@
     <string name="diagnostics_3d_texture_view_help">Experimental. Lets the liquid glass bar blur behind the 3D view on Workouts, Progress and Exercise. May reduce frame rate. Takes effect when you reopen the screen.</string>
     <string name="diagnostics_content_capture_title">Disable Compose content capture</string>
     <string name="diagnostics_content_capture_help">Removes a 30-40 ms main-thread pass after switching to heavy tabs. Takes effect after you close and reopen the app.</string>
+    <string name="diagnostics_exercise_anim_button">Exercise animation test</string>
+    <string name="diagnostics_anim_title">Exercise animation test</string>
+    <string name="diagnostics_anim_model_missing">Model file not found or unreadable</string>
+    <string name="diagnostics_anim_loading">Loading model&#8230;</string>
+    <string name="diagnostics_anim_play">Play</string>
+    <string name="diagnostics_anim_pause">Pause</string>
+    <string name="diagnostics_anim_speed_half">0.5x</string>
+    <string name="diagnostics_anim_speed_one">1x</string>
+    <string name="diagnostics_anim_copy_report">Copy report</string>
+    <string name="diagnostics_anim_copied_toast">Copied animation report</string>
+    <string name="diagnostics_anim_unnamed">Anim %1$d</string>
+    <string name="diagnostics_anim_report_format">Animations: %1$d\nSelected duration: %2$.2f s\nmesh names matched: %3$d / %4$d\nLoad time: %5$d ms\nFrame interval (last 120): avg %6$.2f ms, worst %7$.2f ms</string>
 
     <!-- Phase 15A: Backup & Restore -->
     <string name="title_backup_restore">Backup &amp; restore</string>

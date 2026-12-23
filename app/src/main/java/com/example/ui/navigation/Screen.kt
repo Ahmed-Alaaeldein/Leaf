@@ -287,6 +287,10 @@ sealed class Screen(
         const val route = "diagnostics"
     }
 
+    object ExerciseAnimationTest {
+        const val route = "exercise_animation_test"
+    }
+
     object WeightLog {
         const val route = "weight_log"
     }
