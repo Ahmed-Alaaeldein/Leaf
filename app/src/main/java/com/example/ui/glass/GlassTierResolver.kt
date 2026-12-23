@@ -88,7 +88,8 @@ val SURFACE_VIEW_ROUTES: Set<String> = setOf(
     "workouts_pick",
     "workouts_pick_routine",
     "progress",
-    "exercise"
+    "exercise",
+    "exercise_animation_test"
 )
 
 /**

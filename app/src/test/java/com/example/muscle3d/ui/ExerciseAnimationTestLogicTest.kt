@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Pure JVM unit tests for [ExerciseAnimationTestLogic.kt].
@@ -106,5 +108,59 @@ class ExerciseAnimationTestLogicTest {
         assertTrue("Expected project mesh map to contain names", names.isNotEmpty())
         assertTrue(names.contains("Rectus abdominis muscle.l"))
         assertTrue(names.contains("(Abdominal part of pectoralis major muscle).l"))
+    }
+
+    @Test
+    fun defaultEyePositionMatchesSphericalFormula() {
+        val state = ExerciseAnimCameraMath.reset()
+        val eye = ExerciseAnimCameraMath.computeEyePosition(state)
+        assertEquals(0.0, eye.x, 1e-9)
+        assertEquals(2.7 * sin(0.12), eye.y, 1e-9)
+        assertEquals(2.7 * cos(0.12), eye.z, 1e-9)
+    }
+
+    @Test
+    fun orbitDirectionAndPitchClampMatchReference() {
+        val start = ExerciseAnimCameraMath.reset()
+        val orbited = ExerciseAnimCameraMath.applyOrbit(start, distanceX = 100f, distanceY = 50f)
+        assertEquals(start.yaw - 100.0 * 0.0085, orbited.yaw, 1e-9)
+        assertEquals(start.pitch + 50.0 * 0.0085, orbited.pitch, 1e-9)
+
+        val clampedHigh = ExerciseAnimCameraMath.applyOrbit(start, distanceX = 0f, distanceY = 10_000f)
+        assertEquals(1.43, clampedHigh.pitch, 1e-9)
+        val clampedLow = ExerciseAnimCameraMath.applyOrbit(start, distanceX = 0f, distanceY = -10_000f)
+        assertEquals(-1.43, clampedLow.pitch, 1e-9)
+    }
+
+    @Test
+    fun zoomClampsDistanceAndIgnoresInvalidFactors() {
+        val start = ExerciseAnimCameraMath.reset()
+        assertEquals(1.15, ExerciseAnimCameraMath.applyZoom(start, 100f).distance, 1e-9)
+        assertEquals(6.5, ExerciseAnimCameraMath.applyZoom(start, 0.01f).distance, 1e-9)
+        assertEquals(start.distance / 2.0, ExerciseAnimCameraMath.applyZoom(start, 2f).distance, 1e-9)
+        assertEquals(start.distance, ExerciseAnimCameraMath.applyZoom(start, 0f).distance, 1e-9)
+        assertEquals(start.distance, ExerciseAnimCameraMath.applyZoom(start, -1f).distance, 1e-9)
+        assertEquals(start.distance, ExerciseAnimCameraMath.applyZoom(start, Float.NaN).distance, 1e-9)
+        assertEquals(start.distance, ExerciseAnimCameraMath.applyZoom(start, Float.POSITIVE_INFINITY).distance, 1e-9)
+    }
+
+    @Test
+    fun resetRestoresDefaultPoseAndTarget() {
+        val modified = ExerciseAnimCameraState(
+            yaw = 1.2,
+            pitch = -0.8,
+            distance = 4.5,
+            target = com.example.muscle3d.domain.CameraTarget(0.3, -0.2, 0.1)
+        )
+        val eyeModified = ExerciseAnimCameraMath.computeEyePosition(modified)
+        assertTrue(eyeModified.x != 0.0)
+
+        val reset = ExerciseAnimCameraMath.reset()
+        assertEquals(0.0, reset.yaw, 1e-9)
+        assertEquals(0.12, reset.pitch, 1e-9)
+        assertEquals(2.7, reset.distance, 1e-9)
+        assertEquals(0.0, reset.target.x, 1e-9)
+        assertEquals(0.0, reset.target.y, 1e-9)
+        assertEquals(0.0, reset.target.z, 1e-9)
     }
 }

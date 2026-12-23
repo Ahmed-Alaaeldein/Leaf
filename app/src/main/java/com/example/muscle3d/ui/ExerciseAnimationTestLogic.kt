@@ -1,5 +1,9 @@
 package com.example.muscle3d.ui
 
+import com.example.muscle3d.domain.CameraTarget
+import kotlin.math.cos
+import kotlin.math.sin
+
 /**
  * Pure Kotlin helpers for the Diagnostics exercise animation test screen.
  * Contains no Android framework dependencies so it can be unit tested on the plain JVM.
@@ -9,6 +13,67 @@ data class FrameIntervalStats(
     val avgMs: Double = 0.0,
     val worstMs: Double = 0.0
 )
+
+data class ExerciseAnimCameraState(
+    val yaw: Double = ExerciseAnimCameraMath.DEFAULT_YAW,
+    val pitch: Double = ExerciseAnimCameraMath.DEFAULT_PITCH,
+    val distance: Double = ExerciseAnimCameraMath.DEFAULT_DISTANCE,
+    val target: CameraTarget = CameraTarget(0.0, 0.0, 0.0)
+)
+
+data class ExerciseAnimEyePosition(
+    val x: Double,
+    val y: Double,
+    val z: Double
+)
+
+object ExerciseAnimCameraMath {
+    const val DEFAULT_YAW: Double = 0.0
+    const val DEFAULT_PITCH: Double = 0.12
+    const val DEFAULT_DISTANCE: Double = 2.7
+    const val MIN_DISTANCE: Double = 1.15
+    const val MAX_DISTANCE: Double = 6.5
+    const val MIN_PITCH: Double = -1.43
+    const val MAX_PITCH: Double = 1.43
+    const val ORBIT_SENSITIVITY_RAD_PER_PX: Double = 0.0085
+    const val FOV_Y_DEGREES: Double = 46.4
+
+    fun reset(): ExerciseAnimCameraState = ExerciseAnimCameraState(
+        yaw = DEFAULT_YAW,
+        pitch = DEFAULT_PITCH,
+        distance = DEFAULT_DISTANCE,
+        target = CameraTarget(0.0, 0.0, 0.0)
+    )
+
+    fun applyOrbit(
+        state: ExerciseAnimCameraState,
+        distanceX: Float,
+        distanceY: Float
+    ): ExerciseAnimCameraState = state.copy(
+        yaw = state.yaw - distanceX.toDouble() * ORBIT_SENSITIVITY_RAD_PER_PX,
+        pitch = (state.pitch + distanceY.toDouble() * ORBIT_SENSITIVITY_RAD_PER_PX)
+            .coerceIn(MIN_PITCH, MAX_PITCH)
+    )
+
+    fun applyZoom(
+        state: ExerciseAnimCameraState,
+        scaleFactor: Float
+    ): ExerciseAnimCameraState {
+        if (!scaleFactor.isFinite() || scaleFactor <= 0f) return state
+        return state.copy(
+            distance = (state.distance / scaleFactor.toDouble()).coerceIn(MIN_DISTANCE, MAX_DISTANCE)
+        )
+    }
+
+    fun computeEyePosition(state: ExerciseAnimCameraState): ExerciseAnimEyePosition {
+        val cosPitch = cos(state.pitch)
+        return ExerciseAnimEyePosition(
+            x = state.target.x + state.distance * cosPitch * sin(state.yaw),
+            y = state.target.y + state.distance * sin(state.pitch),
+            z = state.target.z + state.distance * cosPitch * cos(state.yaw)
+        )
+    }
+}
 
 /**
  * Wraps [timeSeconds] into `[0f, durationSeconds)`. Returns `0f` for non-finite or non-positive inputs.

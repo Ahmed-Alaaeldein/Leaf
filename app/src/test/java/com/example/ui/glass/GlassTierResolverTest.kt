@@ -231,4 +231,24 @@ class GlassTierResolverTest {
             assertEquals(GlassTier.STATIC, glassTierForRoute(GlassTier.REFRACT, route, SURFACE_VIEW_ROUTES))
         }
     }
+
+    @Test
+    fun exerciseAnimationTestDowngradesBlurAndRefractToStatic() {
+        assertEquals(
+            GlassTier.STATIC,
+            glassTierForRoute(GlassTier.BLUR, "exercise_animation_test", SURFACE_VIEW_ROUTES)
+        )
+        assertEquals(
+            GlassTier.STATIC,
+            glassTierForRoute(GlassTier.REFRACT, "exercise_animation_test", SURFACE_VIEW_ROUTES)
+        )
+        assertEquals(
+            GlassTier.BLUR,
+            glassTierForRoute(GlassTier.BLUR, "exercise_animation_test", emptySet())
+        )
+        assertEquals(
+            GlassTier.REFRACT,
+            glassTierForRoute(GlassTier.REFRACT, "exercise_animation_test", emptySet())
+        )
+    }
 }

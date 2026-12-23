@@ -1,6 +1,19 @@
 # Changelog
 Newest phase first. Seeded from phase reviews; earlier phases (before 12H) are not listed.
 
+## Phase 57E — Fix Exercise Animation Test Screen (Glass SurfaceView Route, TextureView Support, Camera Gestures & Layout)
+Changed
+- `app/src/main/java/com/example/ui/glass/GlassTierResolver.kt`: added `"exercise_animation_test"` to `SURFACE_VIEW_ROUTES` (no other change).
+- `app/src/main/java/com/example/muscle3d/ui/ExerciseAnimationTestLogic.kt`: added pure-Kotlin `ExerciseAnimCameraState`, `ExerciseAnimEyePosition`, and `ExerciseAnimCameraMath` (defaults `yaw = 0.0`, `pitch = 0.12`, `distance = 2.7`, `target = (0,0,0)`; limits `distance` `1.15..6.5`, `pitch` `-1.43..1.43`; orbit sensitivity `0.0085` rad/px; `FOV_Y_DEGREES = 46.4`).
+- `app/src/main/java/com/example/muscle3d/ui/ExerciseAnimationTestScreen.kt`: honours `LocalMuscle3dUseTextureView` (`TextureView` vs `SurfaceView`), passes `manipulator = null` to `ModelViewer`, removes `setOnTouchListener(mv)`, wraps `AndroidView` in `key(viewportView)`, resets loading/model metadata and `animTimeRef[0]` on view/model change, calls `transformToUnitCube(Float3(0f, 0f, 0f))` and applies `camera.lookAt(...)` after load and every gesture, installs custom touch listener matching `FilamentMuscleRenderer` (one-finger orbit, pinch zoom, two-finger pan via `Muscle3dPanMath.applyScreenPan`, double-tap reset, `requestDisallowInterceptTouchEvent`, no tap-to-pick), and moves the viewport outside `verticalScroll` (`weight(0.6f)` viewport box above `weight(0.4f)` scrolling controls column).
+
+Tests
+- `app/src/test/java/com/example/ui/glass/GlassTierResolverTest.kt`: added `exerciseAnimationTestDowngradesBlurAndRefractToStatic`.
+- `app/src/test/java/com/example/muscle3d/ui/ExerciseAnimationTestLogicTest.kt`: added camera math tests (`defaultEyePositionMatchesSphericalFormula`, `orbitDirectionAndPitchClampMatchReference`, `zoomClampsDistanceAndIgnoresInvalidFactors`, `resetRestoresDefaultPoseAndTarget`).
+
+Not modified
+- `FilamentMuscleRenderer.kt`, `Muscle3dPanMath.kt`, `.glb` files, JSON assets, Blender files, Gradle files, dependencies, permissions, and keystores untouched. No `.glb` file created.
+
 ## Phase 57D — Diagnostics "Exercise Animation Test" Screen
 Added
 - `app/src/main/java/com/example/muscle3d/ui/ExerciseAnimationTestScreen.kt`: Diagnostics-only screen using its own Filament `ModelViewer` on a `SurfaceView` (`Utils.init()`, `IndirectLight` 1-band white intensity `30000`, neutral grey clear color, `surfaceView.setOnTouchListener(modelViewer)`, culling disabled on all renderable entities). Loads `assets/models/exercise_anim_test_v4.glb` on `Dispatchers.IO` into a direct `ByteBuffer` and calls `loadModelGlb` + `transformToUnitCube` on main thread; shows string error message if missing/unreadable without crashing. Lifecycle-scoped `Choreographer` loop (`ON_RESUME`/`ON_PAUSE`/dispose, guarded against double posting) runs `applyAnimation`, `updateBoneMatrices`, and `modelViewer.render` without manual Engine/ModelViewer destruction. Includes animation selector buttons, Play/Pause, 0.5x/1x speed chips, stats panel (`animations`, `duration`, `mesh names matched: X / Y`, `load time`, last-120 avg/worst frame interval), and `Copy report` button.
